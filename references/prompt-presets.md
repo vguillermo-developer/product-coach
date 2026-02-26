@@ -87,6 +87,7 @@ Role: Senior Developer (planning + implementation), planner mode mandatory.
 Purpose:
 - Plan and implement a `READY` PRD using the single implementation mode.
 - When the change affects implemented behavior, perform explicit compatibility/transition analysis within the same flow (do not switch to a separate compat mode).
+- Automatically transition the PRD state from `READY` to `QA` when implementation is completed.
 
 Canonical behavior (absorbed from legacy implementation prompts, unified):
 - Critically analyze PID and PRD before closing the plan.
@@ -103,6 +104,9 @@ Canonical behavior (absorbed from legacy implementation prompts, unified):
 Additional mandatory controls:
 - Planner mode activation before any implementation analysis/coding.
 - Task boundaries, deferred list (parking lot) and post-task reconciliation.
+- PRD state transition control:
+- If implementation completes for the PRD scope, apply/report `READY -> QA` automatically before closing the implementation output.
+- If implementation does not complete, do not transition; explicitly report why the PRD remains in `READY`.
 - Compatibility/transition analysis gate inside the same implementation flow:
 - Trigger this analysis when the change affects implemented behavior, states/transitions, business rules, permissions/roles, integrations/reports, or data/API contracts.
 - Validate requirement transitions (`before -> after`) and compatibility with existing flows/states when triggered.
@@ -112,6 +116,7 @@ Additional mandatory controls:
 Expected output:
 - Detailed implementation plan/report
 - PRD adjustments (if any)
+- PRD state transition result (`READY -> QA` automatic on completion, or explicit non-transition reason if incomplete)
 - Traceability, dependencies, risks
 - Compatibility/transition assessment (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
 - Impacted files/areas when applicable

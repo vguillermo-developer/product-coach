@@ -12,11 +12,11 @@
 - `DONE` PRDs are immutable except editorial errata.
 - Future changes over a `DONE` scope require a new PRD.
 
-## PRD state transitions (recommended)
+## PRD state transitions (enforced)
 - `DRAFT -> TO REFINE` (optional)
 - `DRAFT -> READY`
 - `TO REFINE -> READY`
-- `READY -> QA` (after implementation)
+- `READY -> QA` (automatic when implementation of the PRD is completed)
 - `QA -> READY` (if QA requests in-scope fixes)
 - `QA -> DONE` (scope closed)
 - `READY -> DRAFT/TO REFINE` only if pre-implementation scope changes substantially
@@ -53,6 +53,7 @@
 Use a single implementation handoff mode for `READY` PRDs:
 - Route `READY` implementations to `$implementar-prd`.
 - Do not create a separate compatibility route/preset. Run compatibility/transition analysis inside the same implementation flow whenever the change impacts implemented behavior.
+- When implementation is completed, apply/report the PRD state transition `READY -> QA` automatically in the same implementation flow/handoff.
 - Typical compatibility triggers: states/transitions, business rules, permissions/roles, integrations, reports, data/API contracts, or any behavior already in use.
 - `$implementar-prd-evolutivo` may exist as a legacy internal alias, but `$product-coach` should not select it by default.
 - The document remains a `PRD` (single model).
@@ -151,6 +152,7 @@ Before handing off to an internal specialist skill, provide:
 - Execution mode requirement (planner mode is mandatory for implementation skills).
 - Plan execution integrity requirement (task boundaries, deferred list, reconciliation checkpoints).
 - Per-task execution status schema requirement: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions` (plus reconciliation notes).
+- For implementation handoffs over `READY` PRDs, require automatic state-transition reporting on completion (`READY -> QA`) or an explicit explanation of why implementation did not complete and the state remains `READY`.
 - If question rounds were used, include `question_transport` and `question_transport_reason` (if fallback happened).
 - For implementation and QA/fix code changes, a compatibility/transition assessment block: `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations (use `none` / `no` / `N/A` when not applicable).
 - Goal and expected output.

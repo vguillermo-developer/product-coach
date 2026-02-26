@@ -48,6 +48,7 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Stop and ask when contradictions, ambiguity, missing definitions, or mixed scope are detected.
 - Request explicit confirmation before any code implementation unless user pre-authorized direct implementation.
 - Any implementation handoff must activate planner mode before routing to implementation skills.
+- Completing implementation of a `READY` PRD must trigger an automatic PRD state transition to `QA` (explicitly reported in the implementation output/handoff).
 - Any implementation handoff must include task boundaries, deferred-work policy, post-task reconciliation checkpoints, and a per-task execution status schema (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`).
 - Keep PID as current source of truth and PRDs as history of deltas.
 - Never suggest promoting memory rules to core; only do it if user explicitly asks.
@@ -119,7 +120,7 @@ When user asks to proceed, invoke internal skills in this order as needed:
 1. `$definir-pid`
 2. `$definir-prd`
 3. `$refinar-pid-prd` (only for PRDs not implemented yet)
-4. `$implementar-prd` (single `READY` implementation route; planner mode mandatory, with compatibility/transition analysis when implemented behavior is impacted)
+4. `$implementar-prd` (single `READY` implementation route; planner mode mandatory, with compatibility/transition analysis when implemented behavior is impacted; apply automatic `READY -> QA` transition when implementation is completed)
 5. QA/fix routing on the same PRD while state is `QA`
 6. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
 
@@ -127,5 +128,5 @@ Preserve traceability from requirement IDs to implementation tasks and PRD state
 
 ## Output format
 - For advisory/triage: concise checklist + classification table + confidence + open questions + selected prompt preset.
-- For execution: detailed ordered plan with explicit handoffs, planner-mode checkpoints, task-boundary checkpoints, deferred-work policy, per-task execution status schema, PRD state transitions, and confirmation checkpoints.
+- For execution: detailed ordered plan with explicit handoffs, planner-mode checkpoints, task-boundary checkpoints, deferred-work policy, per-task execution status schema, PRD state transitions (including automatic `READY -> QA` when implementation completes), and confirmation checkpoints.
 - When questions are asked: include `question_transport` and fallback reason (if any).
