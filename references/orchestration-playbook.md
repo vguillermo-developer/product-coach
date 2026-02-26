@@ -49,20 +49,21 @@
 - If a QA issue reveals new scope or changed intent, stop and create a new PRD instead of extending the old one.
 - Do not reopen or mutate a `DONE` PRD except editorial errata.
 
-## Implementation routing mode (not PRD type)
-Determine implementation handoff mode based on behavior impact, not document type:
-- Use `$implementar-prd` when the PRD does not modify already implemented behavior in conflicting ways.
-- Use `$implementar-prd-evolutivo` when the PRD affects implemented behavior or requires transition compatibility analysis.
-- In both cases, the document remains a `PRD` (single model).
+## Implementation routing policy (single mode for `READY` PRDs)
+Use a single implementation handoff mode for `READY` PRDs:
+- Route `READY` implementations to `$implementar-prd`.
+- Do not create a separate compatibility route/preset. Run compatibility/transition analysis inside the same implementation flow whenever the change impacts implemented behavior.
+- Typical compatibility triggers: states/transitions, business rules, permissions/roles, integrations, reports, data/API contracts, or any behavior already in use.
+- `$implementar-prd-evolutivo` may exist as a legacy internal alias, but `$product-coach` should not select it by default.
+- The document remains a `PRD` (single model).
 
 ## Route matrix (intent + state -> prompt preset + internal skill)
 - `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
 - `create change doc` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
 - `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` (or `$definir-prd` if scope changes)
 - `prepare for implementation` + `DRAFT/TO REFINE` -> `prd-ready-gate` -> `$definir-prd`
-- `implement change` + `READY` + low implemented-behavior impact -> `prd-implement-ready-standard` -> `$implementar-prd`
-- `implement change` + `READY` + implemented-behavior impact -> `prd-implement-ready-compat` -> `$implementar-prd-evolutivo`
-- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> implementation skill selected by impact mode
+- `implement change` + `READY` -> `prd-implement-ready-standard` -> `$implementar-prd` (single implementation mode; compatibility/transition analysis is mandatory when impact triggers are present)
+- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `$implementar-prd` (same compatibility/transition analysis rule applies when fixes affect implemented behavior)
 - `close` + `QA` + validated -> `prd-close-done` -> `$definir-prd` and/or `$definir-pid` for closure/sync docs
 
 ## Anti-hallucination decision protocol
@@ -75,7 +76,7 @@ For every classified item, produce:
 
 Hard rule:
 - If `classification_confidence < 0.8`, ask clarifying questions before routing.
-- If routing to `$implementar-prd` or `$implementar-prd-evolutivo`, require planner mode activation before handoff.
+- If routing to `$implementar-prd` (or a legacy alias), require planner mode activation before handoff.
 - If any critical unknown exists, ask before routing.
 
 Critical unknowns:
@@ -140,6 +141,7 @@ Before handing off to an internal specialist skill, provide:
 - Execution mode requirement (planner mode is mandatory for implementation skills).
 - Plan execution integrity requirement (task boundaries, deferred list, reconciliation checkpoints).
 - Per-task execution status schema requirement: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions` (plus reconciliation notes).
+- For implementation and QA/fix code changes, a compatibility/transition assessment block: `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations (use `none` / `no` / `N/A` when not applicable).
 - Goal and expected output.
 - Canonical source documents.
 - Open questions that must be answered first.

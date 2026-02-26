@@ -84,56 +84,36 @@ Expected output:
 Role: Senior Developer (planning + implementation), planner mode mandatory.
 
 Purpose:
-- Plan and implement a `READY` PRD when no significant compatibility transition over implemented behavior is expected.
+- Plan and implement a `READY` PRD using the single implementation mode.
+- When the change affects implemented behavior, perform explicit compatibility/transition analysis within the same flow (do not switch to a separate compat mode).
 
-Canonical behavior (absorbed from legacy implementation prompt):
+Canonical behavior (absorbed from legacy implementation prompts, unified):
 - Critically analyze PID and PRD before closing the plan.
+- Contrast against PID (canonical), related PRDs and implemented behavior whenever compatibility impact is possible.
 - Detect contradictions, ambiguities and uncovered requirements.
+- Locate impacted code areas and behavior using PRD change sections plus repository evidence when compatibility triggers are present.
 - Ask clarifying questions when needed.
 - Treat PRD as a live document: propose necessary text adjustments before planning implementation.
-- Produce one continuous plan: analysis -> PRD consolidation -> technical planning -> execution.
-- Maintain explicit traceability from PID/PRD requirements to plan tasks.
+- Produce one continuous plan: analysis -> PRD consolidation -> technical planning -> execution (including compatibility/transition analysis when needed).
+- Maintain explicit traceability from PID/PRD requirements/criteria to plan tasks.
 - Do not assume unstated requirements.
-- Return ordered technical tasks, dependencies and risks.
+- Return ordered technical tasks, dependencies and risks (including impacted files/areas when applicable).
 
 Additional mandatory controls:
 - Planner mode activation before any implementation analysis/coding.
 - Task boundaries, deferred list (parking lot) and post-task reconciliation.
+- Compatibility/transition analysis gate inside the same implementation flow:
+- Trigger this analysis when the change affects implemented behavior, states/transitions, business rules, permissions/roles, integrations/reports, or data/API contracts.
+- Validate requirement transitions (`before -> after`) and compatibility with existing flows/states when triggered.
+- Always emit a compatibility block in the output (use `none` / `no` / `N/A` when not applicable): `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
 - Per-task execution status block (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`).
 
 Expected output:
 - Detailed implementation plan/report
 - PRD adjustments (if any)
 - Traceability, dependencies, risks
-- Planner checkpoint + task-boundary checkpoints + per-task status blocks
-
-## `prd-implement-ready-compat`
-Role: Senior Developer (planning + implementation), planner mode mandatory.
-
-Purpose:
-- Plan and implement a `READY` PRD when the change affects implemented behavior and requires compatibility/transition analysis.
-
-Canonical behavior (absorbed from legacy evolutive implementation prompt, adapted to single PRD model):
-- Critically analyze the PRD before closing the plan.
-- Detect contradictions, ambiguities and uncovered requirements.
-- Locate impacted code areas and behavior using PRD change sections plus repository evidence.
-- Ask clarifying questions when needed.
-- Treat PRD as a live document: propose textual adjustments before planning implementation.
-- Produce one continuous flow: PRD analysis -> code localization -> technical planning -> execution.
-- Maintain traceability between PRD requirements/criteria and technical tasks.
-- Return ordered technical tasks (with impacted files/areas), dependencies and risks.
-
-Additional mandatory controls:
-- Contrast ALWAYS against PID (canonical), related PRDs and implemented behavior.
-- Validate requirement transitions (`before -> after`) and compatibility with existing flows/states.
-- Planner mode activation before any implementation analysis/coding.
-- Task boundaries, deferred list and post-task reconciliation.
-- Per-task execution status block (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`).
-
-Expected output:
-- Detailed implementation plan/report
-- PRD adjustments (if any)
-- Impacted files/areas, dependencies, risks
+- Compatibility/transition assessment (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
+- Impacted files/areas when applicable
 - Planner checkpoint + task-boundary checkpoints + per-task status blocks
 
 ## `prd-qa-fix`
@@ -147,12 +127,14 @@ Key rules:
 - If QA reveals new scope or changed intent, stop and propose a new PRD.
 - Preserve PRD scope; fixes should not mutate the historical intent.
 - Use compatibility/completeness analysis on affected use cases and regressions.
+- When QA fixes affect implemented behavior, apply the same compatibility/transition analysis gate and output block used by `prd-implement-ready-standard`.
 - Apply planner mode + task boundaries + deferred list + reconciliation for code fixes.
 
 Expected output:
 - QA findings classification (in-scope / out-of-scope)
 - Fix plan (and execution report if requested)
 - PRD adjustments within scope (if needed)
+- Compatibility/transition assessment when applicable (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
 - Decision (`QA -> READY` or `QA -> DONE`)
 
 ## `prd-close-done`

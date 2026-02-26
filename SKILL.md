@@ -20,8 +20,8 @@ Decide what should be defined first, what should be refined, what can be impleme
 - `$definir-pid`: create/update PID documentation only.
 - `$definir-prd`: create/update PRD documentation (single PRD model).
 - `$refinar-pid-prd`: refine PID/PRD docs for not-yet-implemented scope.
-- `$implementar-prd`: implementation mode for PRDs that do not modify implemented behavior.
-- `$implementar-prd-evolutivo`: implementation mode for PRDs that affect implemented behavior (prompting mode, not a different document type).
+- `$implementar-prd`: single implementation mode for `READY` PRDs; includes compatibility/transition analysis when the change impacts implemented behavior.
+- `$implementar-prd-evolutivo`: legacy internal alias kept for backward compatibility; do not route by default from `$product-coach`.
 
 ## Canonical document model (must enforce)
 - `PID`: canonical current specification of the product area (`what`, not `how`).
@@ -108,7 +108,7 @@ When user asks to proceed, invoke internal skills in this order as needed:
 1. `$definir-pid`
 2. `$definir-prd`
 3. `$refinar-pid-prd` (only for PRDs not implemented yet)
-4. `$implementar-prd` or `$implementar-prd-evolutivo` (planner mode mandatory)
+4. `$implementar-prd` (single `READY` implementation route; planner mode mandatory, with compatibility/transition analysis when implemented behavior is impacted)
 5. QA/fix routing on the same PRD while state is `QA`
 6. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
 
