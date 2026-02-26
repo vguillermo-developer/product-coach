@@ -94,6 +94,16 @@ Critical unknowns:
 - Recompute confidence and assumptions after each response.
 - Continue loops until no blocking questions remain or user explicitly accepts assumptions.
 
+## Interactive question transport policy (host/runtime aware)
+- The question loop is part of the skill behavior; the transport is host/runtime dependent (for example, different IDEs may expose different UI frameworks or none).
+- Prefer host-native structured question tools/widgets when available in the current runtime/mode.
+- Perform a capability check before asking questions; do not assume tool availability from prompt instructions alone.
+- If native transport is unavailable, fall back to plain-text questions and explicitly state the fallback reason.
+- Never pretend a native question UI was used when the interaction happened in plain text.
+- Preserve protocol invariants across transports: 1-3 questions per round, wait for response, recompute confidence/assumptions.
+- If the user requests native-only interactive mode, stop and request a host/mode switch instead of silently degrading to text.
+- When questions are asked, emit `question_transport` (`native-ui` or `text-fallback`) and `question_transport_reason` (fallback reason when applicable).
+
 ## Question strategy
 - Prioritize blocking questions before optimization questions.
 - Avoid asking what is already evidenced.
@@ -141,6 +151,7 @@ Before handing off to an internal specialist skill, provide:
 - Execution mode requirement (planner mode is mandatory for implementation skills).
 - Plan execution integrity requirement (task boundaries, deferred list, reconciliation checkpoints).
 - Per-task execution status schema requirement: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions` (plus reconciliation notes).
+- If question rounds were used, include `question_transport` and `question_transport_reason` (if fallback happened).
 - For implementation and QA/fix code changes, a compatibility/transition assessment block: `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations (use `none` / `no` / `N/A` when not applicable).
 - Goal and expected output.
 - Canonical source documents.

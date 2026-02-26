@@ -8,6 +8,7 @@ Use these prompt presets as internal templates selected by route matrix. Do not 
 - Evaluate compatibility with states, transitions, business rules, reports, permissions, integrations and existing flows.
 - Evaluate completeness: missing requirements, weak acceptance criteria, edge cases, negative cases, dependencies and QA impact.
 - Do not assume unstated requirements; ask interactive clarification questions (1-3 per turn) when needed.
+- Use host-native structured question UI/tooling when available; otherwise fall back to plain-text questions and state the transport used.
 - State the evidence used for important decisions.
 
 ## `pid-maintain`

@@ -75,6 +75,17 @@ Ask when any of these are missing or unclear:
 - After each response, recompute confidence and assumptions.
 - Repeat until blocking questions are resolved or the user asks to proceed with assumptions.
 
+## Interactive question transport policy (host/runtime aware)
+- Separate question protocol (`what/when/how many`) from transport (`how the host renders or collects answers`).
+- Prefer host-native structured question frameworks/widgets when available in the current runtime/mode.
+- Detect question-UI capability before asking; do not assume a specific IDE integration is available.
+- If native transport is available, use it for the current 1-3 question round and wait for the response before routing.
+- If native transport is unavailable, fall back to plain-text questions and explicitly state the fallback reason (for example: unsupported host, unsupported mode, or missing question tool).
+- Never claim native interactive UI usage when the questions were asked in plain text.
+- Preserve the same protocol across transports: same blocking-question priority, same round size, same wait/recompute loop.
+- If the user requests native-only interactive mode, stop and ask the user to switch host/mode instead of silently falling back to text.
+- When questions are asked, include `question_transport` (`native-ui` or `text-fallback`) and fallback reason (if any) in the response/handoff.
+
 ## Orchestration workflow
 1. Discover context and evidence across docs/code using heuristics from the playbook.
 2. Build an evidence map per item (source -> key fact -> confidence).
@@ -117,3 +128,4 @@ Preserve traceability from requirement IDs to implementation tasks and PRD state
 ## Output format
 - For advisory/triage: concise checklist + classification table + confidence + open questions + selected prompt preset.
 - For execution: detailed ordered plan with explicit handoffs, planner-mode checkpoints, task-boundary checkpoints, deferred-work policy, per-task execution status schema, PRD state transitions, and confirmation checkpoints.
+- When questions are asked: include `question_transport` and fallback reason (if any).
