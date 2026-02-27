@@ -1,0 +1,6 @@
+interface:
+  display_name: "Definir PRD"
+  short_description: "Modulo interno: definir PRD"
+  default_prompt: "Use $definir-prd via $product-coach to create or update a PRD with consistency checks against PID and existing behavior."
+policy:
+  allow_implicit_invocation: false

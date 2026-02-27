@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `1.4.0`
-- Local skillset snapshot version: `1.4`
+- Plugin version: `1.5.0`
+- Local skillset snapshot version: `1.5`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -10,16 +10,17 @@
 - Single entrypoint for product work using canonical `PID` + single `PRD` model with states (`DRAFT`, `TO REFINE`, `READY`, `QA`, `DONE`).
 - Orchestrates internal specialist skills with evidence-first routing, interactive questioning, and plan integrity controls.
 
-## Internal dependencies (expected in the local skill environment)
-- `definir-pid`
-- `definir-prd`
-- `refinar-pid-prd`
-- `implementar-prd`
-- `implementar-prd-evolutivo` (legacy alias, not selected by default)
+## Bundled internal modules (included in this repository)
+- `internal-skills/definir-pid`
+- `internal-skills/definir-prd`
+- `internal-skills/refinar-pid-prd`
+- `internal-skills/implementar-prd`
 
-## Release highlights (`1.4.0`)
-- Added `Modo automatico` as a deliberate execution exception for uninterrupted runs from `DRAFT` through `QA` (including intermediate states).
-- Automatic mode activation supports structured parameter (`interaction_mode=automatic`) and text flag (`Modo automatico` / `Modo automático`).
-- Automatic mode entry gate requires `PRD state = DRAFT` and `draft_confidence > 0.85`.
-- Added canonical `draft_confidence` scoring model (weighted dimensions + penalties) with mandatory evidence references.
-- Automatic mode remains bounded to `QA` and never closes PRDs to `DONE`.
+## Release highlights (`1.5.0`)
+- Product Coach now bundles required internal modules in-repo under `internal-skills/`, removing dependency on external installation for:
+  - `definir-pid`
+  - `definir-prd`
+  - `refinar-pid-prd`
+  - `implementar-prd`
+- Removed residual references to `implementar-prd-evolutivo` from bundled module references.
+- Preserved `Modo automatico` behavior from `1.4.x` (activation gate, confidence model, and boundary at `QA`).

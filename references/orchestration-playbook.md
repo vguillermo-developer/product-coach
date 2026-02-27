@@ -55,10 +55,18 @@ Use a single implementation handoff mode for `READY` PRDs:
 - Do not create a separate compatibility route/preset. Run compatibility/transition analysis inside the same implementation flow whenever the change impacts implemented behavior.
 - When implementation is completed, apply/report the PRD state transition `READY -> QA` automatically in the same implementation flow/handoff.
 - Typical compatibility triggers: states/transitions, business rules, permissions/roles, integrations, reports, data/API contracts, or any behavior already in use.
-- `$implementar-prd-evolutivo` may exist as a legacy internal alias, but `$product-coach` should not select it by default.
 - The document remains a `PRD` (single model).
 
-## Route matrix (intent + state -> prompt preset + internal skill)
+## Bundled module resolution
+- Resolve internal specialist modules from this package first:
+- `internal-skills/definir-pid/SKILL.md`
+- `internal-skills/definir-prd/SKILL.md`
+- `internal-skills/refinar-pid-prd/SKILL.md`
+- `internal-skills/implementar-prd/SKILL.md`
+- Do not require external installation when bundled modules are present.
+- If a bundled module is unavailable, stop and ask before any external fallback.
+
+## Route matrix (intent + state -> prompt preset + internal module)
 - `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
 - `create change doc` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
 - `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` (or `$definir-prd` if scope changes)

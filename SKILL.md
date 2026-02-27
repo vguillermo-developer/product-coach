@@ -21,7 +21,15 @@ Decide what should be defined first, what should be refined, what can be impleme
 - `$definir-prd`: create/update PRD documentation (single PRD model).
 - `$refinar-pid-prd`: refine PID/PRD docs for not-yet-implemented scope.
 - `$implementar-prd`: single implementation mode for `READY` PRDs; includes compatibility/transition analysis when the change impacts implemented behavior.
-- `$implementar-prd-evolutivo`: legacy internal alias kept for backward compatibility; do not route by default from `$product-coach`.
+
+## Bundled internal modules (portable package)
+- This repository bundles internal specialist modules under `internal-skills/`.
+- Use bundled modules as the primary execution source; do not require external installation for:
+- `internal-skills/definir-pid/SKILL.md`
+- `internal-skills/definir-prd/SKILL.md`
+- `internal-skills/refinar-pid-prd/SKILL.md`
+- `internal-skills/implementar-prd/SKILL.md`
+- If a bundled module is missing/corrupt, stop and ask before fallback to any external skill installation.
 
 ## Canonical document model (must enforce)
 - `PID`: canonical current specification of the product area (`what`, not `how`).
@@ -126,8 +134,8 @@ Ask when any of these are missing or unclear:
 5. Determine the prompt preset and internal skill handoff using the route matrix in `references/orchestration-playbook.md` and prompt templates in `references/prompt-presets.md`.
 6. Explain the classification with evidence references, compatibility/coherence/completitud findings, and why the selected prompt preset fits.
 7. Propose execution sequence and dependencies, highlighting shared foundations that should become explicit tasks.
-8. In `interactive` mode, ask for approval to invoke internal skills. In `automatic` mode, use the single activation approval and continue without per-step approvals unless a stop condition is triggered. In all modes, confirm planner activation for implementation tasks, task-boundary discipline, and per-task execution status schema.
-9. Handoff to the correct internal skill and continue end-to-end until done.
+8. In `interactive` mode, ask for approval to invoke internal modules. In `automatic` mode, use the single activation approval and continue without per-step approvals unless a stop condition is triggered. In all modes, confirm planner activation for implementation tasks, task-boundary discipline, and per-task execution status schema.
+9. Handoff to the correct bundled module and continue end-to-end until done.
 
 ## Backlog advisory mode
 When user provides many pending tasks, produce:
@@ -140,7 +148,7 @@ When user provides many pending tasks, produce:
 - Partitioning suggestion only when complexity `S >= T` (`T = 5 + K_PART`, default `K_PART=2`).
 
 ## Execution mode
-When user asks to proceed, invoke internal skills in this order as needed:
+When user asks to proceed, invoke bundled internal modules in this order as needed:
 1. `$definir-pid`
 2. `$definir-prd`
 3. `$refinar-pid-prd` (only for PRDs not implemented yet)
