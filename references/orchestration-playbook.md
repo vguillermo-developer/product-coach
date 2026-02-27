@@ -67,6 +67,10 @@ Use a single implementation handoff mode for `READY` PRDs:
 - `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `$implementar-prd` (same compatibility/transition analysis rule applies when fixes affect implemented behavior)
 - `close` + `QA` + validated -> `prd-close-done` -> `$definir-prd` and/or `$definir-pid` for closure/sync docs
 
+Automatic-mode routing constraints:
+- Do not route `automatic` mode to `prd-close-done`.
+- In `automatic` mode, stop routing when the PRD first reaches `QA`.
+
 ## Anti-hallucination decision protocol
 For every classified item, produce:
 - `evidence`: concrete sources used.
@@ -74,11 +78,26 @@ For every classified item, produce:
 - `assumption_count`: number of unresolved assumptions.
 - `blocking_questions`: questions needed before safe action.
 - `prd_state` (when PRD exists) and evidence for that state.
+- `draft_confidence` (0.0 to 1.0) when PRD state is `DRAFT`.
+
+Draft confidence canonical calculation (for `DRAFT` PRDs):
+- Score each dimension in `[0.0, 1.0]` using explicit evidence:
+- `use_case_coverage` (weight `0.30`): actors/goals/flows/exceptions/postconditions.
+- `coherence` (weight `0.25`): internal consistency + consistency with PID/other PRDs.
+- `compatibility` (weight `0.20`): states/transitions/rules/permissions/integrations impact clarity.
+- `completeness` (weight `0.15`): acceptance criteria, edge/negative cases, dependencies.
+- `scope_clarity` (weight `0.10`): in-scope/out-of-scope boundaries and intent clarity.
+- Compute base: `base = 0.30*use_case_coverage + 0.25*coherence + 0.20*compatibility + 0.15*completeness + 0.10*scope_clarity`.
+- Apply penalties:
+- `-0.05` per unresolved critical unknown (max penalty `-0.20`).
+- `-0.10` if there is any unresolved contradiction affecting behavior/scope.
+- Final: `draft_confidence = clamp(base - penalties, 0.0, 1.0)` rounded to 2 decimals.
+- Always emit dimension scores and evidence references used for the score.
 
 Hard rule:
-- If `classification_confidence < 0.8`, ask clarifying questions before routing.
+- If `classification_confidence < 0.8`, ask clarifying questions before routing (except when `automatic` mode is active and the autonomous-resolution gate is satisfied).
 - If routing to `$implementar-prd` (or a legacy alias), require planner mode activation before handoff.
-- If any critical unknown exists, ask before routing.
+- If any critical unknown exists, ask before routing in `interactive` mode. In `automatic` mode, self-resolution is allowed only when confidence is `>= 0.9` and stop conditions are not triggered.
 
 Critical unknowns:
 - Implemented vs non-implemented status.
@@ -88,12 +107,35 @@ Critical unknowns:
 - PRD state (`DRAFT`/`READY`/`QA`/`DONE`) when a PRD exists.
 - Cross-feature impact or known dependency.
 
+## Interaction modes (default + optional)
+- Default mode: `interactive`.
+- Optional mode: `automatic` (manual activation only, current conversation only, never persisted as default).
+- `automatic` mode activation source (priority order):
+- Structured invocation parameter (if host supports it): `interaction_mode=automatic`.
+- Text flag in user message: `Modo automatico` (or `Modo automático`).
+- If both exist and conflict, parameter wins.
+- `automatic` mode entry gate:
+- Start only when the target PRD is in `DRAFT`.
+- Require `draft_confidence > 0.85` (`AUTO_ENTRY_DRAFT_CONFIDENCE = 0.85`).
+- If the entry gate fails, reject `automatic` activation and continue in `interactive` mode.
+- `automatic` mode objective: minimize synchronous user interruptions while carrying execution to implementation completion.
+- In `automatic`, execute the full path `DRAFT -> TO REFINE (optional) -> READY -> QA` as needed by quality gates.
+- Once `automatic` is activated, do not re-apply the DRAFT entry gate at later states.
+- `automatic` mode execution boundary is `DRAFT -> QA` only; it must not transition a PRD to `DONE`.
+- In `automatic` mode, self-resolve intermediate blocking questions when evidence is sufficient and confidence meets the gate.
+- Autonomous-resolution gate for `automatic` mode:
+- `AUTO_MIN_CONFIDENCE = 0.9` for self-resolving blocking questions/unknowns.
+- If confidence is below `0.9`, or if the unknown implies scope expansion, destructive action, security/compliance risk, or unresolved contradiction, stop and ask the user.
+- When `automatic` mode is active, maintain a resolution log for every self-resolved doubt: `question_or_doubt`, `self_resolution`, `evidence`, `confidence`, `impact`.
+- At completion of implementation, produce a final auto-report with: `doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, `suggested_corrections`.
+
 ## Interactive question loop
 - Default to interactive questioning whenever questions are needed.
 - Ask 1 to 3 highest-impact questions per turn.
 - Wait for user response before final routing.
 - Recompute confidence and assumptions after each response.
 - Continue loops until no blocking questions remain or user explicitly accepts assumptions.
+- In `automatic` mode, run the same loop internally (no user interruption) while the autonomous-resolution gate is satisfied.
 
 ## Interactive question transport policy (host/runtime aware)
 - The question loop is part of the skill behavior; the transport is host/runtime dependent (for example, different IDEs may expose different UI frameworks or none).
@@ -149,11 +191,15 @@ Operational constraints:
 ## Handoff contract
 Before handing off to an internal specialist skill, provide:
 - Selected prompt preset ID and why it was selected.
+- Interaction mode (`interactive` or `automatic`) and whether autonomous resolution is authorized for this run.
+- If `automatic` is requested, include activation source (`parameter` or `text-flag`) and entry-gate validation (`prd_state`, `draft_confidence`, pass/fail).
 - Execution mode requirement (planner mode is mandatory for implementation skills).
 - Plan execution integrity requirement (task boundaries, deferred list, reconciliation checkpoints).
 - Per-task execution status schema requirement: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions` (plus reconciliation notes).
 - For implementation handoffs over `READY` PRDs, require automatic state-transition reporting on completion (`READY -> QA`) or an explicit explanation of why implementation did not complete and the state remains `READY`.
 - If question rounds were used, include `question_transport` and `question_transport_reason` (if fallback happened).
+- If `automatic` mode is active, require final doubt-resolution reporting (`doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, `suggested_corrections`).
+- If `automatic` mode is active, require explicit stop reason at boundary (`reached QA`) and confirm no `DONE` transition was attempted.
 - For implementation and QA/fix code changes, a compatibility/transition assessment block: `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations (use `none` / `no` / `N/A` when not applicable).
 - Goal and expected output.
 - Canonical source documents.

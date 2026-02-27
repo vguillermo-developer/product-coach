@@ -47,6 +47,7 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Always run coherence checks before proposing edits or implementations.
 - Stop and ask when contradictions, ambiguity, missing definitions, or mixed scope are detected.
 - Request explicit confirmation before any code implementation unless user pre-authorized direct implementation.
+- `automatic` mode is a deliberate exception to step-by-step confirmation. Once activated and entry-gated, do not ask for intermediate approvals unless a stop condition is triggered.
 - Any implementation handoff must activate planner mode before routing to implementation skills.
 - Completing implementation of a `READY` PRD must trigger an automatic PRD state transition to `QA` (explicitly reported in the implementation output/handoff).
 - Any implementation handoff must include task boundaries, deferred-work policy, post-task reconciliation checkpoints, and a per-task execution status schema (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`).
@@ -55,8 +56,8 @@ Decide what should be defined first, what should be refined, what can be impleme
 
 ## Anti-hallucination policy
 - Work in evidence-first mode: do not classify or route items without concrete evidence from docs/code/context.
-- Do not infer critical unknowns silently. Ask before deciding when any critical field is unknown.
-- If confidence is low (<0.8) for classification or routing, ask clarifying questions first.
+- Do not infer critical unknowns silently. In `interactive` mode, ask before deciding when any critical field is unknown. In `automatic` mode, self-resolution is allowed only when the confidence gate is satisfied and the resolution is explicitly logged.
+- If confidence is low (<0.8) for classification or routing, ask clarifying questions first (except when `automatic` mode is active and the autonomous-resolution gate is satisfied).
 - Use interactive questioning whenever questions are needed: ask, wait for answer, recompute.
 - If no clarification is required, explicitly state why (what evidence made the decision safe).
 
@@ -75,6 +76,7 @@ Ask when any of these are missing or unclear:
 - Wait for user response before final routing or specialist handoff.
 - After each response, recompute confidence and assumptions.
 - Repeat until blocking questions are resolved or the user asks to proceed with assumptions.
+- This protocol is the default behavior for `interactive` mode.
 
 ## Interactive question transport policy (host/runtime aware)
 - Separate question protocol (`what/when/how many`) from transport (`how the host renders or collects answers`).
@@ -87,10 +89,32 @@ Ask when any of these are missing or unclear:
 - If the user requests native-only interactive mode, stop and ask the user to switch host/mode instead of silently falling back to text.
 - When questions are asked, include `question_transport` (`native-ui` or `text-fallback`) and fallback reason (if any) in the response/handoff.
 
+## Interaction modes (default + optional)
+- Default mode is `interactive` (current behavior): ask in rounds, wait for user answers, then continue.
+- Optional mode is `automatic`: manual activation only, explicitly requested by the user.
+- `automatic` mode is session-scoped for the current conversation only; never persist it as a default rule.
+- `automatic` mode activation source (priority order):
+- Structured invocation parameter (for hosts that support it): `interaction_mode=automatic`.
+- Text flag in user message: `Modo automatico` (or `Modo automático`).
+- If both exist and conflict, parameter wins.
+- `automatic` mode entry gate:
+- It can start only when the target PRD is in `DRAFT`.
+- It requires `draft_confidence > 0.85` (`AUTO_ENTRY_DRAFT_CONFIDENCE = 0.85`).
+- `draft_confidence` must be evidence-based (coherence + compatibility + completeness over the current DRAFT content).
+- If the entry gate is not satisfied, do not activate `automatic`; stay in `interactive` mode and ask the user.
+- In `automatic` mode, continue end-to-end across the full lifecycle path `DRAFT -> TO REFINE (optional) -> READY -> QA`, without pausing on every intermediate question.
+- In `automatic` mode, once activated, do not re-check the DRAFT entry gate at later PRD states (`TO REFINE`/`READY`/`QA`).
+- `automatic` mode scope boundary is `DRAFT -> QA` only. It must never close a PRD to `DONE`.
+- Autonomous-resolution gate for `automatic` mode:
+- Minimum confidence to self-resolve blocking questions/unknowns: `AUTO_MIN_CONFIDENCE = 0.9`.
+- If below `0.9`, or if unresolved risk implies scope change, destructive action, security/compliance risk, or contradictory requirements, stop and ask the user.
+- When self-resolving in `automatic` mode, record each doubt and resolution for final reporting.
+- At the end of an `automatic` run, return a final report with: `doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, and `suggested_corrections`.
+
 ## Orchestration workflow
 1. Discover context and evidence across docs/code using heuristics from the playbook.
 2. Build an evidence map per item (source -> key fact -> confidence).
-3. Run interactive question rounds for blocking or low-confidence points.
+3. Resolve blocking or low-confidence points (interactive question rounds by default, or autonomous resolution in `automatic` mode when the confidence gate is satisfied).
 4. Classify the item into one of:
 - `needs-pid`
 - `needs-prd`
@@ -102,7 +126,7 @@ Ask when any of these are missing or unclear:
 5. Determine the prompt preset and internal skill handoff using the route matrix in `references/orchestration-playbook.md` and prompt templates in `references/prompt-presets.md`.
 6. Explain the classification with evidence references, compatibility/coherence/completitud findings, and why the selected prompt preset fits.
 7. Propose execution sequence and dependencies, highlighting shared foundations that should become explicit tasks.
-8. Ask for approval to invoke internal skills, confirm planner mode activation for implementation tasks, confirm task-boundary discipline, and require the per-task execution status schema in implementation handoffs.
+8. In `interactive` mode, ask for approval to invoke internal skills. In `automatic` mode, use the single activation approval and continue without per-step approvals unless a stop condition is triggered. In all modes, confirm planner activation for implementation tasks, task-boundary discipline, and per-task execution status schema.
 9. Handoff to the correct internal skill and continue end-to-end until done.
 
 ## Backlog advisory mode
@@ -124,9 +148,15 @@ When user asks to proceed, invoke internal skills in this order as needed:
 5. QA/fix routing on the same PRD while state is `QA`
 6. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
 
+Automatic-mode boundary:
+- If interaction mode is `automatic`, stop when the PRD reaches `QA`.
+- In `automatic`, steps 5 and 6 are out-of-scope for autonomous execution.
+
 Preserve traceability from requirement IDs to implementation tasks and PRD state transitions.
 
 ## Output format
 - For advisory/triage: concise checklist + classification table + confidence + open questions + selected prompt preset.
 - For execution: detailed ordered plan with explicit handoffs, planner-mode checkpoints, task-boundary checkpoints, deferred-work policy, per-task execution status schema, PRD state transitions (including automatic `READY -> QA` when implementation completes), and confirmation checkpoints.
 - When questions are asked: include `question_transport` and fallback reason (if any).
+- If `automatic` mode was active: include end-of-run doubt-resolution report (`doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, `suggested_corrections`).
+- If `automatic` mode was requested/used: include `auto_entry_gate` (`prd_state`, `draft_confidence`, pass/fail) and `auto_stop_reason` (normally: reached `QA`; never `DONE`).

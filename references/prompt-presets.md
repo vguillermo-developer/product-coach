@@ -9,6 +9,11 @@ Use these prompt presets as internal templates selected by route matrix. Do not 
 - Evaluate completeness: missing requirements, weak acceptance criteria, edge cases, negative cases, dependencies and QA impact.
 - Do not assume unstated requirements; ask interactive clarification questions (1-3 per turn) when needed.
 - Use host-native structured question UI/tooling when available; otherwise fall back to plain-text questions and state the transport used.
+- If interaction mode is `automatic`, evaluate entry gate only once at activation time (`DRAFT` + `draft_confidence > 0.85`).
+- If entry-gate validation failed, stop and ask the user. If entry-gate validation already passed, continue across later PRD states without re-checking the DRAFT gate.
+- If interaction mode is `automatic`, self-resolve intermediate doubts only when confidence is high (`>= 0.9`) and keep a resolution log for final reporting.
+- If confidence for an unresolved doubt is `< 0.9` in `automatic` mode, stop and ask the user.
+- When PRD state is `DRAFT`, emit `draft_confidence` (0.0 to 1.0) so automatic-mode entry gating can be evaluated.
 - State the evidence used for important decisions.
 
 ## `pid-maintain`
@@ -46,6 +51,7 @@ Expected output:
 - PRD draft structure/content proposal
 - Findings (coherence/compatibility/completeness)
 - Blocking questions
+- `draft_confidence` (0.0 to 1.0)
 - Partitioning suggestion (only if threshold is met)
 
 ## `prd-refine`
@@ -64,6 +70,7 @@ Expected output:
 - Blocking questions
 - Proposed/applied refinements
 - Suggested PRD state (`DRAFT`, `TO REFINE`, or `READY`)
+- Updated `draft_confidence` when suggested state remains `DRAFT`
 
 ## `prd-ready-gate`
 Role: Senior Product Manager + Senior Developer (readiness gate perspective).
@@ -88,6 +95,8 @@ Purpose:
 - Plan and implement a `READY` PRD using the single implementation mode.
 - When the change affects implemented behavior, perform explicit compatibility/transition analysis within the same flow (do not switch to a separate compat mode).
 - Automatically transition the PRD state from `READY` to `QA` when implementation is completed.
+- If interaction mode is `automatic`, run continuously until implementation is completed, self-resolving intermediate questions under the confidence gate and reporting decisions at the end.
+- In `automatic` mode, stop the run at `QA`; never transition the PRD to `DONE`.
 
 Canonical behavior (absorbed from legacy implementation prompts, unified):
 - Critically analyze PID and PRD before closing the plan.
@@ -104,6 +113,11 @@ Canonical behavior (absorbed from legacy implementation prompts, unified):
 Additional mandatory controls:
 - Planner mode activation before any implementation analysis/coding.
 - Task boundaries, deferred list (parking lot) and post-task reconciliation.
+- `automatic` mode control:
+- Treat `automatic` as an approved exception to per-step confirmations: do not request intermediate approvals while execution remains within automatic-mode gates/boundaries.
+- Use autonomous resolution only for doubts/questions with confidence `>= 0.9`.
+- If confidence is `< 0.9` or a stop condition appears (scope expansion, destructive action, security/compliance risk, unresolved contradiction), pause and ask the user.
+- Maintain a per-run resolution log for final report.
 - PRD state transition control:
 - If implementation completes for the PRD scope, apply/report `READY -> QA` automatically before closing the implementation output.
 - If implementation does not complete, do not transition; explicitly report why the PRD remains in `READY`.
@@ -120,6 +134,7 @@ Expected output:
 - Traceability, dependencies, risks
 - Compatibility/transition assessment (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
 - Impacted files/areas when applicable
+- If interaction mode is `automatic`: final doubt-resolution report (`doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, `suggested_corrections`)
 - Planner checkpoint + task-boundary checkpoints + per-task status blocks
 
 ## `prd-qa-fix`
@@ -130,6 +145,7 @@ Purpose:
 
 Key rules:
 - Classify QA findings as in-scope vs out-of-scope.
+- If interaction mode is `automatic`, do not execute `prd-qa-fix` autonomously; stop at `QA` and hand control back to the user.
 - If QA reveals new scope or changed intent, stop and propose a new PRD.
 - Preserve PRD scope; fixes should not mutate the historical intent.
 - Use compatibility/completeness analysis on affected use cases and regressions.
@@ -150,6 +166,7 @@ Purpose:
 - Close a PRD from `QA` to `DONE` and synchronize PID when the PRD changed PID requirements.
 
 Key rules:
+- `prd-close-done` is out-of-scope for `automatic` mode.
 - Verify closure against QA evidence and implemented behavior.
 - If there are unresolved deviations or new scope, do not close.
 - Apply/confirm PID synchronization for requirement transitions documented in the PRD.

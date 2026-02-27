@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `1.3.0`
-- Local skillset snapshot version: `1.3`
+- Plugin version: `1.4.0`
+- Local skillset snapshot version: `1.4`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -17,7 +17,9 @@
 - `implementar-prd`
 - `implementar-prd-evolutivo` (legacy alias, not selected by default)
 
-## Release highlights (`1.3.0`)
-- Single `READY` implementation mode with compatibility/transition analysis embedded as a conditional gate.
-- Host/runtime-aware interactive question transport policy (prefer native question UI/tooling, explicit text fallback when unavailable).
-- Automatic `READY -> QA` PRD state transition when implementation completes (with explicit non-transition reason if implementation is incomplete).
+## Release highlights (`1.4.0`)
+- Added `Modo automatico` as a deliberate execution exception for uninterrupted runs from `DRAFT` through `QA` (including intermediate states).
+- Automatic mode activation supports structured parameter (`interaction_mode=automatic`) and text flag (`Modo automatico` / `Modo automático`).
+- Automatic mode entry gate requires `PRD state = DRAFT` and `draft_confidence > 0.85`.
+- Added canonical `draft_confidence` scoring model (weighted dimensions + penalties) with mandatory evidence references.
+- Automatic mode remains bounded to `QA` and never closes PRDs to `DONE`.
