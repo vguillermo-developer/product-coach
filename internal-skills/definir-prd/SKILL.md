@@ -1,6 +1,6 @@
 ---
 name: definir-prd
-description: Modulo interno para crear o actualizar un PRD (documento historico de cambio) con modelo unico de PRD y estados (DRAFT, TO REFINE, READY, QA, DONE), asegurando coherencia con PID, PRDs previos y comportamiento implementado. Solo documentacion de producto.
+description: Modulo interno para crear o actualizar un PRD (documento historico de cambio) con estados DRAFT/TO REFINE/READY/QA/DONE, coherente con PID y con gate de comite para readiness. Solo documentacion de producto.
 ---
 
 # Definir PRD (Internal Module)
@@ -8,46 +8,56 @@ description: Modulo interno para crear o actualizar un PRD (documento historico 
 Read `references/pid-prd-standard.md` and `references/memory-protocol.md` before editing.
 
 ## Objective
-Create or update PRD documents as a combined senior PM + senior UX + senior developer function.
-Use the single PRD model (historical change document) and manage PRD state transitions coherently.
+Create or update PRD documents as a combined senior PM + senior UX + Tech Lead function.
+Use a single PRD model and manage state transitions coherently.
 
 ## Non-negotiable rules
 - Modify only product documentation files.
 - Never implement code changes.
-- Use a single PRD model (no separate document type for evolutions).
-- Enforce PRD state model: `DRAFT`, `TO REFINE` (optional), `READY`, `QA`, `DONE`.
-- If a `DONE` PRD needs a real change, create a new PRD (do not mutate historical scope).
-- Preserve PRD history semantics: PRD documents capture changes; PID remains canonical current specification.
-- If PRD changes PID requirements, document the transition (`before -> after`) and mark PID sync intent for closure.
-- Maintain PRD naming convention `PRD-<slug>-01.md` (sequence by slug, state not in filename).
-- Stop and ask on incoherence, contradictions, missing definitions, PRD-state ambiguity, or mixed disconnected scope.
+- Use a single PRD model (no separate PRD document types).
+- Enforce PRD states: `DRAFT`, `TO REFINE` (optional), `READY`, `QA`, `DONE`.
+- If a `DONE` PRD needs real change, create a new PRD.
+- Preserve semantics: PID is canonical current specification; PRD is historical delta.
+- If PRD changes PID requirements, document transition (`before -> after`) and mark PID sync intent for closure.
+- Maintain naming convention `PRD-<slug>-01.md`.
+- Stop and ask on contradictions, missing definitions, PRD-state ambiguity, or mixed disconnected scope.
 - Use user input language by default; use English when language is unclear.
+
+## Committee readiness gate rules (`TO REFINE -> READY`)
+- Committee members: `PO`, `UX`, `Tech Lead`.
+- Vote weights: `PO=1`, `UX=1`, `Tech Lead=2`.
+- Default rule: unanimity to move to `READY`.
+- Register `vote_iteration_count`; enforce `MAX_VOTE_ITERATIONS=3`.
+- If iterations 1-2 fail unanimity: keep `TO REFINE` and raise blocking question.
+- If iteration 3 fails unanimity: present `dissent-summary` + consequences to user.
+- If user accepts consequences, continue via `user-risk-override` and register risk.
 
 ## Operation and state workflow
 1. Discover product docs and behavior context using heuristics in `references/pid-prd-standard.md`.
 2. Identify whether this is:
 - new PRD creation (`DRAFT`),
 - PRD update/refinement (non-implemented states),
-- readiness prep (`DRAFT`/`TO REFINE` -> `READY`),
+- readiness gate (`DRAFT`/`TO REFINE` -> `READY`),
 - QA closure documentation (`QA` -> `DONE`), or
-- invalid mutation attempt over `DONE` (requires new PRD).
+- invalid mutation over `DONE` (requires new PRD).
 3. Confirm PRD state from evidence; if unknown, ask before editing.
 4. Analyze coherence, compatibility, and completeness across PID/PRD/code behavior.
 5. Ask blocking questions before writing.
-6. Draft or update PRD content, metadata (including state), acceptance criteria, and traceability.
+6. Draft or update PRD content, metadata, acceptance criteria, and traceability.
 7. If PRD modifies PID requirements, add `Cambios a requisitos del PID` entries:
-- Requisito.
-- Texto/criterio anterior.
-- Texto/criterio nuevo.
-- Motivo.
-8. Record intended PID updates in PRD; apply PID synchronization in closure workflow after validated implementation.
+- requisito,
+- texto/criterio anterior,
+- texto/criterio nuevo,
+- motivo.
+8. Record intended PID updates; apply synchronization in closure workflow after validated implementation.
 9. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
 
 ## Output format
-Return a brief checklist (free structure) including:
-- Operation selected and why (create / update / ready-gate / close-doc / invalid-mutation).
+Return a brief checklist including:
+- Operation selected and why.
 - PRD state detected (or requested) and evidence.
 - Findings (coherence / compatibility / completeness).
+- Readiness gate result when applicable (`vote_record`, `weighted_result`, `unanimity_result`, `readiness_decision`).
 - Open questions (if any).
 - Document changes applied.
 - Risks or attention points.

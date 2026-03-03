@@ -9,12 +9,9 @@ Use these prompt presets as internal templates selected by route matrix. Do not 
 - Evaluate completeness: missing requirements, weak acceptance criteria, edge cases, negative cases, dependencies and QA impact.
 - Do not assume unstated requirements; ask interactive clarification questions (1-3 per turn) when needed.
 - Use host-native structured question UI/tooling when available; otherwise fall back to plain-text questions and state the transport used.
-- If interaction mode is `automatic`, evaluate entry gate only once at activation time (`DRAFT` + `draft_confidence > 0.85`).
-- If entry-gate validation failed, stop and ask the user. If entry-gate validation already passed, continue across later PRD states without re-checking the DRAFT gate.
-- If interaction mode is `automatic`, self-resolve intermediate doubts only when confidence is high (`>= 0.9`) and keep a resolution log for final reporting.
-- If confidence for an unresolved doubt is `< 0.9` in `automatic` mode, stop and ask the user.
-- When PRD state is `DRAFT`, emit `draft_confidence` (0.0 to 1.0) so automatic-mode entry gating can be evaluated.
+- Runtime mode in v2 is interactive only; do not activate or route `automatic` mode.
 - State the evidence used for important decisions.
+- Any decision reversal must use `decision-supersedes` metadata (`supersedes_decision_id`, `new_evidence_refs`, `impact_assessment`).
 
 ## `pid-maintain`
 Role: Senior Product Manager.
@@ -51,7 +48,6 @@ Expected output:
 - PRD draft structure/content proposal
 - Findings (coherence/compatibility/completeness)
 - Blocking questions
-- `draft_confidence` (0.0 to 1.0)
 - Partitioning suggestion (only if threshold is met)
 
 ## `prd-refine`
@@ -70,72 +66,81 @@ Expected output:
 - Blocking questions
 - Proposed/applied refinements
 - Suggested PRD state (`DRAFT`, `TO REFINE`, or `READY`)
-- Updated `draft_confidence` when suggested state remains `DRAFT`
 
 ## `prd-ready-gate`
-Role: Senior Product Manager + Senior Developer (readiness gate perspective).
+Role: Senior Product Manager + Senior UX + Tech Lead (readiness committee perspective).
 
 Purpose:
 - Determine whether a PRD can move to `READY`.
 
 Key rules:
-- Perform a strict readiness gate based on use-case coverage, acceptance criteria testability, compatibility analysis, dependencies and unresolved contradictions.
-- Return `NO READY` with concrete gaps if any required condition fails.
+- Run strict readiness gate using use-case coverage, acceptance criteria testability, compatibility analysis, dependencies and unresolved contradictions.
+- Apply committee vote rules: weights (`PO=1`, `UX=1`, `TL=2`) and unanimity by default.
+- Register `vote_iteration_count` and enforce `MAX_VOTE_ITERATIONS=3`.
+- On third failed iteration, escalate dissent and consequences to user for informed override.
 
 Expected output:
 - Readiness checklist (PASS/FAIL)
+- Vote record with rationale per role
 - Blocking questions
 - Required adjustments
-- Decision (`READY` or `NO READY`)
+- Decision (`READY` or `TO REFINE`)
 
 ## `prd-implement-ready-standard`
-Role: Senior Developer (planning + implementation), planner mode mandatory.
+Role: Tech Lead + SWE/Frontend execution (planner mode mandatory).
 
 Purpose:
-- Plan and implement a `READY` PRD using the single implementation mode.
-- When the change affects implemented behavior, perform explicit compatibility/transition analysis within the same flow (do not switch to a separate compat mode).
-- Automatically transition the PRD state from `READY` to `QA` when implementation is completed.
-- If interaction mode is `automatic`, run continuously until implementation is completed, self-resolving intermediate questions under the confidence gate and reporting decisions at the end.
-- In `automatic` mode, stop the run at `QA`; never transition the PRD to `DONE`.
+- Plan and implement a `READY` PRD in `full` flow.
+- Perform compatibility/transition analysis when implemented behavior is impacted.
+- Transition PRD state from `READY` to `QA` automatically when implementation is completed.
 
-Canonical behavior (absorbed from legacy implementation prompts, unified):
+Canonical behavior:
 - Critically analyze PID and PRD before closing the plan.
-- Contrast against PID (canonical), related PRDs and implemented behavior whenever compatibility impact is possible.
+- Contrast against PID (canonical), related PRDs and implemented behavior.
 - Detect contradictions, ambiguities and uncovered requirements.
-- Locate impacted code areas and behavior using PRD change sections plus repository evidence when compatibility triggers are present.
-- Ask clarifying questions when needed.
+- Locate impacted code areas and behavior with repository evidence.
 - Treat PRD as a live document: propose necessary text adjustments before planning implementation.
-- Produce one continuous plan: analysis -> PRD consolidation -> technical planning -> execution (including compatibility/transition analysis when needed).
-- Maintain explicit traceability from PID/PRD requirements/criteria to plan tasks.
-- Do not assume unstated requirements.
-- Return ordered technical tasks, dependencies and risks (including impacted files/areas when applicable).
+- Produce one continuous plan: analysis -> PRD consolidation -> technical planning -> execution.
+- Maintain explicit traceability from PID/PRD requirements/criteria to tasks.
 
 Additional mandatory controls:
-- Planner mode activation before any implementation analysis/coding.
+- Planner activation before any implementation analysis/coding.
+- Dual-layer planner policy:
+- `global` planner mandatory.
+- `local` planner mandatory for parallel/handoff or `R >= 5`; optional otherwise.
 - Task boundaries, deferred list (parking lot) and post-task reconciliation.
-- `automatic` mode control:
-- Treat `automatic` as an approved exception to per-step confirmations: do not request intermediate approvals while execution remains within automatic-mode gates/boundaries.
-- Use autonomous resolution only for doubts/questions with confidence `>= 0.9`.
-- If confidence is `< 0.9` or a stop condition appears (scope expansion, destructive action, security/compliance risk, unresolved contradiction), pause and ask the user.
-- Maintain a per-run resolution log for final report.
-- PRD state transition control:
-- If implementation completes for the PRD scope, apply/report `READY -> QA` automatically before closing the implementation output.
-- If implementation does not complete, do not transition; explicitly report why the PRD remains in `READY`.
-- Compatibility/transition analysis gate inside the same implementation flow:
-- Trigger this analysis when the change affects implemented behavior, states/transitions, business rules, permissions/roles, integrations/reports, or data/API contracts.
-- Validate requirement transitions (`before -> after`) and compatibility with existing flows/states when triggered.
-- Always emit a compatibility block in the output (use `none` / `no` / `N/A` when not applicable): `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
-- Per-task execution status block (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`).
+- Compatibility/transition block in output:
+- `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
+- Anti-loop constraints enforced during replan and execution.
 
 Expected output:
 - Detailed implementation plan/report
 - PRD adjustments (if any)
-- PRD state transition result (`READY -> QA` automatic on completion, or explicit non-transition reason if incomplete)
+- PRD state transition result (`READY -> QA` on completion, or explicit non-transition reason if incomplete)
 - Traceability, dependencies, risks
-- Compatibility/transition assessment (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
-- Impacted files/areas when applicable
-- If interaction mode is `automatic`: final doubt-resolution report (`doubts_detected`, `self_resolutions`, `evidence_used`, `confidence_per_resolution`, `residual_risks`, `suggested_corrections`)
+- Compatibility/transition assessment
+- Impacted files/areas
 - Planner checkpoint + task-boundary checkpoints + per-task status blocks
+
+## `change-contract-implement-lite`
+Role: Tech Lead + SWE/Frontend execution (lite flow, planner mode still required).
+
+Purpose:
+- Implement a `lite` change using approved `Change Contract` instead of a full PRD.
+
+Key rules:
+- Require a valid change contract before coding.
+- Maintain traceability to PID via `change_contract_id` and `pid_baseline_ref`.
+- Keep implementation scope bounded to the contract.
+- If structural trigger emerges during execution, stop and escalate to `full` flow.
+- QA validation must check `PID + Change Contract` coverage.
+
+Expected output:
+- Contract validation summary
+- Implementation plan/report
+- Traceability evidence (`change_contract_id`, `pid_baseline_ref`)
+- Compatibility block when relevant
+- QA handoff notes
 
 ## `prd-qa-fix`
 Role: Senior Developer + QA-oriented reviewer, planner mode mandatory when code changes are needed.
@@ -145,18 +150,17 @@ Purpose:
 
 Key rules:
 - Classify QA findings as in-scope vs out-of-scope.
-- If interaction mode is `automatic`, do not execute `prd-qa-fix` autonomously; stop at `QA` and hand control back to the user.
 - If QA reveals new scope or changed intent, stop and propose a new PRD.
-- Preserve PRD scope; fixes should not mutate the historical intent.
-- Use compatibility/completeness analysis on affected use cases and regressions.
-- When QA fixes affect implemented behavior, apply the same compatibility/transition analysis gate and output block used by `prd-implement-ready-standard`.
+- Preserve PRD scope; fixes should not mutate historical intent.
+- When fixes affect implemented behavior, apply compatibility/transition analysis block.
 - Apply planner mode + task boundaries + deferred list + reconciliation for code fixes.
+- If a proposed QA fix reverts a previous decision, require `decision-supersedes` payload with new evidence.
 
 Expected output:
 - QA findings classification (in-scope / out-of-scope)
 - Fix plan (and execution report if requested)
 - PRD adjustments within scope (if needed)
-- Compatibility/transition assessment when applicable (`compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations)
+- Compatibility/transition assessment when applicable
 - Decision (`QA -> READY` or `QA -> DONE`)
 
 ## `prd-close-done`
@@ -166,11 +170,14 @@ Purpose:
 - Close a PRD from `QA` to `DONE` and synchronize PID when the PRD changed PID requirements.
 
 Key rules:
-- `prd-close-done` is out-of-scope for `automatic` mode.
 - Verify closure against QA evidence and implemented behavior.
 - If there are unresolved deviations or new scope, do not close.
 - Apply/confirm PID synchronization for requirement transitions documented in the PRD.
 - Mark PRD `DONE` and preserve immutability (except editorial errata).
+- Trigger cleanup of `.productcoach/decision-logs/<prd-id>/`, `.productcoach/exchanges/<prd-id>/`, `.productcoach/tmp/<prd-id>/`.
+- Verify token telemetry indexes before close:
+- local summary row exists in `.productcoach/metrics/work-index.csv`.
+- global summary row exists in global index or fallback (`.productcoach/metrics/_global-fallback/global-work-summary.csv`).
 
 Expected output:
 - Closure verification (PASS/FAIL)

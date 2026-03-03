@@ -1,72 +1,101 @@
 ---
 name: implementar-prd
-description: Modulo interno para planificar e implementar un PRD en estado READY con modo planificador obligatorio, cuando el cambio no requiere analisis de compatibilidad intensivo sobre comportamiento ya implementado. Mantiene coherencia con PID y control de limites de tarea.
+description: Modulo interno para planificar e implementar cambios en modo full (PRD READY) o lite (Change Contract aprobado), con planner dual-layer obligatorio, analisis de compatibilidad cuando aplique y control estricto de limites de tarea.
 ---
 
-# Implementar PRD (Internal Module, Standard Mode)
+# Implementar PRD / Change Contract (Internal Module)
 
 Read `references/pid-prd-standard.md` and `references/memory-protocol.md` before implementation.
 
 ## Objective
-Plan and implement a `READY` PRD using standard implementation mode.
-Use this mode when the PRD does not require a compatibility-focused implementation path over already implemented behavior.
+Plan and implement product changes through:
+- `full` flow: PRD in state `READY`.
+- `lite` flow: approved Change Contract.
+
+Maintain coherence with PID, strict task-boundary discipline, and explicit traceability to requirements.
 
 ## Canonical implementation protocol
 Apply this protocol as canonical behavior:
-- Input: canonical PID + PRD (`READY`) and related evidence.
-- Analyze PID and PRD critically before closing plan.
+- Input: canonical PID + (`PRD READY` or approved `Change Contract`) + related evidence.
+- Analyze critically before closing the plan.
 - Detect contradictions, ambiguities, compatibility risks, and uncovered requirements.
 - Ask clarifying questions when needed.
-- Treat PRD as a live document before implementation: propose required text changes first.
-- Produce one continuous plan: analysis -> PRD consolidation -> technical planning -> execution.
-- Keep explicit traceability between PID/PRD requirements and plan tasks.
+- Treat PRD/contract as live spec before implementation: propose required text changes first.
+- Produce one continuous plan: analysis -> spec consolidation -> technical planning -> execution.
+- Keep explicit traceability between PID/spec requirements and implementation tasks.
 - Do not assume unstated requirements.
-- Plan output must include PRD adjustments, ordered technical tasks, dependencies, and risks.
 
 ## Non-negotiable rules
-- Confirm PRD state is `READY` before implementation; if not, stop and reroute.
+- Confirm execution artifact validity before implementation:
+- `full`: PRD state must be `READY`.
+- `lite`: Change Contract must be `APPROVED` and include `change_contract_id` + `pid_baseline_ref`.
 - Keep awareness of the full approved plan during execution, not only the current task.
-- Define and respect task boundaries (`in-scope`, `out-of-scope`, dependencies, done criteria) before executing each task.
-- Do not execute work that belongs to later tasks unless it is a hard blocker and has been explicitly approved via replan/confirmation.
-- Log discovered future-scope work in a deferred list (parking lot) instead of implementing it opportunistically.
-- If current task requires crossing into later-task scope, stop, explain, and request replan or explicit approval.
-- Run post-task reconciliation before starting the next task to detect accidental scope consumption from later tasks.
-- Always activate planner mode before starting any implementation task (analysis, planning, or coding).
-- Validate coherence PID <-> PRD <-> implemented behavior before any code change.
-- Collect all needed clarifications; then request explicit user confirmation before coding.
-- Skip confirmation only when user explicitly pre-authorized direct implementation.
-- Do not finalize PID synchronization here; record pending PID sync items for closure (`QA -> DONE`) if the PRD changes PID requirements.
+- Define and respect task boundaries (`in-scope`, `out-of-scope`, dependencies, done criteria) before each task.
+- Do not execute work from later tasks unless it is a hard blocker approved through replan.
+- Log discovered future-scope work in deferred list (parking lot) instead of implementing opportunistically.
+- If current task requires crossing into later-task scope, stop, explain, and request replan/approval.
+- Run post-task reconciliation before next task.
+- Always activate planner mode before any implementation analysis or code change.
+- Planner dual-layer policy:
+- `global` planner (Tech Lead) mandatory for every implementation.
+- `local` planner per slice mandatory for parallel/handoff or `R >= 5`; optional otherwise.
+- Report `planner_transport` (`native-planner` or `text-fallback`) and fallback reason when applicable.
+- Validate coherence PID <-> spec <-> implemented behavior before code changes.
+- Request explicit user confirmation before coding unless pre-authorized direct implementation.
+- If a task proposes reversing a prior decision, require `decision-supersedes` metadata:
+- `supersedes_decision_id`
+- `new_evidence_refs`
+- `impact_assessment`
+- Without valid metadata, keep prior decision and escalate.
 - Never use one PRD to modify another PRD.
 - Use user input language by default; use English when language is unclear.
 
+## Anti-loop safeguards (runtime)
+- `MAX_REPLAN_CYCLES=3`
+- `MAX_QA_FIX_CYCLES=3`
+- `MAX_ACK_REJECTIONS=2`
+- `MAX_HOTSPOT_COLLISIONS=2`
+- `MAX_EVIDENCE_ROUNDS=2`
+- `MAX_DECISION_REVERSALS=2` (third reversal attempt without incremental evidence escalates and blocks further reversals in same iteration)
+- On threshold breach, stop and escalate decision to user with options and tradeoffs.
+
 ## Execution workflow
 0. Activate planner mode before any implementation analysis or code change.
-1. Discover relevant product docs and context heuristically.
-2. Confirm PRD state is `READY` and build requirement map from PID requirements to PRD requirements and acceptance criteria.
-3. Run coherence, compatibility, and completeness checks against existing code behavior.
+1. Discover relevant docs/context and identify flow (`full` or `lite`).
+2. Build requirement map from PID to PRD/contract requirements and acceptance criteria.
+3. Run coherence, compatibility, and completeness checks against existing behavior.
 4. Ask blocking questions and resolve them.
-5. Update PRD text if needed (live PRD) and confirm final implementation scope.
-6. Produce detailed implementation plan with file-level task mapping, task boundaries, and explicit task order.
+5. Update PRD/contract text if needed and confirm final implementation scope.
+6. Produce detailed implementation plan with file-level task mapping, task boundaries, and order.
 7. Before each task, restate current-task boundary and remaining-task context.
 8. Request explicit implementation confirmation (unless pre-authorized).
-9. Execute only the current task, deferring later-task work unless approved as a blocker exception.
-10. Run post-task reconciliation (what changed, what remains, whether later-task scope was touched) and emit a per-task status block (`current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`).
-11. If a shared foundation is discovered, stop and propose replan to extract it as its own task before continuing.
-12. Transition PRD state recommendation from `READY` to `QA` after implementation output is complete and validation evidence exists.
-13. Record pending PID synchronization items (if any) for closure flow.
-14. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
+9. Execute only current task, deferring later-task work unless approved as blocker exception.
+10. Run post-task reconciliation and emit per-task status block.
+11. If shared foundation is discovered, stop and propose replan to extract foundation task.
+12. Full flow only: transition PRD state from `READY` to `QA` after complete implementation evidence.
+13. Record pending PID sync items (if any) for closure flow.
+14. Lite flow only:
+- Ensure commits reference `change_contract_id` and `pid_baseline_ref`.
+- Prepare QA handoff against `PID + Change Contract`.
+15. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
 
 ## Output format
 Return a detailed plan/report with:
+- Flow selected (`full` or `lite`) and evidence.
 - Requirement traceability table.
-- PRD adjustments applied.
+- PRD/contract adjustments applied.
 - Ordered technical tasks.
 - Dependencies.
 - Risks and mitigations.
 - Confirmation checkpoint before coding.
-- Planner mode activation checkpoint (confirmed before implementation work).
+- Planner activation checkpoint.
+- `planner_transport` and fallback reason when applicable.
 - Task boundary checkpoints (per task).
-- Deferred items (parking lot) and blocker exceptions.
+- Deferred items and blocker exceptions.
 - Post-task reconciliation notes.
-- Per-task execution status block schema (repeat per task): `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
-- PRD state transition recommendation (`READY -> QA`) and pending PID sync notes.
+- Per-task execution status block schema:
+- `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
+- Compatibility/transition assessment:
+- `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
+- Full flow: PRD state transition result (`READY -> QA` or explicit non-transition reason).
+- Lite flow: QA handoff and traceability evidence (`change_contract_id`, `pid_baseline_ref`).

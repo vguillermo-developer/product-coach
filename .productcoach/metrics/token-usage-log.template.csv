@@ -1,0 +1,2 @@
+timestamp_utc,work_id,phase,flow,model,usage_source,prompt_tokens,completion_tokens,total_tokens,estimation_method,notes
+2026-03-02T10:00:00Z,PRD-product-coach-v2-implementation-01,readiness-gate,full,gpt-5,native,1200,650,1850,native,committee vote iteration 1
