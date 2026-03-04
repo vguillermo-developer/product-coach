@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `1.5.0`
-- Local skillset snapshot version: `1.5`
+- Plugin version: `2.0.0`
+- Local skillset snapshot version: `2.0`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -16,11 +16,16 @@
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
 
-## Release highlights (`1.5.0`)
-- Product Coach now bundles required internal modules in-repo under `internal-skills/`, removing dependency on external installation for:
-  - `definir-pid`
-  - `definir-prd`
-  - `refinar-pid-prd`
-  - `implementar-prd`
-- Removed residual references to `implementar-prd-evolutivo` from bundled module references.
-- Preserved `Modo automatico` behavior from `1.4.x` (activation gate, confidence model, and boundary at `QA`).
+## Release highlights (`2.0.0`)
+- Introduced full v2 product process model:
+  - problem definition in PID states (`DRAFT -> TO REFINE -> READY`),
+  - implementation via `full` PRD flow and `lite` Change Contract flow.
+- Runtime aligned to v2 governance:
+  - readiness committee with weighted voting (`PO=1`, `UX=1`, `Tech Lead=2`),
+  - anti-loop controls and explicit user-risk override gate.
+- `automatic` mode removed from v2 operational runtime (kept out of scope until a future dedicated PRD).
+- Added dual-layer planner policy (`global` + `local`) with host-agnostic transport reporting.
+- Added `.productcoach` operational workspace with:
+  - decision logs and exchange contracts,
+  - token telemetry (`token_meter.py`, local/global indexes, doc finalize hooks),
+  - cleanup policy on `PRD:DONE`.
