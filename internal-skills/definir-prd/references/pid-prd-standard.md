@@ -84,8 +84,18 @@
 - `change_contract_id`
 - `pid_baseline_ref`
 - objective
+- business/user outcome expected
 - in-scope / out-of-scope
 - acceptance criteria
+- constraints/non-goals
+- `brief_completeness_score` (`>= 0.85` for approval)
+- `scope_freeze_status` (`draft`/`frozen`)
+- `ux_impact_assessment` (`yes`/`no`/`unknown`)
+- triad validation:
+- `po_review` (`approve`/`reject`)
+- `ux_review` (`approve`/`reject`/`n/a`) with rationale when `n/a`
+- `tech_lead_review` (`approve`/`reject`)
+- `user_approval` (`approved`/`rejected`)
 - accepted risks
 - QA plan
 - rollback plan

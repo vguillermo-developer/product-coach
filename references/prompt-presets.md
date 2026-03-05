@@ -8,10 +8,33 @@ Use these prompt presets as internal templates selected by route matrix. Do not 
 - Evaluate compatibility with states, transitions, business rules, reports, permissions, integrations and existing flows.
 - Evaluate completeness: missing requirements, weak acceptance criteria, edge cases, negative cases, dependencies and QA impact.
 - Do not assume unstated requirements; ask interactive clarification questions (1-3 per turn) when needed.
-- Use host-native structured question UI/tooling when available; otherwise fall back to plain-text questions and state the transport used.
+- Build a `request_brief` before specialist handoff with: business outcome, user/system outcome, in-scope/out-of-scope, acceptance criteria, constraints/non-goals, affected areas.
+- Compute `brief_completeness_score` (`0..1`) and track `scope_freeze_status` (`draft`/`frozen`).
+- Do not route to implementation while `brief_completeness_score < 0.85` unless user explicitly accepts assumption-based continuation.
+- For terse requests (missing >=2 core fields), force at least one clarification round before handoff.
+- Use plain-text clarification questions by default.
+- Native structured question UI/tooling is optional best-effort only; if unavailable/fails, continue silently in plain text.
 - Runtime mode in v2 is interactive only; do not activate or route `automatic` mode.
 - State the evidence used for important decisions.
 - Any decision reversal must use `decision-supersedes` metadata (`supersedes_decision_id`, `new_evidence_refs`, `impact_assessment`).
+
+## `request-hardening`
+Role: Product Coach intake gate (PO/UX/TL perspective synthesis without specialist handoff yet).
+
+Purpose:
+- Convert terse or partial asks into an implementation-safe request brief before routing to any internal module.
+
+Key rules:
+- Ask only highest-impact missing details (1-3 per round).
+- Keep focus on scope definition, outcomes, acceptance criteria and constraints.
+- Output `brief_completeness_score`, `scope_freeze_status`, and `missing_core_fields`.
+- Stay in clarification loop until score threshold passes or user approves assumptions.
+
+Expected output:
+- Request brief draft
+- Missing core fields
+- Blocking questions
+- Recommendation (`continue clarification` or `ready to route`)
 
 ## `pid-maintain`
 Role: Senior Product Manager.
@@ -130,6 +153,12 @@ Purpose:
 
 Key rules:
 - Require a valid change contract before coding.
+- Require contract validation gates before coding:
+- `brief_completeness_score >= 0.85`,
+- triad review status present (`PO`, `UX`, `Tech Lead`),
+- `PO=approve` and `Tech Lead=approve`,
+- `UX=approve` if UX impact exists; otherwise `UX=n/a` with rationale,
+- `user_approval=approved`.
 - Maintain traceability to PID via `change_contract_id` and `pid_baseline_ref`.
 - Keep implementation scope bounded to the contract.
 - If structural trigger emerges during execution, stop and escalate to `full` flow.

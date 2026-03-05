@@ -54,16 +54,44 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Route each change to one of:
 - `full`: full PRD lifecycle (`DRAFT -> TO REFINE -> READY -> QA -> DONE`).
 - `lite`: `Change Contract` lifecycle (`DRAFT -> APPROVED -> IMPLEMENTED -> QA-VALIDATED -> CLOSED`).
+- `lite` is not a fast-path to coding; it is a reduced-documentation path with mandatory validation gates.
 - Default selection:
-- use `lite` when `R <= 4` and no structural trigger is present.
+- use `lite` when `R <= 4`, no structural trigger is present, and `lite` eligibility checks pass.
 - use `full` when `R >= 5`.
+- If `lite` eligibility checks fail, do not hand off or implement; stay in clarification loop until resolved or user requests explicit assumption-based continuation.
 - Force `full` even when `R <= 4` if any trigger exists:
 - business states/transitions changes,
 - API/data/permission contract changes,
 - non-trivial coupling across modules,
 - true parallel implementation needed,
 - high rollback cost.
+- unresolved acceptance criteria after clarification rounds,
+- repeated scope expansion on the same item (`MAX_SCOPE_EXPANSIONS` reached).
 - In `lite`, require `.productcoach/change-contracts/<change-contract-id>.md` before coding.
+- `lite` eligibility checks (all mandatory):
+- `brief_completeness_score >= 0.85`,
+- scope is frozen for the current iteration (`scope_freeze_status=frozen`) or user explicitly asks to implement with assumptions,
+- Change Contract includes triad review (`PO`, `UX`, `Tech Lead`) and explicit user approval.
+- `lite` contract approval rule:
+- `PO=approve`,
+- `Tech Lead=approve`,
+- `UX=approve` when UX impact exists; otherwise `UX=n/a` with explicit rationale,
+- `user_approval=approved`.
+
+## Request hardening gate (mandatory before routing/handoff)
+- Treat first user ask as draft intent, not implementation-ready scope.
+- Build a `request_brief` before selecting specialist handoff with at least:
+- expected business outcome,
+- expected user/system outcome,
+- in-scope and out-of-scope boundaries,
+- acceptance criteria/success conditions,
+- constraints or non-goals,
+- affected areas/dependencies assumptions.
+- Compute `brief_completeness_score` (`0..1`) and report it in triage output.
+- If `brief_completeness_score < 0.85` or any critical unknown exists, ask clarifying questions first.
+- For terse asks (missing two or more core fields), enforce at least one clarification round before any handoff.
+- Keep `scope_freeze_status=draft` while new micro-requests keep expanding scope.
+- If micro-requests keep accumulating in the same area, aggregate them in one evolving scope brief until user confirms freeze or requests implementation explicitly.
 
 ## Readiness and voting policy
 - `PRD:TO REFINE -> PRD:READY` uses committee gate (`PO`, `UX`, `Tech Lead`).
@@ -77,8 +105,10 @@ Decide what should be defined first, what should be refined, what can be impleme
 ## Non-negotiable runtime rules
 - Always run coherence checks before proposing edits or implementations.
 - Stop and ask when contradictions, ambiguity, missing definitions, or mixed scope are detected.
+- Do not hand off to implementation from a terse first ask without passing request hardening gate.
 - Request explicit confirmation before any code implementation unless user pre-authorized direct implementation.
 - Any implementation handoff must activate planner mode before routing to implementation skills.
+- In `lite`, require PO/UX/Tech Lead validation in the Change Contract before implementation handoff.
 - Planner is dual-layer:
 - `global` planner by Tech Lead is mandatory for every implementation.
 - `local` planner per SWE/Frontend slice is mandatory for parallel/handoff or `R >= 5`; optional when `R <= 4` and no parallelism.
@@ -128,10 +158,12 @@ Decide what should be defined first, what should be refined, what can be impleme
 ## Mandatory question set (when missing)
 Ask when any of these are missing or unclear:
 - Expected product outcome and business intent.
+- Target user/actor and expected UX impact.
 - Whether target behavior is already implemented.
 - Canonical source docs for the area.
 - Scope boundaries (included/excluded).
 - Acceptance criteria or success conditions.
+- Constraints/non-goals.
 - Current PRD state (when a PRD already exists).
 
 ## Interactive questioning protocol
@@ -143,19 +175,19 @@ Ask when any of these are missing or unclear:
 
 ## Interactive question transport policy (host/runtime aware)
 - Separate question protocol (`what/when/how many`) from transport (`how the host renders or collects answers`).
-- Prefer host-native structured question frameworks/widgets when available in the current runtime/mode.
-- Detect question-UI capability before asking; do not assume a specific IDE integration is available.
-- If native transport is unavailable, fall back to plain-text questions and explicitly state fallback reason.
+- Default transport is plain-text questions.
+- Native structured question transport is optional best-effort only.
+- If native transport is unavailable or fails, continue silently in plain text (no technical error message to the user).
 - Preserve the same protocol across transports: same blocking-question priority, same round size, same wait/recompute loop.
 - If user requests native-only interactive mode, stop and ask user to switch host/mode.
-- When questions are asked, include `question_transport` (`native-ui` or `text-fallback`) and fallback reason (if any) in the response/handoff.
 
 ## Orchestration workflow
 1. Discover context and evidence across docs/code using heuristics from the playbook.
 2. Build an evidence map per item (source -> key fact -> confidence).
 3. Resolve blocking or low-confidence points through interactive question rounds.
-4. Select flow (`lite`/`full`) using `R` plus structural-trigger overrides.
-5. Classify item into one of:
+4. Build/refresh `request_brief`, compute `brief_completeness_score`, and set `scope_freeze_status`.
+5. Select flow (`lite`/`full`) using `R`, structural-trigger overrides, and `lite` eligibility checks.
+6. Classify item into one of:
 - `needs-pid`
 - `needs-prd`
 - `needs-refinement`
@@ -163,10 +195,10 @@ Ask when any of these are missing or unclear:
 - `in-qa-fix`
 - `ready-to-close`
 - `blocked-needs-clarification`
-6. Determine prompt preset and internal module handoff via route matrix in `references/orchestration-playbook.md`.
-7. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, and confidence.
-8. In interactive mode, ask for approval to invoke internal modules unless user pre-authorized direct implementation.
-9. Handoff to the correct bundled module and continue end-to-end until the current phase target is completed.
+7. Determine prompt preset and internal module handoff via route matrix in `references/orchestration-playbook.md`.
+8. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, and `scope_freeze_status`.
+9. In interactive mode, ask for approval to invoke internal modules unless user pre-authorized direct implementation.
+10. Handoff to the correct bundled module and continue end-to-end until the current phase target is completed.
 
 ## Execution mode
 When user asks to proceed, invoke bundled internal modules in this order as needed:
@@ -183,4 +215,5 @@ Preserve traceability from requirement IDs to implementation tasks and PRD state
 - For advisory/triage: concise checklist + classification table + confidence + open questions + selected prompt preset.
 - For execution: detailed ordered plan with explicit handoffs, planner checkpoints, task boundaries, deferred-work policy, per-task execution status schema, PRD state transitions, and confirmation checkpoints.
 - Required per-task status schema: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
-- When questions are asked: include `question_transport` and fallback reason (if any).
+- Required triage scope-hardening fields: `brief_completeness_score`, `scope_freeze_status`, `missing_core_fields`, `ux_impact_assessment`.
+- When questions are asked: present only the question content unless user explicitly asks for transport diagnostics.

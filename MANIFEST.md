@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `2.0.0`
-- Local skillset snapshot version: `2.0`
+- Plugin version: `2.0.1`
+- Local skillset snapshot version: `2.0.1`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -15,6 +15,19 @@
 - `internal-skills/definir-prd`
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
+
+## Release highlights (`2.0.1`)
+- Hardened `lite` flow to prevent premature implementation:
+  - mandatory request-hardening gate before routing/handoff,
+  - `brief_completeness_score` and `scope_freeze_status` required in triage,
+  - forced clarification loop for terse asks before specialist handoff.
+- Added mandatory `lite` approval gates:
+  - triad validation (`PO`, `UX`, `Tech Lead`) in Change Contract,
+  - explicit user approval before implementation,
+  - escalation to `full` when scope expansions exceed limits.
+- Strengthened Change Contract and internal standards:
+  - updated `.productcoach` contract template/README with hardening and triad fields,
+  - internal implementation module now blocks `lite` execution when validation gates are missing.
 
 ## Release highlights (`2.0.0`)
 - Introduced full v2 product process model:

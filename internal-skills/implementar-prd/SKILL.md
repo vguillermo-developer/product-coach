@@ -28,7 +28,12 @@ Apply this protocol as canonical behavior:
 ## Non-negotiable rules
 - Confirm execution artifact validity before implementation:
 - `full`: PRD state must be `READY`.
-- `lite`: Change Contract must be `APPROVED` and include `change_contract_id` + `pid_baseline_ref`.
+- `lite`: Change Contract must be `APPROVED` and include:
+- `change_contract_id` + `pid_baseline_ref`,
+- `brief_completeness_score >= 0.85`,
+- `scope_freeze_status=frozen` or explicit user assumption-based go-ahead,
+- triad validation (`PO=approve`, `Tech Lead=approve`, `UX=approve` or `UX=n/a` with rationale),
+- `user_approval=approved`.
 - Keep awareness of the full approved plan during execution, not only the current task.
 - Define and respect task boundaries (`in-scope`, `out-of-scope`, dependencies, done criteria) before each task.
 - Do not execute work from later tasks unless it is a hard blocker approved through replan.
@@ -77,6 +82,7 @@ Apply this protocol as canonical behavior:
 14. Lite flow only:
 - Ensure commits reference `change_contract_id` and `pid_baseline_ref`.
 - Prepare QA handoff against `PID + Change Contract`.
+- If any lite validation gate is missing during execution, stop and escalate back to Product Coach clarification/contract refinement.
 15. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
 
 ## Output format

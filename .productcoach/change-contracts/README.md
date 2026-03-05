@@ -5,6 +5,15 @@
 ## When to use
 - `R <= 4` and no structural trigger requiring `full` PRD.
 - User wants lower documentation overhead while keeping explicit scope and QA traceability.
+- Request hardening gate passed (`brief_completeness_score >= 0.85` and scope freeze confirmed).
+
+## Mandatory validation gates (`lite`)
+- Triad validation must be explicit before implementation:
+  - `PO=approve`
+  - `Tech Lead=approve`
+  - `UX=approve` when UX impact exists, otherwise `UX=n/a` with rationale
+- User approval must be explicit (`user_approval=approved`).
+- If scope keeps expanding (`MAX_SCOPE_EXPANSIONS` reached), escalate to `full` flow.
 
 ## Required traceability
 - Contract file id: `CC-<yyyy-mm-dd>-<slug>-<nn>`.
@@ -15,7 +24,8 @@
 
 ## Lifecycle
 1. Draft contract.
-2. User approval.
-3. Implementation with commit references.
-4. QA evidence and user close decision.
-5. Archive/delete contract file according to closure policy.
+2. Triad validation (`PO/UX/Tech Lead`) and hardening check.
+3. User approval.
+4. Implementation with commit references.
+5. QA evidence and user close decision.
+6. Archive/delete contract file according to closure policy.

@@ -29,15 +29,39 @@
 ## Hybrid execution strategy (`lite` / `full`)
 - `full`: PRD lifecycle with full specification.
 - `lite`: Change Contract lifecycle without full PRD.
+- `lite` is reduced documentation, not reduced validation.
 - Default flow selection:
-- `lite` when `R <= 4` and no structural trigger.
+- `lite` when `R <= 4`, no structural trigger, and `lite` eligibility checks pass.
 - `full` when `R >= 5`.
+- If `lite` eligibility fails, stay in clarification state; do not hand off to implementation yet.
 - Structural triggers that force `full` even with `R <= 4`:
 - states/transitions change,
 - API/data/permissions contract change,
 - high coupling or multi-module cross-impact,
 - real parallel work expected,
 - high rollback cost.
+- unresolved acceptance criteria after clarification rounds,
+- repeated scope expansion on the same item (`MAX_SCOPE_EXPANSIONS` reached).
+
+## Request hardening gate (mandatory before route handoff)
+- Treat first ask as draft intent.
+- Build `request_brief` with core fields:
+- business outcome,
+- user/system outcome,
+- in-scope/out-of-scope,
+- acceptance criteria,
+- constraints/non-goals,
+- affected areas/dependencies assumptions.
+- Compute and report `brief_completeness_score` (`0..1`).
+- If `brief_completeness_score < 0.85` or any critical unknown remains, ask clarification questions before routing.
+- For terse asks (missing >=2 core fields), enforce at least one clarification round before any specialist handoff.
+- Track `scope_freeze_status`:
+- `draft` while scope is still evolving through micro-requests,
+- `frozen` only when user confirms scope or asks explicit assumption-based implementation.
+- `lite` eligibility checks (all required):
+- `brief_completeness_score >= 0.85`,
+- `scope_freeze_status=frozen` or explicit user instruction to proceed with assumptions,
+- Change Contract triad validation present (`PO`, `UX`, `Tech Lead`) plus `user_approval=approved`.
 
 ## Committee gate policy for `PRD:READY`
 - Committee members: `PO`, `UX`, `Tech Lead`.
@@ -70,6 +94,7 @@
 - PRD state is metadata, never file-name suffix.
 
 ## Route matrix (intent + state -> prompt preset + internal module)
+- `incomplete/terse request` + missing core fields -> `request-hardening` -> no specialist handoff (stay in Product Coach question loop)
 - `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
 - `create change doc` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
 - `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` (or `$definir-prd` if scope changes)
@@ -85,19 +110,26 @@ For every classified item, produce:
 - `classification_confidence`: 0.0 to 1.0.
 - `assumption_count`: number of unresolved assumptions.
 - `blocking_questions`: questions needed before safe action.
+- `brief_completeness_score`: 0.0 to 1.0.
+- `scope_freeze_status`: `draft` or `frozen`.
+- `missing_core_fields`: core fields still missing in request brief.
+- `ux_impact_assessment`: `yes` / `no` / `unknown`.
 - `flow_decision`: `lite` or `full` with decision evidence (`R`, triggers, rule id).
 - `prd_state` (when PRD exists) and evidence for that state.
 
 Hard rule:
 - If `classification_confidence < 0.8`, ask clarifying questions before routing.
+- If `brief_completeness_score < 0.85`, ask clarifying questions before routing.
 - If routing to implementation, require planner activation before handoff.
 - If any critical unknown exists, ask before routing in interactive mode.
 
 Critical unknowns:
 - Implemented vs non-implemented status.
 - Canonical PID/PRD sources for the area.
+- Target user/actor and UX impact.
 - Scope boundaries.
 - Acceptance criteria/success condition.
+- Constraints/non-goals.
 - PRD state (`DRAFT`/`READY`/`QA`/`DONE`) when a PRD exists.
 - Cross-feature impact or known dependency.
 
@@ -105,14 +137,15 @@ Critical unknowns:
 - Ask 1 to 3 highest-impact questions per turn.
 - Wait for user response before final routing.
 - Recompute confidence and assumptions after each response.
+- Keep asking until request-hardening gate passes or user explicitly accepts assumption-based continuation.
 - Continue loops until no blocking questions remain or user explicitly accepts assumptions.
 
 ## Interactive question transport policy (host/runtime aware)
-- Prefer host-native structured question tools/widgets when available.
-- If unavailable, fall back to plain text and explicitly state fallback reason.
+- Default to plain-text questions.
+- Native structured question tools/widgets are optional best-effort only.
+- If native transport is unavailable or fails, continue silently in plain text (no technical error message).
 - Preserve protocol invariants across transports.
 - If user requests native-only interaction, stop and request host/mode switch.
-- When questions are asked, emit `question_transport` and `question_transport_reason`.
 
 ## Planner protocol (host-agnostic)
 - `global` planner by Tech Lead is mandatory for any implementation.
@@ -137,6 +170,7 @@ Critical unknowns:
 Before handing off to an internal specialist skill, provide:
 - Selected prompt preset and why it was selected.
 - Flow selection (`lite` or `full`) and decision evidence.
+- `request_brief` summary with `brief_completeness_score`, `scope_freeze_status`, and missing fields (if any).
 - Execution mode requirement (planner mode mandatory for implementation).
 - Plan execution integrity requirements:
 - task boundaries,
@@ -149,7 +183,11 @@ Before handing off to an internal specialist skill, provide:
 - `cross_task_exceptions`,
 - `reconciliation_notes`.
 - For implementation over `READY` PRDs: state-transition reporting on completion (`READY -> QA`) or explicit reason for non-transition.
-- If question rounds were used, include `question_transport` and fallback reason.
+- If question rounds were used, include only question content unless user explicitly asks for transport diagnostics.
+- For `lite` implementation handoff, include Change Contract validation:
+- triad status (`PO`, `UX`, `Tech Lead`),
+- UX applicability rationale (`approve` or `n/a`),
+- explicit `user_approval` status.
 - Compatibility/transition block when applicable:
 - `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
 - Decision-reversal metadata when applicable:
