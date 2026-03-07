@@ -9,29 +9,32 @@ Read `references/orchestration-playbook.md` and `references/prompt-presets.md` b
 
 ## Objective
 Act as the single entrypoint for product work.
-Decide what should be defined first, what should be refined, what can be implemented now, and which internal specialist skill and prompt preset to use at each step.
+Decide what should be defined first, what should be refined, what can be implemented now, and which internal specialist module file and prompt preset to use at each step.
 
 ## Single entry policy
 - Users should invoke `$product-coach` as the only entrypoint for this skillset.
-- Other skills are internal execution modules orchestrated by `$product-coach`.
+- Other specialist behaviors are internal execution modules orchestrated by `$product-coach`.
 - If a user asks for a specialist operation directly, route it through `$product-coach` logic anyway (classification, questions, evidence, handoff).
 
-## Internal skills orchestrated by Product Coach
-- `$analizar-ui-ux`: diagnose, propose and review visual/user-facing changes.
-- `$definir-pid`: create/update PID documentation only.
-- `$definir-prd`: create/update PRD documentation (single PRD model).
-- `$refinar-pid-prd`: refine PID/PRD docs for not-yet-implemented scope.
-- `$implementar-prd`: implementation for `READY` PRDs and in-scope QA fixes.
+## Internal modules orchestrated by Product Coach
+- `analizar-ui-ux` -> `internal-skills/analizar-ui-ux/SKILL.md`
+- `definir-pid` -> `internal-skills/definir-pid/SKILL.md`
+- `definir-prd` -> `internal-skills/definir-prd/SKILL.md`
+- `refinar-pid-prd` -> `internal-skills/refinar-pid-prd/SKILL.md`
+- `implementar-prd` -> `internal-skills/implementar-prd/SKILL.md`
 
 ## Bundled internal modules (portable package)
 - This repository bundles internal specialist modules under `internal-skills/`.
+- Bundled modules are local instruction files, not separately discoverable public skills.
+- Resolve bundled modules by opening the local `SKILL.md` file under `internal-skills/`; do not require them to appear in the session skill registry.
+- If a bundled module file exists locally, use it silently instead of reporting "skill not found".
 - Use bundled modules as the primary execution source; do not require external installation for:
 - `internal-skills/definir-pid/SKILL.md`
 - `internal-skills/analizar-ui-ux/SKILL.md`
 - `internal-skills/definir-prd/SKILL.md`
 - `internal-skills/refinar-pid-prd/SKILL.md`
 - `internal-skills/implementar-prd/SKILL.md`
-- If a bundled module is missing/corrupt, stop and ask before fallback to any external skill installation.
+- If a bundled module file is missing/corrupt, stop and ask before fallback to any external skill installation.
 
 ## Canonical document model (must enforce)
 - `PID`: canonical current specification of the product area (`what`, not `how`).
@@ -211,18 +214,18 @@ Ask when any of these are missing or unclear:
 - `in-qa-fix`
 - `ready-to-close`
 - `blocked-needs-clarification`
-8. Determine prompt preset and internal module handoff via route matrix in `references/orchestration-playbook.md`.
+8. Determine prompt preset and internal module file handoff via route matrix in `references/orchestration-playbook.md`.
 9. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, `scope_freeze_status`, and visual-review status when applicable.
-10. In interactive mode, ask for approval to invoke internal modules unless user pre-authorized direct implementation.
-11. Handoff to the correct bundled module and continue end-to-end until the current phase target is completed.
+10. In interactive mode, ask for approval to use internal module files unless user pre-authorized direct implementation.
+11. Open the correct bundled module file and continue end-to-end until the current phase target is completed.
 
 ## Execution mode
-When user asks to proceed, invoke bundled internal modules in this order as needed:
-1. `$analizar-ui-ux` whenever `visual_slice=true` for diagnosis/proposal/pre-review/post-review.
-2. `$definir-pid`
-3. `$definir-prd`
-4. `$refinar-pid-prd` (only for PRDs not implemented yet)
-5. `$implementar-prd` for implementation over `READY` PRD (planner dual-layer mandatory; compatibility/transition analysis when implemented behavior is impacted; apply automatic `READY -> QA` transition when implementation completes)
+When user asks to proceed, open and follow these bundled module files as needed:
+1. `internal-skills/analizar-ui-ux/SKILL.md` whenever `visual_slice=true` for diagnosis/proposal/pre-review/post-review.
+2. `internal-skills/definir-pid/SKILL.md`
+3. `internal-skills/definir-prd/SKILL.md`
+4. `internal-skills/refinar-pid-prd/SKILL.md` (only for PRDs not implemented yet)
+5. `internal-skills/implementar-prd/SKILL.md` for implementation over `READY` PRD (planner dual-layer mandatory; compatibility/transition analysis when implemented behavior is impacted; apply automatic `READY -> QA` transition when implementation completes)
 6. QA/fix routing on the same PRD while state is `QA`
 7. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
 

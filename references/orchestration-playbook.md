@@ -2,8 +2,9 @@
 
 ## Single entrypoint policy
 - `$product-coach` is the only public entrypoint for this product skillset.
-- Specialist skills are internal modules selected by routing logic.
+- Specialist behavior is implemented through local internal modules selected by routing logic.
 - Route direct specialist requests through Product Coach classification and evidence checks before handoff.
+- Internal modules are resolved by local file path under `internal-skills/`, not by public skill registry lookup.
 
 ## Canonical document model
 - `PID`: canonical current specification of the area (`what`, not `how`).
@@ -109,22 +110,22 @@
 - `-01/-02/...` = sequence by slug (groups related PRDs lexicographically).
 - PRD state is metadata, never file-name suffix.
 
-## Route matrix (intent + state -> prompt preset + internal module)
+## Route matrix (intent + state -> prompt preset + internal module file)
 - `incomplete/terse request` + missing core fields -> `request-hardening` -> no specialist handoff (stay in Product Coach question loop)
-- `visible ui or interaction issue` + any state -> `ui-ux-review` -> `$analizar-ui-ux`
-- `ui-problem-framed` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
-- `ui-ready-for-solutioning` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
-- `ui-ready-for-solutioning` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` or `$definir-prd`
-- `ui-ready-for-visual-implementation` + implementation requested -> `prd-implement-ready-standard` or `change-contract-implement-lite` -> `$implementar-prd`
-- `implemented visual slice pending QA` + any implementation flow -> `ui-ux-review` (`post-implementation-review`) -> `$analizar-ui-ux`
-- `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
-- `create change doc` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
-- `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` (or `$definir-prd` if scope changes)
-- `prepare PRD readiness` + `DRAFT/TO REFINE` -> `prd-ready-gate` -> `$definir-prd`
-- `implement PRD` + `READY` + `flow=full` -> `prd-implement-ready-standard` -> `$implementar-prd`
-- `implement change` + `flow=lite` + approved change contract -> `change-contract-implement-lite` -> `$implementar-prd`
-- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `$implementar-prd`
-- `close` + `QA` + validated -> `prd-close-done` -> `$definir-prd` and/or `$definir-pid`
+- `visible ui or interaction issue` + any state -> `ui-ux-review` -> `internal-skills/analizar-ui-ux/SKILL.md`
+- `ui-problem-framed` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md`
+- `ui-ready-for-solutioning` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md`
+- `ui-ready-for-solutioning` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` or `internal-skills/definir-prd/SKILL.md`
+- `ui-ready-for-visual-implementation` + implementation requested -> `prd-implement-ready-standard` or `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md`
+- `implemented visual slice pending QA` + any implementation flow -> `ui-ux-review` (`post-implementation-review`) -> `internal-skills/analizar-ui-ux/SKILL.md`
+- `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md`
+- `create change doc` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md`
+- `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` (or `internal-skills/definir-prd/SKILL.md` if scope changes)
+- `prepare PRD readiness` + `DRAFT/TO REFINE` -> `prd-ready-gate` -> `internal-skills/definir-prd/SKILL.md`
+- `implement PRD` + `READY` + `flow=full` -> `prd-implement-ready-standard` -> `internal-skills/implementar-prd/SKILL.md`
+- `implement change` + `flow=lite` + approved change contract -> `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md`
+- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `internal-skills/implementar-prd/SKILL.md`
+- `close` + `QA` + validated -> `prd-close-done` -> `internal-skills/definir-prd/SKILL.md` and/or `internal-skills/definir-pid/SKILL.md`
 
 ## Anti-hallucination decision protocol
 For every classified item, produce:
@@ -193,7 +194,7 @@ Critical unknowns:
 - verify global summary row exists in global index or fallback index (`.productcoach/metrics/_global-fallback/global-work-summary.csv`).
 
 ## Handoff contract
-Before handing off to an internal specialist skill, provide:
+Before handing off to an internal specialist module file, provide:
 - Selected prompt preset and why it was selected.
 - Flow selection (`lite` or `full`) and decision evidence.
 - `request_brief` summary with `brief_completeness_score`, `scope_freeze_status`, and missing fields (if any).

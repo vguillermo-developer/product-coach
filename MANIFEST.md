@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `2.1.0`
-- Local skillset snapshot version: `2.1.0`
+- Plugin version: `2.1.1`
+- Local skillset snapshot version: `2.1.1`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -16,6 +16,12 @@
 - `internal-skills/definir-prd`
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
+
+## Release highlights (`2.1.1`)
+- Fixed internal module resolution for bundled Product Coach modules:
+  - internal modules are now resolved by local `internal-skills/.../SKILL.md` path instead of public skill-registry lookup,
+  - Product Coach no longer reports "skill not found" for bundled local modules such as `analizar-ui-ux`,
+  - execution and route-matrix instructions now explicitly use local module files.
 
 ## Release highlights (`2.1.0`)
 - Added internal visual-review module `analizar-ui-ux`:
