@@ -17,6 +17,7 @@ Decide what should be defined first, what should be refined, what can be impleme
 - If a user asks for a specialist operation directly, route it through `$product-coach` logic anyway (classification, questions, evidence, handoff).
 
 ## Internal skills orchestrated by Product Coach
+- `$analizar-ui-ux`: diagnose, propose and review visual/user-facing changes.
 - `$definir-pid`: create/update PID documentation only.
 - `$definir-prd`: create/update PRD documentation (single PRD model).
 - `$refinar-pid-prd`: refine PID/PRD docs for not-yet-implemented scope.
@@ -26,6 +27,7 @@ Decide what should be defined first, what should be refined, what can be impleme
 - This repository bundles internal specialist modules under `internal-skills/`.
 - Use bundled modules as the primary execution source; do not require external installation for:
 - `internal-skills/definir-pid/SKILL.md`
+- `internal-skills/analizar-ui-ux/SKILL.md`
 - `internal-skills/definir-prd/SKILL.md`
 - `internal-skills/refinar-pid-prd/SKILL.md`
 - `internal-skills/implementar-prd/SKILL.md`
@@ -87,6 +89,12 @@ Decide what should be defined first, what should be refined, what can be impleme
 - acceptance criteria/success conditions,
 - constraints or non-goals,
 - affected areas/dependencies assumptions.
+- When visible UI is affected, extend the brief with:
+- `visual_slice=true`,
+- affected screen/flow,
+- viewport/device context,
+- user-visible states affected,
+- available visual evidence (`screenshot`/`mock`/`recording`/equivalent).
 - Compute `brief_completeness_score` (`0..1`) and report it in triage output.
 - If `brief_completeness_score < 0.85` or any critical unknown exists, ask clarifying questions first.
 - For terse asks (missing two or more core fields), enforce at least one clarification round before any handoff.
@@ -106,9 +114,14 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Always run coherence checks before proposing edits or implementations.
 - Stop and ask when contradictions, ambiguity, missing definitions, or mixed scope are detected.
 - Do not hand off to implementation from a terse first ask without passing request hardening gate.
+- Detect `visual_slice` explicitly whenever the change affects a user-visible surface or interaction.
+- Any `visual_slice` must pass through `$analizar-ui-ux` before PRD, Change Contract, or implementation handoff.
+- `ui-problem-framed` output may feed PID refinement when the issue is still problem-definition oriented.
+- `UX` cannot be marked `n/a` for a `visual_slice`.
 - Request explicit confirmation before any code implementation unless user pre-authorized direct implementation.
 - Any implementation handoff must activate planner mode before routing to implementation skills.
 - In `lite`, require PO/UX/Tech Lead validation in the Change Contract before implementation handoff.
+- If visual implementation occurs, `post-implementation-review` from `$analizar-ui-ux` is mandatory before QA.
 - Planner is dual-layer:
 - `global` planner by Tech Lead is mandatory for every implementation.
 - `local` planner per SWE/Frontend slice is mandatory for parallel/handoff or `R >= 5`; optional when `R <= 4` and no parallelism.
@@ -164,6 +177,8 @@ Ask when any of these are missing or unclear:
 - Scope boundaries (included/excluded).
 - Acceptance criteria or success conditions.
 - Constraints/non-goals.
+- Affected screen/flow, viewport/device, and visible states when `visual_slice=true`.
+- Visual evidence (`screenshot`/`mock`/`recording`/equivalent) when `visual_slice=true`.
 - Current PRD state (when a PRD already exists).
 
 ## Interactive questioning protocol
@@ -185,9 +200,10 @@ Ask when any of these are missing or unclear:
 1. Discover context and evidence across docs/code using heuristics from the playbook.
 2. Build an evidence map per item (source -> key fact -> confidence).
 3. Resolve blocking or low-confidence points through interactive question rounds.
-4. Build/refresh `request_brief`, compute `brief_completeness_score`, and set `scope_freeze_status`.
-5. Select flow (`lite`/`full`) using `R`, structural-trigger overrides, and `lite` eligibility checks.
-6. Classify item into one of:
+4. Build/refresh `request_brief`, compute `brief_completeness_score`, set `scope_freeze_status`, and detect `visual_slice`.
+5. If `visual_slice=true`, route the visual portion through `$analizar-ui-ux` before solutioning or implementation.
+6. Select flow (`lite`/`full`) using `R`, structural-trigger overrides, and `lite` eligibility checks.
+7. Classify item into one of:
 - `needs-pid`
 - `needs-prd`
 - `needs-refinement`
@@ -195,19 +211,20 @@ Ask when any of these are missing or unclear:
 - `in-qa-fix`
 - `ready-to-close`
 - `blocked-needs-clarification`
-7. Determine prompt preset and internal module handoff via route matrix in `references/orchestration-playbook.md`.
-8. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, and `scope_freeze_status`.
-9. In interactive mode, ask for approval to invoke internal modules unless user pre-authorized direct implementation.
-10. Handoff to the correct bundled module and continue end-to-end until the current phase target is completed.
+8. Determine prompt preset and internal module handoff via route matrix in `references/orchestration-playbook.md`.
+9. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, `scope_freeze_status`, and visual-review status when applicable.
+10. In interactive mode, ask for approval to invoke internal modules unless user pre-authorized direct implementation.
+11. Handoff to the correct bundled module and continue end-to-end until the current phase target is completed.
 
 ## Execution mode
 When user asks to proceed, invoke bundled internal modules in this order as needed:
-1. `$definir-pid`
-2. `$definir-prd`
-3. `$refinar-pid-prd` (only for PRDs not implemented yet)
-4. `$implementar-prd` for implementation over `READY` PRD (planner dual-layer mandatory; compatibility/transition analysis when implemented behavior is impacted; apply automatic `READY -> QA` transition when implementation completes)
-5. QA/fix routing on the same PRD while state is `QA`
-6. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
+1. `$analizar-ui-ux` whenever `visual_slice=true` for diagnosis/proposal/pre-review/post-review.
+2. `$definir-pid`
+3. `$definir-prd`
+4. `$refinar-pid-prd` (only for PRDs not implemented yet)
+5. `$implementar-prd` for implementation over `READY` PRD (planner dual-layer mandatory; compatibility/transition analysis when implemented behavior is impacted; apply automatic `READY -> QA` transition when implementation completes)
+6. QA/fix routing on the same PRD while state is `QA`
+7. Close PRD (`DONE`) and sync PID if the PRD changed PID requirements
 
 Preserve traceability from requirement IDs to implementation tasks and PRD state transitions.
 
@@ -215,5 +232,5 @@ Preserve traceability from requirement IDs to implementation tasks and PRD state
 - For advisory/triage: concise checklist + classification table + confidence + open questions + selected prompt preset.
 - For execution: detailed ordered plan with explicit handoffs, planner checkpoints, task boundaries, deferred-work policy, per-task execution status schema, PRD state transitions, and confirmation checkpoints.
 - Required per-task status schema: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
-- Required triage scope-hardening fields: `brief_completeness_score`, `scope_freeze_status`, `missing_core_fields`, `ux_impact_assessment`.
+- Required triage scope-hardening fields: `brief_completeness_score`, `scope_freeze_status`, `missing_core_fields`, `ux_impact_assessment`, `visual_slice`, `visual_evidence_status`.
 - When questions are asked: present only the question content unless user explicitly asks for transport diagnostics.

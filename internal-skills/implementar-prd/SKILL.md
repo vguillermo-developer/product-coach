@@ -30,10 +30,15 @@ Apply this protocol as canonical behavior:
 - `full`: PRD state must be `READY`.
 - `lite`: Change Contract must be `APPROVED` and include:
 - `change_contract_id` + `pid_baseline_ref`,
+- `visual_slice` status,
 - `brief_completeness_score >= 0.85`,
 - `scope_freeze_status=frozen` or explicit user assumption-based go-ahead,
 - triad validation (`PO=approve`, `Tech Lead=approve`, `UX=approve` or `UX=n/a` with rationale),
 - `user_approval=approved`.
+- If `visual_slice=true`, require:
+- `ui_review_pack_ref`,
+- `ui_acceptance_criteria`,
+- `review_verdict=ui-ready-for-visual-implementation` before coding.
 - Keep awareness of the full approved plan during execution, not only the current task.
 - Define and respect task boundaries (`in-scope`, `out-of-scope`, dependencies, done criteria) before each task.
 - Do not execute work from later tasks unless it is a hard blocker approved through replan.
@@ -83,7 +88,11 @@ Apply this protocol as canonical behavior:
 - Ensure commits reference `change_contract_id` and `pid_baseline_ref`.
 - Prepare QA handoff against `PID + Change Contract`.
 - If any lite validation gate is missing during execution, stop and escalate back to Product Coach clarification/contract refinement.
-15. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
+15. If `visual_slice=true`, require `post-implementation-review` before QA:
+- request screenshot/equivalent evidence when available,
+- allow review without screenshot only with explicit lower-confidence note,
+- do not present visual work as QA-ready without `review_verdict=ui-validated-for-qa` or explicit `user-risk-override`.
+16. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
 
 ## Output format
 Return a detailed plan/report with:
@@ -99,6 +108,12 @@ Return a detailed plan/report with:
 - Task boundary checkpoints (per task).
 - Deferred items and blocker exceptions.
 - Post-task reconciliation notes.
+- Visual-review handoff/status when `visual_slice=true`:
+- `ui_review_pack_ref`
+- `pre_review_verdict`
+- `post_review_verdict`
+- `visual_evidence_status`
+- `user-risk-override` if evidence is missing
 - Per-task execution status block schema:
 - `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
 - Compatibility/transition assessment:

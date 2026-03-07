@@ -9,11 +9,13 @@
 - PID remains the canonical current specification of desired behavior for the area.
 - PID must not contain implementation plan/tasks or low-level technical solution details.
 - PID can include minimal coverage metadata (`pending` / `partial` / `covered`) when useful.
+- `ui-problem-framed` outputs may feed PID when they still describe product friction, unmet need, or user-facing problem definition rather than a solution.
 
 ## PRD role
 - A PRD captures a concrete product change as historical delta.
 - If PRD changes PID requirements, include explicit requirement transition (`before -> after`) and record PID sync intent for closure.
 - `DONE` PRDs are immutable except editorial errata; future changes require a new PRD.
+- When a change includes `visual_slice`, PRD must keep explicit visual evidence and acceptance traceability.
 
 ## Hybrid execution support (`lite` / `full`)
 - `full`: standard PRD lifecycle (`DRAFT -> TO REFINE -> READY -> QA -> DONE`).
@@ -79,6 +81,11 @@
 - `Cambios en codigo` section when useful for implementation localization.
 - `Cambios a requisitos del PID` section when PID requirements are clarified/modified.
 - QA/closure notes for transitions through `QA` and `DONE`.
+- For `visual_slice`, include:
+- `ui_review_pack_ref`
+- visual acceptance criteria
+- visual implementation notes
+- `post_implementation_review_required=true`
 
 ## Change Contract content minimum (`lite`)
 - `change_contract_id`
@@ -88,6 +95,9 @@
 - in-scope / out-of-scope
 - acceptance criteria
 - constraints/non-goals
+- `visual_slice` (`true`/`false`)
+- `ui_review_pack_ref` when `visual_slice=true`
+- visual acceptance criteria when `visual_slice=true`
 - `brief_completeness_score` (`>= 0.85` for approval)
 - `scope_freeze_status` (`draft`/`frozen`)
 - `ux_impact_assessment` (`yes`/`no`/`unknown`)

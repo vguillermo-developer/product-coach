@@ -52,6 +52,12 @@
 - acceptance criteria,
 - constraints/non-goals,
 - affected areas/dependencies assumptions.
+- If visible UI is affected, extend the brief with:
+- `visual_slice=true`,
+- affected screen/flow,
+- viewport/device context,
+- visible states affected,
+- available visual evidence.
 - Compute and report `brief_completeness_score` (`0..1`).
 - If `brief_completeness_score < 0.85` or any critical unknown remains, ask clarification questions before routing.
 - For terse asks (missing >=2 core fields), enforce at least one clarification round before any specialist handoff.
@@ -62,6 +68,16 @@
 - `brief_completeness_score >= 0.85`,
 - `scope_freeze_status=frozen` or explicit user instruction to proceed with assumptions,
 - Change Contract triad validation present (`PO`, `UX`, `Tech Lead`) plus `user_approval=approved`.
+
+## Visual slice routing policy
+- Detect `visual_slice` whenever the change affects any user-visible surface or user interaction.
+- Split mixed changes into:
+- `visual_slice`
+- `non_visual_slice`
+- Route every `visual_slice` through `$analizar-ui-ux` before PRD, Change Contract, or implementation handoff.
+- `ui-problem-framed` may feed PID maintenance when the output still frames the issue as product/problem definition.
+- Require `post-implementation-review` from `$analizar-ui-ux` before QA for every implemented `visual_slice`.
+- `Senior Frontend Developer` inside `$analizar-ui-ux` is advisory; `Tech Lead` keeps blocking prerogative.
 
 ## Committee gate policy for `PRD:READY`
 - Committee members: `PO`, `UX`, `Tech Lead`.
@@ -95,6 +111,12 @@
 
 ## Route matrix (intent + state -> prompt preset + internal module)
 - `incomplete/terse request` + missing core fields -> `request-hardening` -> no specialist handoff (stay in Product Coach question loop)
+- `visible ui or interaction issue` + any state -> `ui-ux-review` -> `$analizar-ui-ux`
+- `ui-problem-framed` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
+- `ui-ready-for-solutioning` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
+- `ui-ready-for-solutioning` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` or `$definir-prd`
+- `ui-ready-for-visual-implementation` + implementation requested -> `prd-implement-ready-standard` or `change-contract-implement-lite` -> `$implementar-prd`
+- `implemented visual slice pending QA` + any implementation flow -> `ui-ux-review` (`post-implementation-review`) -> `$analizar-ui-ux`
 - `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `$definir-pid`
 - `create change doc` + no PRD yet -> `prd-create-draft` -> `$definir-prd`
 - `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `$refinar-pid-prd` (or `$definir-prd` if scope changes)
@@ -114,6 +136,8 @@ For every classified item, produce:
 - `scope_freeze_status`: `draft` or `frozen`.
 - `missing_core_fields`: core fields still missing in request brief.
 - `ux_impact_assessment`: `yes` / `no` / `unknown`.
+- `visual_slice`: `true` / `false`.
+- `visual_evidence_status`: `provided` / `missing` / `partial` / `not-applicable`.
 - `flow_decision`: `lite` or `full` with decision evidence (`R`, triggers, rule id).
 - `prd_state` (when PRD exists) and evidence for that state.
 
@@ -130,6 +154,8 @@ Critical unknowns:
 - Scope boundaries.
 - Acceptance criteria/success condition.
 - Constraints/non-goals.
+- Affected screen/flow, viewport/device, and visible states when `visual_slice=true`.
+- Visual evidence availability when `visual_slice=true`.
 - PRD state (`DRAFT`/`READY`/`QA`/`DONE`) when a PRD exists.
 - Cross-feature impact or known dependency.
 
@@ -171,6 +197,7 @@ Before handing off to an internal specialist skill, provide:
 - Selected prompt preset and why it was selected.
 - Flow selection (`lite` or `full`) and decision evidence.
 - `request_brief` summary with `brief_completeness_score`, `scope_freeze_status`, and missing fields (if any).
+- `visual_slice` status and visual-review outputs when applicable.
 - Execution mode requirement (planner mode mandatory for implementation).
 - Plan execution integrity requirements:
 - task boundaries,
@@ -188,6 +215,11 @@ Before handing off to an internal specialist skill, provide:
 - triad status (`PO`, `UX`, `Tech Lead`),
 - UX applicability rationale (`approve` or `n/a`),
 - explicit `user_approval` status.
+- For implemented `visual_slice`, include:
+- `ui_review_pack_ref`,
+- `review_verdict` (`ui-ready-for-visual-implementation` or `ui-validated-for-qa`),
+- `visual_evidence_status`,
+- `user-risk-override` status if visual evidence is missing.
 - Compatibility/transition block when applicable:
 - `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
 - Decision-reversal metadata when applicable:

@@ -1,8 +1,8 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `2.0.1`
-- Local skillset snapshot version: `2.0.1`
+- Plugin version: `2.1.0`
+- Local skillset snapshot version: `2.1.0`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
 
@@ -12,9 +12,24 @@
 
 ## Bundled internal modules (included in this repository)
 - `internal-skills/definir-pid`
+- `internal-skills/analizar-ui-ux`
 - `internal-skills/definir-prd`
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
+
+## Release highlights (`2.1.0`)
+- Added internal visual-review module `analizar-ui-ux`:
+  - mandatory routing for any `visual_slice`,
+  - diagnostic, proposal, pre-implementation review, and post-implementation review modes,
+  - explicit UI evidence pack and heuristic review rubric.
+- Hardened Product Coach orchestration for UI work:
+  - visible UI changes now extend request hardening with screen/flow, viewport, states, and visual evidence,
+  - `ui-problem-framed` can feed PID refinement,
+  - mixed changes split into `visual_slice` and `non_visual_slice`.
+- Strengthened downstream traceability and QA gating:
+  - PRD and Change Contract flows now preserve visual acceptance criteria and `ui_review_pack_ref`,
+  - implementation requires pre-review verdict for visual work,
+  - QA requires post-implementation visual validation or explicit `user-risk-override`.
 
 ## Release highlights (`2.0.1`)
 - Hardened `lite` flow to prevent premature implementation:

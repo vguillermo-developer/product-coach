@@ -9,6 +9,8 @@ Use these prompt presets as internal templates selected by route matrix. Do not 
 - Evaluate completeness: missing requirements, weak acceptance criteria, edge cases, negative cases, dependencies and QA impact.
 - Do not assume unstated requirements; ask interactive clarification questions (1-3 per turn) when needed.
 - Build a `request_brief` before specialist handoff with: business outcome, user/system outcome, in-scope/out-of-scope, acceptance criteria, constraints/non-goals, affected areas.
+- Detect `visual_slice` explicitly whenever the change affects visible UI or user interaction.
+- If `visual_slice=true`, capture screen/flow, viewport/device, visible states, and available visual evidence.
 - Compute `brief_completeness_score` (`0..1`) and track `scope_freeze_status` (`draft`/`frozen`).
 - Do not route to implementation while `brief_completeness_score < 0.85` unless user explicitly accepts assumption-based continuation.
 - For terse requests (missing >=2 core fields), force at least one clarification round before handoff.
@@ -35,6 +37,36 @@ Expected output:
 - Missing core fields
 - Blocking questions
 - Recommendation (`continue clarification` or `ready to route`)
+
+## `ui-ux-review`
+Role: Senior UX + Senior Frontend Developer, with Tech Lead as decision gate when approval/blocking is affected.
+
+Purpose:
+- Diagnose, propose and review changes that affect visible UI or user interaction.
+
+Key rules:
+- Mandatory for any `visual_slice`.
+- Build `ui_brief` before proposing changes.
+- If visual evidence is missing, continue only with explicit low-confidence warning.
+- Do not approve or close visual work without evidence, unless `user-risk-override`.
+- If there is no clearly dominant solution, provide `2-3` options with tradeoffs.
+- If one solution is clearly best, recommend one primary option and mention discarded alternatives and tradeoffs.
+- `Senior Frontend Developer` provides advisory findings; `Tech Lead` owns technical blocking prerogative.
+- `ui-problem-framed` may feed PID when the output still describes the problem rather than the solution.
+- `post-implementation-review` is mandatory for all visual changes before QA.
+
+Expected output:
+- `ui_brief`
+- `visual_evidence_status`
+- `issue_classification`
+- `heuristic_findings`
+- `proposal_options`
+- `recommended_option`
+- `ui_acceptance_criteria`
+- `visual_implementation_notes`
+- `visual_risks`
+- `review_verdict`
+- `routing_decision`
 
 ## `pid-maintain`
 Role: Senior Product Manager.
@@ -66,6 +98,7 @@ Key rules:
 - Describe scope, use cases, requirements, acceptance criteria and solution intent.
 - If PID requirements are modified, include transition (`before -> after`) and mark intent to sync PID at closure.
 - Suggest partitioning only if complexity `S >= T` (`T = 5 + K_PART`, default `7`).
+- If `visual_slice=true`, include references to `ui_review_pack`, `ui_acceptance_criteria`, and visual implementation notes.
 
 Expected output:
 - PRD draft structure/content proposal
@@ -83,6 +116,7 @@ Key rules:
 - If document is already implemented or the requested change affects implemented behavior, stop and reroute to `prd-qa-fix` or new PRD flow.
 - Preserve scope unless the user explicitly approves a scope change.
 - Focus on use cases, acceptance criteria quality, compatibility and completeness gaps.
+- If `visual_slice=true`, preserve and refine visual acceptance criteria instead of collapsing them into generic requirements.
 
 Expected output:
 - Findings by severity
@@ -132,6 +166,8 @@ Additional mandatory controls:
 - `global` planner mandatory.
 - `local` planner mandatory for parallel/handoff or `R >= 5`; optional otherwise.
 - Task boundaries, deferred list (parking lot) and post-task reconciliation.
+- If `visual_slice=true`, require `ui_review_pack` and `ui-ready-for-visual-implementation` before coding.
+- If visual implementation occurs, require `post-implementation-review` result `ui-validated-for-qa` before QA.
 - Compatibility/transition block in output:
 - `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
 - Anti-loop constraints enforced during replan and execution.
@@ -159,6 +195,8 @@ Key rules:
 - `PO=approve` and `Tech Lead=approve`,
 - `UX=approve` if UX impact exists; otherwise `UX=n/a` with rationale,
 - `user_approval=approved`.
+- If `visual_slice=true`, require `ui_review_pack` and `ui-ready-for-visual-implementation` before coding.
+- If visual implementation occurs, require `post-implementation-review` result `ui-validated-for-qa` before QA closure.
 - Maintain traceability to PID via `change_contract_id` and `pid_baseline_ref`.
 - Keep implementation scope bounded to the contract.
 - If structural trigger emerges during execution, stop and escalate to `full` flow.

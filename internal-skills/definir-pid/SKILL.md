@@ -16,6 +16,7 @@ Capture the `what` (requirements, rules, use cases) without implementation plann
 - Never implement code changes.
 - Treat PID as the canonical current specification of the area.
 - Keep focus on product behavior and requirements, not implementation tasks.
+- `ui-problem-framed` outputs may be used as evidence when they still describe user-facing friction or unmet need rather than solution details.
 - Enforce numbering conventions `RF-xxx`, `RN-xxx`, `DD-xxx`.
 - Maintain minimal coverage status when available (`pending`, `partial`, `covered`) to support the hybrid PID model.
 - Validate coherence with related PIDs, PRDs (all states), and implemented behavior before editing.

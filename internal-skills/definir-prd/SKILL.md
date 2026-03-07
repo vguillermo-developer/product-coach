@@ -19,6 +19,7 @@ Use a single PRD model and manage state transitions coherently.
 - If a `DONE` PRD needs real change, create a new PRD.
 - Preserve semantics: PID is canonical current specification; PRD is historical delta.
 - If PRD changes PID requirements, document transition (`before -> after`) and mark PID sync intent for closure.
+- If `visual_slice=true`, preserve references to `ui_review_pack`, visual acceptance criteria, and visual implementation notes.
 - Maintain naming convention `PRD-<slug>-01.md`.
 - Stop and ask on contradictions, missing definitions, PRD-state ambiguity, or mixed disconnected scope.
 - Use user input language by default; use English when language is unclear.
@@ -44,13 +45,14 @@ Use a single PRD model and manage state transitions coherently.
 4. Analyze coherence, compatibility, and completeness across PID/PRD/code behavior.
 5. Ask blocking questions before writing.
 6. Draft or update PRD content, metadata, acceptance criteria, and traceability.
-7. If PRD modifies PID requirements, add `Cambios a requisitos del PID` entries:
+7. If `visual_slice=true`, include visual evidence references, visual acceptance criteria, and post-implementation visual review requirement.
+8. If PRD modifies PID requirements, add `Cambios a requisitos del PID` entries:
 - requisito,
 - texto/criterio anterior,
 - texto/criterio nuevo,
 - motivo.
-8. Record intended PID updates; apply synchronization in closure workflow after validated implementation.
-9. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
+9. Record intended PID updates; apply synchronization in closure workflow after validated implementation.
+10. If user approves behavior adaptation, read/write project memory in `<project-root>/.agent-behaviour-memory/`.
 
 ## Output format
 Return a brief checklist including:

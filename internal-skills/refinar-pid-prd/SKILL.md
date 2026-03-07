@@ -23,6 +23,7 @@ Default to `audit` when user intent is not explicit.
 - For PRDs, refinement is valid only in states `DRAFT`, `TO REFINE`, or `READY`.
 - If target changes affect implemented behavior, or the PRD is in `QA`, stop and route to QA/fix flow.
 - If target PRD is `DONE`, do not mutate historical scope; require a new PRD (except editorial errata).
+- If `visual_slice=true`, preserve and refine explicit visual acceptance criteria instead of collapsing them into generic requirements.
 - Run internal/external coherence checks before proposing edits.
 - Stop and ask when proposed refinement requires product decisions not inferable from evidence.
 - Detect mixed disconnected scope and ask whether to split before refining.
@@ -43,6 +44,7 @@ Default to `audit` when user intent is not explicit.
 - Consistency with related docs and intended behavior.
 - Compatibility with known states/transitions/rules.
 - Missing constraints, edge cases, and terminology drift.
+ - Quality of visual acceptance criteria, states, and evidence traceability when `visual_slice=true`.
 6. Build a refinement proposal grouped by severity.
 7. Ask blocking questions for unresolved product decisions.
 8. In `refine` mode, apply approved document refinements with explicit traceability.
