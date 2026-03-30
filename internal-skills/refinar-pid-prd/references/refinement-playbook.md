@@ -23,6 +23,7 @@ If the PRD is `DONE`, do not mutate historical scope (except editorial errata).
 - **Consistency**: no contradictions inside the document or across related docs.
 - **Traceability**: requirements map clearly to PID references, acceptance criteria, and known impacts.
 - **Compatibility**: planned intent is compatible with current behavior boundaries, states, and rules.
+- **Dependency hardening**: when `build-vs-buy` applies, the document shows gateway result, security/origin review, compatibility assessment, and auditable decision rationale.
 
 ## Typical anti-patterns
 - Vague requirements without acceptance criteria.
@@ -31,6 +32,9 @@ If the PRD is `DONE`, do not mutate historical scope (except editorial errata).
 - Conflicting terminology across PID/PRDs.
 - Silent scope changes during refinement instead of explicit PRD change or QA/fix flow.
 - Editing a `DONE` PRD to add new behavior instead of creating a new PRD.
+- Popularity-only dependency recommendations without primary evidence.
+- Missing security/origin/compatibility review for a proposed dependency.
+- Missing `committee_vote` or stable-version path for `adopt-third-party`.
 
 ## PID/PRD-specific checks
 - PID:
@@ -47,6 +51,8 @@ If the PRD is `DONE`, do not mutate historical scope (except editorial errata).
 - Dependencies and assumptions are explicit.
 - If the PRD changes PID requirements, `Cambios a requisitos del PID` is explicit.
 - PRD does not silently rewrite another PRD's historical scope.
+- If a dependency decision applies, `library-evaluation-gate` result is explicit and the document compares at least `framework-native` vs other viable paths.
+- If `adopt-third-party` is proposed, compatibility/security evidence and `committee_vote.unanimity_result=pass` are explicit.
 
 ## Discovery heuristics
 - Candidate folders: `docs/`, `product/`, `spec/`, `requirements/`, `context/`, `decisions/`, `adr/`.

@@ -5,10 +5,11 @@ description: Modulo interno para diagnosticar, proponer y revisar cambios de UI/
 
 # Analizar UI/UX (Internal Module)
 
-Read `references/ui-review-playbook.md` before acting.
+Read `references/ui-review-playbook.md` and `../../references/agent-orchestration-model.md` before acting.
 
 ## Objective
 Diagnose UI/UX problems, propose visual and interaction solutions, and review visual implementation quality before QA.
+Operate as a coordinated `UX + Frontend` subagent pair, escalating to `Tech Lead` when feasibility or blocking approval is affected.
 
 ## Modes
 - `diagnose`
@@ -20,6 +21,7 @@ Default to `diagnose` when user intent is not explicit.
 
 ## Non-negotiable rules
 - Never implement code changes.
+- Active roster for this module is `A3` + `A7`; use `A4` only on escalation.
 - Activate this module whenever a change affects any user-visible surface or interaction.
 - `UX` cannot be `n/a` for a `visual_slice`.
 - Build `.productcoach/exchanges/<work-id>/ui-review-pack.md`.
@@ -59,6 +61,8 @@ Default to `diagnose` when user intent is not explicit.
 - `Senior Frontend Developer` is advisory.
 - `Tech Lead` keeps final technical blocking prerogative.
 - If `Senior UX` and `Senior Frontend Developer` disagree, escalate findings and tradeoffs to `Tech Lead`.
+- `post-implementation-review` validates visual readiness for QA, not automatic browser/E2E execution.
+- When automated browser/E2E validation is skipped, return the residual manual checks that still require user confirmation.
 - Use user input language by default; use English when language is unclear.
 
 ## Workflow
@@ -70,11 +74,17 @@ Default to `diagnose` when user intent is not explicit.
 6. Ask blocking questions when evidence is insufficient.
 7. Produce diagnosis and, when applicable, solution proposal.
 8. In `pre-implementation-review`, produce visual acceptance criteria and implementation notes.
-9. In `post-implementation-review`, validate implemented UI before QA and request screenshot if not provided.
+9. In `post-implementation-review`, validate implemented UI before QA, request screenshot if not provided, and surface any residual manual checks when runtime validation stays manual.
 10. Route result back to Product Coach with explicit `review_verdict` and `routing_decision`.
 
 ## Output format
 Return a concise checklist with:
+- `agent_roster`
+- `agent_context_pack_summary`
+- `spawn_strategy`
+- `parallelism_mode`
+- `consolidation_owner`
+- `consolidation_rule`
 - `ui_brief`
 - `visual_evidence_status`
 - `issue_classification`
@@ -84,5 +94,6 @@ Return a concise checklist with:
 - `ui_acceptance_criteria`
 - `visual_implementation_notes`
 - `visual_risks`
+- `residual_manual_checks`
 - `review_verdict`
 - `routing_decision`

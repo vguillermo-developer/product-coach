@@ -107,7 +107,7 @@
 - `tech_lead_review` (`approve`/`reject`)
 - `user_approval` (`approved`/`rejected`)
 - accepted risks
-- QA plan
+- QA plan (including `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner` when runtime/visual validation applies)
 - rollback plan
 
 ## PID update policy

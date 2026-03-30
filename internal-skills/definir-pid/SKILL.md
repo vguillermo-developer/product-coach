@@ -5,15 +5,18 @@ description: Modulo interno para definir o actualizar un PID como especificacion
 
 # Definir PID (Internal Module)
 
-Read `references/pid-prd-standard.md` and `references/memory-protocol.md` before editing.
+Read `references/pid-prd-standard.md`, `references/memory-protocol.md`, and `../../references/agent-orchestration-model.md` before editing.
 
 ## Objective
 Define or update the PID as the canonical current specification of a product area.
 Capture the `what` (requirements, rules, use cases) without implementation planning or low-level solution details.
+Operate through the `PO + UX` subagent roster coordinated by Product Coach.
 
 ## Non-negotiable rules
 - Modify only product documentation files.
 - Never implement code changes.
+- Active roster for this module is `A2` + `A3`; `A6` may appear only for `PID:READY` quality-baseline closure.
+- If invoked from `PRD:QA -> DONE`, this module performs documentary PID sync only after closure has already been validated by the `A1 + A6` closeout path; it does not own the closure decision itself.
 - Treat PID as the canonical current specification of the area.
 - Keep focus on product behavior and requirements, not implementation tasks.
 - `ui-problem-framed` outputs may be used as evidence when they still describe user-facing friction or unmet need rather than solution details.
@@ -34,6 +37,12 @@ Capture the `what` (requirements, rules, use cases) without implementation plann
 
 ## Output format
 Return a brief checklist (free structure) including:
+- `agent_roster`
+- `agent_context_pack_summary`
+- `spawn_strategy`
+- `parallelism_mode`
+- `consolidation_owner`
+- `consolidation_rule`
 - Findings (coherence / compatibility / completeness).
 - Open questions (if any).
 - Document changes applied.

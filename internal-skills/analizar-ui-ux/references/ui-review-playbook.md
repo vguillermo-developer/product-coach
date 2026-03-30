@@ -75,6 +75,11 @@
 - `recommended_change`
 - `confidence`
 
+## Validation mode policy
+- `post-implementation-review` is a visual-readiness gate, not implicit authorization for automated browser/E2E testing.
+- Automated browser/E2E validation is opt-in; ask the user before launching Playwright or equivalent tools.
+- If the user declines automated browser/E2E validation, return `residual_manual_checks` for the user-owned validation path.
+
 ## Review verdicts
 - `ui-needs-clarification`
 - `ui-problem-framed`
@@ -89,7 +94,7 @@
 - `ui-ready-for-solutioning`: may feed PRD draft/refinement or Change Contract draft.
 - `ui-ready-for-visual-implementation`: may unblock implementation handoff.
 - `ui-needs-post-implementation-fixes`: route back to implementation before QA.
-- `ui-validated-for-qa`: allows visual slice to proceed toward QA.
+- `ui-validated-for-qa`: allows visual slice to proceed toward the selected QA/manual-validation path.
 
 ## Governance
 - `Senior UX` evaluates experience quality and interaction clarity.

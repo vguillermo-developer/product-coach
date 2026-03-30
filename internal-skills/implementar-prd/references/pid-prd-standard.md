@@ -87,6 +87,38 @@
 - visual implementation notes
 - `post_implementation_review_required=true`
 
+## Build-vs-buy minimum (when dependency decision applies)
+- Run `library-evaluation-gate` and record one closed outcome:
+- `use-framework-native`
+- `adopt-third-party`
+- `build-in-house`
+- `continue-search`
+- `not-applicable`
+- Evaluate `framework-native` before third-party adoption.
+- Document at least:
+- `framework_target_ref`
+- `runtime_target_ref`
+- `version_compatibility_assessment`
+- `candidate_name`
+- `official_source_ref`
+- `official_repository_ref` when available
+- `official_registry_ref` when available
+- `latest_stable_version_ref` when applicable
+- `documentation_assessment`
+- `community_signal` (secondary evidence only)
+- `license_assessment` when visible
+- `origin_trust_assessment`
+- `security_review_summary`
+- `decision`
+- `discard_reason` when a candidate is rejected
+- rationale matching the decision:
+- `framework_rationale`
+- `adoption_rationale`
+- `build_rationale`
+- `search_next_step`
+- Positive `adopt-third-party` additionally requires `committee_vote` with `proposer_engineer`, `Tech Lead`, `QA-Security Engineer`, and `unanimity_result=pass`.
+- Reject prerelease/development adoption paths, suspicious origin, active unmitigated vulnerability exposure, clearly insufficient documentation, or visible incompatible license constraints unless the user explicitly overrides risk.
+
 ## Change Contract content minimum (`lite`)
 - `change_contract_id`
 - `pid_baseline_ref`
@@ -107,8 +139,9 @@
 - `tech_lead_review` (`approve`/`reject`)
 - `user_approval` (`approved`/`rejected`)
 - accepted risks
-- QA plan
+- QA plan (including `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner` when runtime/visual validation applies)
 - rollback plan
+- `build-vs-buy` block when a dependency decision applies, with the same closed decision model and compatibility/security evidence required above
 
 ## PID update policy
 - PID is canonical current specification.
@@ -120,6 +153,7 @@
 - Internal coherence inside each PID/PRD/Change Contract.
 - External coherence across PID <-> PRD/Contract <-> implemented behavior.
 - Compatibility with states, transitions, business rules, reports, permissions, integrations.
+- Compatibility/security/origin evidence for dependency decisions when `build-vs-buy` applies.
 - Completeness of use cases, acceptance criteria, edge cases, dependencies.
 - If coherence/compatibility breaks, stop and ask before changes.
 

@@ -40,6 +40,8 @@ Definir el comportamiento canonico de una orquestacion multi-agente (logica) en 
 - Implementacion tecnica detallada del runtime multiagente en esta fase de PID.
 - Cambios al modelo documental base (`PID`/`PRD`/estados).
 - Cierre automatico de PRD a `DONE` por modo automatico.
+- Convertir el catalogo actual en un pool dinamico de agentes especializados con seleccion automatica por capacidades.
+- Introducir matching automatico `tarea -> mejor agente disponible` fuera de la matriz/routing explicitamente definida.
 
 ## Modelo de fases y estados (v2)
 ### Fase 1: Diseno de producto (`PID`)
@@ -96,7 +98,7 @@ Esto implica:
 - `READY -> QA` solo ocurre tras implementacion completa y `code-review-gate=pass`.
 - Cualquier reactivacion futura de `modo automatico` requiere cambio explicito en PID/PRD posterior.
 
-## Actores
+## Actores canonicos
 - `A1` Product Coach (orquestador).
 - `A2` Senior Product Owner.
 - `A3` Senior UX and Designer.
@@ -104,6 +106,35 @@ Esto implica:
 - `A5` Senior Software Engineer.
 - `A6` Ingeniero de QA.
 - `A7` Senior Frontend Developer.
+
+## Modelo actor -> subagente
+- El catalogo oficial de v2 permanece en `7` actores canonicos; el runtime no debe inflar el roster con actores artificiales cuando baste un modo contextual sobre uno existente.
+- El registro canonico editable de actores/subagentes vive en `references/agent-catalog.yaml`.
+- En la iteracion actual, ese catalogo funciona como registro canonico editable, no como pool dinamico con seleccion automatica por capacidades.
+- Cada actor operativo debe instanciarse en runtime como subagente con `agent-context-pack`.
+- Modos derivados permitidos:
+  - `proposer_engineer`: overlay sobre `A5` o `A7` cuando se propone una libreria/solucion tecnica.
+  - `qa_security`: overlay sobre `A6` cuando el foco es origen, seguridad o riesgo de dependencia.
+  - `committee_member`: overlay sobre `A2`, `A3` o `A4` durante votaciones/gates.
+- Toda referencia a `A2..A7` en los casos de uso y matrices de este PID implica una instancia contextualizada del actor, no una perspectiva abstracta sin contrato operativo.
+- Si el host soporta subagentes reales, `A1` debe crearlos con contexto explicito; si no los soporta, debe emular el mismo roster de forma secuencial preservando el mismo contrato, outputs y trazabilidad.
+- La multiplicidad paralela se espera principalmente en `A5`/`A7`; duplicar `A2`, `A3`, `A4` o `A6` requiere justificacion explicita.
+
+## Politica canonica de evaluacion de dependencias y build-vs-buy
+- Cuando una solucion pueda depender de una capacidad commodity, un protocolo/formato conocido, una superficie sensible de seguridad, una integracion con compatibilidad pesada o una dependencia nueva/actualizada, debe abrirse `library-evaluation-gate`.
+- Antes de recomendar una libreria de terceros, debe evaluarse si el framework/stack ya ofrece una opcion `framework-native` o first-party suficientemente adecuada.
+- Si aplica una decision de dependencia, el artefacto de solucion (`PRD` o `Change Contract`) debe cerrar un bloque `build-vs-buy` con salida auditable:
+  - `use-framework-native`
+  - `adopt-third-party`
+  - `build-in-house`
+  - `continue-search`
+  - `not-applicable`
+- La adopcion positiva `adopt-third-party` requiere evidencia primaria suficiente, ruta de version estable y voto unanime del comite de dependencias:
+  - `proposer_engineer` sobre `A5` o `A7`
+  - `Tech Lead`
+  - `QA-Security Engineer` como overlay `qa_security` sobre `A6`
+- No se permite aprobar dependencias solo por popularidad aparente.
+- Por defecto deben rechazarse caminos basados en prerelease/desarrollo, origen sospechoso, documentacion claramente insuficiente, vulnerabilidades activas no mitigadas o incompatibilidad visible de licencia, salvo override explicito del usuario con riesgo documentado.
 
 ## Casos de uso
 
@@ -153,6 +184,12 @@ Esto implica:
 - Actor principal: `A1`
 - Participan: todos segun fase
 - Objetivo: mantener resultado consistente con paralelismo opcional.
+- Estado cobertura: `pending`
+
+### UC-009 Evaluar decisiones de dependencia con gate build-vs-buy
+- Actor principal: `A1`
+- Participan: `proposer_engineer` (`A5` o `A7`), `A4`, `qa_security` (`A6`)
+- Objetivo: decidir `use-framework-native`, `adopt-third-party`, `build-in-house`, `continue-search` o `not-applicable` con evidencia auditable antes de readiness o implementacion.
 - Estado cobertura: `pending`
 
 ## Requisitos funcionales
@@ -224,6 +261,29 @@ Esto implica:
 - `RF-066` Cuando un `PID` alcance `READY`, debe actualizarse al final del documento una tabla de coste de tokens (creacion + modificaciones acumuladas).
 - `RF-067` Cuando un `PRD` alcance `DONE`, debe actualizarse al final del documento una tabla de coste de tokens y una seccion adicional de coste de implementacion.
 - `RF-068` Debe mantenerse un indice historico por item (`PID`/`PRD`/`Change Contract`) para consulta rapida de costes sin parsing documental.
+- `RF-069` Debe existir un registro explicito `actor -> agent-profile` con mission, focus, derechos de decision, checks obligatorios y limites por rol.
+- `RF-070` Toda instancia de actor en runtime debe recibir un `agent-context-pack` con `actor_id`, `display_role`, `mission`, `primary_focus`, `decision_rights`, `must_check`, `must_not_do`, `input_refs`, `expected_outputs`, `handoff_expectations`, `parallelism_constraints` y `escalation_target`.
+- `RF-071` `A1` debe resolver por fase un `spawn_plan` con roster requerido/opcional, modo de ejecucion (`parallel`/`sequential`/`mixed`) y estrategia de consolidacion.
+- `RF-072` `proposer_engineer` no es un actor canonico nuevo: debe modelarse como modo contextual de `A5` o `A7`.
+- `RF-073` `QA-Security Engineer` no es un actor canonico nuevo: debe modelarse como modo contextual `qa_security` sobre `A6`.
+- `RF-074` Si el host no soporta subagentes reales, el sistema debe preservar equivalencia funcional mediante ejecucion secuencial con contextos separados y outputs atribuibles por actor.
+- `RF-075` Todo output multiagente debe registrar `agent_context_id`, `spawn_reason`, `parallel_group` (si aplica) y `base_actor_id` cuando exista modo derivado.
+- `RF-076` En cada fase debe quedar explicito que las evaluaciones paralelas pueden consolidarse en paralelo, pero la decision final y el artefacto de cierre se publican secuencialmente en un unico output.
+- `RF-077` En la iteracion actual, el catalogo de actores/subagentes debe operar como registro canonico y roster configurable por fase, no como pool dinamico con matching automatico por capacidades.
+- `RF-078` La seleccion automatica `tarea -> agente especializado` fuera del roster/routing definido requiere un PRD posterior especifico.
+- `RF-079` Durante el estudio de soluciones, el sistema debe abrir `library-evaluation-gate` cuando exista una posible decision de dependencia sobre una capacidad commodity, un protocolo/formato conocido, una superficie sensible de seguridad, una integracion con compatibilidad pesada o una dependencia nueva/actualizada.
+- `RF-080` Antes de recomendar una dependencia de terceros, el sistema debe evaluar si existe una opcion `framework-native` o first-party suficientemente adecuada.
+- `RF-081` Cuando aplique una decision de dependencia, el `PRD` o `Change Contract` debe registrar un bloque `build-vs-buy` con salida cerrada (`use-framework-native`, `adopt-third-party`, `build-in-house`, `continue-search`, `not-applicable`) y evidencia minima de compatibilidad, origen, seguridad y rationale.
+- `RF-082` La adopcion positiva `adopt-third-party` solo es valida si existe `committee_vote` unanime de `proposer_engineer`, `Tech Lead` y `QA-Security Engineer`, junto con ruta de version estable salvo `user-risk-override` explicito.
+- `RF-083` El gate `PRD:TO REFINE -> PRD:READY` y el handoff a implementacion deben fallar cuando una dependencia recomendada carezca de `build-vs-buy` cerrado, evidencia minima de compatibilidad/origen/seguridad, o unanimidad del comite de dependencias.
+- `RF-084` En via `lite`, el `Change Contract` debe incluir bloque `build-vs-buy` cuando exista una decision de dependencia en scope.
+- `RF-085` Cuando un handoff o una conversacion multiagente requieran preservar contexto intermedio entre turnos o entre agentes, el sistema puede materializar archivos temporales bajo `.productcoach/tmp/<work-id>/`.
+- `RF-086` Todo archivo temporal de contexto multiagente debe declarar como minimo: `context_id`, `phase_state`, `created_by_agent_context_id`, `consumer_actor_ids`, `purpose`, `canonical_refs`, `open_issues`, `expires_when` y `cleanup_owner`.
+- `RF-087` Si un handoff o gate depende de contexto temporal, el artefacto activo debe referenciarlo explicitamente mediante `temporary_context_refs`.
+- `RF-088` El `receiver_ack` de un handoff con `temporary_context_refs` debe confirmar que los refs fueron consumidos o rechazar el handoff indicando el contexto faltante/invalido.
+- `RF-089` Cuando el trabajo incluya validacion visual o runtime, el plan de QA del `PRD` o `Change Contract` debe registrar `qa_validation_mode`, `e2e_validation_status` y `manual_validation_owner`.
+- `RF-090` Antes de ejecutar Playwright u otra automatizacion browser/E2E, `A1` o `A6` debe preguntar al usuario si desea esa validacion; solo la aprobacion explicita del usuario permite pasar `e2e_validation_status=approved`. Si el usuario la rechaza, `QA` continua sin E2E automatico y registra los checks manuales pendientes o el owner de esa validacion.
+- `RF-091` Una vez consolidada la decision en un artefacto durable o cerrada la transicion/gate correspondiente, los archivos temporales de contexto que ya no sean necesarios deben purgarse de `.productcoach/tmp/<work-id>/`.
 
 ## Requisitos de negocio / no funcionales
 - `RN-001` Coherencia: decisiones deben ser consistentes entre negocio, UX y restricciones tecnicas.
@@ -241,6 +301,12 @@ Esto implica:
 - `RN-013` Eficiencia de documentacion: para cambios de bajo riesgo se debe minimizar overhead documental sin perder contrato de alcance ni verificabilidad.
 - `RN-014` Observabilidad de coste: el consumo de tokens debe ser medible y auditable por item y por fase.
 - `RN-015` Persistencia historica: los datos de coste deben poder agregarse a nivel skill (global) y a nivel proyecto (local).
+- `RN-016` Parsimonia de actores: el modelo debe preferir overlays contextuales sobre actores existentes antes que ampliar el catalogo canonico.
+- `RN-017` Aislamiento contextual: cada subagente debe operar con foco consistente en su rol y sin contaminarse con objetivos de otro actor salvo en la fase de consolidacion.
+- `RN-018` Degradacion elegante: la ausencia de soporte nativo de subagentes no debe cambiar semantica de gates, outputs ni ownership.
+- `RN-019` Determinismo de roster: la seleccion de agentes en la iteracion actual debe derivar de fase, routing y reglas explicitas, no de matching oportunista entre candidatos equivalentes.
+- `RN-020` Higiene de dependencias: las recomendaciones deben priorizar procedencia confiable, compatibilidad versionada, estabilidad y auditabilidad por encima de popularidad superficial o velocidad de adopcion.
+- `RN-021` Higiene de contexto temporal: el sistema debe minimizar retencion de contexto intermedio, manteniendolo solo mientras una decision, handoff o transicion dependa realmente de el.
 
 ## Decisiones de diseno
 - `DD-001` Se adopta modelo de agentes especializados por rol funcional (PO/UX/TL/SWE/Frontend/QA).
@@ -269,26 +335,40 @@ Esto implica:
 - `DD-024` Se adopta telemetria de tokens basada en log operativo por item con preferencia por `usage` nativo y fallback de estimacion cuando no exista.
 - `DD-025` Se adopta memoria global de la skill para costes en `~/.codex/skills/product-coach/.metrics` (configurable por variable de entorno).
 - `DD-026` La trazabilidad de coste en documentos se materializa con tablas finales actualizadas en transiciones de cierre (`PID:READY`, `PRD:DONE`).
+- `DD-027` Se mantiene el roster canonico en `A1..A7`; `proposer_engineer`, `qa_security` y `committee_member` se modelan como overlays contextuales, no como actores nuevos.
+- `DD-028` La ejecucion real se modela como instanciacion de subagentes a partir de perfiles de actor + overlays situacionales + `agent-context-pack`.
+- `DD-029` La falta de soporte nativo para subagentes se resuelve con emulacion secuencial de los mismos perfiles/contextos y contratos.
+- `DD-030` El analisis por rol puede correr en paralelo; la consolidacion de decisiones, votos, handoffs y cierres se mantiene secuencial y trazable.
+- `DD-031` `A1` conserva ownership de clasificacion y consolidacion; `A4` conserva ownership de plan global/cierre tecnico; `A6` conserva ownership de validacion/cierre QA.
+- `DD-032` Se cierra la iteracion actual con un catalogo/registro de subagentes contextualizados; la evolucion a pool flexible de especialistas con auto-seleccion por capacidades queda diferida a un PRD posterior.
+- `DD-033` Se adopta `library-evaluation-gate` con salida `build-vs-buy` auditable y comite de dependencias como politica canonica para decisiones sobre `framework-native` vs terceros vs implementacion propia.
+- `DD-034` El contexto intermedio entre agentes se persiste solo de forma temporal en `.productcoach/tmp/<work-id>/` cuando no pueda transportarse con seguridad en el artefacto principal, y debe purgarse tras la consolidacion correspondiente.
+- `DD-035` Se separa explicitamente la revision visual post-implementacion de la automatizacion browser/E2E: la primera puede ser obligatoria para `visual_slice`, la segunda queda sujeta a confirmacion explicita del usuario salvo riesgo excepcional documentado.
 
 ## Matriz fase-agente (alto nivel)
 
-| Fase/estado | Agentes clave |
-|---|---|
-| `PID:DRAFT` | `PO`, `UX` |
-| `PID:TO REFINE` | `PO`, `UX` |
-| `PID:READY` | `PO`, `UX`, `QA` (plan de calidad base) |
-| `PRD:DRAFT` | `PO`, `UX`, `Tech Lead` |
-| `PRD:TO REFINE` | `PO`, `UX`, `Tech Lead` |
-| `PRD:READY` | Comite `PO+UX+Tech Lead` (unanimidad) + plan tecnico `TL` |
-| `PRD:QA` | `QA` (foco PID coverage) + soporte `Tech Lead`/`SWE`/`Frontend` |
-| `PRD:DONE` | Usuario decide; `A1` ejecuta cierre documental |
-| `CHANGE-CONTRACT:LITE` | `PO`, `UX`, `Tech Lead`, `SWE/Frontend`, `QA`, usuario |
+| Fase/estado | Agentes clave | Modo de instanciacion |
+|---|---|---|
+| `PID:DRAFT` | `PO`, `UX` | `A1` instancia `A2` + `A3`; paralelismo opcional |
+| `PID:TO REFINE` | `PO`, `UX` | `A1` mantiene `A2` + `A3`; refinamiento paralelo permitido |
+| `PID:READY` | `PO`, `UX`, `QA` (plan de calidad base) | `A1` consolida `A2` + `A3`; `A6` entra para `quality-baseline-plan` |
+| `PRD:DRAFT` | `PO`, `UX`, `Tech Lead` | `A1` instancia `A2` + `A3` + `A4`; analisis paralelo, consolidacion secuencial |
+| `PRD:TO REFINE` | `PO`, `UX`, `Tech Lead` | mismo roster; overlays `committee_member` cuando aplica gate |
+| `PRD:READY` | Comite `PO+UX+Tech Lead` (unanimidad) + plan tecnico `TL` | votos por subagente; `A4` toma ownership del planner global |
+| `PRD:QA` | `QA` (foco PID coverage) + soporte `Tech Lead`/`SWE`/`Frontend` | `A6` lidera; `A4/A5/A7` solo si hay fix loop |
+| `PRD:DONE` | Usuario decide; `A1` ejecuta cierre documental | sin nuevo paralelismo; cierre secuencial |
+| `CHANGE-CONTRACT:LITE` | `PO`, `UX`, `Tech Lead`, `SWE/Frontend`, `QA`, usuario | `A1` instancia roster minimo; `A4` ejecuta y `A6` valida |
 
 ## Contrato de handoff entre agentes (obligatorio)
 Todo output compartido entre agentes debe incluir:
 - `artifact_id`: identificador unico.
 - `phase_state`: estado de fase donde se genera.
 - `author_agent`: agente emisor.
+- `actor_id`: actor canonico del emisor.
+- `base_actor_id`: actor base cuando el emisor usa un overlay contextual.
+- `agent_context_id`: identificador del contexto concreto usado por el subagente.
+- `spawn_reason`: motivo por el que ese actor/contexto fue activado.
+- `parallel_group`: grupo paralelo al que pertenece cuando aplica.
 - `input_refs`: referencias a outputs consumidos.
 - `decision_summary`: propuesta o conclusion principal.
 - `assumptions`: supuestos explicitos.
@@ -301,6 +381,11 @@ Todo output compartido entre agentes debe incluir:
 - `vote_record`: votos por agente cuando aplique (`PO`, `UX`, `Tech Lead`).
 - `unanimity_result`: `pass`/`fail` cuando aplique en gate de readiness.
 - `exchange_artifact_path`: ruta en `.productcoach/exchanges/<prd-id>/` cuando se intercambian ficheros entre agentes.
+- `temporary_context_refs`: rutas en `.productcoach/tmp/<work-id>/` cuando exista contexto intermedio necesario para el receptor.
+- `cleanup_condition`: condicion bajo la cual los `temporary_context_refs` deben eliminarse o promoverse a artefacto durable.
+- `qa_validation_mode`: `manual-user-validation` / `targeted-non-e2e` / `automated-e2e` / `mixed` cuando el artifacto entre o salga de implementacion/QA.
+- `e2e_validation_status`: `ask-user` / `approved` / `declined` / `not-applicable`.
+- `manual_validation_owner`: `user` / `qa` / `shared` / `n/a`.
 - `change_contract_id`: obligatorio cuando la via activa es `lite`.
 - `token_usage_ref`: ruta al registro de consumo de tokens del item de trabajo.
 
@@ -309,9 +394,56 @@ Reglas:
 - Todo receptor debe responder con `receiver_ack`:
   - `accepted`
   - `rejected_with_reason`
+- Si existen `temporary_context_refs`, el `receiver_ack` debe confirmar consumo de esos refs o rechazar explicitamente el handoff por contexto faltante/invalido.
+- Ningun receptor puede ejecutar Playwright o automatizacion browser/E2E si `e2e_validation_status` es distinto de `approved`.
 - Si un output critico se rechaza, vuelve al emisor y se registra decision en `.productcoach/decision-logs`.
 - Si hay voto negativo en gate de readiness, el output debe marcar `unanimity_result=fail` y abrir pregunta bloqueante al usuario.
 - Si se requiere intercambio de archivos entre agentes, usar `.productcoach/exchanges/<prd-id>/`.
+
+## Politica de contexto temporal multiagente
+Usar archivos temporales en `.productcoach/tmp/<work-id>/` solo cuando el contexto no quepa de forma segura en el artefacto principal y siga siendo necesario entre agentes o entre iteraciones de un gate.
+
+Subrutas recomendadas:
+- `.productcoach/tmp/<work-id>/handoff-context/` para bundles temporales de handoff entre `A1/A4/A5/A7/A6`.
+- `.productcoach/tmp/<work-id>/committee-context/` para notas intermedias de comite, rebuttals o preparacion de `vote_record` / `dissent-summary`.
+
+Contenido minimo por archivo temporal:
+- `context_id`
+- `phase_state`
+- `created_by_agent_context_id`
+- `consumer_actor_ids`
+- `purpose`
+- `canonical_refs`
+- `open_issues`
+- `expires_when`
+- `cleanup_owner`
+
+Reglas:
+- El contenido duradero debe consolidarse en `decision-logs`, `exchanges` o artefactos canonicos; el archivo temporal no sustituye al artefacto final.
+- Si un handoff o una conversacion de comite deja de depender del contexto temporal, ese archivo debe eliminarse sin esperar al cierre total del PRD.
+- Si el contexto temporal sigue siendo necesario para una iteracion posterior del mismo gate, debe mantenerse referenciado por el artefacto activo y revisarse de nuevo en la siguiente consolidacion.
+
+## Contrato de contexto de agente (obligatorio)
+Toda instancia operativa de actor debe definir como minimo:
+- `agent_context_id`
+- `actor_id`
+- `base_actor_id` cuando aplique overlay
+- `display_role`
+- `mission`
+- `primary_focus`
+- `decision_rights`
+- `must_check`
+- `must_not_do`
+- `input_refs`
+- `expected_outputs`
+- `handoff_expectations`
+- `parallelism_constraints`
+- `escalation_target`
+
+Reglas:
+- No se permite activar un subagente sin `mission`, `primary_focus` y `expected_outputs`.
+- Un overlay no cambia el lineage del actor base; solo ajusta foco y checks.
+- Si dos instancias paralelas comparten contrato o hotspot, debe declararse la dependencia o abrir `replan gate`.
 
 ## Politica de Planner Mode (interoperable entre IDEs)
 ### Capas
@@ -351,6 +483,9 @@ Estados de `plan_steps`:
 - No pasar `PRD:READY -> PRD:QA` sin reconciliacion del `global planner` y cierre de planes locales obligatorios.
 
 ## Matriz de interaccion detallada por fase/estado
+
+Regla transversal:
+- Toda mencion de `A1..A7` en las secuencias siguientes implica una instancia contextualizada mediante `agent-context-pack`; si el host no soporta subagentes reales, `A1` debe emular la misma secuencia con outputs separados por actor.
 
 ### `PID:DRAFT`
 - Owner: `A2` + `A3` (orquesta `A1`).
@@ -453,18 +588,20 @@ Estados de `plan_steps`:
 - Owner: `A6` QA (orquestado por `A1`).
 - Entrada de estado: transicion automatica desde `PRD:READY` tras `code-review-gate=pass`.
 - Interaccion:
-  1. `A6` ejecuta pruebas contra `pid-quality-baseline-plan` y criterios del PRD.
-  2. `A6` emite `qa-findings-report` con foco en cobertura de requisitos del PID.
-  3. `A1` presenta informe al usuario con estado, hallazgos, gaps y dudas abiertas.
-  4. Si hay findings no resueltos, `A1` reruta a loop de implementacion (`PRD:READY`).
-  5. Si no hay bloqueos criticos, `A1` solicita decision de cierre al usuario.
+  1. `A6` define estrategia de validacion contra `pid-quality-baseline-plan` y criterios del PRD, registrando `qa_validation_mode`, `e2e_validation_status` y `manual_validation_owner` cuando aplique.
+  2. Antes de lanzar Playwright o cualquier automatizacion browser/E2E, `A1` o `A6` pregunta al usuario si desea esa validacion.
+  3. Si el usuario rechaza E2E, `A6` continua con el path acordado (`targeted-non-e2e` o `manual-user-validation`) y registra checks manuales pendientes o evidencia esperada.
+  4. `A6` emite `qa-findings-report` con foco en cobertura de requisitos del PID y en el modo de validacion realmente ejecutado.
+  5. `A1` presenta informe al usuario con estado, hallazgos, gaps y dudas abiertas.
+  6. Si hay findings no resueltos, `A1` reruta a loop de implementacion (`PRD:READY`).
+  7. Si no hay bloqueos criticos, `A1` solicita decision de cierre al usuario.
 - Bloqueos: hallazgos severidad alta, regresiones, cobertura PID incompleta, informacion faltante.
-- Salida minima: `qa-findings-report` + `qa-closure-recommendation`.
+- Salida minima: `qa-findings-report` + `qa_validation_mode` + `e2e_validation_status` + `manual_validation_owner` + `qa-closure-recommendation`.
 
 ### `PRD:DONE`
 - Owner: usuario (ejecucion documental por `A1`).
 - Interaccion:
-  1. Usuario revisa reporte QA y evidencia de pruebas/manual checks.
+  1. Usuario revisa reporte QA y evidencia de pruebas/manual checks segun el `qa_validation_mode` acordado.
   2. Usuario decide cierre (`approve`/`not yet`).
   3. Si `approve`, `A1` cierra PRD y sincroniza PID cuando aplique.
   4. Si `approve`, `A1` purga artefactos operativos de ese PRD en:
@@ -487,12 +624,15 @@ Estados de `plan_steps`:
   3. Usuario aprueba contrato y habilita implementacion.
   4. `A4` activa planner global minimo; `A5/A7` ejecutan cambios.
   5. `A4` completa `code-review-gate`.
-  6. `A6` valida cobertura contra `PID` + `Change Contract`.
+  6. `A6` valida cobertura contra `PID` + `Change Contract` usando el `qa_validation_mode` acordado; Playwright/E2E solo si el usuario lo aprueba explicitamente.
   7. Usuario decide cierre (`close-lite-change=yes/no`).
 - Salida minima:
   - `change-contract-final`,
   - `implementation-report`,
   - `qa-findings-report`,
+  - `qa_validation_mode`,
+  - `e2e_validation_status`,
+  - `manual_validation_owner`,
   - `close-lite-report`.
 
 ## Protocolo Tech Lead de particion y replan (criterios de activacion)

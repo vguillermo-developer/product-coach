@@ -6,6 +6,24 @@
 - Route direct specialist requests through Product Coach classification and evidence checks before handoff.
 - Internal modules are resolved by local file path under `internal-skills/`, not by public skill registry lookup.
 
+## Actor-to-subagent resolution policy
+- Treat the canonical actor roster as runtime execution structure.
+- Resolve editable actor/subagent definitions from `references/agent-catalog.yaml`.
+- Resolve actor profiles and overlays from `references/agent-orchestration-model.md`.
+- In the current iteration, the catalog is a static registry; do not use it as a free specialist pool with capability-based auto-selection.
+- Required runtime outputs before multi-actor handoff:
+- `agent_roster`
+- `agent_context_pack_summary`
+- `spawn_strategy`
+- `parallelism_mode`
+- `consolidation_owner`
+- `consolidation_rule`
+- Use overlays instead of inventing new canonical actors when a situational focus fits an existing actor:
+- `proposer_engineer` over `A5` or `A7`
+- `qa_security` over `A6`
+- `committee_member` over `A2`, `A3`, or `A4`
+- If the host lacks true subagents, emulate the same roster sequentially with distinct context packs and attributable outputs.
+
 ## Canonical document model
 - `PID`: canonical current specification of the area (`what`, not `how`).
 - `PRD`: single historical change document type.
@@ -78,6 +96,9 @@
 - Route every `visual_slice` through `$analizar-ui-ux` before PRD, Change Contract, or implementation handoff.
 - `ui-problem-framed` may feed PID maintenance when the output still frames the issue as product/problem definition.
 - Require `post-implementation-review` from `$analizar-ui-ux` before QA for every implemented `visual_slice`.
+- Treat `post-implementation-review` as a visual-readiness gate, not as implicit authorization for automated browser/E2E testing.
+- Automated browser/E2E validation is opt-in: before launching Playwright or equivalent tools, ask the user whether automated end-to-end validation is needed.
+- If the user declines automated browser/E2E validation, keep QA on the agreed non-E2E path and make the manual validation owner explicit.
 - `Senior Frontend Developer` inside `$analizar-ui-ux` is advisory; `Tech Lead` keeps blocking prerogative.
 
 ## Committee gate policy for `PRD:READY`
@@ -88,6 +109,31 @@
 - iterations 1-2 without unanimity: stay in `TO REFINE`, ask user blocking question.
 - iteration 3 without unanimity: escalate dissent and consequences to user.
 - If user accepts consequences, continue via `user-risk-override` and register risk.
+
+## Library evaluation gate
+- Open `library-evaluation-gate` when the task points to a commodity capability, known protocol/format, security-sensitive surface, compatibility-heavy integration, edge-case-heavy implementation, or a likely third-party dependency decision.
+- Close the gate as `not-applicable` only when the work is clearly domain-specific, trivial local glue, or blocked by explicit security/license/operational constraints that already rule out external packages.
+- Before looking at third-party candidates, evaluate whether the current framework/runtime already provides a sufficient `framework-native` or first-party option.
+- Evaluate in ordered levels:
+- `Nivel 0 - Trigger`: decide whether dependency evaluation applies at all.
+- `Nivel 1 - Seguridad y procedencia`: official source, visible maintainers, release channel, known vulnerability posture, visible license.
+- `Nivel 2 - Compatibilidad`: framework version, runtime version, peer dependencies, versioning policy, upgrade/lock-in risk.
+- `Nivel 3 - Tradeoff funcional`: coverage, sophistication, cognitive load, maintenance, build-vs-buy tradeoffs.
+- `Nivel 4 - Decision de comite`: consolidate rationale and vote.
+- Allowed auditable decisions:
+- `use-framework-native`
+- `adopt-third-party`
+- `build-in-house`
+- `continue-search`
+- `not-applicable`
+- Use primary evidence when available:
+- official documentation,
+- official repository,
+- official registry/package page,
+- visible maintainer/release information.
+- Community signal is secondary only; do not approve a library from popularity alone.
+- Reject by default if the viable path depends on prerelease/development versions, suspicious origin, clearly insufficient documentation, active unmitigated security issues, or visible incompatible license constraints.
+- Positive `adopt-third-party` requires unanimous `committee_vote` from `proposer_engineer`, `Tech Lead`, and `QA-Security Engineer`.
 
 ## Anti-loop operational limits
 - `MAX_VOTE_ITERATIONS=3`
@@ -110,22 +156,22 @@
 - `-01/-02/...` = sequence by slug (groups related PRDs lexicographically).
 - PRD state is metadata, never file-name suffix.
 
-## Route matrix (intent + state -> prompt preset + internal module file)
-- `incomplete/terse request` + missing core fields -> `request-hardening` -> no specialist handoff (stay in Product Coach question loop)
-- `visible ui or interaction issue` + any state -> `ui-ux-review` -> `internal-skills/analizar-ui-ux/SKILL.md`
-- `ui-problem-framed` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md`
-- `ui-ready-for-solutioning` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md`
-- `ui-ready-for-solutioning` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` or `internal-skills/definir-prd/SKILL.md`
-- `ui-ready-for-visual-implementation` + implementation requested -> `prd-implement-ready-standard` or `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md`
-- `implemented visual slice pending QA` + any implementation flow -> `ui-ux-review` (`post-implementation-review`) -> `internal-skills/analizar-ui-ux/SKILL.md`
-- `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md`
-- `create change doc` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md`
-- `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` (or `internal-skills/definir-prd/SKILL.md` if scope changes)
-- `prepare PRD readiness` + `DRAFT/TO REFINE` -> `prd-ready-gate` -> `internal-skills/definir-prd/SKILL.md`
-- `implement PRD` + `READY` + `flow=full` -> `prd-implement-ready-standard` -> `internal-skills/implementar-prd/SKILL.md`
-- `implement change` + `flow=lite` + approved change contract -> `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md`
-- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `internal-skills/implementar-prd/SKILL.md`
-- `close` + `QA` + validated -> `prd-close-done` -> `internal-skills/definir-prd/SKILL.md` and/or `internal-skills/definir-pid/SKILL.md`
+## Route matrix (intent + state -> prompt preset + internal module file + agent roster)
+- `incomplete/terse request` + missing core fields -> `request-hardening` -> no specialist handoff (stay in Product Coach question loop) -> `A1` coordinating logical lenses `A2+A3+A4`
+- `visible ui or interaction issue` + any state -> `ui-ux-review` -> `internal-skills/analizar-ui-ux/SKILL.md` -> `A3+A7` (`A4` on escalation)
+- `ui-problem-framed` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md` -> `A2+A3`
+- `ui-ready-for-solutioning` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md` -> `A2+A3+A4`
+- `ui-ready-for-solutioning` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` or `internal-skills/definir-prd/SKILL.md` -> `A2+A3+A4`
+- `ui-ready-for-visual-implementation` + implementation requested -> `prd-implement-ready-standard` or `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md` -> `A4` then `A5/A7`
+- `implemented visual slice pending QA` + any implementation flow -> `ui-ux-review` (`post-implementation-review`) -> `internal-skills/analizar-ui-ux/SKILL.md` -> `A3+A7` (`A4` on escalation)
+- `create/update canonical requirements` + PID missing/exists -> `pid-maintain` -> `internal-skills/definir-pid/SKILL.md` -> `A2+A3`
+- `create change doc` + no PRD yet -> `prd-create-draft` -> `internal-skills/definir-prd/SKILL.md` -> `A2+A3+A4`
+- `improve PRD quality` + `DRAFT/TO REFINE/READY` -> `prd-refine` -> `internal-skills/refinar-pid-prd/SKILL.md` (or `internal-skills/definir-prd/SKILL.md` if scope changes) -> `A2+A3+A4`
+- `prepare PRD readiness` + `DRAFT/TO REFINE` -> `prd-ready-gate` -> `internal-skills/definir-prd/SKILL.md` -> `A2+A3+A4` in `committee_member`
+- `implement PRD` + `READY` + `flow=full` -> `prd-implement-ready-standard` -> `internal-skills/implementar-prd/SKILL.md` -> `A4` + `A5/A7`
+- `implement change` + `flow=lite` + approved change contract -> `change-contract-implement-lite` -> `internal-skills/implementar-prd/SKILL.md` -> `A4` + `A5/A7`
+- `QA/fix` + `QA` + in-scope -> `prd-qa-fix` -> `internal-skills/implementar-prd/SKILL.md` -> `A6` (+ `A4/A5/A7` if needed)
+- `close` + `QA` + validated -> `prd-close-done` -> `internal-skills/definir-prd/SKILL.md` (primary) + optional `internal-skills/definir-pid/SKILL.md` only when PID sync applies -> core `A1+A6`, optional documentary sync `A2+A3`
 
 ## Anti-hallucination decision protocol
 For every classified item, produce:
@@ -139,13 +185,22 @@ For every classified item, produce:
 - `ux_impact_assessment`: `yes` / `no` / `unknown`.
 - `visual_slice`: `true` / `false`.
 - `visual_evidence_status`: `provided` / `missing` / `partial` / `not-applicable`.
+- `agent_roster`: actor/subagent roster selected for the phase.
+- `agent_context_pack_summary`: compact summary of the contextual focus assigned to each active actor.
+- `spawn_strategy`: `native-subagents` / `logical-sequential-fallback`.
+- `parallelism_mode`: `sequential` / `parallel` / `mixed`.
+- `consolidation_owner` and `consolidation_rule`.
+- `library_evaluation_gate`: `opened` / `closed` / `not-applicable`.
+- `build_vs_buy_decision` when applicable.
 - `flow_decision`: `lite` or `full` with decision evidence (`R`, triggers, rule id).
 - `prd_state` (when PRD exists) and evidence for that state.
+- `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner` when implementation or QA evidence is in scope.
 
 Hard rule:
 - If `classification_confidence < 0.8`, ask clarifying questions before routing.
 - If `brief_completeness_score < 0.85`, ask clarifying questions before routing.
 - If routing to implementation, require planner activation before handoff.
+- If routing to implementation with a new or changed third-party dependency, require a closed `build-vs-buy` decision and dependency-committee evidence before handoff.
 - If any critical unknown exists, ask before routing in interactive mode.
 
 Critical unknowns:
@@ -185,9 +240,14 @@ Critical unknowns:
 - `decision-logs/<work-id>/`
 - `exchanges/<work-id>/`
 - `tmp/<work-id>/`
+- `tmp/<work-id>/handoff-context/` for temporary cross-agent handoff bundles
+- `tmp/<work-id>/committee-context/` for temporary committee notes and vote-prep context
 - `change-contracts/<change-contract-id>.md` for `lite`
 - `metrics/<work-id>/token-usage-log.csv`
 - Use `.productcoach/tools/token_meter.py` for telemetry (`record`, `summary`, `finalize`).
+- Temporary context files must exist only while an active handoff, gate iteration, replan, or transition still depends on them.
+- Promote only durable conclusions to `decision-logs`, `exchanges`, PRD/PID packs, planners, or QA artifacts.
+- Delete temporary context files once their contents are consolidated and no active artifact still references them.
 - On `PRD:DONE`, purge operational artifacts for that PRD from decision/exchange/tmp.
 - Closure QA check for telemetry:
 - before `QA -> DONE`, verify local index row exists in `.productcoach/metrics/work-index.csv`.
@@ -198,7 +258,11 @@ Before handing off to an internal specialist module file, provide:
 - Selected prompt preset and why it was selected.
 - Flow selection (`lite` or `full`) and decision evidence.
 - `request_brief` summary with `brief_completeness_score`, `scope_freeze_status`, and missing fields (if any).
+- `agent_roster`, `agent_context_pack_summary`, `spawn_strategy`, `parallelism_mode`, `consolidation_owner`, and `consolidation_rule`.
+- `temporary_context_refs` when the receiver needs preserved intermediate context from `.productcoach/tmp/<work-id>/`.
+- `cleanup_condition` for those temporary refs.
 - `visual_slice` status and visual-review outputs when applicable.
+- `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner` when QA validation has been planned or constrained.
 - Execution mode requirement (planner mode mandatory for implementation).
 - Plan execution integrity requirements:
 - task boundaries,
@@ -221,11 +285,34 @@ Before handing off to an internal specialist module file, provide:
 - `review_verdict` (`ui-ready-for-visual-implementation` or `ui-validated-for-qa`),
 - `visual_evidence_status`,
 - `user-risk-override` status if visual evidence is missing.
+- For automated browser/E2E validation:
+- `e2e_validation_status` (`ask-user` / `approved` / `declined` / `not-applicable`)
+- `qa_validation_mode` (`manual-user-validation` / `targeted-non-e2e` / `automated-e2e` / `mixed`)
+- `manual_validation_owner` (`user` / `qa` / `shared` / `n/a`)
 - Compatibility/transition block when applicable:
 - `compatibility_impact`, `transition_required`, `before -> after`, regression risks, mitigations.
+- Build-vs-buy block when applicable:
+- `library_evaluation_gate`
+- `framework_target_ref`
+- `runtime_target_ref`
+- `version_compatibility_assessment`
+- `official_source_ref`
+- `latest_stable_version_ref`
+- `documentation_assessment`
+- `community_signal`
+- `license_assessment` when visible
+- `origin_trust_assessment`
+- `security_review_summary`
+- `decision`
+- `committee_vote`
 - Decision-reversal metadata when applicable:
 - `decision_action` (`new`/`supersedes`)
 - `supersedes_decision_id`
 - `new_evidence_refs`
 - `impact_assessment`
 - Goal, expected output, canonical sources, open questions, and coherence risks.
+
+Rules:
+- If `temporary_context_refs` are present, the receiver must either consume them explicitly or reject the handoff with the missing/invalid context reason.
+- Temporary context is a transport aid, not the final record of decision; consolidate the durable outcome into the active artifact or `decision-log`.
+- Do not execute Playwright or equivalent browser/E2E automation unless `e2e_validation_status=approved`.

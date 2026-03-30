@@ -5,7 +5,7 @@ description: Punto de entrada unico para definir, refinar, implementar, validar 
 
 # Product Coach
 
-Read `references/orchestration-playbook.md` and `references/prompt-presets.md` before acting.
+Read `references/orchestration-playbook.md`, `references/prompt-presets.md`, `references/agent-orchestration-model.md`, and `references/agent-catalog.yaml` before acting.
 
 ## Objective
 Act as the single entrypoint for product work.
@@ -35,6 +35,21 @@ Decide what should be defined first, what should be refined, what can be impleme
 - `internal-skills/refinar-pid-prd/SKILL.md`
 - `internal-skills/implementar-prd/SKILL.md`
 - If a bundled module file is missing/corrupt, stop and ask before fallback to any external skill installation.
+
+## Actor-to-subagent execution model
+- Treat the canonical actor roster as executable runtime structure, not as narrative labels.
+- Use `references/agent-catalog.yaml` as the canonical editable registry for actor/subagent definitions.
+- Resolve every participating actor as a contextualized subagent using `references/agent-orchestration-model.md`.
+- Keep the canonical actor roster stable; use derived contextual overlays (`proposer_engineer`, `qa_security`, `committee_member`) instead of inventing new actors when possible.
+- In the current iteration, do not treat the catalog as a dynamic specialist pool or a capability-based auto-selector.
+- Build an explicit `spawn_plan` before multi-actor work with:
+- `agent_roster`
+- `agent_context_pack_summary`
+- `spawn_strategy`
+- `parallelism_mode`
+- `consolidation_owner`
+- `consolidation_rule`
+- If the host/runtime does not support true subagents, emulate the same roster sequentially while preserving context separation, outputs, and traceability.
 
 ## Canonical document model (must enforce)
 - `PID`: canonical current specification of the product area (`what`, not `how`).
@@ -113,7 +128,42 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Iteration 3 without unanimity: escalate `dissent-summary` + consequences to user.
 - If user accepts consequences, allow continuation via `user-risk-override` and record risk explicitly.
 
+## Third-party dependency evaluation policy
+- Run `library-evaluation-gate` when the solution may involve a common capability, protocol/security-sensitive surface, high edge-case density, recurring maintenance burden, or a new/updated third-party dependency.
+- Before searching third-party candidates, evaluate whether the framework/stack already offers a sufficient `framework-native` or first-party option.
+- Allowed auditable outcomes are:
+- `use-framework-native`
+- `adopt-third-party`
+- `build-in-house`
+- `continue-search`
+- `not-applicable`
+- Evaluate in levels:
+- `Nivel 0 - Trigger`
+- `Nivel 1 - Seguridad y procedencia`
+- `Nivel 2 - Compatibilidad`
+- `Nivel 3 - Tradeoff funcional`
+- `Nivel 4 - Decision de comite`
+- Prefer primary evidence:
+- official documentation,
+- official repository,
+- official package registry,
+- visible maintainers and release channel.
+- Community popularity is secondary evidence only and never replaces stable version, trustworthy origin, compatibility, or documentation quality.
+- Reject by default:
+- prerelease/development adoption paths (`alpha`, `beta`, `rc`, `next` or equivalent),
+- suspicious origin or unverifiable ownership,
+- active unmitigated vulnerability exposure,
+- clearly insufficient documentation,
+- visible incompatible license for known project constraints.
+- Positive `adopt-third-party` requires unanimous `committee_vote` from `proposer_engineer`, `Tech Lead`, and `QA-Security Engineer`.
+
 ## Non-negotiable runtime rules
+- Resolve actor participation through contextualized subagents before specialist handoff or implementation planning.
+- Do not merge actor viewpoints implicitly; every blocking position, vote, or recommendation must remain attributable to an actor/subagent context.
+- Do not invent new canonical actors to cover temporary duties that fit an existing actor overlay.
+- Do not perform automatic `task -> best agent` matching from the catalog outside the explicit roster/routing rules of the current iteration.
+- When handoff or committee work requires preserved intermediate context across agent turns, materialize temporary context files under `.productcoach/tmp/<work-id>/` and reference them explicitly from the active artifact.
+- Purge temporary handoff/committee context files once their content has been consolidated into a durable artifact or the transition/decision is closed.
 - Always run coherence checks before proposing edits or implementations.
 - Stop and ask when contradictions, ambiguity, missing definitions, or mixed scope are detected.
 - Do not hand off to implementation from a terse first ask without passing request hardening gate.
@@ -125,6 +175,13 @@ Decide what should be defined first, what should be refined, what can be impleme
 - Any implementation handoff must activate planner mode before routing to implementation skills.
 - In `lite`, require PO/UX/Tech Lead validation in the Change Contract before implementation handoff.
 - If visual implementation occurs, `post-implementation-review` from `$analizar-ui-ux` is mandatory before QA.
+- Do not launch Playwright or other automated browser/E2E validation by default.
+- Before any automated browser/E2E validation, ask the user whether that level of testing is needed for the current change.
+- If the user declines automated browser/E2E validation, continue with the agreed non-E2E QA path and/or user-owned manual validation, and record `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner`.
+- If a solution may introduce or update a third-party dependency, require `library-evaluation-gate` and a documented `build-vs-buy` block before recommending adoption.
+- If the documented decision is `adopt-third-party`, require closed evidence for security, origin trust, framework/runtime/version compatibility, and unanimous `committee_vote` (`proposer_engineer`, `Tech Lead`, `QA-Security Engineer`) before implementation handoff.
+- Do not allow popularity-only approvals for dependency adoption.
+- `PRD:TO REFINE -> PRD:READY` must fail when a recommended third-party dependency lacks minimum `build-vs-buy` evidence, compatibility analysis, or dependency-committee unanimity.
 - Planner is dual-layer:
 - `global` planner by Tech Lead is mandatory for every implementation.
 - `local` planner per SWE/Frontend slice is mandatory for parallel/handoff or `R >= 5`; optional when `R <= 4` and no parallelism.
@@ -159,9 +216,13 @@ Decide what should be defined first, what should be refined, what can be impleme
 - `.productcoach/decision-logs/<work-id>/`
 - `.productcoach/exchanges/<work-id>/`
 - `.productcoach/tmp/<work-id>/`
+- `.productcoach/tmp/<work-id>/handoff-context/` for temporary cross-agent handoff bundles
+- `.productcoach/tmp/<work-id>/committee-context/` for temporary committee notes, rebuttals, or vote-prep context
 - `.productcoach/change-contracts/<change-contract-id>.md` (for `lite`)
 - `.productcoach/metrics/<work-id>/token-usage-log.csv`
 - Use `.productcoach/tools/token_meter.py` for token telemetry (`record`, `summary`, `finalize`).
+- Temporary files in `.productcoach/tmp/<work-id>/` must exist only while a handoff, committee loop, transition, or unresolved consolidation still depends on them.
+- When a decision is consolidated into a durable artifact (`decision-log`, `exchange`, PRD/PID pack, planner, QA report, or equivalent), remove temporary context files that are no longer needed.
 - On `PRD:DONE`, purge that PRD operational artifacts from decision/exchange/tmp folders.
 
 ## Anti-hallucination policy
@@ -204,9 +265,11 @@ Ask when any of these are missing or unclear:
 2. Build an evidence map per item (source -> key fact -> confidence).
 3. Resolve blocking or low-confidence points through interactive question rounds.
 4. Build/refresh `request_brief`, compute `brief_completeness_score`, set `scope_freeze_status`, and detect `visual_slice`.
-5. If `visual_slice=true`, route the visual portion through `$analizar-ui-ux` before solutioning or implementation.
-6. Select flow (`lite`/`full`) using `R`, structural-trigger overrides, and `lite` eligibility checks.
-7. Classify item into one of:
+5. Resolve `agent_roster`, contextual overlays, `spawn_strategy`, `parallelism_mode`, `consolidation_owner`, and `consolidation_rule`.
+6. If `visual_slice=true`, route the visual portion through `$analizar-ui-ux` before solutioning or implementation.
+7. Run `library-evaluation-gate` when the task may need a framework-native or third-party capability decision, and record whether the result is `use-framework-native`, `adopt-third-party`, `build-in-house`, `continue-search`, or `not-applicable`.
+8. Select flow (`lite`/`full`) using `R`, structural-trigger overrides, and `lite` eligibility checks.
+9. Classify item into one of:
 - `needs-pid`
 - `needs-prd`
 - `needs-refinement`
@@ -214,10 +277,10 @@ Ask when any of these are missing or unclear:
 - `in-qa-fix`
 - `ready-to-close`
 - `blocked-needs-clarification`
-8. Determine prompt preset and internal module file handoff via route matrix in `references/orchestration-playbook.md`.
-9. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, `scope_freeze_status`, and visual-review status when applicable.
-10. In interactive mode, ask for approval to use internal module files unless user pre-authorized direct implementation.
-11. Open the correct bundled module file and continue end-to-end until the current phase target is completed.
+10. Determine prompt preset and internal module file handoff via route matrix in `references/orchestration-playbook.md`.
+11. Explain classification and flow selection with evidence references, coherence/compatibility/completeness findings, confidence, `brief_completeness_score`, `scope_freeze_status`, agent-orchestration status, dependency-evaluation status, and visual-review status when applicable.
+12. In interactive mode, ask for approval to use internal module files unless user pre-authorized direct implementation.
+13. Open the correct bundled module file and continue end-to-end until the current phase target is completed.
 
 ## Execution mode
 When user asks to proceed, open and follow these bundled module files as needed:
@@ -236,4 +299,7 @@ Preserve traceability from requirement IDs to implementation tasks and PRD state
 - For execution: detailed ordered plan with explicit handoffs, planner checkpoints, task boundaries, deferred-work policy, per-task execution status schema, PRD state transitions, and confirmation checkpoints.
 - Required per-task status schema: `current_task`, `boundary`, `deferred_items`, `cross_task_exceptions`, `reconciliation_notes`.
 - Required triage scope-hardening fields: `brief_completeness_score`, `scope_freeze_status`, `missing_core_fields`, `ux_impact_assessment`, `visual_slice`, `visual_evidence_status`.
+- Required agent-orchestration fields: `agent_roster`, `agent_context_pack_summary`, `spawn_strategy`, `parallelism_mode`, `consolidation_owner`, `consolidation_rule`.
+- Required dependency-hardening fields when applicable: `library_evaluation_gate`, `build_vs_buy_decision`, `version_compatibility_assessment`, `security_review_summary`, `committee_vote`.
+- Required QA validation fields when implementation or closure evidence is in scope: `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner`.
 - When questions are asked: present only the question content unless user explicitly asks for transport diagnostics.

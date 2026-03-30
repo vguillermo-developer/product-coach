@@ -13,6 +13,7 @@
 - `scope_freeze_status`: `draft | frozen`
 - `scope_expansion_count`: `0..2` (`2` reached -> evaluate `full` escalation)
 - `missing_core_fields`: `[]`
+- `dependency_scope`: `none | evaluate | adopt | update-existing`
 
 ## Contexto y objetivo
 - `problem_statement`:
@@ -51,6 +52,40 @@
 - `dependencies`:
 - `code_review_owner`: `Tech Lead`
 
+## Build-vs-buy (cuando aplique)
+- `library_evaluation_gate`: `not-applicable | opened | closed`
+- `gateway_rationale`:
+- `framework_target_ref`:
+- `runtime_target_ref`:
+- `framework_native_option`:
+- `version_compatibility_assessment`:
+- `candidate_name`:
+- `official_source_ref`:
+- `official_repository_ref`:
+- `official_registry_ref`:
+- `latest_stable_version_ref`:
+- `documentation_assessment`:
+- `community_signal`:
+- `license_assessment`:
+- `origin_trust_assessment`:
+- `security_review_summary`:
+- `decision`: `use-framework-native | adopt-third-party | build-in-house | continue-search | not-applicable`
+- `framework_rationale`:
+- `adoption_rationale`:
+- `build_rationale`:
+- `search_next_step`:
+- `discard_reason`:
+- `residual_risks`:
+- `committee_vote`:
+  - `proposer_engineer_role`:
+  - `proposer_engineer_vote`: `pass | fail | n/a`
+  - `proposer_engineer_rationale`:
+  - `tech_lead_vote`: `pass | fail | n/a`
+  - `tech_lead_rationale`:
+  - `qa_security_engineer_vote`: `pass | fail | n/a`
+  - `qa_security_engineer_rationale`:
+  - `unanimity_result`: `pass | fail | n/a`
+
 ## Trazabilidad git
 - `expected_commit_pattern`:
   - `CC:<change_contract_id>`
@@ -58,8 +93,13 @@
 - `planned_files`:
 
 ## QA plan
+- `qa_validation_mode`: `manual-user-validation | targeted-non-e2e | automated-e2e | mixed`
+- `e2e_validation_status`: `ask-user | approved | declined | not-applicable`
+- `manual_validation_owner`: `user | qa | shared | n/a`
+- `manual_validation_notes`:
 - `pid_requirements_to_validate`:
 - `test_cases`:
+- `manual_checks_pending`:
 - `evidence_expected`:
 
 ## Decision log
