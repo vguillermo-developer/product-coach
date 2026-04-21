@@ -1,9 +1,9 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `2.2.0-dev`
-- Local skillset snapshot version: `2.2.0-dev`
-- Status: `working-draft`
+- Plugin version: `3.0.0`
+- Local skillset snapshot version: `3.0.0`
+- Status: `stable`
 - Public entrypoint: `$product-coach`
 
 ## Scope
@@ -18,7 +18,7 @@
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
 
-## Draft highlights (`2.2.0-dev`)
+## Release highlights (`3.0.0`)
 - Added internal input-normalization module `normalizar-entrada`:
   - mandatory first pass from raw user request to `intake_packet`,
   - `intake_packet` becomes the official input for discovery, routing, presets, handoffs, and subskills,
@@ -30,7 +30,6 @@
   - detailed governance moved into policy references under `references/policies/`,
   - top-level skill now keeps only hard stops, load order, routing workflow, and output contract,
   - route matrix consumes normalized input and policies are authoritative for detailed rules.
-- Status: working draft only; not released or installed.
 
 ## Release highlights (`2.1.1`)
 - Fixed internal module resolution for bundled Product Coach modules:
