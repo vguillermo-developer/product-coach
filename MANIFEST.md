@@ -1,9 +1,9 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `2.1.1`
-- Local skillset snapshot version: `2.1.1`
-- Status: `stable`
+- Plugin version: `2.2.0-dev`
+- Local skillset snapshot version: `2.2.0-dev`
+- Status: `working-draft`
 - Public entrypoint: `$product-coach`
 
 ## Scope
@@ -12,10 +12,25 @@
 
 ## Bundled internal modules (included in this repository)
 - `internal-skills/definir-pid`
+- `internal-skills/normalizar-entrada`
 - `internal-skills/analizar-ui-ux`
 - `internal-skills/definir-prd`
 - `internal-skills/refinar-pid-prd`
 - `internal-skills/implementar-prd`
+
+## Draft highlights (`2.2.0-dev`)
+- Added internal input-normalization module `normalizar-entrada`:
+  - mandatory first pass from raw user request to `intake_packet`,
+  - `intake_packet` becomes the official input for discovery, routing, presets, handoffs, and subskills,
+  - `intake_packet.v1` is route-neutral and defines `settings_effective`, `source_context`, `normalized_request`, `field_inventory`, `transparency_summary`, and confidence fields,
+  - raw prompt is never operational downstream; debug uses a non-operational `debug_raw_user_prompt` audit block,
+  - returns question candidates without silently enriching or rewriting user intent,
+  - adds request-scoped `input_normalization_enabled` and `input_normalization_debug` settings for exceptional debug paths.
+- Refactored top-level Product Coach into a lighter decision kernel:
+  - detailed governance moved into policy references under `references/policies/`,
+  - top-level skill now keeps only hard stops, load order, routing workflow, and output contract,
+  - route matrix consumes normalized input and policies are authoritative for detailed rules.
+- Status: working draft only; not released or installed.
 
 ## Release highlights (`2.1.1`)
 - Fixed internal module resolution for bundled Product Coach modules:

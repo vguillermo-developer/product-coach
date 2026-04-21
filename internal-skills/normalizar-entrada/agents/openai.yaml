@@ -1,0 +1,6 @@
+interface:
+  display_name: "Normalizar Entrada"
+  short_description: "Modulo interno: normalizar prompts para Product Coach"
+  default_prompt: "Use $normalizar-entrada via $product-coach to convert raw user input into an intake_packet without adding unstated requirements."
+policy:
+  allow_implicit_invocation: false

@@ -100,6 +100,7 @@ canonical_actors:
       - silently_absorb_unresolved_dissent
       - merge_actor_positions_without_attribution
     expected_outputs:
+      - intake_packet
       - request_brief
       - spawn_plan
       - classification

@@ -56,7 +56,7 @@ Every instantiated subagent must receive a compact context pack with:
 - `decision_rights`: phase routing, question loop activation, flow selection, final consolidation, and escalation.
 - `must_check`: evidence quality, actor coverage, missing blockers, and traceability.
 - `must_not_do`: bypass mandatory gates or silently absorb unresolved dissent.
-- `expected_outputs`: `request_brief`, `spawn_plan`, `classification`, `handoff_pack`, `consolidated_decision`.
+- `expected_outputs`: `intake_packet`, `request_brief`, `spawn_plan`, `classification`, `handoff_pack`, `consolidated_decision`.
 
 ### `A2` Product Owner
 - `mission`: protect business intent, scope boundaries, and measurable value.
@@ -112,7 +112,8 @@ Every instantiated subagent must receive a compact context pack with:
 - Owner: `A1`.
 - Active roster: logical lenses `A2`, `A3`, `A4`.
 - Parallelism: optional; safe to emulate sequentially.
-- Consolidation: `A1` produces one `request_brief` and one `blocking_questions` set.
+- Consolidation: `A1` first produces one `intake_packet`; that packet becomes the official input for one `request_brief` and one `blocking_questions` set.
+- Raw prompt text is not passed to actor lenses. If normalization debug is enabled, `debug_raw_user_prompt` remains a non-operational audit block for Product Coach or an explicit normalization auditor only.
 
 ### PID definition and refinement
 - Owner: `A1`.

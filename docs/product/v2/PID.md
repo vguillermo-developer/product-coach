@@ -192,6 +192,12 @@ Esto implica:
 - Objetivo: decidir `use-framework-native`, `adopt-third-party`, `build-in-house`, `continue-search` o `not-applicable` con evidencia auditable antes de readiness o implementacion.
 - Estado cobertura: `pending`
 
+### UC-010 Normalizar entrada de usuario antes de orquestar
+- Actor principal: `A1`
+- Participan: modulo interno `normalizar-entrada`
+- Objetivo: transformar el prompt bruto del usuario en un `intake_packet` estandar sin reescribir intencion, inventar requisitos ni ocultar campos faltantes.
+- Estado cobertura: `pending`
+
 ## Requisitos funcionales
 - `RF-001` El sistema debe definir el catalogo de agentes oficiales de v2 con rol y responsabilidades.
 - `RF-002` El sistema debe definir una matriz detallada de participacion por fase/estado de `PID` y `PRD`.
@@ -284,6 +290,19 @@ Esto implica:
 - `RF-089` Cuando el trabajo incluya validacion visual o runtime, el plan de QA del `PRD` o `Change Contract` debe registrar `qa_validation_mode`, `e2e_validation_status` y `manual_validation_owner`.
 - `RF-090` Antes de ejecutar Playwright u otra automatizacion browser/E2E, `A1` o `A6` debe preguntar al usuario si desea esa validacion; solo la aprobacion explicita del usuario permite pasar `e2e_validation_status=approved`. Si el usuario la rechaza, `QA` continua sin E2E automatico y registra los checks manuales pendientes o el owner de esa validacion.
 - `RF-091` Una vez consolidada la decision en un artefacto durable o cerrada la transicion/gate correspondiente, los archivos temporales de contexto que ya no sean necesarios deben purgarse de `.productcoach/tmp/<work-id>/`.
+- `RF-092` Antes de clasificar, rutear o seleccionar preset, `A1` debe ejecutar `normalizar-entrada` para producir un `intake_packet`.
+- `RF-093` El `intake_packet` debe separar campos `explicit`, `inferred`, `unknown` y `contradiction`, preservando solo `source_request_ref` al origen y no texto crudo fuera de un bloque debug no operativo.
+- `RF-094` `normalizar-entrada` no debe completar silenciosamente intencion, alcance, criterios de aceptacion, autorizacion de implementacion ni intencion de release/instalacion.
+- `RF-095` Las responsabilidades de gobernanza detallada deben vivir en policies cargadas bajo demanda para mantener el top-level de `$product-coach` como kernel de decision.
+- `RF-096` Tras normalizar, el `intake_packet` debe ser el input oficial para discovery, routing, presets, handoffs y subskills.
+- `RF-097` El prompt crudo no debe usarse como input operativo posterior; en modo debug solo puede aparecer como bloque de auditoria no operativo.
+- `RF-098` Deben existir settings `input_normalization_enabled=true` e `input_normalization_debug=false` por defecto.
+- `RF-099` Cuando `input_normalization_debug=true`, el prompt crudo puede incluirse solo en un bloque `debug_raw_user_prompt` marcado como ignorado por subskills/agentes.
+- `RF-100` El `intake_packet` debe declarar version de schema y formato canonico estable.
+- `RF-101` El `intake_packet` debe incluir `settings_effective` con valores resueltos, fuente del override y alcance request-scoped.
+- `RF-102` El `intake_packet` no debe incluir campos o decisiones especificas de routing; Product Coach debe derivarlas despues desde el formato route-neutral.
+- `RF-103` El `intake_packet` debe usar `field_inventory` con paths estables para campos explicitos, inferidos, desconocidos, contradicciones y asunciones no hechas.
+- `RF-104` El `intake_packet` debe incluir `transparency_summary` para preparar la transparencia compacta sin exponer el prompt crudo.
 
 ## Requisitos de negocio / no funcionales
 - `RN-001` Coherencia: decisiones deben ser consistentes entre negocio, UX y restricciones tecnicas.
@@ -307,6 +326,8 @@ Esto implica:
 - `RN-019` Determinismo de roster: la seleccion de agentes en la iteracion actual debe derivar de fase, routing y reglas explicitas, no de matching oportunista entre candidatos equivalentes.
 - `RN-020` Higiene de dependencias: las recomendaciones deben priorizar procedencia confiable, compatibilidad versionada, estabilidad y auditabilidad por encima de popularidad superficial o velocidad de adopcion.
 - `RN-021` Higiene de contexto temporal: el sistema debe minimizar retencion de contexto intermedio, manteniendolo solo mientras una decision, handoff o transicion dependa realmente de el.
+- `RN-022` Fidelidad de entrada: el sistema debe hacer visibles las carencias del prompt de usuario sin convertirlas en requisitos asumidos.
+- `RN-023` Eficiencia contextual: el top-level de `$product-coach` debe cargar solo reglas nucleares y delegar detalle de politicas a referencias bajo demanda.
 
 ## Decisiones de diseno
 - `DD-001` Se adopta modelo de agentes especializados por rol funcional (PO/UX/TL/SWE/Frontend/QA).
@@ -344,11 +365,16 @@ Esto implica:
 - `DD-033` Se adopta `library-evaluation-gate` con salida `build-vs-buy` auditable y comite de dependencias como politica canonica para decisiones sobre `framework-native` vs terceros vs implementacion propia.
 - `DD-034` El contexto intermedio entre agentes se persiste solo de forma temporal en `.productcoach/tmp/<work-id>/` cuando no pueda transportarse con seguridad en el artefacto principal, y debe purgarse tras la consolidacion correspondiente.
 - `DD-035` Se separa explicitamente la revision visual post-implementacion de la automatizacion browser/E2E: la primera puede ser obligatoria para `visual_slice`, la segunda queda sujeta a confirmacion explicita del usuario salvo riesgo excepcional documentado.
+- `DD-036` Se adopta `normalizar-entrada` como modulo interno obligatorio previo a la orquestacion; su salida es un `intake_packet`, no un prompt enriquecido.
+- `DD-037` Se adopta una arquitectura de Product Coach como kernel de decision con policies de gobernanza cargadas bajo demanda.
+- `DD-038` Se adopta `intake_packet` como input oficial posterior a normalizacion; el prompt crudo queda limitado a bootstrap y a bloque debug no operativo.
+- `DD-039` Se adopta `intake_packet.v1` como contrato versionado route-neutral con `settings_effective`, `field_inventory` y `transparency_summary`; el routing se deriva fuera del packet.
 
 ## Matriz fase-agente (alto nivel)
 
 | Fase/estado | Agentes clave | Modo de instanciacion |
 |---|---|---|
+| `INTAKE:NORMALIZATION` | `A1` + modulo `normalizar-entrada` | `A1` produce `intake_packet` antes de clasificar o rutear |
 | `PID:DRAFT` | `PO`, `UX` | `A1` instancia `A2` + `A3`; paralelismo opcional |
 | `PID:TO REFINE` | `PO`, `UX` | `A1` mantiene `A2` + `A3`; refinamiento paralelo permitido |
 | `PID:READY` | `PO`, `UX`, `QA` (plan de calidad base) | `A1` consolida `A2` + `A3`; `A6` entra para `quality-baseline-plan` |
