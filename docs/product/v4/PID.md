@@ -8,6 +8,7 @@
   `Q-007` resolved by the stakeholder on `2026-11-19`: mode switching is
   autonomous, and permissions are delegated to the harness.
   `Q-008`..`Q-010` (model assignment) confirmed by the stakeholder on `2026-11-19`.
+  `Q-011` (project kick-off `W0`) confirmed by the stakeholder on `2026-11-19`.
 - Type: `PID` (canonical area specification once `READY`)
 - Date: `2026-11-19`
 - Language: `en` (existing Spanish v2/v3 docs remain as-is)
@@ -86,7 +87,7 @@ Provide a portable agile product-development system where:
      (`intake_packet`, `handoff`, `rejection_feedback`, `vote`, `telemetry_event`).
   2. **Skills**: small reusable capabilities used by agents.
   3. **Agents**: role definitions (`A1..A8`) referencing the skills they may use.
-  4. **Workflows**: declarative phase definitions `W1..W8` with entry/exit criteria,
+  4. **Workflows**: declarative phase definitions `W0..W8` with entry/exit criteria,
      participants, gates, and handoff boundaries.
   5. **Harness adapters**: thin projections for Copilot CLI, OpenCode, and Codex,
      generated from the core.
@@ -106,6 +107,9 @@ Provide a portable agile product-development system where:
 - Per-agent model assignment: Product Coach ships default model tiers per agent,
   projects can override them to test different setups, and telemetry records the
   model used.
+- Project kick-off (`W0`): a guided, repeatable initialization of the per-project
+  configuration (model assignment and engineering standards). The configuration
+  must exist before any other workflow runs in the project.
 
 ## Scope excluded
 - `automatic` runtime mode (remains interactive only).
@@ -128,6 +132,8 @@ Provide a portable agile product-development system where:
 
 ## Operating model
 ```
+Project kick-off (W0, once per project, repeatable): Stakeholder <-> A1 (+A4 technology and standards)
+
 Stakeholder <-> A1 Product Coach  (W1 Intake & Discovery, W7 Review & Acceptance)
                      |
                 Product team: A2 PO (+A3 UX, +A4 TL feasibility)  (W2, W3)
@@ -163,7 +169,8 @@ Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`,
 
 | ID | Workflow | Owner / participants | Entry | Exit (accepted) | On rejection |
 |---|---|---|---|---|---|
-| `W1` | Intake & Discovery | `A1` with stakeholder | Stakeholder input or feedback | Structured brief handed to `A2` | Stays in `W1` (more questions) |
+| `W0` | Project Kick-off | `A1` with stakeholder; `A4` for technology and standards | No valid project configuration, or a stakeholder request to configure the project | Valid `.productcoach/config.yaml` and approved project standards written | Stays in `W0` (more questions or a revised proposal) |
+| `W1` | Intake & Discovery | `A1` with stakeholder | Valid project configuration + stakeholder input or feedback | Structured brief handed to `A2` | Stays in `W1` (more questions) |
 | `W2` | Definition & Refinement | `A2` (+`A3` for visual slices, +`A4` for feasibility) | Brief from `W1` or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` | Back to `W1` with feedback if the brief is insufficient |
 | `W3` | Readiness | Committee `A2`, `A3`, `A4` (`committee_member`) | PRD `TO REFINE` | PRD set to `READY` and handed to `W4` | Back to `W2` with feedback; PRD stays `TO REFINE` |
 | `W4` | Technical Design & Planning | `A4` (+`proposer_engineer`, `qa_security` for dependency evaluation) | PRD `READY` + effective engineering standards (optional) | Architecture + technical stories + execution plan handed to `W5` | Back to `W2` with feedback if the PRD is not implementable (PRD returns to `TO REFINE`) |
@@ -181,6 +188,72 @@ Rules:
   an explicit stakeholder go-ahead collected by `A1`, presented together with the
   `W4` architecture and plan summary. The stakeholder may pre-authorize the
   go-ahead per PRD; the pre-authorization is recorded in the PRD.
+- `W1` and `W8.1` start only with a valid project configuration (see
+  [Project kick-off (W0)](#project-kick-off-w0)).
+
+## Project kick-off (W0)
+Purpose: initialize, once per project, everything this PID already allows a
+project to configure, guided by `A1`. The kick-off can be repeated to edit the
+configuration. It adds no new configurable settings.
+
+### What it configures
+- **Model assignment** (`models`): `profile`, `tiers` remap, and per-agent or
+  per-overlay tier or concrete model (see [Model assignment](#model-assignment)).
+- **Engineering standards** (`standards`): `path`, `inherit_defaults`, and project
+  standard files that replace or extend the defaults (see
+  [Engineering standards](#engineering-standards)).
+- **Project technology, decisions, and project-specific notes**: recorded as
+  project standard files under `standards.path`, so `A4` applies them in `W4` and
+  `A8` verifies them in `W5`. No new artifact type is introduced.
+
+### Storage
+- `.productcoach/config.yaml` (schema `project_config.v1`) holds the settings
+  that agents read.
+- Project standard files live under `standards.path`.
+
+### The configuration must exist
+- On entry, `W1` and `W8.1` check that `.productcoach/config.yaml` exists and is
+  valid. Otherwise they do not start, and `A1` routes to `W0`.
+- **Missing configuration:** `A1` proposes the kick-off. If the stakeholder
+  declines, `A1` writes the minimal default configuration:
+  ```yaml
+  schema: project_config.v1
+  models:
+    profile: default
+  ```
+  Every omitted key inherits the Product Coach defaults, so later changes to the
+  shipped defaults reach the project without edits.
+- **Invalid configuration** (fails `validate`): `A1` proposes the kick-off in
+  edit mode. The configuration is replaced with defaults only after explicit
+  stakeholder confirmation.
+- The stakeholder can ask `A1` to run the kick-off again at any time.
+
+### Kick-off modes
+- `create`: no configuration exists; every topic is asked.
+- `edit`: a configuration exists. `A1` shows the effective configuration,
+  marking each value as `project` or `default`, and asks only about what the
+  stakeholder wants to change.
+
+### Steps
+| Step | Owner / participants | Output |
+|---|---|---|
+| `W0.1` Configuration check | `A1` | Configuration state (`missing` / `valid` / `invalid`) and kick-off mode (`create` / `edit`) |
+| `W0.2` Path choice (only when `missing`) | `A1` with stakeholder | `kickoff` or `defaults`; `defaults` goes straight to `W0.6` with the minimal configuration |
+| `W0.3` Models | `A1` with stakeholder | `profile` name and model overrides, using the models available on the current harness |
+| `W0.4` Technology and standards | `A4`; `A1` relays its questions to the stakeholder | Detected stack (existing repositories), `standards.path`, `inherit_defaults`, and draft project standard files for technology, decisions, and notes |
+| `W0.5` Review and approval | `A1` with stakeholder | The full proposal (configuration changes and standard drafts) and an explicit stakeholder approval |
+| `W0.6` Write and validate | `A1` writes `config.yaml`; `A4` writes project standard files | Written files and a passing `validate` |
+
+- Nothing is written before the `W0.5` approval. On the `defaults` path, the
+  stakeholder's choice in `W0.2` is the approval.
+- In existing repositories, `A4` detects the stack from repository evidence
+  (manifests, build files, linters, and formatter configuration) and proposes it
+  as draft standards. Detected facts are evidence, not decisions: nothing is
+  applied without stakeholder approval (`P-11`).
+- `A4` never addresses the stakeholder; its questions travel through `A1`
+  (`P-01`).
+- The handoff contract, rejection feedback, and `MAX_QUESTION_ROUNDS` apply as in
+  `W1`.
 
 ## Small change workflow (W8)
 Purpose: let the stakeholder request a small change in conversation with
@@ -337,6 +410,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - Standards are optional at runtime: if none are effective, `A4` decides and
   records the technical decisions, and `A8` reviews consistency only.
 - `A4` consults the effective standards in `W4`; `A8` verifies compliance in `W5`.
+- Project standards are created and edited through the project kick-off (`W0.4`).
 
 ## Dependency evaluation (Tech Lead step)
 - Formerly named `build-vs-buy`. Renamed because no purchase is involved: it
@@ -387,6 +461,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   (metrics below); there is no record command.
 - Each work item (PRD) has a `trace_id`; each workflow step execution is a span
   with `span_id` and `parent_span_id`, so the full path can be reconstructed.
+- Project kick-off runs use `work_id=kickoff`, with one `trace_id` per run.
 - Minimum fields per step event: `trace_id`, `span_id`, `parent_span_id`, `work_id`,
   `workflow_id`, `step_id`, `actor_id`, `iteration`, `handoff_result`,
   `rejection_category`, `suspected_origin_step`, `repeated_failure`, `harness`,
@@ -451,12 +526,13 @@ harness adapter maps them to its native mechanisms.
 
 | Mode | Capabilities | Typical use |
 |---|---|---|
-| `ask` | Read-only, conversational | `A1` with the stakeholder (`W1`, `W7`, `W8.1`, `W8.4`); longer clarifications |
-| `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.2` story writing); `A8` reviews; `A3` UI reviews; `W3` committee |
-| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.5`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.2`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits) |
+| `ask` | Read-only, conversational | `A1` with the stakeholder (`W0`, `W1`, `W7`, `W8.1`, `W8.4`); longer clarifications |
+| `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.2` story writing); `A4` stack detection and standards proposal (`W0.4`); `A8` reviews; `A3` UI reviews; `W3` committee |
+| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.5`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.2`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
 
-- `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), and `code`
-  (story boundaries only).
+- `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), `code`
+  (story boundaries only), and `config` (`.productcoach/config.yaml` and the
+  project standard files under `standards.path`).
 - Every agent declares a `default_mode`. Every workflow step declares
   `required_mode` and, for `agent`, its `write_scope`.
 
@@ -536,6 +612,7 @@ models:
 - Resolution order, per agent and harness: project concrete `model` → project
   `tier` → project `tiers` remap → default tier → adapter tier mapping.
 - `profile` names the setup so that experiments can be compared in telemetry.
+- The override is created and edited through the project kick-off (`W0.3`).
 
 ### Harness limits
 - If the harness cannot run an agent on its own model (for example sequential
@@ -587,6 +664,14 @@ models:
 - `UC-013` The stakeholder runs the same work with different per-agent model
   setups (project override profiles) and compares quality, iterations, and cost
   in telemetry.
+- `UC-014` The stakeholder starts using Product Coach on a project. `A1` finds no
+  configuration and runs the kick-off. In an existing repository, `A4` proposes
+  standards from the detected stack. The stakeholder approves, and the
+  configuration is written.
+- `UC-015` The stakeholder declines the kick-off. `A1` writes the minimal default
+  configuration, and work continues.
+- `UC-016` The stakeholder runs the kick-off again. `A1` shows the current
+  configuration and changes only what the stakeholder asks for.
 
 ## Functional requirements
 - `FR-001` The stakeholder interacts only with `A1`.
@@ -599,7 +684,7 @@ models:
   allowed skills, expected outputs, and escalation target.
 - `FR-006` Each workflow declares owner, participants, entry criteria, exit
   criteria, gates, and rejection target.
-- `FR-007` Workflows `W1..W8` are defined as specified in this PID.
+- `FR-007` Workflows `W0..W8` are defined as specified in this PID.
 - `FR-008` `W3` sets the PRD to `READY` only on approval; otherwise it returns to
   `W2` with feedback.
 - `FR-009` `W4` produces architecture, technical stories with verifiable acceptance
@@ -682,6 +767,24 @@ models:
 - `FR-045` Telemetry records `model_profile`, `model_tier`, `model_requested`,
   `model_actual`, and `model_source` for every step, and the report compares
   metrics by profile, agent, and model.
+- `FR-046` Every project has a valid `.productcoach/config.yaml`. `W1` and `W8.1`
+  do not start without one.
+- `FR-047` When no configuration exists, `A1` proposes the kick-off (`W0`). If
+  the stakeholder declines, `A1` writes the minimal default configuration, which
+  inherits every omitted value from the Product Coach defaults.
+- `FR-048` The kick-off covers only the settings this PID makes configurable per
+  project: model assignment and engineering standards, including project
+  technology, decisions, and notes recorded as project standard files.
+- `FR-049` When a configuration exists, the kick-off runs in edit mode: it shows
+  the effective configuration with the source of each value and changes only what
+  the stakeholder asks for.
+- `FR-050` `A1` owns the kick-off conversation and delegates technology and
+  standards to `A4`. In existing repositories, `A4` proposes draft standards from
+  the detected stack. Nothing is written before stakeholder approval.
+- `FR-051` The configuration is validated against `project_config.v1`. An
+  invalid configuration makes `A1` propose the kick-off in edit mode.
+- `FR-052` Kick-off writes use `write_scope=config`, which covers
+  `.productcoach/config.yaml` and the project standard files only.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -704,7 +807,7 @@ models:
 - `DD-002` Product Coach is the single stakeholder interface; the PO focuses on
   requirements and functional validation.
 - `DD-003` Workflows follow the agile lifecycle (`W1..W7`) plus a small-change
-  workflow (`W8`), not cost modes.
+  workflow (`W8`) and a project kick-off (`W0`), not cost modes.
 - `DD-004` `lite`/`full` and Change Contract are removed.
 - `DD-005` `A8` Code Reviewer is a new canonical actor (independent decision rights
   from `A4`), not an overlay.
@@ -724,8 +827,12 @@ models:
 - `DD-013` Agents reference abstract model tiers. Concrete model IDs live in
   per-harness adapter mappings and project overrides, so the canonical source
   stays harness-neutral and setups can be compared.
+- `DD-014` Project configuration is initialized and edited through a guided
+  kick-off workflow (`W0`), not by hand-editing files. The configuration always
+  exists, possibly minimal, so every run starts from an explicit, validated
+  project setup.
 
-## PRD breakdown (confirmed by stakeholder on 2026-11-19; interaction modes and model assignment added)
+## PRD breakdown (confirmed by stakeholder on 2026-11-19; interaction modes, model assignment, and project kick-off added)
 Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 1. `PRD-product-coach-v4-architecture-split-01`: architecture split and repository
    layout (core / skills / agents / workflows) and migration of `internal-skills/`
@@ -747,6 +854,9 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 7. `PRD-product-coach-v4-harness-adapters-01`: adapter generator, templates, and
    capability matrix (including mode mapping, available models, and tier-to-model
    mapping) for Copilot CLI, OpenCode, and Codex.
+8. `PRD-product-coach-v4-project-kickoff-01`: workflow `W0`, the mandatory
+   project configuration, `write_scope=config`, stack detection, and
+   configuration validation.
 
 ## Risks
 - `R-001` Splitting into many artifacts can increase total context if agents load
@@ -782,6 +892,10 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `R-012` Some harnesses cannot run agents on different models, especially in
   sequential emulation. Mitigation: a non-blocking fallback to the session model,
   `model_requested` vs `model_actual` in telemetry, and a capability matrix entry.
+- `R-013` A mandatory configuration adds friction to the first use of a project.
+  Mitigation: the `defaults` path writes a minimal configuration in one step.
+- `R-014` Stack detection proposes wrong or outdated standards. Mitigation:
+  detected facts are drafts that require stakeholder approval before writing.
 
 ## Open questions
 - None.
@@ -813,6 +927,15 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `Q-010` Confirmed by the stakeholder: default tiers are as in the Model assignment table
   (`deep-reasoning` for `A2`, `A4`, `A8`; `balanced` for the rest). Overrides are
   per agent or overlay, not per workflow step.
+- `Q-011` Confirmed by the stakeholder (2026-11-19): a project kick-off (`W0`)
+  is part of v4. It covers only the settings that are already configurable,
+  stores them in `.productcoach/config.yaml` and project standard files, and
+  delegates technology and standards to `A4`. The configuration must exist: if
+  the stakeholder declines the kick-off, a minimal default configuration is
+  written. Running it again edits the existing configuration. Writes use a new
+  `write_scope=config`. In existing repositories, the detected stack is proposed
+  as draft standards, subject to approval. No backward compatibility is
+  required.
 
 ## Success criteria
 - The same request yields equivalent workflow paths, gates, and artifacts on Copilot
@@ -830,6 +953,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   telemetry.
 - Two model profiles can run the same scenario, and the report compares them per
   agent on iterations, escapes, and tokens.
+- No `W1` or `W8` run starts in a project without a valid configuration, and a
+  kick-off in edit mode changes only the values the stakeholder asked for.
 
 ## Token cost table
 - `status`: `pending-finalize`

@@ -30,7 +30,7 @@
 - `PRD-product-coach-v4-workflows-handoffs-01` (`DONE`): workflows `W1..W8` with structured steps (actor, skill, `required_mode`, `write_scope`, inputs, outputs), routing targets, and telemetry events; shared contracts `handoff`, `rejection_feedback`, `story`, `stakeholder_brief`, `change_brief`, `vote`; repeated-failure and limit escalation; `W8` path and documentation rules; skills `design-architecture` and `validate-functional`.
 
 ### Pending (defined, `READY`)
-- Interaction modes, engineering standards, observability, harness adapters.
+- Interaction modes, engineering standards, observability, harness adapters, project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
 
 ### Draft
 - `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.
