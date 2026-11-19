@@ -1,7 +1,7 @@
 # Runtime Gates Policy
 
 ## Interactive Mode
-- Runtime mode for v2 is `interactive` only.
+- Runtime mode for the current stable release is `interactive` only.
 - `automatic` mode is out of scope and must not be activated or routed.
 - If user requests `automatic`, block activation and indicate that it requires a dedicated future PID/PRD.
 

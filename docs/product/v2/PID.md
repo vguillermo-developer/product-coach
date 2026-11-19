@@ -1,9 +1,13 @@
 # PID - Product Coach Skillset v2
 
+> Historical note: este PID queda supersedido como canon vigente por
+> `docs/product/v3/PID.md`. Se conserva como baseline historico de la evolucion
+> v2 y de los PRDs ubicados en `docs/product/v2/PRDs/`.
+
 ## Metadata
 - Area: `product-coach` skillset completo (entrypoint + modulos internos)
 - Version objetivo: `v2`
-- Tipo: `PID` (canonico vigente del area)
+- Tipo: `PID` historico (supersedido por `docs/product/v3/PID.md`)
 - Fecha: `2026-02-27`
 - Idioma: `es`
 

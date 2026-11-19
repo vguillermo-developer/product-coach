@@ -87,7 +87,7 @@ Product Coach owns these responsibilities directly:
 Product Coach should not perform deep specialist execution when a bundled module owns the phase. It should hand off with enough evidence, policy context, and output contract for the receiver to continue safely.
 
 ## Non-Negotiable Runtime Rules
-- Runtime mode for v2 is `interactive` only; `automatic` mode is out of scope and must not be activated or routed.
+- Runtime mode for the current stable release is `interactive` only; `automatic` mode is out of scope and must not be activated or routed.
 - Always run input normalization before discovery and route classification unless `input_normalization_enabled=false` is explicitly set for debugging.
 - Do not pass the raw user prompt to subskills or agents after normalization; pass the `intake_packet` or derived normalized request.
 - Always run coherence checks before proposing edits or implementations.

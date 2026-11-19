@@ -5,6 +5,8 @@
 - Local skillset snapshot version: `3.0.0`
 - Status: `stable`
 - Public entrypoint: `$product-coach`
+- Current product PID: `docs/product/v3/PID.md`
+- Historical v2 product docs: `docs/product/v2/`
 
 ## Scope
 - Single entrypoint for product work using canonical `PID` + single `PRD` model with states (`DRAFT`, `TO REFINE`, `READY`, `QA`, `DONE`).
@@ -19,6 +21,10 @@
 - `internal-skills/implementar-prd`
 
 ## Release highlights (`3.0.0`)
+- Aligned canonical product documentation to v3:
+  - current PID lives at `docs/product/v3/PID.md`,
+  - v2 product docs remain historical baselines,
+  - new v3 PRDs should be created under `docs/product/v3/PRDs/`.
 - Added internal input-normalization module `normalizar-entrada`:
   - mandatory first pass from raw user request to `intake_packet`,
   - `intake_packet` becomes the official input for discovery, routing, presets, handoffs, and subskills,

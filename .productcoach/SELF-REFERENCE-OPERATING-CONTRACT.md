@@ -9,7 +9,7 @@ Avoid phase confusion when defining and evolving the same skill that is executin
 - Current session lock: `phase_lock=implementation` (unlocked on `2026-03-03` after `PRD:READY` + committee pass + explicit implementation request from user).
 
 ## Allowed paths in `phase_lock=definition`
-- `/Users/domn/personal_repos/skills/product-coach/docs/product/v2/**`
+- `/Users/domn/personal_repos/skills/product-coach/docs/product/**`
 - `/Users/domn/personal_repos/skills/product-coach/.productcoach/**`
 
 ## Blocked paths in `phase_lock=definition`
