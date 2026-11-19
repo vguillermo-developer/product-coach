@@ -1,0 +1,123 @@
+{
+  "scenario_id": "W7-defect-back-to-w5",
+  "workflow": "W6",
+  "terminal": [
+    "W7"
+  ],
+  "description": "The stakeholder reports a defect; A1 classifies it and routes it to W5; the fixed change is accepted and A2 syncs the PID.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A6-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W6",
+        "to_workflow": "W7",
+        "sender": "A6",
+        "receiver": "A1",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/validation-report.md"
+        ],
+        "expected_outputs": [
+          "stakeholder acceptance"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W6.4",
+        "to_step": "W7.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-2"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-2",
+              "observation": "AC-2 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy AC-2",
+          "prior_attempts": [],
+          "rejection_category": "code_defect",
+          "detected_in_step": "W7.1",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W5"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W6",
+        "sender": "A2",
+        "receiver": "A6",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W5.4",
+        "to_step": "W6.1"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A6-A1-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W6",
+        "to_workflow": "W7",
+        "sender": "A6",
+        "receiver": "A1",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/validation-report.md"
+        ],
+        "expected_outputs": [
+          "stakeholder acceptance"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W6.4",
+        "to_step": "W7.1",
+        "change_rationale": "defect on AC-2 fixed and re-validated"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W7-W7-A1-A2-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W7",
+        "to_workflow": "W7",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "PID synced",
+          "PRD DONE"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W7.1",
+        "to_step": "W7.2"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W7"
+  }
+}

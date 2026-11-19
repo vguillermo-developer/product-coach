@@ -1,0 +1,104 @@
+{
+  "scenario_id": "W3-ready-after-second-vote",
+  "workflow": "W2",
+  "terminal": [
+    "W4"
+  ],
+  "description": "First vote without unanimity returns consolidated feedback to W2; second vote is unanimous and W3 hands the READY PRD to W4.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-UX-1"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-UX-1",
+              "observation": "AC-UX-1 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2.4"
+            }
+          ],
+          "required_change": "satisfy AC-UX-1",
+          "prior_attempts": [],
+          "rejection_category": "ux_gap",
+          "detected_in_step": "W3.2",
+          "suspected_origin_step": "W2.4",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_VOTE_ITERATIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "change_rationale": "visual acceptance criteria added with A3"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W3-W4-A1-A4-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W3",
+        "to_workflow": "W4",
+        "sender": "A1",
+        "receiver": "A4",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "architecture",
+          "stories",
+          "plan"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W3.3",
+        "to_step": "W4.1"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W4"
+  }
+}

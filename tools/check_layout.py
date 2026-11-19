@@ -5,7 +5,10 @@ Verifies the acceptance criteria that can be checked mechanically for
 PRD-product-coach-v4-architecture-split-01 (target layout, frontmatter contracts,
 `loads` resolution, skill/agent cross-references, forbidden v3 terms) and
 PRD-product-coach-v4-agent-roster-01 (roster table, modes, escalation, model tiers,
-stakeholder interface, code-review gate, overlays, generated agents/INDEX.md).
+stakeholder interface, code-review gate, overlays, generated agents/INDEX.md), and
+PRD-product-coach-v4-workflows-handoffs-01 (structured workflow steps, routing targets,
+telemetry events, body tables in sync, shared schemas, limits and rejection-category
+parity, no stubs owned by closed PRDs, no v3 cost-mode terms in workflows).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -114,6 +117,15 @@ FORBIDDEN_ALLOWLIST = {
 }
 
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+
+# PRD-product-coach-v4-workflows-handoffs-01
+WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "change_brief", "vote"]
+WORKFLOW_TARGETS = EXPECTED_WORKFLOWS | {"terminal"}
+STEP_ID_RE = re.compile(r"^(W[1-8])\.\d+$")
+ACTOR_TOKEN_RE = re.compile(r"`(A[1-8]|committee_member|proposer_engineer|qa_security)`")
+WORKFLOW_FORBIDDEN_RE = re.compile(r"\blite\b|\bfull\b|change[ -_]?contract|flow[-_ ]selection", re.I)
+PRD_DIR = "docs/product/v4/PRDs"
+PID_PATH = "docs/product/v4/PID.md"
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -323,19 +335,222 @@ def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str
               f"{INDEX_REL} is missing or stale (run python3 tools/build_adapters.py)")
 
 
-def check_workflows(root: Path, rep: Report) -> None:
-    keys = required_keys(root, "workflow.v1.yaml")
+def _body_steps(body: str) -> list[tuple]:
+    """Rows of the body `## Steps` table as (step_id, actors+overlays, skills, mode, scope)."""
+    rows, in_steps = [], False
+    for line in body.splitlines():
+        if line.startswith("## "):
+            in_steps = line.strip() == "## Steps"
+            continue
+        if not (in_steps and line.startswith("| `W")):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 6:
+            rows.append(("<malformed>", line))
+            continue
+        step = cells[0].strip("`")
+        actors = tuple(sorted(set(ACTOR_TOKEN_RE.findall(cells[1]))))
+        skills = tuple(sorted(re.findall(r"`skills/([a-z-]+)`", cells[2])))
+        modes = re.findall(r"`(ask|plan|agent)`", cells[3])
+        scope = cells[4].strip("`") if cells[4] != "-" else "none"
+        rows.append((step, actors, skills, modes[0] if len(modes) == 1 else f"<{cells[3]}>", scope))
+    return rows
+
+
+def _as_list(value) -> list:
+    return value if isinstance(value, list) else ([] if value in (None, "") else [value])
+
+
+def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None = None) -> None:
+    from yaml_subset import YamlSubsetError, load_frontmatter, loads
+
+    schema = loads((root / "core/schemas/workflow.v1.yaml").read_text())
+    keys, step_keys = schema["required_keys"], schema["step_required_keys"]
+    vocabulary = set(schema["telemetry_event_types"])
+    limits_text = (root / "core/limits.md").read_text() if (root / "core/limits.md").is_file() else ""
+    limit_names = set(re.findall(r"^\| `(MAX_[A-Z_]+)` \|", limits_text, re.M))
+    agents, overlay_bases, overlay_workflows = {}, {}, {}
+    for agent_md in sorted((root / "agents").glob("*.md")):
+        fm = load_frontmatter(agent_md.read_text())
+        if fm and fm.get("kind") == "agent":
+            agents[fm["id"]] = fm
+        elif fm and fm.get("kind") == "overlay_registry":
+            for name in fm.get("overlays", []):
+                overlay_bases[name] = fm.get(f"{name}_base_actors", [])
+                overlay_workflows[name] = fm.get(f"{name}_workflows", [])
+    skills = skills or {}
     ids = set()
     for wf_md in sorted((root / "workflows").glob("W*.md")):
         rel = wf_md.relative_to(root).as_posix()
-        fm = parse_frontmatter(wf_md.read_text())
+        text = wf_md.read_text()
+        try:
+            fm = load_frontmatter(text)
+        except YamlSubsetError as exc:
+            rep.check(False, f"{rel}: frontmatter does not parse: {exc}")
+            continue
         rep.check(fm is not None, f"{rel}: missing frontmatter")
         if not fm:
             continue
         for key in keys:
             rep.check(key in fm, f"{rel}: missing frontmatter key '{key}'")
-        ids.add(fm.get("id"))
+        wid = fm.get("id")
+        ids.add(wid)
+        rep.check(wf_md.name.startswith(f"{wid}-"), f"{rel}: file name does not start with id {wid}")
+        rep.check(fm.get("status") == "ready", f"{rel}: status '{fm.get('status')}' != ready")
+        participants = set(_as_list(fm.get("participants")))
+        rep.check(fm.get("owner") in participants, f"{rel}: owner {fm.get('owner')} not in participants")
+        for limit in _as_list(fm.get("limits")):
+            rep.check(limit in limit_names, f"{rel}: unknown limit {limit} (core/limits.md)")
+        for key in ("accept_targets", "reject_targets"):
+            targets = _as_list(fm.get(key))
+            rep.check(bool(targets), f"{rel}: {key} is empty")
+            for target in targets:
+                rep.check(target in WORKFLOW_TARGETS, f"{rel}: {key} has unknown target {target}")
+        events = set(_as_list(fm.get("telemetry_events")))
+        for event in sorted(events - vocabulary):
+            rep.errors.append(f"{rel}: telemetry event '{event}' not in workflow.v1 vocabulary")
+        required_events = {"step_start", "step_end", "handoff"}
+        if fm.get("limits"):
+            required_events.add("limit_reached")
+        if wid in {"W4", "W7", "W8"}:
+            required_events.add("stakeholder_decision")
+        if wid == "W8":
+            required_events.add("documentation")
+        for event in sorted(required_events - events):
+            rep.errors.append(f"{rel}: telemetry_events lacks '{event}'")
+        expected_rows = []
+        steps = fm.get("steps") if isinstance(fm.get("steps"), list) else []
+        rep.check(bool(steps), f"{rel}: steps must be a non-empty list of step maps")
+        for n, step in enumerate(steps):
+            where = f"{rel}: step #{n + 1}"
+            if not isinstance(step, dict):
+                rep.check(False, f"{where}: must be a map with {step_keys}")
+                continue
+            for key in step_keys:
+                rep.check(key in step, f"{where}: missing key '{key}'")
+            sid = str(step.get("step_id"))
+            match = STEP_ID_RE.match(sid)
+            rep.check(bool(match) and match.group(1) == wid, f"{where}: step_id '{sid}' must be {wid}.<n>")
+            actors, overlays = _as_list(step.get("actor")), _as_list(step.get("overlays"))
+            step_skills = _as_list(step.get("skill"))
+            mode, scope = step.get("required_mode"), step.get("write_scope")
+            rep.check(bool(actors), f"{where} ({sid}): actor is empty")
+            rep.check(mode in {"ask", "plan", "agent"}, f"{where} ({sid}): required_mode '{mode}'")
+            if mode == "agent":
+                rep.check(scope in {"docs", "tmp", "code"}, f"{where} ({sid}): agent mode needs write_scope docs|tmp|code")
+                effective = f"agent({scope})"
+            else:
+                rep.check(scope == "none", f"{where} ({sid}): write_scope must be none for {mode}")
+                effective = mode
+            for key in ("inputs", "outputs"):
+                rep.check(bool(_as_list(step.get(key))), f"{where} ({sid}): {key} is empty")
+            for overlay in overlays:
+                rep.check(overlay in overlay_bases, f"{where} ({sid}): unknown overlay {overlay}")
+                rep.check(overlay in participants, f"{rel}: overlay {overlay} of {sid} not in participants")
+                rep.check(wid in overlay_workflows.get(overlay, []), f"agents/overlays.md: {overlay}_workflows lacks {wid} ({sid})")
+                for base in overlay_bases.get(overlay, []):
+                    modes = (agents.get(base) or {}).get("allowed_modes", [])
+                    rep.check(effective in modes, f"{where} ({sid}): overlay base {base} cannot run {effective}")
+            for actor in actors:
+                agent = agents.get(actor)
+                rep.check(agent is not None, f"{where} ({sid}): unknown actor {actor}")
+                if not agent:
+                    continue
+                rep.check(actor in participants, f"{rel}: actor {actor} of {sid} not in participants")
+                rep.check(effective in (agent.get("allowed_modes") or []),
+                          f"{where} ({sid}): {actor} cannot run {effective} (allowed_modes {agent.get('allowed_modes')})")
+                rep.check(wid in (agent.get("workflows") or []), f"agents/{agent.get('slug')}.md: workflows lacks {wid} ({sid})")
+            for skill in step_skills:
+                rep.check(skill in skills, f"{where} ({sid}): unknown skill {skill}")
+                for actor in actors:
+                    if skill in skills:
+                        rep.check(actor in skills[skill], f"{where} ({sid}): skills/{skill} used_by lacks {actor}")
+            expected_rows.append((sid, tuple(sorted(set(actors) | set(overlays))), tuple(sorted(step_skills)),
+                                  mode, scope))
+        body_rows = _body_steps(FRONTMATTER_RE.sub("", text, count=1))
+        rep.check(body_rows == expected_rows,
+                  f"{rel}: body Steps table out of sync with frontmatter steps: "
+                  f"{[r for r in body_rows if r not in expected_rows] or ''} vs {[r for r in expected_rows if r not in body_rows] or ''}")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if WORKFLOW_FORBIDDEN_RE.search(line):
+                rep.errors.append(f"{rel}:{lineno}: AC-WF-006 removed v3 cost-mode term: {line.strip()[:100]}")
     rep.check(ids == EXPECTED_WORKFLOWS, f"workflows: expected {sorted(EXPECTED_WORKFLOWS)}, found {sorted(i for i in ids if i)}")
+
+
+def prd_states(root: Path) -> dict[str, str]:
+    states = {}
+    for prd in sorted((root / PRD_DIR).glob("PRD-*.md")):
+        match = re.search(r"^- state: `([A-Z ]+)`", prd.read_text(), re.M)
+        if match:
+            states[prd.stem] = match.group(1)
+    return states
+
+
+def check_contracts(root: Path, rep: Report) -> None:
+    """Shared schemas, limits parity, rejection categories, and stubs of closed PRDs."""
+    from yaml_subset import YamlSubsetError, load_frontmatter, loads
+
+    for name in WORKFLOW_DATA_SCHEMAS:
+        rel = f"core/schemas/{name}.v1.yaml"
+        try:
+            data = loads((root / rel).read_text())
+        except (OSError, YamlSubsetError) as exc:
+            rep.check(False, f"{rel}: does not parse: {exc}")
+            continue
+        rep.check(data.get("schema") == f"{name}.v1", f"{rel}: schema id != {name}.v1")
+        rep.check(data.get("status") == "ready", f"{rel}: status '{data.get('status')}' != ready")
+        fields = data.get("fields") if isinstance(data.get("fields"), dict) else {}
+        required = data.get("required_keys") or []
+        rep.check(bool(required) and set(required) <= set(fields), f"{rel}: required_keys must be declared in fields")
+        for key, spec in fields.items():
+            rep.check(isinstance(spec, dict) and "type" in spec, f"{rel}: field '{key}' lacks a type spec")
+        rep.check(bool(data.get("rules")), f"{rel}: no rules listed")
+
+    # Rejection categories: schema enum == default_origin == workflows/README.md table == PID table.
+    rf = loads((root / "core/schemas/rejection_feedback.v1.yaml").read_text())
+    enum = rf["fields"]["rejection_category"]["values"]
+    rep.check(list(rf.get("default_origin", {})) == enum, "rejection_feedback.v1: default_origin keys != rejection_category values")
+
+    def category_table(text: str) -> dict[str, str]:
+        start = text.find("### Rejection categories")
+        if start < 0:
+            return {}
+        section = text[start:]
+        end = re.compile(r"^#", re.M).search(section, section.find("\n") + 1)
+        section = section[: end.start()] if end else section
+        return dict(re.findall(r"^\| `([a-z_]+)` \| (.+?) \|$", section, re.M))
+
+    for rel in ("workflows/README.md", PID_PATH):
+        if (root / rel).is_file():
+            table = category_table((root / rel).read_text())
+            rep.check(list(table) == enum, f"{rel}: rejection categories {list(table)} != schema {enum}")
+            for cat, origin in table.items():
+                expected = rf["default_origin"].get(cat)
+                cell = origin.strip("`")
+                ok = (cell == expected) or (expected == "sender" and cell.startswith("Sender step")) or (expected == "none" and "none" in cell)
+                rep.check(ok, f"{rel}: default origin of {cat} '{cell}' != schema '{expected}'")
+
+    # Limits: PID table values == core/limits.md.
+    limits = dict(re.findall(r"^\| `(MAX_[A-Z_]+)` \| (\d+) \|", (root / "core/limits.md").read_text(), re.M))
+    if (root / PID_PATH).is_file():
+        pid = dict(re.findall(r"^\| `(MAX_[A-Z_]+)=(\d+)` \|", (root / PID_PATH).read_text(), re.M))
+        rep.check(pid == limits, f"core/limits.md {limits} != PID anti-loop limits {pid}")
+
+    # No stub or skeleton left whose owner PRD is already in QA or DONE.
+    states = prd_states(root)
+    candidates = list((root / "core").rglob("*")) + list((root / "skills").glob("*/SKILL.md")) + list((root / "workflows").glob("*.md")) + list((root / "agents").glob("*.md"))
+    for path in sorted(p for p in candidates if p.is_file() and p.suffix in {".md", ".yaml"}):
+        rel = path.relative_to(root).as_posix()
+        text = path.read_text()
+        try:
+            data = load_frontmatter(text) if path.suffix == ".md" else loads(text)
+        except YamlSubsetError:
+            data = parse_frontmatter(text) if path.suffix == ".md" else None
+        if not isinstance(data, dict):
+            continue
+        owner, status = data.get("owner_prd"), data.get("status")
+        if status in {"stub", "skeleton"} and states.get(owner) in {"QA", "DONE"}:
+            rep.errors.append(f"{rel}: still '{status}' but owner {owner} is {states[owner]}")
 
 
 def iter_runtime_files(root: Path):
@@ -378,7 +593,8 @@ def main() -> int:
     if (root / "agents").exists():
         check_agents(root, skills, rep)
     if (root / "workflows").exists():
-        check_workflows(root, rep)
+        check_workflows(root, rep, skills)
+        check_contracts(root, rep)
     check_forbidden_terms(root, rep)
     check_manifest(root, rep)
     if rep.errors:

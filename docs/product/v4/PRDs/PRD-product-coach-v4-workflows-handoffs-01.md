@@ -4,7 +4,7 @@
 - id: `PRD-product-coach-v4-workflows-handoffs-01`
 - slug: `product-coach-v4-workflows-handoffs`
 - sequence: `01`
-- state: `READY`
+- state: `DONE`
 - owner: `product-coach`
 - date: `2026-11-19`
 - pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
@@ -166,6 +166,126 @@ Single source for all limits in the PID table, including `MAX_REVIEW_CYCLES=2`
   the brief? Resolved: `W1` detects candidates, and `W8.1` decides.
 - `Q-WF-002` Should committee weights still be recorded when unanimity is
   required? Resolved: yes, for analysis only.
+
+## Implementation and QA record (2026-11-19)
+- Transition: `READY -> QA` after all stories were implemented and the code
+  review findings were fixed. Go-ahead: explicit stakeholder request ("plan and
+  implement the PRD") and approval of the plan. The stakeholder was unavailable
+  for questions during the run, so the clarifications below were decided
+  autonomously and are pending confirmation in `W7`.
+- Clarification `CL-WF-001`: the structured `steps` in the workflow frontmatter
+  are canonical. The body `Steps` table stays as a readable view, and
+  `tools/check_layout.py` verifies it matches (step, actors+overlays, skills,
+  mode, `write_scope`, in order). Steps with two modes ("`plan`, then `agent`")
+  are split into two entries.
+- Clarification `CL-WF-002`: the PRD does not detail `vote.v1`. It was derived from
+  `skills/vote-readiness` and `skills/evaluate-dependency`: `committee`
+  (`readiness` | `dependency`), `iteration`, attributable `votes[]`,
+  `weighted_result` (analysis only, `Q-WF-002`), `unanimity_result`, `decision`,
+  `consolidated_feedback`, `dissent_summary`, `user_risk_override`.
+- Clarification `CL-WF-003`: a step may list several actors (alternative or
+  parallel instances) and overlays. The same `step_id` may repeat with another
+  actor (`W8.1`, `W8.2`, `W8.3`, `W8.5`). The span is (step, actor).
+- Clarification `CL-WF-004`: `telemetry_events` uses the event vocabulary of
+  `PRD-product-coach-v4-observability-01`. Each actor appends its own events in
+  real time through `skills/record-telemetry` (`CL-ROS-001`); there is no
+  central writer. No events were written for this run, because
+  `telemetry_event.v1` is still a stub (observability is out of scope).
+- Schema additions not named in the PRD (additive, needed to make the rules
+  checkable):
+  - `handoff.v1`: `from_step`, `to_step`, `work_id`, `temporary_context_refs`,
+    `cleanup_condition`;
+  - `rejection_feedback.v1`: `detected_in_step`, `category_description`
+    (`other`), `evidence[].origin_step`;
+  - `stakeholder_brief.v1`: `critical_unknowns`, `visual_context`,
+    `small_change_candidate`;
+  - `change_brief.v1`: `visual_slice`, `size_recommendation`,
+    `scope_expansions`, `documentation_refs`;
+  - `story.v1`: `local_planner`;
+  - `workflow.v1`: `accept_targets`, `reject_targets`, `telemetry_events`,
+    `step_required_keys`.
+- Limit counting (`core/limits.md`, Counting): a limit `N` allows `N` cycles, and
+  the `N + 1` event escalates. `MAX_VOTE_ITERATIONS` counts iterations: the third
+  failed vote escalates, consistent with "Readiness committee specifics".
+- Stories:
+  - S1 schemas: `handoff`, `rejection_feedback`, `story`, `stakeholder_brief`,
+    `change_brief`, and `vote` moved from stub to ready, with field specs and
+    rule ids; `workflow.v1` extended.
+  - S2 workflows: `W1..W8` moved from skeleton to ready, with structured steps,
+    targets, and events. `workflows/README.md` now has handoff, feedback, and
+    repeated-failure rules. `A2` is declared in `W5` (`W5.4`).
+  - S3 skills: `design-architecture` and `validate-functional` are ready.
+  - S4 tools: `tools/yaml_subset.py` (stdlib parser) and
+    `tools/workflow_rules.py` (`validate`, `walkthrough`, loops, escalation, W8
+    rules).
+  - S5 checks: `tools/check_layout.py` adds `check_workflows` and
+    `check_contracts`. These cover:
+    - actor/skill/mode coherence, participants, and agent `workflows`;
+    - limits and targets;
+    - minimum events and body tables;
+    - schemas ready;
+    - category and limit parity with the PID;
+    - no stub left whose owner PRD is in `QA` or `DONE`;
+    - `AC-WF-006`.
+  - S6 tests: `tests/handoffs/` with 15 walkthroughs and the W8 fixtures.
+  - S7 docs:
+    - `agents/product-coach.md`: the interim checklist is replaced by
+      `handoff.v1`;
+    - `core/document-model.md`: `implementation_preauthorization` (`WF-008`);
+    - `MANIFEST.md` and the migration traceability are updated.
+- Code review (`A8`, independent subagent). Five findings, all fixed:
+  - fourth vote iteration allowed;
+  - escalation started at the boundary sender instead of the actor of the
+    effective origin step (`responsible_actor`);
+  - `ST-001` did not detect directory-prefix overlaps;
+  - YAML quote escapes;
+  - `MANIFEST` state.
+- Technical QA (`A6` emulated): `qa_validation_mode=automated`,
+  `e2e_validation_status=not_applicable`, `manual_validation_owner=A2`.
+  - `python3 tools/check_layout.py`: OK, 1888 checks.
+  - `python3 tools/build_adapters.py --check`: OK.
+  - `python3 -m unittest discover -s tests -t .`: OK, 59 tests (44 new in
+    `tests/handoffs/`).
+- Functional validation (`A2` emulated): `pass`.
+  - `WF-001`/`AC-WF-001`: 8 workflow files and the 6 shared schemas (5 from the
+    PRD plus `vote`) validate (`check_layout`, `SchemaTest`).
+  - `WF-002`: each step declares actor, skill, `required_mode`, `write_scope`,
+    inputs, and outputs; the mode is allowed for the actor.
+  - `WF-003`/`AC-WF-002`: walkthroughs `W1..W8` (W7 covers its three routes),
+    each with a rejection path; every handoff is valid.
+  - `WF-004`: a rejection without feedback is `handoff_incomplete`.
+  - `WF-005`/`AC-WF-003`: `change_rationale` is required on retries; a repeated
+    failure escalates at the second rejection (`MAX_QA_FIX_CYCLES=3`).
+  - `WF-006`: unanimous vote -> `READY`; otherwise `TO REFINE` with consolidated
+    feedback; weights do not decide.
+  - `WF-007`/`WF-009`: `story.v1` and `check_plan` (disjoint boundaries,
+    dependencies, local planner).
+  - `WF-008`: `W4.6` go-ahead or `implementation_preauthorization`.
+  - `WF-010`: `W5.2`/`W5.3` gate before `W5.4`.
+  - `WF-011`: `W6` gate requires `A6` and `A2`.
+  - `WF-012`: W7 walkthroughs to `W5`, `W2`, `W1`.
+  - `WF-013`/`AC-WF-004`/`AC-WF-005`: eligibility, promotion, size
+    recommendation with both stakeholder choices, and the three documentation
+    targets.
+  - `WF-014`: purge in `W7.4`/`W8.5` (`ST-004`, `core/operational-artifacts.md`).
+  - `WF-015`: no v3 route matrix, presets, or delivery-governance in the runtime
+    (`REMOVED_V3_PATHS`, forbidden terms).
+  - `AC-WF-006`: workflow files contain no `lite`, `full`, or Change Contract
+    (checker + test).
+- Risks: `R-WF-001` is mitigated by `A1` reclassification
+  (`attribution_reclassified`). `R-WF-002`: agents load only the current step
+  (`workflow.v1` rules).
+- PID sync: not required (`pid_baseline_to` unchanged); the limits and categories
+  match the PID (`check_contracts`).
+
+## Closure record (W7, 2026-11-19)
+- Stakeholder decision: changes accepted ("Me parece bien, acepto los cambios").
+- Transition: `QA -> DONE`.
+- Clarifications `CL-WF-001..004` confirmed by this acceptance.
+- PID sync: not required (`pid_baseline_to` unchanged).
+- Temporary artifacts: none created under `.productcoach/tmp`; nothing to purge.
+- This PRD is now immutable except for editorial errata; future workflow or
+  contract changes require a new PRD.
 
 ## Token cost table
 - `status`: `pending-finalize`

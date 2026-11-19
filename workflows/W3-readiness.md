@@ -2,7 +2,7 @@
 id: W3
 name: Readiness
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A1
 participants: [A2, A3, A4, committee_member, A1]
@@ -11,11 +11,49 @@ entry_criteria:
 exit_criteria:
 - Readiness committee record in the PRD (vote_record, weighted_result, unanimity_result)
 - PRD set to READY on unanimity
-steps: [W3.1, W3.2, W3.3]
+steps:
+- step_id: W3.1
+  actor: [A2, A3, A4]
+  overlays: [committee_member]
+  skill: [vote-readiness]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - PRD in TO REFINE
+  - refinement findings
+  - previous votes and rejection_feedback
+  outputs:
+  - one vote.v1 entry per member with rationale
+  - rejection_feedback when not approving
+- step_id: W3.2
+  actor: [A1]
+  skill: []
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - attributable votes
+  - vote_iteration_count
+  outputs:
+  - "vote.v1 record (weighted_result, unanimity_result)"
+  - decision READY or consolidated rejection_feedback
+- step_id: W3.3
+  actor: [A2]
+  skill: [write-prd]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - vote.v1 record
+  - PRD
+  outputs:
+  - committee record in the PRD
+  - PRD READY on unanimity
 gate: Unanimity of the committee (weights PO=1, UX=1, TL=2 recorded for analysis only)
 on_accept: PRD READY handed to W4
 on_reject: W2 with consolidated rejection_feedback; PRD stays TO REFINE
 limits: [MAX_VOTE_ITERATIONS, MAX_ACK_REJECTIONS, MAX_DECISION_REVERSALS]
+accept_targets: [W4]
+reject_targets: [W2]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified, stakeholder_decision]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (PRD readiness gate)

@@ -1,8 +1,11 @@
 # Frontmatter contract for workflows/<Wn>-<slug>.md
-# PRD-product-coach-v4-workflows-handoffs-01 may extend this contract (structured steps); it must not remove keys.
+# Extended by PRD-product-coach-v4-workflows-handoffs-01: structured steps, routing targets, telemetry_events.
+# The frontmatter is canonical; the body "Steps" table is a human-readable view that tools/check_layout.py
+# verifies against it (step_id, actors, skills, required_mode, write_scope, in order).
 schema: workflow.v1
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
-required_keys: [id, name, kind, status, owner, participants, entry_criteria, exit_criteria, steps, gate, on_accept, on_reject, limits]
+required_keys: [id, name, kind, status, owner, participants, entry_criteria, exit_criteria, steps, gate, on_accept, on_reject, accept_targets, reject_targets, limits, telemetry_events]
 fields:
   id: "W1..W8"
   name: "workflow name"
@@ -10,11 +13,31 @@ fields:
   status: "skeleton | ready"
   owner_prd: "PRD that owns the final definition"
   owner: "agent id"
-  participants: "list of agent ids / overlays"
+  participants: "list of agent ids and overlays; every step actor and overlay is listed"
   entry_criteria: "list"
   exit_criteria: "list"
-  steps: "list of step ids; step details live in the body table (actor, skill, required_mode, write_scope, outputs)"
+  steps: "list of step maps (step_fields below), in execution order"
   gate: "one-line gate description"
-  on_accept: "next workflow or terminal outcome"
-  on_reject: "rejection target"
+  on_accept: "one-line accept outcome"
+  on_reject: "one-line rejection outcome"
+  accept_targets: "workflow ids (or 'terminal') an accepted outbound handoff may go to"
+  reject_targets: "workflow ids rejected work returns to when this workflow rejects an inbound handoff or its gate fails"
   limits: "list of limit names from core/limits.md"
+  telemetry_events: "event types emitted by the actors of this workflow (vocabulary below)"
+step_required_keys: [step_id, actor, skill, required_mode, write_scope, inputs, outputs]
+step_fields:
+  step_id: "<Wn>.<k>; the same step_id may repeat with a different actor (one span per step_id and actor)"
+  actor: "list of agent ids (A1..A8); several ids mean alternative or parallel instances"
+  overlays: "optional list of overlays applied in the step (committee_member, proposer_engineer, qa_security)"
+  skill: "list of skill slugs under skills/, or [] when the actor works from its agent definition"
+  required_mode: "ask | plan | agent"
+  write_scope: "none for ask/plan; docs | tmp | code for agent; actor allowed_modes must contain the resulting mode"
+  inputs: "non-empty list"
+  outputs: "non-empty list"
+  condition: "optional; when the step runs (e.g. visual_slice=true)"
+telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, documentation]
+rules:
+  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits documentation."
+  - "Event types follow PRD-product-coach-v4-observability-01; each actor appends its own events through skills/record-telemetry (no central writer)."
+  - "Agents load only the current step definition (R-WF-002)."
+  - "No workflow references the removed v3 cost-mode paths."

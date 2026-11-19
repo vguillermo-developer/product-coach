@@ -1,0 +1,56 @@
+{
+  "scenario_id": "W8-promotion-to-w2",
+  "workflow": "W8",
+  "terminal": [
+    "W2"
+  ],
+  "description": "A4 finds that the change alters a shared contract; the eligibility criterion fails and the change is promoted to W2.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A1-A4-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A1",
+        "receiver": "A4",
+        "payload_refs": [
+          ".productcoach/tmp/W8-fix-label/change-brief.md"
+        ],
+        "expected_outputs": [
+          "technical eligibility"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W8.1",
+        "to_step": "W8.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "CB-001:no_shared_contract_change"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:CB-001:no_shared_contract_change",
+              "observation": "CB-001:no_shared_contract_change not met"
+            }
+          ],
+          "required_change": "satisfy CB-001:no_shared_contract_change",
+          "prior_attempts": [],
+          "rejection_category": "scope_mismatch",
+          "detected_in_step": "W8.1",
+          "suspected_origin_step": "W8.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W2"
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W2"
+  }
+}

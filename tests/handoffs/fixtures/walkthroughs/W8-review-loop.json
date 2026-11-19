@@ -1,0 +1,119 @@
+{
+  "scenario_id": "W8-review-loop",
+  "workflow": "W8",
+  "terminal": [
+    "W8"
+  ],
+  "description": "A8 rejects the small change once; the retry passes review and goes to validation.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A1-A4-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A1",
+        "receiver": "A4",
+        "payload_refs": [
+          ".productcoach/tmp/W8-fix-label/change-brief.md"
+        ],
+        "expected_outputs": [
+          "stories"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W8.1",
+        "to_step": "W8.2"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A5-A8-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "src/label.py"
+        ],
+        "expected_outputs": [
+          "review verdict"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W8.2",
+        "to_step": "W8.2",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "std:naming-01"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:std:naming-01",
+              "observation": "std:naming-01 not met"
+            }
+          ],
+          "required_change": "satisfy std:naming-01",
+          "prior_attempts": [],
+          "rejection_category": "standards_violation",
+          "detected_in_step": "W8.2",
+          "suspected_origin_step": "W8.2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REVIEW_CYCLES",
+      "next_workflow": "W8",
+      "loop": "S1-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A5-A8-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "src/label.py"
+        ],
+        "expected_outputs": [
+          "review verdict"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W8.2",
+        "to_step": "W8.2",
+        "change_rationale": "renamed per std:naming-01"
+      },
+      "loop": "S1-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A4-A6-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A4",
+        "receiver": "A6",
+        "payload_refs": [
+          "src/label.py"
+        ],
+        "expected_outputs": [
+          "technical validation"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W8.2",
+        "to_step": "W8.3"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W8"
+  }
+}

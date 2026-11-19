@@ -1,0 +1,61 @@
+{
+  "scenario_id": "W7-definition-gap-to-w2",
+  "workflow": "W6",
+  "terminal": [
+    "W2"
+  ],
+  "description": "The stakeholder feedback reveals a definition gap; A1 routes it to W2.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A6-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W6",
+        "to_workflow": "W7",
+        "sender": "A6",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W6.4",
+        "to_step": "W7.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "REQ-4"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:REQ-4",
+              "observation": "REQ-4 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2"
+            }
+          ],
+          "required_change": "satisfy REQ-4",
+          "prior_attempts": [],
+          "rejection_category": "requirement_gap",
+          "detected_in_step": "W7.1",
+          "suspected_origin_step": "W2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W2"
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W2"
+  }
+}

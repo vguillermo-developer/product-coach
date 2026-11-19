@@ -2,7 +2,7 @@
 id: workflows-index
 name: Workflows index and routing
 kind: workflow-index
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 canonical_for: [workflow-index, routing, bootstrap-sequence, handoff-rules, rejection-categories, origin-attribution]
 migrated_from:
@@ -21,9 +21,10 @@ migrated_from:
 
 Declarative phase definitions for Product Coach v4. Each workflow file follows
 `core/schemas/workflow.v1.yaml`. This index owns the routing table, the bootstrap
-sequence, and the shared handoff and rejection rules. Status `skeleton`:
-`PRD-product-coach-v4-workflows-handoffs-01` may refine schemas and step details
-without removing structure.
+sequence, and the shared handoff and rejection rules. The structured `steps` in
+each workflow frontmatter are canonical; the body `Steps` table is a readable view
+that `tools/check_layout.py` keeps in sync. Agents load only the definition of the
+current step.
 
 ## Index
 
@@ -140,28 +141,54 @@ Rules:
   accepts the risk (`core/invariants.md`, Decisions).
 
 ### Handoff rules
-Defined by the PID (Handoff contract) until `core/schemas/handoff.v1.yaml` is
-completed by `PRD-product-coach-v4-workflows-handoffs-01`.
+Contract: `core/schemas/handoff.v1.yaml` (rules `HO-001`..`HO-005`). Deterministic
+checks: `tools/workflow_rules.py`.
 - Every workflow boundary uses one structured `handoff` record: sender, receiver,
   payload refs, expected outputs, attempt, and an explicit receiver result
-  (`accepted` | `rejected`).
+  (`accepted` | `rejected`). In-workflow boundaries (for example implementer ->
+  `A8` in `W5`) use the same record with `from_workflow = to_workflow`.
+- Accepted work goes to a workflow in the sender workflow's `accept_targets`;
+  rejected work returns to a workflow in the receiver workflow's `reject_targets`.
 - The receiver explicitly accepts or rejects any `temporary_context_refs`
   (`core/operational-artifacts.md`).
-- On retry, the sender declares how the new attempt differs (`change_rationale`).
-- If the same failure repeats after feedback (`repeated_failure=true`), escalate
-  immediately, without waiting for the loop limit.
+- On retry, `attempt` grows by one and the sender declares how the new attempt
+  differs (`change_rationale`, required when `attempt > 1`).
+- Blocked operational writes travel in `pending_events` (see Steps, modes, and
+  write scope).
 
 ### Rejection feedback
-Defined by the PID (Handoff contract) until
-`core/schemas/rejection_feedback.v1.yaml` is completed by
-`PRD-product-coach-v4-workflows-handoffs-01`.
+Contract: `core/schemas/rejection_feedback.v1.yaml` (rules `RF-001`..`RF-004`).
 - A rejection is invalid without `rejection_feedback`, which includes
   `failed_criteria`, `evidence`, `required_change`, `prior_attempts`,
-  `rejection_category`, `suspected_origin_step`, and `self_check_result`.
+  `rejection_category`, `detected_in_step`, `suspected_origin_step`, and
+  `self_check_result`.
 - A rejection without valid feedback is itself rejected by the orchestrator and
   counts as `handoff_incomplete` for the rejecting step.
+- `prior_attempts` lists every earlier attempt of the same loop, so the next
+  attempt does not repeat them.
+
+### Repeated failure and loops
+- A loop is the sequence of attempts over one boundary (sender step and actor to
+  receiver step and actor) for one work unit (for example one story in
+  `W5.1 -> W5.2`, or the PRD in `W2 -> W3`).
 - `repeated_failure=true` when a new rejection in the same loop has the same
-  `rejection_category` and overlapping `failed_criteria` as a previous one.
+  `rejection_category` and overlapping `failed_criteria` as a previous one. The
+  loop escalates immediately, before its limit.
+- Otherwise a loop allows as many rejection-and-retry cycles as its limit in
+  `core/limits.md`; the next rejection escalates instead of retrying
+  (`limit_reached`). Example: with `MAX_REVIEW_CYCLES=2`, the first two `A8`
+  rejections of a story return to the implementer and the third escalates to
+  `A4`. `MAX_VOTE_ITERATIONS` counts iterations instead: the third failed vote
+  escalates (`core/limits.md`, Counting).
+- Escalation starts at the agent whose output keeps failing: an actor of the
+  effective origin step (origin attribution rules), or the workflow owner for a
+  workflow-level origin. It then follows each agent's `escalation_target`
+  (implementer -> `A4` -> `A2` -> `A1` -> stakeholder; `A3`, `A6` -> `A1`; `A8` ->
+  `A4`). `A1` presents a
+  `dissent_summary` with options, including `user-risk-override`
+  (`core/limits.md`, Escalation).
+- `A1` may reclassify a `repeated_failure` it judges a false positive
+  (`R-WF-001`); the reclassification is recorded as `attribution_reclassified`.
 
 ### Rejection categories
 Canonical location. Closed vocabulary; each category has a default origin step,

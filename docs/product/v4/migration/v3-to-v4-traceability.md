@@ -8,6 +8,11 @@
 ## Review fixes (code review, 2026-11-19)
 - `W5.4` PRD write moved to `A2`; `W3` owner unified as `A1`; voters no longer set PRD state (`skills/vote-readiness`); classification targets single-sourced in `workflows/README.md`; story status field names single-sourced in `skills/implement-story`; `W8.1` uses `skills/decompose-stories`; checker line numbers fixed.
 
+## Workflows and handoffs (PRD-product-coach-v4-workflows-handoffs-01, 2026-11-19)
+- `WF-015`: the v3 route matrix (`references/orchestration-playbook.md#route-matrix`), prompt presets (`references/prompt-presets.md`), and delivery-governance policy (`references/policies/delivery-governance.md`) are absent from the runtime (enforced by `tools/check_layout.py`, `REMOVED_V3_PATHS` and forbidden paths); their rules live in `workflows/` as mapped below.
+- The interim handoff checklist of `agents/product-coach.md` is replaced by `core/schemas/handoff.v1.yaml`; the v3 roster fields are carried by the workflow step definitions.
+- `W8` no longer names the removed v3 small-path sources in its frontmatter (`AC-WF-006`); they are listed only in this map.
+
 ## Removed concepts (summary)
 - `lite` / `full` flows, risk `R`, structural triggers, lite eligibility and triad approval, `E_lite`/`E_full`, `flow-decision.json` (PID `DD-004`).
 - Change Contract and the `change-contract-implement-lite` preset; replaced by `W8` with post-delivery documentation (PID `DD-011`).
@@ -88,9 +93,9 @@
 | `validate-technical` | migrated | A6 |
 | `document-change` | migrated | A2 |
 | `record-telemetry` | migrated (owner_prd observability) | all agents |
-| `design-architecture` | stub (owner_prd workflows-handoffs) | A4 |
+| `design-architecture` | ready (defined by workflows-handoffs) | A4 |
 | `review-code` | ready (defined by agent-roster) | A8 |
-| `validate-functional` | stub (owner_prd workflows-handoffs) | A2 |
+| `validate-functional` | ready (defined by workflows-handoffs) | A2 |
 
 ### Cross-cutting rules (apply to every module below)
 | v3 source (file#section) | v4 location (file#section) | action | note |
@@ -582,7 +587,7 @@
 | prompt-presets.md#prd-refine | W2#steps (`W2.4`, `W2.5`) | migrated | Body -> skills/refine-prd |
 | prompt-presets.md#prd-ready-gate | W3#steps (`W3.1`..`W3.3`) | migrated | Body -> skills/vote-readiness |
 | prompt-presets.md#prd-implement-ready-standard | W4#steps (`W4.4`, `W4.5`), W5#steps (`W5.1`, `W5.4`) | migrated | Planning -> skills/decompose-stories; execution -> skills/implement-story |
-| prompt-presets.md#change-contract-implement-lite | W8-small-change.md (frontmatter `migrated_from`) | removed | Replaced by W8 |
+| prompt-presets.md#change-contract-implement-lite | W8-small-change.md#migrated-from-v3 (listed here only; `AC-WF-006`) | removed | Replaced by W8 |
 | prompt-presets.md#prd-qa-fix | W6#steps (`W6.1`, `W6.4`), fix execution W5#steps (`W5.1`), `QA -> READY` in W6#on-reject | migrated | Body -> skills/validate-technical |
 | prompt-presets.md#prd-close-done | W7#steps (`W7.1`, `W7.3`, `W7.4`) | migrated | Body -> skills/document-change |
 | prompt-presets.md#shared-mandatory-block (consume official normalized input; return to bootstrap if no intake_packet) | README#bootstrap-sequence | referenced-core | Rule canonical in core/invariants.md#input-normalization |
@@ -667,7 +672,7 @@
 ### Removed v3 concepts
 | v3 source (file#section) | v4 location (file#section) | action | note |
 |---|---|---|---|
-| references/policies/flow-selection.md (whole) | W8-small-change.md (frontmatter `migrated_from`) | removed | PID DD-004 |
+| references/policies/flow-selection.md (whole) | W8-small-change.md#migrated-from-v3 (listed here only; `AC-WF-006`) | removed | PID DD-004 |
 | prompt-presets.md#change-contract-implement-lite | W8-small-change.md | removed | Replaced by W8 |
 | Risk R thresholds in planner rule | W5#steps | removed | |
 

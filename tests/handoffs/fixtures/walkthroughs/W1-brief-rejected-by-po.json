@@ -1,0 +1,82 @@
+{
+  "scenario_id": "W1-brief-rejected-by-po",
+  "workflow": "W1",
+  "terminal": [
+    "W2"
+  ],
+  "description": "A2 rejects an insufficient brief (brief_gap); A1 runs another question round and resubmits.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W1-W2-A1-A2-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W1",
+        "to_workflow": "W2",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/stakeholder-brief.md"
+        ],
+        "expected_outputs": [
+          "PRD in DRAFT"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W1.3",
+        "to_step": "W2.3",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "SB-001:acceptance_hints"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:SB-001:acceptance_hints",
+              "observation": "SB-001:acceptance_hints not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W1.2"
+            }
+          ],
+          "required_change": "add acceptance hints confirmed by the stakeholder",
+          "prior_attempts": [],
+          "rejection_category": "brief_gap",
+          "detected_in_step": "W2.3",
+          "suspected_origin_step": "W1.2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W1"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W1-W2-A1-A2-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W1",
+        "to_workflow": "W2",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/stakeholder-brief.md"
+        ],
+        "expected_outputs": [
+          "PRD in DRAFT"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W1.3",
+        "to_step": "W2.3",
+        "change_rationale": "acceptance hints added after question round 2"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W2"
+  }
+}

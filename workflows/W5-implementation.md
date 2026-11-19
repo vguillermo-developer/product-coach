@@ -2,10 +2,10 @@
 id: W5
 name: Implementation
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A4
-participants: [A4, A5, A7, A8, proposer_engineer, A1]
+participants: [A4, A5, A7, A8, A2, proposer_engineer, A1]
 entry_criteria:
 - Stories and execution plan handed from W4
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
@@ -16,11 +16,64 @@ exit_criteria:
 - Every story review approved by A8
 - Final integrated review approved by A8
 - PRD READY -> QA recorded
-steps: [W5.1, W5.2, W5.3, W5.4]
+steps:
+- step_id: W5.1
+  actor: [A5, A7]
+  skill: [implement-story]
+  required_mode: agent
+  write_scope: code
+  inputs:
+  - story.v1
+  - execution plan
+  - architecture
+  - standards_effective
+  - rejection_feedback on retry
+  outputs:
+  - story implemented within its boundaries
+  - status block
+  - handoff to A8
+- step_id: W5.2
+  actor: [A8]
+  skill: [review-code]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - implemented story and diff
+  - story.v1
+  - standards_effective
+  outputs:
+  - per-story review verdict
+  - rejection_feedback when rejected
+- step_id: W5.3
+  actor: [A8]
+  skill: [review-code]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - all approved stories
+  - integrated diff
+  - architecture
+  outputs:
+  - integrated review verdict
+  - rejection_feedback when rejected
+- step_id: W5.4
+  actor: [A2]
+  skill: [write-prd]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - A8 approvals
+  - A4 completion report
+  outputs:
+  - "PRD READY -> QA or non-transition reason"
+  - handoff to W6
 gate: All stories approved by A8 in per-story review, plus the final integrated review
 on_accept: PRD READY -> QA and handoff to W6
 on_reject: story back to its implementer with rejection_feedback; blocking issues back to W4 for replan
 limits: [MAX_REVIEW_CYCLES, MAX_REPLAN_CYCLES, MAX_HOTSPOT_COLLISIONS, MAX_SCOPE_EXPANSIONS, MAX_ACK_REJECTIONS]
+accept_targets: [W6]
+reject_targets: [W5, W4]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (Implementation)
@@ -45,7 +98,7 @@ When the code-review gate passes, the PRD moves `READY -> QA`.
 | `W5.1` | `A5`* (non-visual) / `A7`* (visual) | `skills/implement-story` | `agent` | `code` | Story implemented within its `boundaries`, local plan when the story runs in a parallel group, `reconciliation_notes`, per-story status |
 | `W5.2` | `A8` | `skills/review-code` | `plan` | - | Per-story review verdict (code inconsistencies, compliance with `standards_effective`) |
 | `W5.3` | `A8` | `skills/review-code` | `plan` | - | Final integrated review verdict (cross-story consistency, standards compliance) |
-| `W5.4` | `A2` (triggered by `A1`) | `skills/write-prd` | `agent` | `docs` | PRD `READY -> QA` recorded, or an explicit non-transition reason reported to `A1`; `handoff` to `W6` |
+| `W5.4` | `A2` | `skills/write-prd` | `agent` | `docs` | PRD `READY -> QA` recorded on the trigger from `A1`, or an explicit non-transition reason reported to `A1`; `handoff` to `W6` |
 
 Sequencing:
 - `W5.1` starts only after the stakeholder go-ahead or a recorded per-PRD

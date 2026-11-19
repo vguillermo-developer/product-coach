@@ -1,0 +1,56 @@
+{
+  "scenario_id": "W7-new-scope-to-w1",
+  "workflow": "W6",
+  "terminal": [
+    "W1"
+  ],
+  "description": "The stakeholder asks for new scope; A1 opens a new work item through W1 and the current PRD is not modified.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A6-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W6",
+        "to_workflow": "W7",
+        "sender": "A6",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W6.4",
+        "to_step": "W7.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "SCOPE-OUT-1"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:SCOPE-OUT-1",
+              "observation": "SCOPE-OUT-1 not met"
+            }
+          ],
+          "required_change": "satisfy SCOPE-OUT-1",
+          "prior_attempts": [],
+          "rejection_category": "scope_mismatch",
+          "detected_in_step": "W7.1",
+          "suspected_origin_step": "W7.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_SCOPE_EXPANSIONS",
+      "next_workflow": "W1"
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W1"
+  }
+}

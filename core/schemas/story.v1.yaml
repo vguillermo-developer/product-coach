@@ -1,4 +1,38 @@
-# Stub: defined by PRD-product-coach-v4-workflows-handoffs-01 (see its "Shared contracts" section)
+# Temporary technical story written by A4 in W4.5 / W8.2 under .productcoach/tmp/<work-id>/stories/ (PID "Technical stories").
 schema: story.v1
-status: stub
+kind: data_schema
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: One coherent unit of implementation work with technical acceptance criteria verifiable by A6.
+required_keys: [story_id, prd_ref, requirement_refs, description, owner_role, boundaries, depends_on, parallel_group, standards_refs, acceptance_criteria]
+fields:
+  story_id: {type: string, pattern: "^S[0-9]+$"}
+  prd_ref: {type: string, description: "PRD id, or W8-<change_id> for small changes"}
+  requirement_refs: {type: list, items: string, min_items: 1}
+  description: {type: string}
+  owner_role: {type: enum, values: [A5, A7], description: "A5 non-visual, A7 visual/interactive"}
+  boundaries: {type: list, items: string, min_items: 1, description: "files or modules the story may change"}
+  depends_on: {type: list, items: string}
+  parallel_group: {type: string, description: "'foundation' runs first; stories sharing any other group may run in parallel"}
+  standards_refs: {type: list, items: string, description: "entries of standards_effective; empty when no standards are effective"}
+  acceptance_criteria:
+    type: list
+    min_items: 1
+    items:
+      type: object
+      required_keys: [id, criterion, verification]
+      fields:
+        id: {type: string}
+        criterion: {type: string}
+        verification: {type: string, description: "command, test, or check A6 runs"}
+  local_planner: {type: enum, values: [mandatory, optional]}
+  status: {type: enum, values: [pending, in_progress, in_review, approved, rejected, blocked], description: "runtime only; never written to PID/PRD"}
+rules:
+- id: ST-001
+  text: "Stories in the same parallel_group (other than foundation) have pairwise disjoint boundaries (WF-009)."
+- id: ST-002
+  text: "depends_on references existing story ids of the same plan, without cycles; foundation stories depend only on other foundation stories."
+- id: ST-003
+  text: "local_planner=mandatory when the story shares its parallel_group with another story."
+- id: ST-004
+  text: "Stories are purged after W7 acceptance or W8.5 completion (WF-014); telemetry keeps story ids only."

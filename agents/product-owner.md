@@ -57,7 +57,7 @@ multiplicity: single
 default_mode: agent(docs)
 allowed_modes: [ask, plan, agent(docs)]
 model_tier: deep-reasoning
-workflows: [W2, W3, W6, W7, W8]
+workflows: [W2, W3, W5, W6, W7, W8]
 allowed_overlays: [committee_member]
 migrated_from:
   - references/agent-catalog.yaml#canonical_actors.A2
@@ -81,7 +81,10 @@ change.
 - `W2`: reject the brief back to `W1` with `rejection_feedback` (`brief_gap`)
   when it is insufficient.
 - `W3`: vote as `committee_member` with an attributable rationale
-  (`vote-readiness`).
+  (`vote-readiness`), and record the consolidated committee result in the PRD
+  (`W3.3`).
+- `W5.4`: record the PRD transition `READY -> QA` (`write-prd`) when `A1`
+  triggers it after the `A8` gates, or the explicit non-transition reason.
 - Answer product questions escalated by `A4`, and escalate to `A1` what needs
   the stakeholder.
 - `W6` and `W8.3`: perform functional validation (`validate-functional`) against

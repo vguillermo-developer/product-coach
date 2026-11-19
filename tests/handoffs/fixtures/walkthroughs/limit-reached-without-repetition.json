@@ -1,0 +1,189 @@
+{
+  "scenario_id": "limit-reached-without-repetition",
+  "workflow": "W5",
+  "terminal": [
+    "W6"
+  ],
+  "description": "Three different review failures on one story: two retries are allowed by MAX_REVIEW_CYCLES=2; the third rejection escalates to A4.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A5-A8-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W5.1",
+        "to_step": "W5.2",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-S2-1"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-S2-1",
+              "observation": "AC-S2-1 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy AC-S2-1",
+          "prior_attempts": [],
+          "rejection_category": "test_gap",
+          "detected_in_step": "W5.2",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REVIEW_CYCLES",
+      "next_workflow": "W5",
+      "loop": "S2-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A5-A8-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 2,
+        "result": "rejected",
+        "from_step": "W5.1",
+        "to_step": "W5.2",
+        "change_rationale": "tests added",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "std:errors-02"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:std:errors-02",
+              "observation": "std:errors-02 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy std:errors-02",
+          "prior_attempts": [
+            {
+              "attempt": 1,
+              "change_rationale": "first draft",
+              "outcome": "rejected"
+            }
+          ],
+          "rejection_category": "standards_violation",
+          "detected_in_step": "W5.2",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REVIEW_CYCLES",
+      "next_workflow": "W5",
+      "loop": "S2-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A5-A8-3",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 3,
+        "result": "rejected",
+        "from_step": "W5.1",
+        "to_step": "W5.2",
+        "change_rationale": "error handling aligned with std:errors-02",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-S2-2"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-S2-2",
+              "observation": "AC-S2-2 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy AC-S2-2",
+          "prior_attempts": [
+            {
+              "attempt": 1,
+              "change_rationale": "first draft",
+              "outcome": "rejected"
+            },
+            {
+              "attempt": 2,
+              "change_rationale": "tests added",
+              "outcome": "rejected"
+            }
+          ],
+          "rejection_category": "code_defect",
+          "detected_in_step": "W5.2",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REVIEW_CYCLES",
+      "next_workflow": "W5",
+      "loop": "S2-review"
+    }
+  ],
+  "expect": {
+    "outcome": "escalated",
+    "final_workflow": "W5",
+    "escalation": {
+      "index": 2,
+      "reason": "limit_reached",
+      "rejection_count": 3,
+      "escalation_from": "A5",
+      "escalation_path": [
+        "A4",
+        "A2",
+        "A1",
+        "stakeholder"
+      ]
+    }
+  }
+}

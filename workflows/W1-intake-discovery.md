@@ -2,7 +2,7 @@
 id: W1
 name: Intake & Discovery
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A1
 participants: [A1]
@@ -13,11 +13,52 @@ exit_criteria:
 - intake_packet produced (or normalization_status=disabled reported)
 - stakeholder_brief meets the gate
 - Item classified with one routing label from workflows/README.md
-steps: [W1.1, W1.2, W1.3]
+steps:
+- step_id: W1.1
+  actor: [A1]
+  skill: [normalize-input]
+  required_mode: ask
+  write_scope: none
+  inputs:
+  - current stakeholder input
+  - explicitly supplied context
+  - normalization settings
+  outputs:
+  - intake_packet
+  - settings_effective
+  - normalization_status
+- step_id: W1.2
+  actor: [A1]
+  skill: [clarify-and-brief]
+  required_mode: ask
+  write_scope: none
+  inputs:
+  - intake_packet
+  - evidence map from docs/code
+  - rejection_feedback (brief_gap) from W2 when re-entering
+  outputs:
+  - question rounds
+  - stakeholder_brief
+- step_id: W1.3
+  actor: [A1]
+  skill: [clarify-and-brief]
+  required_mode: ask
+  write_scope: none
+  inputs:
+  - stakeholder_brief
+  - evidence map
+  - routing table (workflows/README.md)
+  outputs:
+  - classification label
+  - rationale and confidence
+  - handoff to the target workflow
 gate: brief_completeness_score >= 0.85, no critical unknowns, scope frozen
 on_accept: stakeholder_brief handed to W2, or to the workflow selected by the routing table (W8.1 for small-change candidates)
 on_reject: stay in W1 for the next question round
 limits: [MAX_QUESTION_ROUNDS, MAX_EVIDENCE_ROUNDS, MAX_ACK_REJECTIONS]
+accept_targets: [W2, W4, W6, W7, W8]
+reject_targets: [W1]
+telemetry_events: [step_start, step_end, handoff, mode_switch, permission_blocked, stakeholder_decision, limit_reached]
 migrated_from:
 - references/orchestration-playbook.md#bootstrap-sequence
 - references/orchestration-playbook.md#classification-inputs

@@ -2,7 +2,7 @@
 id: W7
 name: Review & Acceptance
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A1
 participants: [A1, A2, A6]
@@ -13,11 +13,59 @@ exit_criteria:
 - PID synced by A2 when the PRD changed PID requirements, and presented by A1
 - PRD QA -> DONE with closure notes
 - Temporary artifacts of the work item purged
-steps: [W7.1, W7.2, W7.3, W7.4]
+steps:
+- step_id: W7.1
+  actor: [A1]
+  skill: []
+  required_mode: ask
+  write_scope: none
+  inputs:
+  - validation report
+  - PRD
+  outputs:
+  - closure verification
+  - stakeholder_decision accept or classified feedback
+- step_id: W7.2
+  actor: [A2]
+  skill: [maintain-pid]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - PRD
+  - PID
+  - stakeholder acceptance
+  outputs:
+  - PID synced or not-applicable record
+- step_id: W7.3
+  actor: [A2]
+  skill: [document-change]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - PRD
+  - validation report
+  - stakeholder acceptance
+  outputs:
+  - "PRD QA -> DONE with closure notes"
+- step_id: W7.4
+  actor: [A1]
+  skill: []
+  required_mode: agent
+  write_scope: tmp
+  inputs:
+  - PID sync result
+  - work item tmp paths
+  outputs:
+  - PID sync presented
+  - temporary artifacts purged
+  - cleanup summary
 gate: Explicit stakeholder acceptance, consistent with the validation evidence
 on_accept: PRD DONE, PID synced, temporary artifacts purged (terminal)
 on_reject: A1 classifies the feedback; definition gap to W2, implementation defect to W5, new scope to a new PRD via W1
 limits: [MAX_ACK_REJECTIONS, MAX_SCOPE_EXPANSIONS, MAX_DECISION_REVERSALS]
+accept_targets: [terminal]
+reject_targets: [W2, W5, W1]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified, stakeholder_decision]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (QA and closure)

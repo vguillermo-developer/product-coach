@@ -1,0 +1,190 @@
+{
+  "scenario_id": "W5-review-and-replan",
+  "workflow": "W4",
+  "terminal": [
+    "W6"
+  ],
+  "description": "An implementer rejects the plan (architecture_issue, replan); A8 rejects a story once; the integrated review passes and W5 hands over to W6.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W4-W5-A1-A5-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W4",
+        "to_workflow": "W5",
+        "sender": "A1",
+        "receiver": "A5",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/stories/S1.md"
+        ],
+        "expected_outputs": [
+          "story implemented"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W4.6",
+        "to_step": "W5.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "ARCH-1"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:ARCH-1",
+              "observation": "ARCH-1 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W4.1"
+            }
+          ],
+          "required_change": "satisfy ARCH-1",
+          "prior_attempts": [],
+          "rejection_category": "architecture_issue",
+          "detected_in_step": "W5.1",
+          "suspected_origin_step": "W4.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REPLAN_CYCLES",
+      "next_workflow": "W4"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W4-W5-A1-A5-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W4",
+        "to_workflow": "W5",
+        "sender": "A1",
+        "receiver": "A5",
+        "payload_refs": [
+          ".productcoach/tmp/PRD-example-feature-01/stories/S1.md"
+        ],
+        "expected_outputs": [
+          "story implemented"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W4.6",
+        "to_step": "W5.1",
+        "change_rationale": "shared contract extracted into foundation story S0"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A5-A8-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "src/feature.py",
+          ".productcoach/tmp/PRD-example-feature-01/stories/S1.md"
+        ],
+        "expected_outputs": [
+          "story review verdict"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W5.1",
+        "to_step": "W5.2",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-S1-2"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-S1-2",
+              "observation": "AC-S1-2 not met"
+            }
+          ],
+          "required_change": "satisfy AC-S1-2",
+          "prior_attempts": [],
+          "rejection_category": "test_gap",
+          "detected_in_step": "W5.2",
+          "suspected_origin_step": "W5.2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_REVIEW_CYCLES",
+      "next_workflow": "W5",
+      "loop": "S1-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A5-A8-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A5",
+        "receiver": "A8",
+        "payload_refs": [
+          "src/feature.py",
+          ".productcoach/tmp/PRD-example-feature-01/stories/S1.md"
+        ],
+        "expected_outputs": [
+          "story review verdict"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W5.1",
+        "to_step": "W5.2",
+        "change_rationale": "tests added for AC-S1-2"
+      },
+      "loop": "S1-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W5-A4-A8-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W5",
+        "sender": "A4",
+        "receiver": "A8",
+        "payload_refs": [
+          "integrated diff"
+        ],
+        "expected_outputs": [
+          "integrated review verdict"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W5.2",
+        "to_step": "W5.3"
+      },
+      "loop": "integrated-review"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W6",
+        "sender": "A2",
+        "receiver": "A6",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "validation report"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W5.4",
+        "to_step": "W6.1"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W6"
+  }
+}

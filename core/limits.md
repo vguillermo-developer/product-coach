@@ -23,6 +23,14 @@ Single source for every loop limit. Workflows reference these names; they never 
 | `MAX_EVIDENCE_ROUNDS` | 2 | The third round without new evidence escalates |
 | `MAX_SMALL_CHANGE_STORIES` | 3 | `W8` advisory size limit; when exceeded, `A1` recommends the standard path and the stakeholder decides |
 
+## Counting
+- A limit `N` allows `N` cycles of the loop it applies to; the event that would start cycle `N + 1` escalates instead (`limit_reached`). For example, `MAX_REVIEW_CYCLES=2` returns the first two `A8` rejections of a story to the implementer and escalates the third.
+- Exceptions:
+  - `MAX_VOTE_ITERATIONS` counts committee iterations, not retries: iteration 3 without unanimity escalates (Readiness committee specifics below), and there is no fourth vote.
+  - In `W8`, the second scope expansion already forces promotion to `W2`.
+- `MAX_SMALL_CHANGE_STORIES` is advisory: exceeding it never escalates by itself; it triggers the `A1` recommendation and a recorded stakeholder decision.
+- Limits are read by `tools/workflow_rules.py` from the table above; never restate values elsewhere.
+
 ## Escalation
 - When a limit is reached, or a retry repeats the same failure after feedback (`repeated_failure=true`), escalate immediately along the chain: implementer -> `A4` -> `A2` -> `A1` -> stakeholder.
 - `A1` presents a `dissent_summary` with consequences and options. The stakeholder may continue with an explicit `user-risk-override`, which is recorded with the accepted risk.

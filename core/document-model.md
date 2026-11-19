@@ -71,7 +71,7 @@ canonical_for: [document-model, naming, states, transitions, immutability, coher
 - Product/design decisions (`DD-xxx`) when relevant.
 
 ## PRD content minimum
-- Metadata: `id`, `slug`, `sequence`, `state`, `owner`, `date`, `pid_baseline_from`, `pid_baseline_to`, `coverage_delta`, `depends_on` when relevant; `origin: W8` for increment PRDs; implementation pre-authorization when granted.
+- Metadata: `id`, `slug`, `sequence`, `state`, `owner`, `date`, `pid_baseline_from`, `pid_baseline_to`, `coverage_delta`, `depends_on` when relevant; `origin: W8` for increment PRDs; `implementation_preauthorization: granted (<date>, <evidence ref>)` only when the stakeholder granted it (satisfies the `W4.6` go-ahead, `WF-008`).
 - Summary and objective of the change.
 - Scope included / excluded.
 - Use cases and impacted scenarios.

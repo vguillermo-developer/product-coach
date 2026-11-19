@@ -1,27 +1,75 @@
 ---
 name: design-architecture
-description: Assess a READY PRD and propose the architecture for it, applying the effective engineering standards (stub).
+description: Assess whether a READY PRD is implementable and propose its architecture with recorded technical decisions and standards_effective, before story decomposition (W4.1).
 kind: skill
-status: stub
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 used_by: [A4]
-loads: []
+loads: [core/schemas/rejection_feedback.v1.yaml, core/limits.md]
 ---
 
-# Design Architecture (stub)
+# Design Architecture
 
-Final definition is owned by `PRD-product-coach-v4-workflows-handoffs-01` (with standards resolution from `PRD-product-coach-v4-engineering-standards-01`). Until then, the PID sections "Workflows" (`W4`), "Engineering standards", and "Dependency evaluation" are authoritative.
+## Purpose
+First step of `W4` (`W4.1`), owned by `A4` in `plan` mode. It turns a `READY`
+PRD into an architecture that `skills/decompose-stories` can split into stories
+(`FR-009`). It produces no code and no story files. The content and precedence
+of engineering standards are owned by
+`PRD-product-coach-v4-engineering-standards-01`; this skill only records the
+result as `standards_effective`.
 
-## Intent
-- First step of `W4`, owned by `A4`, run in `plan` mode right after `W3` sets the PRD to `READY`. It produces no code.
-- Assess whether the `READY` PRD is implementable. If not, reject to `W2` with `rejection_feedback` (category `feasibility_issue` or `architecture_issue`); the PRD returns to `TO REFINE`.
-- Propose the architecture for the change, consulting `standards_effective` when present. When no standards are effective, `A4` decides and records its technical decisions in the architecture; `A8` later reviews consistency against them.
-- Open `skills/evaluate-dependency` when the solution may introduce or update a third-party code dependency.
-- For a visual slice, trigger the `W4` pre-implementation review (`skills/review-ui-ux`).
-- Hand the architecture straight to `skills/decompose-stories`; there is no extra architecture gate.
-- `A1` presents the architecture with the plan summary when collecting the stakeholder go-ahead before `W5`.
+## Inputs
+- PRD in `READY` and the canonical PID (`core/document-model.md`).
+- Default engineering standards (`standards/`) and project standards from
+  `.productcoach/config.yaml` (`standards.path`), when present.
+- The current code and docs of the affected area (evidence map).
+- `ui_review_pack` for visual slices.
+- On a replan from `W5`: the `rejection_feedback` and the previous architecture.
 
-## Expected outputs
-- Architecture with recorded technical decisions (evidence, owner, confidence).
-- `standards_effective` reference.
-- Dependency evaluation trigger, when applicable.
+## Procedure
+1. Confirm the PRD state is `READY`. Any other state is a `handoff_incomplete`
+   rejection of the inbound handoff.
+2. Assess implementability against the PRD requirements and acceptance criteria:
+   contradictions, ambiguities, uncovered requirements, compatibility risks with
+   implemented behavior. Do not assume unstated requirements.
+3. If the PRD is not implementable, do not edit it. Reject the inbound handoff to
+   `W2` with `rejection_feedback`: `feasibility_issue` (PRD asks for something
+   that cannot be built as specified) or `requirement_gap` /
+   `acceptance_criteria_gap` (PRD incomplete). Record the self-check before
+   attributing the problem to `W2`. The PRD goes `READY -> TO REFINE`.
+4. Resolve `standards_effective`: list each applied standard as
+   `{rule_id, level, source: default|project, file}`. If none are effective,
+   record that explicitly and decide technical choices yourself.
+5. Propose the architecture: affected modules and files, interfaces and shared
+   contracts, data flow, error handling, test strategy, and compatibility or
+   transition needs. Prefer the smallest design that meets the PRD.
+6. Record each technical decision with evidence, owner (`A4`), and confidence. A
+   decision that reverses an earlier one requires `decision-supersedes` metadata
+   (`core/invariants.md`).
+7. Flag dependency evaluation (`W4.2`, `skills/evaluate-dependency`) when the
+   design may introduce or update a third-party code dependency. Domain-specific
+   or differentiating capabilities may skip it with a recorded justification.
+8. For a visual slice, request the pre-implementation review (`W4.3`,
+   `skills/review-ui-ux`) with the parts of the architecture that affect the UI.
+9. On a replan, address every `failed_criteria` of the received feedback and
+   state the `change_rationale`; replans are bounded by `MAX_REPLAN_CYCLES`.
+10. Hand the architecture straight to `skills/decompose-stories` (`W4.4`); there
+    is no extra architecture gate. `A1` presents it with the plan summary in
+    `W4.6`.
+
+## Outputs
+- `architecture`: components, affected files/modules, interfaces, data flow,
+  test strategy, compatibility/transition notes.
+- `technical_decisions`: `{decision_id, decision, evidence, owner, confidence}`.
+- `standards_effective` (possibly empty, explicitly recorded).
+- `dependency_evaluation_trigger`: `required` with candidate and reason, or
+  `not-applicable`.
+- `visual_review_request` when `visual_slice=true`.
+- Or a rejection to `W2` with `rejection_feedback` (`core/schemas/rejection_feedback.v1.yaml`).
+
+## Guardrails
+- `plan` mode only: no code, no PRD edits, no story files.
+- `A8` later reviews code against this architecture and `standards_effective`;
+  never weaken a standard to make a design pass.
+- Product questions escalate to `A2` (then `A1`); never to the stakeholder.
+- Record step telemetry with `skills/record-telemetry`.

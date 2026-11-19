@@ -1,0 +1,122 @@
+{
+  "description": "AC-WF-004: W8.5 documentation targets",
+  "cases": [
+    {
+      "case_id": "amendment-to-open-prd",
+      "covering_prds": [
+        {
+          "id": "PRD-export-01",
+          "state": "QA"
+        }
+      ],
+      "changes_specification": false,
+      "expected_targets": [
+        "prd_amendment"
+      ],
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 1,
+        "size_recommendation": "none",
+        "stakeholder_path_decision": "small_change",
+        "scope_expansions": 0,
+        "documentation_status": "done",
+        "documentation_target": [
+          "prd_amendment"
+        ],
+        "documentation_refs": [
+          "docs/product/PRDs/PRD-export-01.md#delivered-amendments"
+        ]
+      }
+    },
+    {
+      "case_id": "increment-prd-when-covering-prd-is-done",
+      "covering_prds": [
+        {
+          "id": "PRD-export-01",
+          "state": "DONE"
+        }
+      ],
+      "changes_specification": false,
+      "expected_targets": [
+        "increment_prd"
+      ],
+      "expected_increment_id": "PRD-export-increment-01",
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 1,
+        "size_recommendation": "none",
+        "stakeholder_path_decision": "small_change",
+        "scope_expansions": 0,
+        "documentation_status": "done",
+        "documentation_target": [
+          "increment_prd"
+        ],
+        "documentation_refs": [
+          "docs/product/PRDs/PRD-export-increment-01.md"
+        ]
+      }
+    },
+    {
+      "case_id": "increment-prd-plus-pid-update",
+      "covering_prds": [],
+      "changes_specification": true,
+      "expected_targets": [
+        "increment_prd",
+        "pid"
+      ],
+      "expected_increment_id": "PRD-export-increment-01",
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 1,
+        "size_recommendation": "none",
+        "stakeholder_path_decision": "small_change",
+        "scope_expansions": 0,
+        "documentation_status": "done",
+        "documentation_target": [
+          "increment_prd",
+          "pid"
+        ],
+        "documentation_refs": [
+          "docs/product/PRDs/PRD-export-increment-01.md",
+          "docs/product/PID.md#use-cases"
+        ]
+      }
+    }
+  ]
+}

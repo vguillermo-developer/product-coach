@@ -1,4 +1,65 @@
-# Stub: defined by PRD-product-coach-v4-workflows-handoffs-01 (see its "Shared contracts" section)
+# Mandatory feedback carried by every rejection (PID "Handoff contract", "Rejection categories", "Origin attribution rules").
 schema: rejection_feedback.v1
-status: stub
+kind: data_schema
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: Make every rejection actionable so the next attempt changes.
+required_keys: [failed_criteria, evidence, required_change, prior_attempts, rejection_category, detected_in_step, suspected_origin_step, self_check_result]
+fields:
+  failed_criteria: {type: list, items: string, min_items: 1, description: "ids of acceptance criteria, rules, or standards that are not met (e.g. AC-WF-003, HO-002, std:testing-01)"}
+  evidence:
+    type: list
+    min_items: 1
+    items:
+      type: object
+      required_keys: [ref, observation]
+      fields:
+        ref: {type: string, description: "file:line, artifact id, test name, or log ref"}
+        observation: {type: string}
+        origin_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$', description: "set when the evidence points to the output of an earlier step"}
+  required_change: {type: string, description: "what must change for acceptance"}
+  prior_attempts:
+    type: list
+    description: "earlier attempts in the same loop that must not be repeated; empty on the first rejection"
+    items:
+      type: object
+      required_keys: [attempt, change_rationale, outcome]
+      fields:
+        attempt: {type: integer, min: 1}
+        change_rationale: {type: string}
+        outcome: {type: string}
+  rejection_category: {type: enum, values: [brief_gap, requirement_gap, acceptance_criteria_gap, scope_mismatch, ux_gap, feasibility_issue, architecture_issue, standards_violation, code_defect, test_gap, regression, handoff_incomplete, evidence_missing, other]}
+  category_description: {type: string, required_when: "rejection_category == other"}
+  detected_in_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$', description: "step of the rejecting agent"}
+  suspected_origin_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$'}
+  self_check_result:
+    type: object
+    required_keys: [status, notes]
+    fields:
+      status: {type: enum, values: [own_step_ruled_out, own_step_at_fault, inconclusive]}
+      notes: {type: string, description: "misreading, missing context, or incorrect execution ruled out (or not)"}
+# Closed vocabulary (canonical table: workflows/README.md, Rejection categories). `sender` = sender step of the rejected handoff.
+default_origin:
+  brief_gap: W1
+  requirement_gap: W2
+  acceptance_criteria_gap: W2
+  scope_mismatch: W2
+  ux_gap: W2
+  feasibility_issue: W2
+  architecture_issue: W4
+  standards_violation: W5
+  code_defect: W5
+  test_gap: W5
+  regression: W5
+  handoff_incomplete: sender
+  evidence_missing: sender
+  other: none
+rules:
+- id: RF-001
+  text: "A rejection without a valid rejection_feedback is invalid (FR-019); the orchestrator records handoff_incomplete for the rejecting step."
+- id: RF-002
+  text: "rejection_category=other requires category_description."
+- id: RF-003
+  text: "Attribution to an earlier step (suspected_origin_step before detected_in_step) requires self_check_result.status=own_step_ruled_out and at least one evidence item whose origin_step equals suspected_origin_step. Otherwise the effective origin is detected_in_step (FR-031)."
+- id: RF-004
+  text: "repeated_failure is computed by the orchestrator: same rejection_category and overlapping failed_criteria as an earlier rejection in the same loop."

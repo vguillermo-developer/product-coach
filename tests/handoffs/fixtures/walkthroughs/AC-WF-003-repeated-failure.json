@@ -1,0 +1,149 @@
+{
+  "scenario_id": "AC-WF-003-repeated-failure",
+  "workflow": "W5",
+  "terminal": [
+    "W7"
+  ],
+  "description": "The same code_defect on AC-S1-3 repeats after feedback; the loop escalates at the second rejection, before MAX_QA_FIX_CYCLES=3 is exceeded.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W6",
+        "sender": "A2",
+        "receiver": "A6",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W5.4",
+        "to_step": "W6.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-S1-3"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-S1-3",
+              "observation": "AC-S1-3 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy AC-S1-3",
+          "prior_attempts": [],
+          "rejection_category": "code_defect",
+          "detected_in_step": "W6.1",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_QA_FIX_CYCLES",
+      "next_workflow": "W5"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W6",
+        "sender": "A2",
+        "receiver": "A6",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 2,
+        "result": "rejected",
+        "from_step": "W5.4",
+        "to_step": "W6.1",
+        "change_rationale": "boundary condition rewritten",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-S1-3",
+            "AC-S1-4"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-S1-3",
+              "observation": "AC-S1-3 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W5.1"
+            }
+          ],
+          "required_change": "satisfy AC-S1-3, AC-S1-4",
+          "prior_attempts": [
+            {
+              "attempt": 1,
+              "change_rationale": "initial implementation",
+              "outcome": "rejected"
+            }
+          ],
+          "rejection_category": "code_defect",
+          "detected_in_step": "W6.1",
+          "suspected_origin_step": "W5.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_QA_FIX_CYCLES",
+      "next_workflow": "W5"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-3",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W5",
+        "to_workflow": "W6",
+        "sender": "A2",
+        "receiver": "A6",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 3,
+        "result": "accepted",
+        "from_step": "W5.4",
+        "to_step": "W6.1",
+        "change_rationale": "never reached: escalated before"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "escalated",
+    "final_workflow": "W5",
+    "escalation": {
+      "index": 1,
+      "reason": "repeated_failure",
+      "rejection_count": 2,
+      "escalation_from": "A5",
+      "escalation_path": [
+        "A4",
+        "A2",
+        "A1",
+        "stakeholder"
+      ]
+    }
+  }
+}

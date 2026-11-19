@@ -1,0 +1,184 @@
+{
+  "scenario_id": "readiness-third-vote-escalates",
+  "workflow": "W2",
+  "terminal": [
+    "W3"
+  ],
+  "description": "Three committee iterations without unanimity (different gaps each time): MAX_VOTE_ITERATIONS counts iterations, so the third failed vote escalates the dissent from A2 to A1 and the stakeholder.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-3"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-3",
+              "observation": "AC-3 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2.5"
+            }
+          ],
+          "required_change": "satisfy AC-3",
+          "prior_attempts": [],
+          "rejection_category": "acceptance_criteria_gap",
+          "detected_in_step": "W3.2",
+          "suspected_origin_step": "W2.5",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_VOTE_ITERATIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 2,
+        "result": "rejected",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "change_rationale": "AC-3 rewritten",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-UX-1"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-UX-1",
+              "observation": "AC-UX-1 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2.5"
+            }
+          ],
+          "required_change": "satisfy AC-UX-1",
+          "prior_attempts": [
+            {
+              "attempt": 1,
+              "change_rationale": "first draft",
+              "outcome": "rejected"
+            }
+          ],
+          "rejection_category": "ux_gap",
+          "detected_in_step": "W3.2",
+          "suspected_origin_step": "W2.5",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_VOTE_ITERATIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-3",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "accept or reject with feedback"
+        ],
+        "attempt": 3,
+        "result": "rejected",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "change_rationale": "visual criteria added",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "REQ-2"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:REQ-2",
+              "observation": "REQ-2 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2.5"
+            }
+          ],
+          "required_change": "satisfy REQ-2",
+          "prior_attempts": [
+            {
+              "attempt": 1,
+              "change_rationale": "first draft",
+              "outcome": "rejected"
+            },
+            {
+              "attempt": 2,
+              "change_rationale": "AC-3 rewritten",
+              "outcome": "rejected"
+            }
+          ],
+          "rejection_category": "feasibility_issue",
+          "detected_in_step": "W3.2",
+          "suspected_origin_step": "W2.5",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_VOTE_ITERATIONS",
+      "next_workflow": "W2"
+    }
+  ],
+  "expect": {
+    "outcome": "escalated",
+    "final_workflow": "W2",
+    "escalation": {
+      "index": 2,
+      "reason": "limit_reached",
+      "rejection_count": 3,
+      "escalation_from": "A2",
+      "escalation_path": [
+        "A1",
+        "stakeholder"
+      ]
+    }
+  }
+}

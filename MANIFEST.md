@@ -2,7 +2,7 @@
 
 - Plugin: `product-coach`
 - Plugin version: `4.0.0`
-- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 03–07 pending implementation)
+- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 04–07 pending implementation)
 - Public entrypoint: `$product-coach` (root `SKILL.md`, delegates to `agents/product-coach.md`)
 - Current product PID: `docs/product/v4/PID.md`
 - Historical product docs: `docs/product/v2/`, `docs/product/v3/`
@@ -19,7 +19,7 @@
 - `agents/<slug>.md`: roles `A1..A8` and `overlays.md`; `agents/INDEX.md` is generated.
 - `workflows/W1..W8-*.md`: lifecycle workflows and routing index.
 - `standards/`: default engineering standards (Tech Lead).
-- `tools/`: `check_layout.py` (layout and roster validator), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness); telemetry tools pending.
+- `tools/`: `check_layout.py` (layout, roster, and workflow validator), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness), `workflow_rules.py` (handoff/feedback/story/brief/vote validation, loops, escalation, W8 rules, walkthroughs), `yaml_subset.py` (stdlib YAML-subset parser); telemetry tools pending.
 - `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
 - Run `python3 tools/check_layout.py` to validate the canonical source, `python3 tools/build_adapters.py` after editing agent files, and `python3 -m unittest discover -s tests -t .` for tool tests.
 
@@ -27,9 +27,10 @@
 ### Implemented
 - `PRD-product-coach-v4-architecture-split-01` (`DONE`): the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
 - `PRD-product-coach-v4-agent-roster-01` (`DONE`): agent roster `A1..A8` with `A8` Code Reviewer as code-review gate owner, re-scoped `A1/A2/A4/A6`, default model tiers and project override resolution (`core/models.md`), generated `agents/INDEX.md`, and roster checks.
+- `PRD-product-coach-v4-workflows-handoffs-01` (`DONE`): workflows `W1..W8` with structured steps (actor, skill, `required_mode`, `write_scope`, inputs, outputs), routing targets, and telemetry events; shared contracts `handoff`, `rejection_feedback`, `story`, `stakeholder_brief`, `change_brief`, `vote`; repeated-failure and limit escalation; `W8` path and documentation rules; skills `design-architecture` and `validate-functional`.
 
 ### Pending (defined, `READY`)
-- Workflows and handoffs, interaction modes, engineering standards, observability, harness adapters.
+- Interaction modes, engineering standards, observability, harness adapters.
 
 ### Draft
 - `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.
@@ -42,6 +43,7 @@
 - `intake_packet.v1` transparency keys are now `understood`, `missing_or_conflict`, `question`.
 - Requirement prefixes `RF-`/`RN-` become `FR-`/`NFR-` in new documents.
 - `agents/openai.yaml` moves to `adapters/codex/templates/openai.yaml`.
+- v3 route matrix, prompt presets, and delivery-governance policy are replaced by `workflows/` (routing table in `workflows/README.md`); every boundary is a `handoff.v1` and every rejection needs `rejection_feedback.v1`.
 
 ## Previous releases
 See git history and `docs/product/v3/PID.md` for `3.0.0`, `2.1.x`, and `2.0.x` highlights.

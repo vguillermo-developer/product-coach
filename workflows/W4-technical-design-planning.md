@@ -2,7 +2,7 @@
 id: W4
 name: Technical Design & Planning
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A4
 participants: [A4, proposer_engineer, qa_security, A3, A7, A1]
@@ -17,11 +17,88 @@ exit_criteria:
 - story.v1 files under .productcoach/tmp/<work-id>/stories/ with technical acceptance criteria verifiable by A6
 - Execution plan with parallel groups and foundation stories first
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
-steps: [W4.1, W4.2, W4.3, W4.4, W4.5, W4.6]
+steps:
+- step_id: W4.1
+  actor: [A4]
+  skill: [design-architecture]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - PRD in READY
+  - PID
+  - standards_effective sources
+  - rejection_feedback from W5 on replan
+  outputs:
+  - architecture with technical decisions
+  - standards_effective
+  - dependency evaluation trigger
+- step_id: W4.2
+  actor: [A4]
+  overlays: [proposer_engineer, qa_security]
+  skill: [evaluate-dependency]
+  required_mode: plan
+  write_scope: none
+  condition: a third-party code dependency may be introduced or updated
+  inputs:
+  - architecture
+  - candidate dependency
+  outputs:
+  - dependency evaluation block
+  - vote.v1 record (dependency committee)
+- step_id: W4.3
+  actor: [A3, A7]
+  skill: [review-ui-ux]
+  required_mode: plan
+  write_scope: none
+  condition: visual_slice=true
+  inputs:
+  - architecture
+  - ui_review_pack
+  - PRD visual acceptance criteria
+  outputs:
+  - pre-implementation review verdict
+- step_id: W4.4
+  actor: [A4]
+  skill: [decompose-stories]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - architecture
+  - standards_effective
+  - dependency block
+  - pre-implementation verdict
+  outputs:
+  - global plan with stories and parallel groups
+  - requirement-to-story traceability
+- step_id: W4.5
+  actor: [A4]
+  skill: [decompose-stories]
+  required_mode: agent
+  write_scope: tmp
+  inputs:
+  - global plan
+  outputs:
+  - "story.v1 files under .productcoach/tmp/<work-id>/stories/"
+  - persisted execution plan
+- step_id: W4.6
+  actor: [A1]
+  skill: []
+  required_mode: ask
+  write_scope: none
+  inputs:
+  - architecture summary
+  - plan summary
+  - PRD pre-authorization field
+  outputs:
+  - stakeholder_decision go_ahead or confirmed pre-authorization
+  - handoff to W5
 gate: Stories have verifiable acceptance criteria, the plan declares parallelism, standards_effective is recorded, and the stakeholder go-ahead is collected
 on_accept: W5 after the stakeholder go-ahead collected by A1
 on_reject: W2 with rejection_feedback; PRD READY -> TO REFINE
 limits: [MAX_REPLAN_CYCLES, MAX_ACK_REJECTIONS, MAX_DECISION_REVERSALS, MAX_EVIDENCE_ROUNDS]
+accept_targets: [W5]
+reject_targets: [W2]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, stakeholder_decision]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (Implementation; UI/UX review; Dependency / build-vs-buy evaluation)

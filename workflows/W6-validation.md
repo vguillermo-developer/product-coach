@@ -2,7 +2,7 @@
 id: W6
 name: Validation
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A6
 participants: [A6, A2, A3, A7, A1]
@@ -13,11 +13,60 @@ exit_criteria:
 - Functional validation passed (A2)
 - Post-implementation UI/UX review passed for every visual_slice
 - Validation report with findings classified in-scope / out-of-scope
-steps: [W6.1, W6.2, W6.3, W6.4]
+steps:
+- step_id: W6.1
+  actor: [A6]
+  skill: [validate-technical]
+  required_mode: agent
+  write_scope: tmp
+  inputs:
+  - PRD in QA
+  - story.v1 acceptance criteria
+  - recorded validation strategy
+  outputs:
+  - technical validation results
+  - qa_validation_mode
+  - e2e_validation_status
+  - manual_validation_owner
+- step_id: W6.2
+  actor: [A3, A7]
+  skill: [review-ui-ux]
+  required_mode: plan
+  write_scope: none
+  condition: visual_slice=true
+  inputs:
+  - implemented UI evidence
+  - ui_review_pack
+  outputs:
+  - post-implementation review verdict
+- step_id: W6.3
+  actor: [A2]
+  skill: [validate-functional]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - PRD functional acceptance criteria
+  - implemented behavior evidence
+  - technical validation results
+  outputs:
+  - functional validation verdict per criterion
+- step_id: W6.4
+  actor: [A6]
+  skill: [validate-technical]
+  required_mode: agent
+  write_scope: tmp
+  inputs:
+  - W6.1..W6.3 verdicts
+  outputs:
+  - consolidated validation report
+  - handoff to W7 or rejection_feedback to W5
 gate: Both technical and functional validations pass (plus post-implementation review for visual slices)
 on_accept: Validation report handed to W7
 on_reject: W5 with rejection_feedback for in-scope fixes (PRD QA -> READY); new scope opens a new PRD via W1
 limits: [MAX_QA_FIX_CYCLES, MAX_ACK_REJECTIONS, MAX_SCOPE_EXPANSIONS, MAX_EVIDENCE_ROUNDS]
+accept_targets: [W7]
+reject_targets: [W5, W1]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (QA and closure; UI/UX review)

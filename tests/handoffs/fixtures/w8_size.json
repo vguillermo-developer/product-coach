@@ -1,0 +1,92 @@
+{
+  "description": "AC-WF-005: W8 estimate above MAX_SMALL_CHANGE_STORIES",
+  "cases": [
+    {
+      "case_id": "stakeholder-keeps-small-change",
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 4,
+        "size_recommendation": "standard_path",
+        "stakeholder_path_decision": "small_change",
+        "scope_expansions": 0,
+        "documentation_status": "pending",
+        "documentation_target": []
+      },
+      "expected": {
+        "path": "W8",
+        "reason": "size_override",
+        "recommendation": "standard_path"
+      }
+    },
+    {
+      "case_id": "stakeholder-chooses-standard-path",
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 4,
+        "size_recommendation": "standard_path",
+        "stakeholder_path_decision": "standard_path",
+        "scope_expansions": 0,
+        "documentation_status": "pending",
+        "documentation_target": []
+      },
+      "expected": {
+        "path": "W2",
+        "reason": "stakeholder_chose_standard_path",
+        "recommendation": "standard_path"
+      }
+    },
+    {
+      "case_id": "decision-pending",
+      "change_brief": {
+        "change_id": "fix-label",
+        "intent": "Rename the export button label",
+        "acceptance_criteria": [
+          "AC-1 the button reads 'Export CSV'"
+        ],
+        "eligibility": {
+          "single_bounded_intent": "pass",
+          "no_shared_contract_change": "pass",
+          "no_dependency_change": "pass",
+          "no_pid_conflict": "pass",
+          "no_active_prd_overlap": "pass"
+        },
+        "visual_slice": true,
+        "estimated_stories": 4,
+        "size_recommendation": "standard_path",
+        "stakeholder_path_decision": "pending",
+        "scope_expansions": 0,
+        "documentation_status": "pending",
+        "documentation_target": []
+      },
+      "expected": {
+        "path": null,
+        "reason": "awaiting_stakeholder_decision",
+        "recommendation": "standard_path"
+      }
+    }
+  ]
+}

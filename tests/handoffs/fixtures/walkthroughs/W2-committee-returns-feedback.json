@@ -1,0 +1,82 @@
+{
+  "scenario_id": "W2-committee-returns-feedback",
+  "workflow": "W2",
+  "terminal": [
+    "W3"
+  ],
+  "description": "The readiness committee rejects the PRD (acceptance_criteria_gap); A2 refines and resubmits.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "vote.v1 record"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "AC-3"
+          ],
+          "evidence": [
+            {
+              "ref": "PRD-example-feature-01:AC-3",
+              "observation": "AC-3 not met"
+            },
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
+              "observation": "criterion text is not verifiable",
+              "origin_step": "W2.5"
+            }
+          ],
+          "required_change": "satisfy AC-3",
+          "prior_attempts": [],
+          "rejection_category": "acceptance_criteria_gap",
+          "detected_in_step": "W3.2",
+          "suspected_origin_step": "W2.5",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_VOTE_ITERATIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-2",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "vote.v1 record"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W2.5",
+        "to_step": "W3.1",
+        "change_rationale": "AC-3 rewritten as a verifiable criterion"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W3"
+  }
+}

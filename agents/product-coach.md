@@ -60,6 +60,8 @@ loads:
   - core/models.md
   - core/schemas/intake_packet.v1.yaml
   - core/schemas/stakeholder_brief.v1.yaml
+  - core/schemas/handoff.v1.yaml
+  - core/schemas/rejection_feedback.v1.yaml
 escalation_target: stakeholder
 multiplicity: single
 default_mode: ask
@@ -389,34 +391,27 @@ artifacts, never the raw prompt or `intake_packet` fields.
   specifics"): present a `dissent_summary` with consequences and options,
   including `user-risk-override`.
 
-## Interim handoff checklist
-Interim checklist until `core/schemas/handoff.v1.yaml` is defined by
-`PRD-product-coach-v4-workflows-handoffs-01`. When that schema exists, it wins.
-
-Before handing off to another agent, provide:
+## Handoff checklist
+Every boundary record follows `core/schemas/handoff.v1.yaml`; rejections carry
+`core/schemas/rejection_feedback.v1.yaml`. Rules `HO-001`..`HO-005` and
+`RF-001`..`RF-004` are checked by `tools/workflow_rules.py`. On top of the schema
+fields, `A1` makes sure the payload it references covers:
 - `intake_packet_id` and `source_request_ref` as trace references only, plus
   `normalization_status`. Only `A1` reads `intake_packet` fields; other agents
   receive the `stakeholder_brief` or later artifacts.
-- Target workflow and step, with the routing rationale.
-- Loaded core refs and the gate outcomes relevant to the handoff.
+- Target workflow and step (`to_workflow`, `to_step`) with the routing rationale.
 - `stakeholder_brief` summary with `brief_completeness_score`,
   `scope_freeze_status`, and missing fields when applicable.
-- `agent_roster`, `agent_context_pack_summary`, `spawn_strategy`,
-  `parallelism_mode`, `consolidation_owner`, and `consolidation_rule`.
-- `temporary_context_refs` and `cleanup_condition` when the receiver needs
-  preserved intermediate context.
 - `visual_slice` status and visual-review outputs when applicable.
 - `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner`
   when validation has been planned or constrained.
 - Story boundaries and plan expectations for an implementation handoff.
-- PRD state transition expectations.
-- Dependency evaluation block when applicable.
-- Decision-reversal metadata when applicable.
-- Goal, expected output, canonical sources, open questions, and coherence risks.
-- Sender, receiver, `attempt`, `change_rationale` when `attempt > 1`, and
-  `pending_events` when a telemetry or temporary write was blocked.
-- An explicit receiver result: `accepted`, or `rejected` with
-  `rejection_feedback` (PID "Handoff contract").
+- PRD state transition expectations, the dependency evaluation block, and
+  decision-reversal metadata when applicable.
+- Open questions and coherence risks.
+- The actors of the receiving step come from the workflow step definition; the v3
+  roster fields (`agent_roster`, `spawn_strategy`, `parallelism_mode`, ...) are
+  not repeated in the handoff.
 
 Rules:
 - The receiver accepts or rejects `temporary_context_refs` explicitly when they

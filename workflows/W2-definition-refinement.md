@@ -2,7 +2,7 @@
 id: W2
 name: Definition & Refinement
 kind: workflow
-status: skeleton
+status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A2
 participants: [A2, A3, A4, A7]
@@ -19,7 +19,68 @@ gate: PRD complete per core/document-model.md (content minimum and coherence che
 on_accept: PRD TO REFINE handed to W3
 on_reject: W1 with rejection_feedback (brief_gap) when the brief is insufficient
 limits: [MAX_ACK_REJECTIONS, MAX_SCOPE_EXPANSIONS, MAX_DECISION_REVERSALS, MAX_EVIDENCE_ROUNDS]
-steps: [W2.1, W2.2, W2.3, W2.4, W2.5]
+accept_targets: [W3]
+reject_targets: [W1]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached]
+steps:
+- step_id: W2.1
+  actor: [A3, A7]
+  skill: [review-ui-ux]
+  required_mode: plan
+  write_scope: none
+  condition: visual_slice=true
+  inputs:
+  - stakeholder_brief
+  - visual evidence
+  outputs:
+  - ui_review_pack (diagnosis/proposal)
+- step_id: W2.2
+  actor: [A2]
+  skill: [maintain-pid]
+  required_mode: agent
+  write_scope: docs
+  condition: canonical requirements change
+  inputs:
+  - stakeholder_brief
+  - current PID
+  - ui_review_pack when visual
+  outputs:
+  - PID created or updated
+- step_id: W2.3
+  actor: [A2]
+  skill: [write-prd]
+  required_mode: agent
+  write_scope: docs
+  condition: no PRD exists yet
+  inputs:
+  - stakeholder_brief
+  - PID
+  - ui_review_pack when visual
+  outputs:
+  - PRD in DRAFT
+- step_id: W2.4
+  actor: [A4, A3]
+  skill: [refine-prd]
+  required_mode: plan
+  write_scope: none
+  inputs:
+  - PRD
+  - PID
+  - rejection_feedback from W3/W4 when re-entering
+  outputs:
+  - feasibility notes (A4)
+  - visual acceptance criteria check (A3)
+- step_id: W2.5
+  actor: [A2]
+  skill: [refine-prd]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - PRD
+  - W2.4 findings
+  outputs:
+  - PRD in TO REFINE
+  - handoff to W3
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (PID definition and refinement; UI/UX review; PRD drafting and refinement)
