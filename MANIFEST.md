@@ -31,6 +31,9 @@
 ### Pending (defined, `READY`)
 - Workflows and handoffs, interaction modes, engineering standards, observability, harness adapters.
 
+### Draft
+- `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.
+
 ## Breaking changes from v3
 - `internal-skills/` and `references/` are removed; their content lives in `core/`, `skills/`, `agents/`, and `workflows/`.
 - `lite` / `full` flows, risk `R`, the flow-selection policy, and Change Contracts are removed. Small changes use workflow `W8` and are documented afterwards.
