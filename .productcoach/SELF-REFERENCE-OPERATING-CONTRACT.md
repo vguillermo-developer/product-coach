@@ -6,7 +6,8 @@ Avoid phase confusion when defining and evolving the same skill that is executin
 ## Active lock
 - `phase_lock=definition` by default.
 - While `phase_lock=definition` is active, only definition artifacts can be edited.
-- Current session lock: `phase_lock=implementation` (unlocked on `2026-03-03` after `PRD:READY` + committee pass + explicit implementation request from user).
+- Current session lock: `phase_lock=definition` (set on `2026-11-19` to start v4 definition; target PID `docs/product/v4/PID.md` in `DRAFT`).
+- Previous lock: `phase_lock=implementation` (unlocked on `2026-03-03` after `PRD:READY` + committee pass + explicit implementation request from user).
 
 ## Allowed paths in `phase_lock=definition`
 - `/Users/domn/personal_repos/skills/product-coach/docs/product/**`

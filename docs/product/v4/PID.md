@@ -1,0 +1,535 @@
+# PID - Product Coach Skillset v4
+
+## Metadata
+- Area: `product-coach` skillset (skills, agents, workflows, harness adapters, observability)
+- Target version: `v4`
+- State: `DRAFT`
+- Type: `PID` (canonical area specification once `READY`)
+- Date: `2026-11-19`
+- Language: `en` (existing Spanish v2/v3 docs remain as-is)
+- Baseline from: `docs/product/v3/PID.md` (`READY`, manifest `3.0.0`)
+- Supersedes on `READY`: `docs/product/v3/PID.md`
+
+## Executive summary
+v4 transforms `product-coach` from a single monolithic skill into a portable set of
+**skills, agents, and workflows** for agile digital product development. The same
+process, principles, gates, and contracts must run identically on any supported
+harness (GitHub Copilot CLI, OpenCode, Codex) regardless of the underlying model.
+
+The user acts as the **business stakeholder** of an agile team. The stakeholder only
+talks to Product Coach. A product team turns stakeholder feedback into requirements
+and documentation (PID/PRD). A development team designs, implements, and reviews.
+Validation is split between technical (QA) and functional (PO) validation. Finally,
+the stakeholder reviews and accepts the result.
+
+Built-in, local, harness-agnostic observability records the traceability and
+iteration count of every workflow step. This shows which steps cause unwanted
+rework, so the system can be improved.
+
+## Problem
+- v3 is a single skill with internal modules: one large kernel owns routing, every
+  phase, and every role. This hurts role isolation, makes context loading heavy,
+  and couples the process to how one model follows one long instruction set.
+- Behavior depends on the harness: telemetry paths are tied to Codex
+  (`~/.codex/...`), and there is no defined way to configure Copilot or OpenCode
+  with equivalent semantics.
+- Definition and delivery are blurred: the PO both structures raw stakeholder input
+  and writes requirements; the Tech Lead both plans and approves code.
+- `lite`/`full` flow modes and Change Contracts exist only to control token cost in a
+  monolithic runtime; with separated agents and skills they add complexity without
+  product value.
+- Rejections between phases do not require actionable feedback, so loops can repeat
+  the same mistake.
+- Telemetry measures tokens but not process quality: it cannot show which step
+  repeatedly causes iterations, or which gate lets problems escape.
+
+## Product goal
+Provide a portable agile product-development system where:
+- the stakeholder has a single interlocutor (Product Coach);
+- every role is a well-defined agent with explicit mission, decision rights, and
+  limits;
+- every phase is a declarative workflow with explicit entry, exit, and handoff
+  contracts;
+- every rejected handoff carries feedback that prevents the same failure;
+- PID and PRD remain the only sources of truth;
+- process quality is observable locally and comparable across harnesses and models.
+
+## Guiding principles
+- `P-01` **Single stakeholder interface**: the stakeholder only interacts with
+  Product Coach; no other agent talks to the stakeholder directly.
+- `P-02` **Outcome over output**: requirements express user and business outcomes
+  with verifiable acceptance criteria.
+- `P-03` **Evidence first**: every relevant decision has evidence, owner, and
+  confidence.
+- `P-04` **Single source of truth**: PID is the current specification; PRDs are the
+  history of deltas; everything else is operational and temporary.
+- `P-05` **Separation of concerns**: product definition, technical design,
+  implementation, review, and validation are owned by different agents.
+- `P-06` **Explicit handoffs**: every boundary between workflows uses a structured
+  handoff with explicit accept/reject.
+- `P-07` **Feedback that changes the next attempt**: a rejection is only valid
+  if it includes actionable feedback.
+- `P-08` **Bounded loops**: every loop has a limit and an escalation path.
+- `P-09` **Harness and model agnosticism**: semantics are defined once and projected
+  into each harness; gates do not depend on host capabilities.
+- `P-10` **Measure to improve**: the process observes itself and produces signals for
+  future PRDs.
+- `P-11` **Input fidelity**: never turn stakeholder gaps into requirements silently.
+
+## Scope included
+- Split of the current skill into layered artifacts:
+  1. **Core**: principles, document model, states, invariants, shared schemas
+     (`intake_packet`, `handoff`, `rejection_feedback`, `vote`, `telemetry_event`).
+  2. **Skills**: small reusable capabilities used by agents.
+  3. **Agents**: role definitions (`A1..A8`) referencing the skills they may use.
+  4. **Workflows**: declarative phase definitions `W1..W7` with entry/exit criteria,
+     participants, gates, and handoff boundaries.
+  5. **Harness adapters**: thin projections for Copilot CLI, OpenCode, and Codex,
+     generated from the core.
+  6. **Observability**: local, generic telemetry and process-quality metrics.
+- New agent `A8` Code Reviewer.
+- Re-scoped responsibilities for `A1` Product Coach, `A2` PO, `A4` Tech Lead, and
+  `A6` QA.
+- Default engineering standards owned by the Tech Lead and overridable by the
+  target project.
+- Temporary technical stories as workflow artifacts.
+- Mandatory structured rejection feedback for every rejected handoff.
+- Updated anti-loop limits, including `MAX_REVIEW_CYCLES=2`.
+- Generic telemetry, not tied to any harness.
+
+## Scope excluded
+- `automatic` runtime mode (remains interactive only).
+- Agent DocIR / machine-first documentation
+  (`docs/product/v3/PRDs/PRD-product-coach-agent-doc-ir-token-savings-01.md`
+  stays `DRAFT` as a future improvement).
+- Remote or exported observability (e.g. OpenTelemetry collectors, dashboards).
+- Harnesses other than Copilot CLI, OpenCode, and Codex.
+- Dynamic capability-based agent matching (the catalog remains a static registry).
+- Rewriting historical v2/v3 documents (except editorial errata).
+
+## Removed from v3
+- `lite` / `full` flow modes, risk `R`, `flow-selection` policy, `E_lite`/`E_full`,
+  and `flow-decision.json`.
+- Change Contract and its states; every change is a PRD.
+- Code-review gate ownership by the Tech Lead (moves to `A8`).
+- Codex-specific global metrics path (`~/.codex/skills/product-coach/.metrics/`).
+
+## Operating model
+```
+Stakeholder <-> A1 Product Coach  (W1 Intake & Discovery, W7 Review & Acceptance)
+                     |
+                Product team: A2 PO (+A3 UX, +A4 TL feasibility)  (W2, W3)
+                     |
+                Development team: A4 TL -> A5 SWE* / A7 Frontend* -> A8 Code Reviewer  (W4, W5)
+                     |
+                Validation: A6 QA (technical) + A2 PO (functional)  (W6)
+                     |
+                A1 Product Coach -> Stakeholder  (W7)
+```
+- Questions from the development team escalate `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`.
+  No development agent addresses the stakeholder directly.
+
+## Actors
+
+| ID | Agent | Mission in v4 | Key change vs v3 |
+|---|---|---|---|
+| `A1` | Product Coach | Single stakeholder interlocutor. Normalizes input, runs clarification questions, delivers a structured brief to the PO, orchestrates workflows, presents results, and collects acceptance. | Takes over input structuring from the PO; no longer owns flow selection. |
+| `A2` | Product Owner | Turns the structured brief into requirements; owns PID/PRD content, scope, and value; performs **functional validation**. | Narrower intake focus; gains functional validation in W6. |
+| `A3` | UX | Owns user experience, flows, visible states, and visual acceptance criteria; reviews visual slices before and after implementation. | Unchanged. |
+| `A4` | Tech Lead | Assesses the `READY` PRD, proposes the architecture, applies engineering standards, runs dependency evaluation when needed, splits the PRD into technical stories, plans and coordinates (parallel) execution. | Gains architecture, standards, stories; loses code-review gate. |
+| `A5` | SWE | Implements non-visual stories. Multiple instances may run in parallel. | Works from stories. |
+| `A6` | QA Engineer | Performs **technical validation** against story and PRD acceptance criteria, regressions, and negative cases. | Scope narrowed to technical validation. |
+| `A7` | Frontend | Implements visual/interactive stories. Multiple instances may run in parallel. | Works from stories. |
+| `A8` | Code Reviewer | Independent code review: finds and reports code inconsistencies and verifies compliance with the effective engineering standards (when present). Owns the code-review gate. | **New canonical actor.** Requires decision rights independent from `A4`. |
+
+Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`, `A7`),
+`qa_security` (`A6`).
+
+## Workflows
+
+| ID | Workflow | Owner / participants | Entry | Exit (accepted) | On rejection |
+|---|---|---|---|---|---|
+| `W1` | Intake & Discovery | `A1` with stakeholder | Stakeholder input or feedback | Structured brief handed to `A2` | Stays in `W1` (more questions) |
+| `W2` | Definition & Refinement | `A2` (+`A3` for visual slices, +`A4` for feasibility) | Brief from `W1` or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` | Back to `W1` with feedback if the brief is insufficient |
+| `W3` | Readiness | Committee `A2`, `A3`, `A4` (`committee_member`) | PRD `TO REFINE` | PRD set to `READY` and handed to `W4` | Back to `W2` with feedback; PRD stays `TO REFINE` |
+| `W4` | Technical Design & Planning | `A4` (+`proposer_engineer`, `qa_security` for dependency evaluation) | PRD `READY` + effective engineering standards (optional) | Architecture + technical stories + execution plan handed to `W5` | Back to `W2` with feedback if the PRD is not implementable (PRD returns to `TO REFINE`) |
+| `W5` | Implementation | `A5*`/`A7*` coordinated by `A4`; `A8` reviews | Stories + plan | All stories implemented and review-approved; PRD `READY -> QA`; handed to `W6` | Implementer -> `W4` (replan); `A8` -> implementer with feedback |
+| `W6` | Validation | `A6` technical + `A2` functional (+`A3` post-review for visual slices) | Implemented PRD in `QA` | Validation report handed to `W7` | Back to `W5` with feedback |
+| `W7` | Review & Acceptance | `A1` with stakeholder; `A2` for PID sync | Validation report | Stakeholder accepts: PRD `DONE`, PID synced by `A2` and presented by `A1`, temporary artifacts purged | Back to `W1`; `A1` classifies the feedback: definition gap -> `W2`, implementation defect -> `W5`, new scope -> new PRD |
+
+Rules:
+- UI/UX review is a skill, not a workflow. It runs in `W2` (diagnosis/proposal),
+  `W4` (pre-implementation review), and `W6` (post-implementation review) whenever
+  a visual slice exists.
+- Architecture goes straight from `W4` to story decomposition; no extra gate.
+- `W4` starts right after `W3` sets the PRD to `READY`; it produces no code.
+- The interactive invariant applies before `W5`: implementation starts only after
+  an explicit stakeholder go-ahead collected by `A1`, presented together with the
+  `W4` architecture and plan summary. The stakeholder may pre-authorize the
+  go-ahead per PRD; the pre-authorization is recorded in the PRD.
+
+## Handoff contract
+- Every workflow boundary uses one structured `handoff` record with sender,
+  receiver, payload refs, expected outputs, and an explicit receiver result:
+  `accepted` or `rejected`.
+- **A rejection is invalid without `rejection_feedback`**, which must include:
+  - `failed_criteria`: which acceptance criterion, rule, or standard is not met;
+  - `evidence`: where the failure is observed;
+  - `required_change`: what must change for acceptance;
+  - `prior_attempts`: what was already tried and must not be repeated;
+  - `rejection_category`: classified reason from the closed vocabulary below;
+  - `suspected_origin_step`: step believed to have caused the problem.
+- On retry, the sender must declare how the new attempt differs from the rejected
+  one (`change_rationale`).
+- If the same failure repeats after feedback (`repeated_failure=true`), escalate
+  immediately, without waiting for the loop limit.
+
+### Rejection categories
+Closed vocabulary. Each category has a default origin step, used for escape
+attribution when `suspected_origin_step` is not overridden with evidence.
+
+| Category | Default origin step |
+|---|---|
+| `brief_gap` | `W1` |
+| `requirement_gap` | `W2` |
+| `acceptance_criteria_gap` | `W2` |
+| `scope_mismatch` | `W2` |
+| `ux_gap` | `W2` |
+| `feasibility_issue` | `W2` |
+| `architecture_issue` | `W4` |
+| `standards_violation` | `W5` |
+| `code_defect` | `W5` |
+| `test_gap` | `W5` |
+| `regression` | `W5` |
+| `handoff_incomplete` | Sender step of the rejected handoff |
+| `evidence_missing` | Sender step of the rejected handoff |
+| `other` | Requires a free-text description; none by default |
+
+- A high `other` rate triggers a vocabulary review in a future PRD.
+
+### Origin attribution rules
+- `suspected_origin_step` is a diagnostic tool, not a way to deflect
+  responsibility.
+- Before attributing a problem to an earlier step, the detecting agent must first
+  question its own step: rule out its own misreading, missing context, or
+  incorrect execution, and record that self-check (`self_check_result`).
+- Attribution to an earlier step requires evidence pointing to that step's output.
+  Without that evidence, the origin is the current step.
+- `A1` may reclassify an attribution during consolidation; reclassifications are
+  recorded in telemetry.
+
+## Documents and states
+- PID: `DRAFT -> TO REFINE -> READY`.
+- PRD: `DRAFT -> TO REFINE -> READY -> QA -> DONE`.
+  - `W2` produces `DRAFT`/`TO REFINE`; `W3` sets `READY`; completing `W5` sets
+    `QA`; stakeholder acceptance in `W7` sets `DONE`.
+  - `READY -> TO REFINE` is allowed when `W4` rejects the PRD as not implementable.
+- No persistent `IN_PROGRESS` state; active progress is runtime state.
+- `DONE` PRDs are immutable except for editorial errata.
+- Decision reversals use `decision-supersedes` with evidence and impact assessment.
+
+## Technical stories (temporary)
+- Created by `A4` in `W4` under `.productcoach/tmp/<work-id>/stories/`.
+- Not a source of truth; PID/PRD remain canonical.
+- Each story includes at least: id, PRD and requirement refs, description, owner
+  role (`A5`/`A7`), boundaries (files/modules), dependencies, standards refs, and
+  **technical acceptance criteria verifiable by `A6`**.
+- The plan declares which stories can run in parallel (disjoint ownership) and
+  which are sequential (`foundation` first).
+- Stories are deleted once the stakeholder confirms correct implementation of the
+  PRD (`W7` acceptance). Telemetry keeps story ids, not content.
+
+## Engineering standards
+- A default set of engineering standards ships with the Tech Lead agent.
+  Defining them is part of the v4 implementation.
+- The target project may override or extend them through `.productcoach/config.yaml`
+  with `standards_path` (default `docs/engineering/standards/`).
+- Precedence is resolved per file:
+  - a project file with the same name replaces the default file;
+  - a project file with a new name extends the defaults;
+  - `inherit_defaults: false` disables all default standards.
+- `W4` records `standards_effective`, listing each applied standard and its source
+  (`default` or `project`). `A8` reviews against that list.
+- Standards are optional at runtime: if none are effective, `A4` decides and
+  records the technical decisions, and `A8` reviews consistency only.
+- `A4` consults the effective standards in `W4`; `A8` verifies compliance in `W5`.
+
+## Dependency evaluation (Tech Lead step)
+- Formerly named `build-vs-buy`. Renamed because no purchase is involved: it
+  compares third-party code against in-house code and framework-native options.
+- Internal step of `W4`, owned by `A4`, opened only when the solution may introduce
+  or update a **third-party code dependency** (commodity capability, known
+  protocol/format, security-sensitive surface, compatibility-heavy integration).
+- Framework-native or first-party options are evaluated first.
+- Decisions: `use-framework-native`, `adopt-third-party`, `build-in-house`,
+  `continue-search`, `not-applicable`.
+- Evidence must be primary (official docs, repository, registry, releases).
+  Prerelease, dubious origin, unmitigated vulnerabilities, or incompatible
+  licenses are rejected unless the stakeholder overrides the risk.
+- `adopt-third-party` requires a unanimous vote from `proposer_engineer`, `A4`,
+  and `qa_security`.
+- Skipping is allowed for domain-specific or differentiating capabilities, with
+  a recorded justification.
+
+## Anti-loop limits
+
+| Limit | Applies to |
+|---|---|
+| `MAX_QUESTION_ROUNDS=4` | `W1` clarification rounds |
+| `MAX_VOTE_ITERATIONS=3` | `W3 -> W2` rejections |
+| `MAX_REPLAN_CYCLES=3` | `W4` replans |
+| `MAX_REVIEW_CYCLES=2` | `A8` -> implementer rejections in `W5`, counted separately for each story review and for the final integrated review; then escalate to `A4` |
+| `MAX_QA_FIX_CYCLES=3` | `W6 -> W5` rejections (technical or functional) |
+| `MAX_ACK_REJECTIONS=2` | Any handoff rejection at any boundary |
+| `MAX_SCOPE_EXPANSIONS=2` | Third non-critical expansion opens a new PRD |
+| `MAX_DECISION_REVERSALS=2` | Third reversal without new evidence escalates |
+| `MAX_HOTSPOT_COLLISIONS=2` | Parallel `A5`/`A7` collisions in `W5`; third enforces single owner |
+| `MAX_EVIDENCE_ROUNDS=2` | Third round without new evidence escalates |
+
+- When a limit is reached, escalate along the chain up to the stakeholder via `A1`.
+  The stakeholder may continue with an explicit `user-risk-override`.
+
+## Observability
+- Local only, harness- and model-agnostic. The Codex-specific path is removed.
+- Storage: append-only `.productcoach/telemetry/<work-id>/events.jsonl` per work
+  item, with versioned schema `telemetry_event.v1`.
+  - Gitignored by default.
+  - Not purged on `DONE`, so that analysis across PRDs is possible.
+  - Field naming follows OpenTelemetry conventions (`trace`/`span`) to keep a
+    future export possible, without committing to it in v4.
+- Tooling: agents append events directly following `telemetry_event.v1`. A
+  deterministic stdlib script offers `validate` (schema check) and `report`
+  (metrics below); there is no record command.
+- Each work item (PRD) has a `trace_id`; each workflow step execution is a span
+  with `span_id` and `parent_span_id`, so the full path can be reconstructed.
+- Minimum fields per step event: `trace_id`, `span_id`, `parent_span_id`, `work_id`,
+  `workflow_id`, `step_id`, `actor_id`, `iteration`, `handoff_result`,
+  `rejection_category`, `suspected_origin_step`, `repeated_failure`, `harness`,
+  `model`, `token_usage_source` (`native` | `estimated` | `unavailable`), token
+  counts when available, and timestamps.
+- Process-quality metrics per step and per harness/model:
+  - first-pass acceptance rate;
+  - mean and distribution of iterations;
+  - rejection category distribution;
+  - repeated-failure-after-feedback rate (does feedback work?);
+  - **escape rate**: problems that passed a gate and were detected later, attributed
+    to the step that let them through;
+  - **token cost** aggregated by `actor_id`, `step_id`, and `workflow_id`, to locate
+    where efficiency can be improved (for example, the cost of `A8` per-story
+    review vs final integrated review).
+- Token attribution per actor and step is only as precise as the
+  `token_usage_source` allows. Harness token reports are usually visible to the
+  stakeholder but not to the agents, so `native` may often be unavailable.
+- Escapes are recorded by the agent that detects a problem inherited from an
+  earlier step, following the origin attribution rules.
+- Interpretation:
+  - The ideal is every handoff accepted, so every step has `iteration=1`.
+  - Intermediate values are expected and healthy. Neither "always passes" nor
+    "always rejects" is a target.
+  - A step with consistently high iterations points to a problem in the step
+    before it.
+  - A gate with near-zero rejections but a high downstream escape rate is not
+    filtering.
+
+## Harness portability
+- Supported harnesses: GitHub Copilot CLI, OpenCode, Codex.
+- One canonical source (core, skills, agents, workflows); harness adapters are
+  thin generated projections, never hand-maintained forks.
+- Same gates, contracts, limits, and outputs on every harness and model.
+- Graceful degradation: without real subagents, roles run sequentially with
+  separate context packs and identical outputs.
+- Canonical source format: Markdown with YAML frontmatter under `core/`, `skills/`,
+  `agents/`, and `workflows/`.
+- `tools/build_adapters.py` generates `dist/<harness>/` from per-harness templates.
+  `--check` fails when generated adapters drift from the canonical source.
+- A capability matrix per harness covers subagents, parallelism, agent and skill
+  file formats, and tool permissions. The exact per-harness formats are verified
+  in the adapters PRD, not assumed here.
+
+## Migration from v3
+- v3 Change Contracts (`.productcoach/change-contracts/`) and `flow-decision.json`
+  files are deprecated and not migrated.
+- The v4 runtime warns when it finds them and ignores them for routing.
+
+## Carried-over invariants from v3
+- Mandatory input normalization into `intake_packet`; the raw prompt is not an
+  operational input afterwards (debug audit block only).
+- Interactive runtime only.
+- Visual slices go through UI/UX review; UX cannot be `n/a` for a visual slice.
+- No automated browser/E2E validation without explicit stakeholder approval.
+- Every relevant decision has evidence, owner, and confidence.
+- Parallel analysis is consolidated into one artifact; votes stay attributable.
+
+## Use cases
+- `UC-001` Stakeholder gives feedback; Product Coach normalizes it, asks questions,
+  and delivers a structured brief to the PO.
+- `UC-002` PO turns the brief into PID updates and a PRD.
+- `UC-003` Committee evaluates PRD readiness and either sets `READY` or returns
+  feedback to `W2`.
+- `UC-004` Tech Lead designs the architecture, applies standards, runs dependency
+  evaluation when needed, and decomposes the PRD into technical stories with a parallel plan.
+- `UC-005` Multiple SWE/Frontend agents implement stories in parallel; Code Reviewer
+  reviews each one.
+- `UC-006` QA validates technically and PO validates functionally.
+- `UC-007` Stakeholder reviews and accepts or rejects with feedback.
+- `UC-008` The same setup is configured on Copilot CLI, OpenCode, or Codex and
+  behaves the same.
+- `UC-009` Process owner analyzes telemetry to find steps with unwanted iterations
+  or escapes and opens improvement PRDs.
+- `UC-010` A target project overrides the default engineering standards.
+
+## Functional requirements
+- `FR-001` The stakeholder interacts only with `A1`.
+- `FR-002` `A1` normalizes input into `intake_packet` before any routing or handoff.
+- `FR-003` `A1` hands a structured brief to `A2`; `A2` does not process raw
+  stakeholder input.
+- `FR-004` The system is organized in layers: core, skills, agents, workflows,
+  harness adapters, observability.
+- `FR-005` Each agent declares mission, decision rights, must-check, must-not-do,
+  allowed skills, expected outputs, and escalation target.
+- `FR-006` Each workflow declares owner, participants, entry criteria, exit
+  criteria, gates, and rejection target.
+- `FR-007` Workflows `W1..W7` are defined as specified in this PID.
+- `FR-008` `W3` sets the PRD to `READY` only on approval; otherwise it returns to
+  `W2` with feedback.
+- `FR-009` `W4` produces architecture, technical stories with verifiable acceptance
+  criteria, and an execution plan with declared parallelism.
+- `FR-010` `A4` consults effective engineering standards when present and decides
+  autonomously when absent.
+- `FR-011` Default engineering standards ship with the Tech Lead and are
+  overridable by the target project.
+- `FR-012` Dependency evaluation runs inside `W4` only for third-party code
+  dependencies.
+- `FR-013` `W5` supports multiple `A5`/`A7` instances in parallel with disjoint
+  ownership.
+- `FR-014` `A8` reviews each implemented story and then performs a final integrated
+  review of the full PRD change, focused on cross-story consistency. In both
+  reviews it looks for code inconsistencies and standards compliance. `A8` owns
+  the code-review gate.
+- `FR-015` `PRD:READY -> QA` happens only when all stories are implemented, every
+  story review is approved, and the final integrated review is approved by `A8`.
+- `FR-016` `W6` combines technical validation by `A6` and functional validation by
+  `A2`; both are required.
+- `FR-017` `PRD:QA -> DONE` requires a validated report and explicit stakeholder
+  acceptance in `W7`.
+- `FR-018` Every handoff has an explicit `accepted`/`rejected` result.
+- `FR-019` Every rejection includes `rejection_feedback`; a rejection without it is
+  invalid.
+- `FR-020` Every retry declares `change_rationale`; repeated failures escalate
+  immediately.
+- `FR-021` Anti-loop limits apply as specified, with `MAX_REVIEW_CYCLES=2`.
+- `FR-022` Technical stories are temporary and purged after `W7` acceptance.
+- `FR-023` Every PRD change uses the PRD flow; there is no `lite`/Change Contract
+  path.
+- `FR-024` Telemetry records trace, step, iteration, handoff result, rejection
+  data, harness, and model for every step execution.
+- `FR-025` Telemetry provides first-pass acceptance, iterations, rejection
+  distribution, repeated-failure rate, and escape rate per step.
+- `FR-026` Telemetry is local and harness-agnostic.
+- `FR-027` Harness adapters for Copilot CLI, OpenCode, and Codex are generated from
+  the canonical source.
+- `FR-028` Development-team questions escalate through `A4 -> A2 -> A1`.
+- `FR-029` Telemetry attributes token usage to `actor_id`, `step_id`, and
+  `workflow_id`, and marks each value with its `token_usage_source`.
+- `FR-030` Implementation (`W5`) starts only after the stakeholder go-ahead or a
+  recorded per-PRD pre-authorization.
+- `FR-031` Origin attribution requires a recorded self-check and evidence that
+  points to the earlier step.
+
+## Non-functional requirements
+- `NFR-001` Portability: identical semantics across supported harnesses and models.
+- `NFR-002` Determinism: same input and evidence yield the same workflow decisions.
+- `NFR-003` Auditability: every decision and handoff is traceable.
+- `NFR-004` Context efficiency: each agent loads only its role, its skills, and the
+  current workflow step.
+- `NFR-005` Graceful degradation without real subagents.
+- `NFR-006` No drift: one canonical source; adapters are generated.
+- `NFR-007` Observability overhead must not dominate the work: telemetry is
+  append-only and lightweight.
+- `NFR-008` Input fidelity: no silent enrichment of stakeholder intent.
+- `NFR-009` Runtime artifacts (skills, agents, workflows, schemas) are written in
+  English.
+
+## Design decisions
+- `DD-001` Split into core, skills, agents, workflows, adapters, observability.
+- `DD-002` Product Coach is the single stakeholder interface; the PO focuses on
+  requirements and functional validation.
+- `DD-003` Workflows follow the agile lifecycle (`W1..W7`), not cost modes.
+- `DD-004` `lite`/`full` and Change Contract are removed.
+- `DD-005` `A8` Code Reviewer is a new canonical actor (independent decision rights
+  from `A4`), not an overlay.
+- `DD-006` Dependency evaluation (formerly `build-vs-buy`) is a Tech Lead step for
+  code dependencies only.
+- `DD-007` Technical stories are temporary; PID/PRD remain the only truth.
+- `DD-008` Rejections always carry structured feedback.
+- `DD-009` Observability is local, trace-based, and measures both iterations and
+  escapes.
+- `DD-010` Harness adapters are generated projections of the canonical source.
+
+## PRD breakdown (confirmed by stakeholder on 2026-11-19)
+Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
+1. `PRD-product-coach-v4-architecture-split-01`: architecture split and repository
+   layout (core / skills / agents / workflows) and migration of `internal-skills/`
+   and `references/`.
+2. `PRD-product-coach-v4-agent-roster-01`: agent roster v4 (`A1`, `A2`, `A4`, `A6`
+   re-scope; new `A8`) in the agent catalog.
+3. `PRD-product-coach-v4-workflows-handoffs-01`: workflows `W1..W7`, handoff
+   contract, rejection feedback, rejection categories, origin attribution, and
+   anti-loop limits.
+4. `PRD-product-coach-v4-engineering-standards-01`: default engineering standards
+   and project override mechanism.
+5. `PRD-product-coach-v4-observability-01`: telemetry event schema, storage,
+   metrics, and the `validate`/`report` script.
+6. `PRD-product-coach-v4-harness-adapters-01`: adapter generator, templates, and
+   capability matrix for Copilot CLI, OpenCode, and Codex.
+
+## Risks
+- `R-001` Splitting into many artifacts can increase total context if agents load
+  too much. Mitigation: per-agent load contracts and telemetry on tokens per step.
+- `R-002` Harness capability differences (subagents, tools, file access) may cause
+  behavioral drift. Mitigation: capability matrix and sequential fallback with
+  identical outputs.
+- `R-003` Rejection feedback may become formulaic and not useful. Mitigation:
+  measure repeated-failure-after-feedback rate.
+- `R-004` Gates may become permissive to reduce iterations. Mitigation: escape-rate
+  metric attributed to the originating gate.
+- `R-005` Parallel implementation can produce collisions. Mitigation: disjoint story
+  ownership and `MAX_HOTSPOT_COLLISIONS`.
+- `R-006` Removing `lite` may increase cost for trivial changes. Mitigation: measure
+  tokens per step; revisit in a future PRD if needed.
+
+## Open questions
+- None.
+
+## Resolved questions
+- `Q-002` Telemetry tooling (accepted by stakeholder): agents append events directly; there is no custom
+  record tool. A small deterministic stdlib script provides `validate` and
+  `report` only, because LLM-computed metrics are not reproducible and cost
+  tokens. Harness token reports are visible to the stakeholder but usually not to
+  agents, and they do not split usage by agent or step.
+- `Q-001` Project-level standards overrides: resolved in Engineering standards.
+- `Q-003` Removed. Dependency evaluation covers third-party code only, and no
+  SaaS-specific step will be added. The step is renamed from `build-vs-buy` to
+  dependency evaluation to avoid implying a purchase.
+- `Q-004` Adapter generation and capability matrix: resolved in Harness
+  portability.
+- `Q-005` `A8` performs per-story reviews plus a final integrated review; token
+  cost is observable per actor and step.
+- `Q-006` Rejection categories: resolved in Handoff contract.
+
+## Success criteria
+- The same request yields equivalent workflow paths, gates, and artifacts on Copilot
+  CLI, OpenCode, and Codex.
+- Every rejected handoff in telemetry has complete `rejection_feedback`.
+- Telemetry can show, per step, iteration distribution, first-pass acceptance,
+  repeated failures, and escape rate.
+- Stories and temporary artifacts are purged after acceptance, with PID/PRD as the
+  only durable truth.
+- No runtime artifact references `lite`/`full`, Change Contract, or Codex-specific
+  paths.
+
+## Token cost table
+- `status`: `pending-finalize`
+- `work_id`: `PID-product-coach-v4`
+- To be updated when local measurement is available. No `0` is recorded because
+  the runtime did not expose native usage.
