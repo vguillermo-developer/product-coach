@@ -25,7 +25,7 @@
 
 ## Release highlights (`4.0.0`)
 ### Implemented
-- `PRD-product-coach-v4-architecture-split-01`: the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
+- `PRD-product-coach-v4-architecture-split-01` (`DONE`): the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
 - `PRD-product-coach-v4-agent-roster-01` (`DONE`): agent roster `A1..A8` with `A8` Code Reviewer as code-review gate owner, re-scoped `A1/A2/A4/A6`, default model tiers and project override resolution (`core/models.md`), generated `agents/INDEX.md`, and roster checks.
 
 ### Pending (defined, `READY`)

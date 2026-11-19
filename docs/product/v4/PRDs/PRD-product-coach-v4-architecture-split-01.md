@@ -4,7 +4,7 @@
 - id: `PRD-product-coach-v4-architecture-split-01`
 - slug: `product-coach-v4-architecture-split`
 - sequence: `01`
-- state: `QA`
+- state: `DONE`
 - owner: `product-coach`
 - date: `2026-11-19`
 - pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
@@ -203,7 +203,13 @@ product-coach/
 - Notes for later PRDs:
   - Skills under `skills/` carry `name` frontmatter, so harness discovery may expose them as separate skills. Keeping a single public entrypoint (`ARCH-006`) must be enforced by the adapters (`PRD-product-coach-v4-harness-adapters-01`).
   - `.productcoach/` of this repository still uses v3 telemetry until `PRD-product-coach-v4-observability-01`.
-- Pending: functional validation (A2) and stakeholder acceptance (`W7`) for `QA -> DONE`.
+
+## Closure record (W7, 2026-11-19)
+- Functional validation and acceptance: confirmed by the stakeholder ("el
+  architecture split está ya validado") after the agent roster closure.
+- Transition: `QA -> DONE`.
+- PID sync: not required (`pid_baseline_to` unchanged).
+- This PRD is now immutable except for editorial errata.
 
 ## Token cost table
 - `status`: `pending-finalize`
