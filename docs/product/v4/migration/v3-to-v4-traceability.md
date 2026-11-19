@@ -89,7 +89,7 @@
 | `document-change` | migrated | A2 |
 | `record-telemetry` | migrated (owner_prd observability) | all agents |
 | `design-architecture` | stub (owner_prd workflows-handoffs) | A4 |
-| `review-code` | stub (owner_prd agent-roster) | A8 |
+| `review-code` | ready (defined by agent-roster) | A8 |
 | `validate-functional` | stub (owner_prd workflows-handoffs) | A2 |
 
 ### Cross-cutting rules (apply to every module below)

@@ -2,7 +2,7 @@
 id: A6
 slug: qa-engineer
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: QA Engineer
 team: validation

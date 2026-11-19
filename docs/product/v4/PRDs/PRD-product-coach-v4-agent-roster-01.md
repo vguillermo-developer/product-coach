@@ -4,7 +4,7 @@
 - id: `PRD-product-coach-v4-agent-roster-01`
 - slug: `product-coach-v4-agent-roster`
 - sequence: `01`
-- state: `READY`
+- state: `DONE`
 - owner: `product-coach`
 - date: `2026-11-19`
 - pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
@@ -181,6 +181,97 @@ Required keys: `id`, `slug`, `display_name`, `team` (`stakeholder_interface` |
   hand them to `A2`? Resolved: hand them to `A2`, so the PRD has a single writer.
 - `Q-ROS-002` Should `A8` be allowed `multiplicity: multiple_allowed` for parallel
   story reviews? Resolved: yes, with one integrated review owner.
+
+## Implementation and QA record (2026-11-19)
+- Transition: `READY -> QA` after all stories were implemented and the emulated
+  code review passed. Stakeholder pre-authorization: request "plan and implement
+  the agent roster PRD"; the stakeholder was unavailable for questions during the
+  run, so the clarification below was decided autonomously and is pending
+  stakeholder confirmation in `W7`.
+- Clarification `CL-ROS-001` (implementation, not a scope change): the roster
+  table lists role skills. `record-telemetry` is a cross-cutting skill declared by
+  every agent (`PRD-product-coach-v4-observability-01`, `used_by: A1..A8`), so
+  `ROS-002` and `AC-ROS-002` are checked on role skills plus that cross-cutting
+  skill (`core/schemas/agent.v1.yaml` rules, `tools/check_layout.py`
+  `CROSS_CUTTING_SKILLS`).
+  Confirmed by the stakeholder on 2026-11-19: every agent writes its own
+  telemetry independently and in real time; writing is not centralized in `A1`.
+  Telemetry export and visualization follow-ups moved to
+  `PRD-product-coach-v4-observability-export-01`.
+- Clarification `CL-ROS-002`: `write_scope` (`ROS-006`) is declared inside each
+  agent mode as `agent(docs|tmp|code)`; no separate key was added.
+- Baseline: the architecture split (`PRD-product-coach-v4-architecture-split-01`,
+  state `QA`) had already migrated `agents/*.md` and `agents/overlays.md`; this
+  PRD completed and verified them.
+- Stories:
+  - S1 agents: `agents/code-reviewer.md` completed (stub -> ready); all agent
+    files and `overlays.md` set to `status: ready`; `skills/review-code`
+    defined (procedure, rules, `code_review_report` fields);
+    `core/schemas/agent.v1.yaml` extended with roster rules.
+  - S2 models: `core/models.md` defines tiers, default assignment, project
+    override, resolution order, effective setup fields (`profile`, `tier_source`,
+    `source`), session start, and harness limits.
+  - S3 tools: `tools/build_adapters.py` generates `agents/INDEX.md` (`--check`
+    detects staleness; harness projections remain owned by
+    `PRD-product-coach-v4-harness-adapters-01`); `tools/resolve_models.py`
+    implements `core/models.md#resolution-order`.
+  - S4 checks: `tools/check_layout.py` verifies the roster table (slug, team,
+    role skills, modes and `write_scope`, escalation, default tier), skill
+    `used_by` consistency, overlays, A1-only stakeholder address and
+    `intake_packet` load, A8-only `code_review_gate`, the `core/models.md` table,
+    and `agents/INDEX.md` freshness. `tests/roster/` adds negative mutation tests
+    and the `AC-ROS-006` scenario with test-only adapter mappings.
+  - S5 docs: `MANIFEST.md`, migration traceability, and this record. `.gitignore`
+    now ignores `__pycache__/` (an accidentally tracked `.pyc` was untracked).
+- `ROS-008`: v3 `references/` (catalog and orchestration model) is absent;
+  enforced by `tools/check_layout.py` (`REMOVED_V3_PATHS`).
+- Code review (A8 emulated): regex escaping, circular import between
+  `check_layout.py` and `build_adapters.py` (resolved with a local import), and
+  copy-ignore scope of the tests reviewed; no open findings.
+- Technical QA (A6 emulated), `qa_validation_mode=automated`,
+  `e2e_validation_status=not_applicable`, `manual_validation_owner=A2`:
+  - `python3 tools/check_layout.py`: OK, 751 checks.
+  - `python3 tools/build_adapters.py --check`: OK.
+  - `python3 -m unittest discover -s tests -t .`: OK, 15 tests
+    (`AC-ROS-001`..`AC-ROS-006`, `ROS-004`, `ROS-006`, `ROS-007`, `ROS-010`).
+- Functional validation (A2 emulated, 2026-11-19): `pass`.
+  - `ROS-001`/`AC-ROS-001`: eight agent files plus `overlays.md`; frontmatter
+    validates against `agent.v1` (`tools/check_layout.py`).
+  - `ROS-002`/`AC-ROS-002`: role skills match the roster table, plus the
+    cross-cutting `record-telemetry` (`CL-ROS-001`); every skill exists and is
+    used, and `used_by` is consistent both ways.
+  - `ROS-003`/`AC-ROS-004`: only `A8` holds `code_review_gate`; `A4` must not
+    own or override it; `skills/review-code` defines story and integrated
+    verdicts.
+  - `ROS-004`: `A2` loads `stakeholder_brief` and must not consume the raw
+    prompt or `intake_packet`; only `A1` loads the `intake_packet` schema.
+  - `ROS-005`: `A6` covers technical validation only; functional validation is
+    `A2` (`validate-functional`).
+  - `ROS-006`: `default_mode` and `allowed_modes` match the table; every agent
+    mode declares `write_scope` (`CL-ROS-002`).
+  - `ROS-007`/`AC-ROS-003`: escalation targets match; no non-`A1` agent
+    instructs addressing the stakeholder (`A2`/`A4` only forward to `A1`); the
+    `handoff` rule applies to all agents through `core/principles.md` `P-06`.
+  - `ROS-008`: v3 `references/` and `internal-skills/` are absent.
+  - `ROS-009`: `agents/overlays.md` extension policy requires a dedicated PRD
+    for a new canonical agent and prefers overlays.
+  - `ROS-010`/`ROS-011`/`AC-ROS-006`: default tiers match `core/models.md`; the
+    resolution order and `profile` are implemented and tested
+    (`tools/resolve_models.py`, `tests/roster/`); `A1` reads the setup at
+    session start and warns once.
+  - `AC-ROS-005`: `agents/INDEX.md` is generated and current
+    (`tools/build_adapters.py --check`).
+  - Re-run: `check_layout.py` OK (751 checks), `build_adapters.py --check` OK,
+    unittest OK (15 tests).
+
+## Closure record (W7, 2026-11-19)
+- Stakeholder decision: validated and accepted ("Valido y acepto").
+- Transition: `QA -> DONE`.
+- PID sync: not required (`pid_baseline_to` unchanged).
+- Note: `depends_on` `PRD-product-coach-v4-architecture-split-01` is still in
+  `QA`; its artifacts are in place and verified by the same checker.
+- This PRD is now immutable except for editorial errata; future roster changes
+  require a new PRD.
 
 ## Token cost table
 - `status`: `pending-finalize`

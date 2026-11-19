@@ -1,0 +1,5 @@
+# Test-only tier mapping; real mappings are owned by PRD-product-coach-v4-harness-adapters-01.
+tiers:
+  deep-reasoning: copilot-deep-reasoning
+  balanced: copilot-balanced
+  fast: copilot-fast

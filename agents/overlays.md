@@ -2,7 +2,7 @@
 id: overlays
 slug: overlays
 kind: overlay_registry
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Agent overlays
 overlays: [committee_member, proposer_engineer, qa_security]

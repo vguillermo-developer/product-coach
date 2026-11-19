@@ -2,7 +2,7 @@
 id: A4
 slug: tech-lead
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Tech Lead
 team: development

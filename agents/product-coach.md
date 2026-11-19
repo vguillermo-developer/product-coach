@@ -2,7 +2,7 @@
 id: A1
 slug: product-coach
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Product Coach
 team: stakeholder_interface

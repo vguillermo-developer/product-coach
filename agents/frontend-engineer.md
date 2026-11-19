@@ -2,7 +2,7 @@
 id: A7
 slug: frontend-engineer
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Frontend Engineer
 team: development

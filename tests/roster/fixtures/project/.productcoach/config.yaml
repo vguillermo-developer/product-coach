@@ -1,0 +1,7 @@
+# AC-ROS-006 fixture: A5 uses a concrete model on copilot, A4 moves to another tier.
+schema: project_config.v1
+models:
+  profile: exp-a5-concrete
+  agents:
+    A4: { tier: fast }
+    A5: { model: { copilot: copilot-concrete-a5 } }

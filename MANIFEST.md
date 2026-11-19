@@ -2,7 +2,7 @@
 
 - Plugin: `product-coach`
 - Plugin version: `4.0.0`
-- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 02–07 pending implementation)
+- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 03–07 pending implementation)
 - Public entrypoint: `$product-coach` (root `SKILL.md`, delegates to `agents/product-coach.md`)
 - Current product PID: `docs/product/v4/PID.md`
 - Historical product docs: `docs/product/v2/`, `docs/product/v3/`
@@ -16,19 +16,20 @@
 - `SKILL.md`: thin, harness-neutral public entrypoint.
 - `core/`: principles, invariants, document model, limits, modes, models, operational artifacts, `schemas/`.
 - `skills/<slug>/SKILL.md`: reusable capabilities used by agents.
-- `agents/<slug>.md`: roles `A1..A8` and `overlays.md`.
+- `agents/<slug>.md`: roles `A1..A8` and `overlays.md`; `agents/INDEX.md` is generated.
 - `workflows/W1..W8-*.md`: lifecycle workflows and routing index.
 - `standards/`: default engineering standards (Tech Lead).
-- `tools/`: `check_layout.py` (layout validator); adapter and telemetry tools pending.
+- `tools/`: `check_layout.py` (layout and roster validator), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness); telemetry tools pending.
 - `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
-- Run `python3 tools/check_layout.py` to validate the canonical source.
+- Run `python3 tools/check_layout.py` to validate the canonical source, `python3 tools/build_adapters.py` after editing agent files, and `python3 -m unittest discover -s tests -t .` for tool tests.
 
 ## Release highlights (`4.0.0`)
 ### Implemented
 - `PRD-product-coach-v4-architecture-split-01`: the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
+- `PRD-product-coach-v4-agent-roster-01` (`DONE`): agent roster `A1..A8` with `A8` Code Reviewer as code-review gate owner, re-scoped `A1/A2/A4/A6`, default model tiers and project override resolution (`core/models.md`), generated `agents/INDEX.md`, and roster checks.
 
 ### Pending (defined, `READY`)
-- Agent roster v4 (`A8` Code Reviewer, re-scoped `A1/A2/A4/A6`, model tiers), workflows and handoffs, interaction modes, engineering standards, observability, harness adapters.
+- Workflows and handoffs, interaction modes, engineering standards, observability, harness adapters.
 
 ## Breaking changes from v3
 - `internal-skills/` and `references/` are removed; their content lives in `core/`, `skills/`, `agents/`, and `workflows/`.

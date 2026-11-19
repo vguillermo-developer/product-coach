@@ -2,7 +2,7 @@
 id: A2
 slug: product-owner
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Product Owner
 team: product

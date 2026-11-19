@@ -2,7 +2,7 @@
 id: A3
 slug: ux
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: UX
 team: product

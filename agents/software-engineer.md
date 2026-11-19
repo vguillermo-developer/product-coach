@@ -2,7 +2,7 @@
 id: A5
 slug: software-engineer
 kind: agent
-status: migrated
+status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Software Engineer
 team: development
