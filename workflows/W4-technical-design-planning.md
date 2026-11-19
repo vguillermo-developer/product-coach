@@ -1,0 +1,111 @@
+---
+id: W4
+name: Technical Design & Planning
+kind: workflow
+status: skeleton
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+owner: A4
+participants: [A4, proposer_engineer, qa_security, A3, A7, A1]
+entry_criteria:
+- PRD READY handed from W3
+- Effective engineering standards (optional)
+- Or a replan request from W5 with rejection_feedback
+exit_criteria:
+- Architecture recorded with standards_effective
+- Dependency evaluation closed when a third-party code dependency may be introduced or updated
+- Visual pre-implementation review passed for every visual_slice
+- story.v1 files under .productcoach/tmp/<work-id>/stories/ with technical acceptance criteria verifiable by A6
+- Execution plan with parallel groups and foundation stories first
+- Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
+steps: [W4.1, W4.2, W4.3, W4.4, W4.5, W4.6]
+gate: Stories have verifiable acceptance criteria, the plan declares parallelism, standards_effective is recorded, and the stakeholder go-ahead is collected
+on_accept: W5 after the stakeholder go-ahead collected by A1
+on_reject: W2 with rejection_feedback; PRD READY -> TO REFINE
+limits: [MAX_REPLAN_CYCLES, MAX_ACK_REJECTIONS, MAX_DECISION_REVERSALS, MAX_EVIDENCE_ROUNDS]
+migrated_from:
+- references/orchestration-playbook.md#route-matrix
+- references/agent-orchestration-model.md#spawn-policy-by-phase (Implementation; UI/UX review; Dependency / build-vs-buy evaluation)
+- references/prompt-presets.md#prd-implement-ready-standard
+- references/prompt-presets.md#ui-ux-review
+- references/policies/delivery-governance.md#planner
+- references/policies/delivery-governance.md#implementation-handoff
+- SKILL.md#orchestration-workflow (steps 10, 15)
+- SKILL.md#execution-mode (step 6)
+---
+
+# W4 Technical Design & Planning
+
+## Purpose
+`A4` assesses the `READY` PRD, proposes the architecture, applies the effective
+engineering standards, runs dependency evaluation when needed, and splits the PRD
+into temporary technical stories with an execution plan. `W4` produces no code.
+It ends with the stakeholder go-ahead for implementation, collected by `A1`.
+
+## Steps
+
+| Step | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|
+| `W4.1` | `A4` | `skills/design-architecture` | `plan` | - | Architecture, `standards_effective` (each standard with source `default` or `project`), technical decisions when no standards apply |
+| `W4.2` | `A4` + `proposer_engineer` + `qa_security` | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and committee vote (only when a third-party code dependency may be introduced or updated) |
+| `W4.3` | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
+| `W4.4` | `A4` | `skills/decompose-stories` | `plan` | - | Global plan: stories, parallel groups, `foundation` stories first, requirement-to-story traceability |
+| `W4.5` | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/`, persisted execution plan |
+| `W4.6` | `A1` | - | `ask` | - | Architecture and plan summary presented; `stakeholder_decision: go_ahead` recorded, or per-PRD pre-authorization confirmed |
+
+Sequencing:
+- `W4` starts right after `W3` sets the PRD to `READY`, or later on an explicit
+  implementation request (`ready-for-implementation`).
+- Architecture goes straight to story decomposition; there is no extra gate.
+- `W4.2` closes before any implementation handoff (`core/invariants.md`,
+  Dependencies). `W4.3` runs before implementation for every `visual_slice`.
+- The global plan by `A4` is mandatory for every implementation; implementation
+  is never handed off without it.
+- `W4.6` uses native plan-approval UI when available, or an explicit question.
+  The go-ahead is a product decision, not an execution permission.
+
+## Gate
+- Every story has technical acceptance criteria verifiable by `A6`.
+- The plan declares which stories run in parallel (disjoint ownership) and which
+  are sequential.
+- `standards_effective` is recorded; dependency evaluation and visual pre-review
+  are closed when they apply.
+- Stakeholder go-ahead or recorded per-PRD pre-authorization (`W4.6`).
+
+## On accept
+- Stories and plan handed to `W5`.
+
+## On reject
+- `A4` rejects the PRD as not implementable: back to `W2` with
+  `rejection_feedback`; PRD `READY -> TO REFINE`. Rejections require valid
+  `rejection_feedback` (`workflows/README.md`, Rejection feedback).
+- The stakeholder declines the go-ahead: the PRD stays `READY` and idle; `A1`
+  records the decision. Feedback on the plan re-enters `W4.1` or `W4.4`.
+- Replan requests from `W5` re-enter `W4.1` or `W4.4` (`MAX_REPLAN_CYCLES`).
+
+## Roster and parallelism
+- Planning: `A4` first; `A5`/`A7` join only in `W5`.
+- Dependency evaluation: required `proposer_engineer`, `A4`, `qa_security`.
+  Evidence gathering may run in parallel; the committee decision is sequential.
+  `A4` publishes one dependency evaluation block and one committee vote.
+- UI/UX pre-implementation review: `A3` owns the verdict; `A7` may review
+  implementation fit in parallel against the same evidence pack. `A4` arbitrates
+  only when feasibility blocks approval or `A3`/`A7` disagree materially.
+
+## Limits
+`MAX_REPLAN_CYCLES`, `MAX_ACK_REJECTIONS`, `MAX_DECISION_REVERSALS`,
+`MAX_EVIDENCE_ROUNDS` (values in `core/limits.md`).
+
+## Migrated from v3
+- Preset `prd-implement-ready-standard` (planning part) -> `W4.4`, `W4.5`;
+  implementation part -> `W5.1`.
+- Preset `ui-ux-review` (pre-review) -> `W4.3`.
+- Route-matrix rows:
+  - "implement PRD + READY" -> `W4.1` (`ready-for-implementation`), then `W5`.
+  - "ui-ready-for-visual-implementation + implementation requested" -> `W4.3`,
+    then `W5.1` with `A7`.
+- Dependency evaluation step of the v3 kernel -> `W4.2`.
+- Explicit confirmation before code implementation -> `W4.6`.
+- Global planner -> `W4.4`.
+- Spawn policies "Implementation" (planning part), "UI/UX review", and
+  "Dependency evaluation" -> Roster and parallelism (dependency evaluation owner
+  is `A4` in v4).

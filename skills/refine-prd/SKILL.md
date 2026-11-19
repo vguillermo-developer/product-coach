@@ -1,0 +1,61 @@
+---
+name: refine-prd
+description: Audit and refine a not-yet-implemented PID or PRD for completeness, testability, coherence, and compatibility without silent scope change.
+kind: skill
+status: migrated
+used_by: [A2, A3, A4]
+loads: [core/document-model.md]
+migrated_from:
+  - internal-skills/refinar-pid-prd/SKILL.md
+  - internal-skills/refinar-pid-prd/references/refinement-playbook.md
+  - references/prompt-presets.md#prd-refine
+---
+
+# Refine PRD
+
+## Purpose
+Improve an existing PID or PRD only for scope that is not implemented yet: clarity, completeness, coherence, compatibility, and actionable precision.
+Each role refines through its own lens: `A2` scope and value, `A3` user experience and visual criteria, `A4` technical feasibility.
+
+## Modes
+- `audit` (default when intent is not explicit): evaluate and propose improvements; no edits. `A3` and `A4` always work in `audit` (`plan` mode).
+- `refine`: apply approved improvements. Only `A2` applies edits (`agent` mode, `write_scope=docs`).
+
+## Eligibility
+- Eligible: PID updates that clarify requirements without unexpectedly changing implemented behavior; PRDs in `DRAFT`, `TO REFINE`, or `READY` whose scope is not implemented.
+- Not eligible, return to `A1` for routing with one outcome:
+  - `qa-fix`: PRD in `QA` and the change is an in-scope fix (`W6 -> W5` loop);
+  - `new-prd`: the change adds or modifies scope beyond the PRD, or the PRD is `DONE` (editorial errata excepted);
+  - `close`: PRD in `QA` and evidence says it should go to acceptance (`W7`).
+- Any change over implemented behavior that needs code changes or a compatibility transition is not refinement.
+- Mixed request: split the eligible part from the rest after confirmation through `A1`.
+
+## Procedure
+1. Identify the target document and type (PID or PRD) and state the active role lens.
+2. Discover related sources (`core/document-model.md` heuristics) and decide eligibility.
+3. Run the coherence checks in `core/document-model.md`, then evaluate the quality dimensions:
+   - completeness: actors, scenarios, use cases, constraints, edge cases;
+   - unambiguity: concrete, measurable, testable requirements and acceptance criteria;
+   - consistency: no contradictions inside the document or across related docs; no terminology drift;
+   - traceability: requirements map to PID refs, acceptance criteria, and known impacts;
+   - compatibility: intent fits current behavior boundaries, states, and rules;
+   - visual quality (visual slice): explicit visual acceptance criteria, states, and evidence traceability, never collapsed into generic requirements;
+   - dependency hardening: when the PRD carries a dependency evaluation block, it shows the gate result, security/origin review, compatibility assessment, stable-version path, and the committee vote for `adopt-third-party`, and compares at least the framework-native path with other viable paths (`skills/evaluate-dependency`).
+4. Check document specifics:
+   - PID: explicit problem and objective; clear included/excluded scope; use cases with actor and objective; stable requirement numbering; coverage metadata coherent with implementation evidence.
+   - PRD: explicit state coherent with the operation; clear scope and use cases; testable, non-contradictory acceptance criteria; explicit dependencies and assumptions; explicit "PID requirement changes" when PID requirements change; no silent rewrite of another PRD.
+5. Flag anti-patterns: vague requirements without acceptance criteria; missing negative cases or error paths; disconnected initiatives mixed in one scope; silent scope change; editing a `DONE` PRD to add behavior; popularity-only dependency recommendations; missing security/origin/compatibility review or committee vote for a proposed dependency.
+6. Build a proposal grouped by severity. Escalate product decisions that evidence cannot settle to `A1`; ask whether to split mixed scope.
+7. In `refine` mode, apply the approved refinements with explicit traceability.
+
+## Outputs
+- Findings by severity and blocking questions.
+- Proposed or applied refinements, with scope-change warnings when applicable.
+- Visual and dependency evidence gaps when applicable.
+- Suggested PRD state (`DRAFT`, `TO REFINE`, or `READY` candidate for `W3`) or a routing outcome (`qa-fix`, `new-prd`, `close`).
+- Residual risks.
+
+## Guardrails
+- Never change code; never mutate `DONE` history.
+- Never change scope implicitly; a scope change is a new PRD or an explicit, confirmed change.
+- Project behavior memory only with explicit stakeholder approval (`core/operational-artifacts.md`).

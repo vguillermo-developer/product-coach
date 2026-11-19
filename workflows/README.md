@@ -1,0 +1,218 @@
+---
+id: workflows-index
+name: Workflows index and routing
+kind: workflow-index
+status: skeleton
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+canonical_for: [workflow-index, routing, bootstrap-sequence, handoff-rules, rejection-categories, origin-attribution]
+migrated_from:
+- references/orchestration-playbook.md#bootstrap-sequence
+- references/orchestration-playbook.md#routing-assessment
+- references/orchestration-playbook.md#route-matrix
+- references/orchestration-playbook.md#actor-resolution
+- references/orchestration-playbook.md#handoff-contract
+- references/agent-orchestration-model.md#parallelism-and-fallback-policy
+- references/prompt-presets.md#shared-mandatory-block
+- SKILL.md#orchestration-workflow
+- SKILL.md#execution-mode
+---
+
+# Workflows
+
+Declarative phase definitions for Product Coach v4. Each workflow file follows
+`core/schemas/workflow.v1.yaml`. This index owns the routing table, the bootstrap
+sequence, and the shared handoff and rejection rules. Status `skeleton`:
+`PRD-product-coach-v4-workflows-handoffs-01` may refine schemas and step details
+without removing structure.
+
+## Index
+
+| ID | File | Owner | Entry | Exit (accepted) |
+|---|---|---|---|---|
+| `W1` | `workflows/W1-intake-discovery.md` | `A1` | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or `W8.1` candidate) |
+| `W2` | `workflows/W2-definition-refinement.md` | `A2` | Brief from `W1`, or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` |
+| `W3` | `workflows/W3-readiness.md` | `A1` | PRD `TO REFINE` | PRD `READY` handed to `W4` |
+| `W4` | `workflows/W4-technical-design-planning.md` | `A4` | PRD `READY` | Architecture + stories + plan, stakeholder go-ahead, handed to `W5` |
+| `W5` | `workflows/W5-implementation.md` | `A4` | Stories + plan + go-ahead | Stories review-approved, PRD `READY -> QA`, handed to `W6` |
+| `W6` | `workflows/W6-validation.md` | `A6` | PRD in `QA` | Validation report handed to `W7` |
+| `W7` | `workflows/W7-review-acceptance.md` | `A1` | Validation report | PRD `DONE`, PID synced, temporary artifacts purged |
+| `W8` | `workflows/W8-small-change.md` | `A1` | Small-change candidate | Change delivered and documented (`documentation_status=done`) |
+
+## Bootstrap sequence
+Runs once per stakeholder input, before any routing. Rules live in
+`core/invariants.md` (Input normalization, Anti-hallucination); this is only the order.
+
+1. Resolve normalization settings (`input_normalization_enabled`,
+   `input_normalization_debug`) and record them in `settings_effective`.
+2. If normalization is enabled, `A1` runs `skills/normalize-input` (`W1.1`) over the
+   current stakeholder input and explicitly supplied context. The `intake_packet`
+   becomes the official input for every following step; the raw prompt is never
+   passed on.
+3. If normalization is disabled, report `normalization_status=disabled` and treat
+   the run as the exceptional debug path.
+4. Warn once about deprecated v3 operational artifacts and ignore them for routing
+   (`core/operational-artifacts.md`, v3 deprecations).
+5. Discover context and evidence from docs/code using the official input
+   (`core/document-model.md`, context discovery) and build the evidence map
+   (`source -> key fact -> confidence`).
+6. `A1` builds or refreshes the `stakeholder_brief` (`W1.2`): completeness score,
+   scope freeze, `visual_slice` detection, and question rounds when needed.
+7. `A1` classifies the item with the routing table below (`W1.3`). Below the
+   confidence threshold in `core/invariants.md`, ask first; otherwise state why the
+   evidence made the decision safe.
+8. Resolve the roster of the target workflow from its `Roster and parallelism`
+   section and hand off with a `handoff` record.
+
+Normalization is a bootstrap step, not a routing-table entry. The `intake_packet`
+stays route-neutral; routing assessments (`visual_slice`, `ux_impact_assessment`,
+classification label, roster) are derived by `A1` after normalization and live
+outside the packet.
+
+## Routing table
+`A1` assigns exactly one classification label per item after the bootstrap
+sequence, then enters the mapped workflow step. The label is runtime state, not a
+document state.
+
+| Classification label | Typical evidence | Workflow · entry step | Notes |
+|---|---|---|---|
+| `blocked-needs-clarification` | Terse or incomplete input, missing core fields, contradictions, confidence below threshold | `W1` · `W1.2` | Stay in the question loop; no handoff to other agents |
+| `needs-pid` | Canonical requirements must be created or updated; UI problem framed as user friction | `W2` · `W2.2` | Visual slices pass `W2.1` first |
+| `needs-prd` | Change to document and no PRD yet (including UI ready for solutioning) | `W2` · `W2.3` | Visual slices pass `W2.1` first |
+| `needs-refinement` | PRD in `DRAFT`, `TO REFINE`, or `READY` needs quality or scope work | `W2` · `W2.4` | Complete PRDs move on to `W3` (`W3.1`); substantial rework of a `READY` PRD returns it to `TO REFINE` |
+| `ready-for-implementation` | PRD `READY` and an explicit, unambiguous request to implement | `W4` · `W4.1` | `W5` starts only after the go-ahead in `W4.6` |
+| `in-qa-fix` | PRD in `QA` with validation pending or in-scope findings | `W6` · `W6.1` | Fixes loop through `W5`; new scope stops and opens a new PRD via `W1` |
+| `ready-to-close` | PRD in `QA` with a passed validation report | `W7` · `W7.1` | Closure needs explicit stakeholder acceptance |
+| `small-change-candidate` | One bounded intent that may meet the `W8` eligibility criteria | `W8` · `W8.1` | `W1` only detects the candidate; `W8.1` decides eligibility and the stakeholder confirms the path |
+
+Rules:
+- A `visual_slice` always routes its visual portion through `skills/review-ui-ux`
+  at the step listed in the target workflow (`W2.1`, `W4.3`, `W6.2`, `W8.1`, `W8.3`).
+- A `READY` PRD may stay idle until an explicit implementation request
+  (`core/invariants.md`, Implementation confirmation).
+- Stakeholder feedback after delivery enters through `W7` (or `W8.4`), where `A1`
+  classifies it; it is not re-classified from scratch.
+- When a classification is ambiguous between `small-change-candidate` and a
+  standard label, `A1` presents both paths and the stakeholder decides.
+
+## Shared rules
+
+### Steps, modes, and write scope
+- Every step declares `required_mode` (`ask` | `plan` | `agent`) and, for `agent`,
+  a `write_scope` (`docs` | `tmp` | `code`); see `core/modes.md`. `-` means no
+  product or code write.
+- Agents switch modes autonomously; execution permissions and approvals belong to
+  the harness. A step never works outside its `required_mode` and `write_scope`.
+- If the harness blocks an action, the agent stops that action, records it, does
+  not retry it through another tool, and escalates through the chain to `A1`.
+- Operational writes (telemetry events, handoff records, temporary context) are
+  allowed in any step. If blocked, they travel as `pending_events` in the handoff
+  and the next step that can write persists them.
+- Every step execution emits telemetry through `skills/record-telemetry`.
+- The stakeholder go-ahead before `W5` (`W4.6`) and in `W8.1` is a product decision
+  collected by `A1` (`stakeholder_decision: go_ahead`) or a per-PRD
+  pre-authorization recorded in the PRD. It is not an execution permission.
+
+### UI/UX review
+- UI/UX review is a skill (`skills/review-ui-ux`), never a workflow. It runs in
+  `W2` (diagnosis/proposal), `W4` (pre-implementation review), and `W6`
+  (post-implementation review) whenever a `visual_slice` exists, and at the
+  equivalent `W8` steps.
+- Post-implementation review is a visual-readiness gate, not an authorization for
+  automated browser/E2E validation (`core/invariants.md`).
+
+### Escalation chain
+- Development-team questions escalate `A5`/`A7` -> `A4` -> `A2` -> `A1` ->
+  stakeholder. Only `A1` talks to the stakeholder.
+- When a limit is reached or a failure repeats after feedback, follow
+  `core/limits.md` (Escalation).
+
+### Roster and parallelism (all workflows)
+- Prefer real subagents when the harness supports them and the step benefits from
+  role isolation or parallel execution.
+- Without real subagents, run the same roster sequentially with separate context
+  packs and identical outputs.
+- Multiplicity is expected mainly for `A5` and `A7`; duplicate `A2`, `A3`, `A4`,
+  or `A6` only with an explicit reason.
+- Every parallel slice has disjoint ownership, or a declared shared-contract
+  dependency with replan rules.
+- Parallel analysis is consolidated into one artifact; votes stay attributable;
+  a missing required actor invalidates the phase output unless the stakeholder
+  accepts the risk (`core/invariants.md`, Decisions).
+
+### Handoff rules
+Defined by the PID (Handoff contract) until `core/schemas/handoff.v1.yaml` is
+completed by `PRD-product-coach-v4-workflows-handoffs-01`.
+- Every workflow boundary uses one structured `handoff` record: sender, receiver,
+  payload refs, expected outputs, attempt, and an explicit receiver result
+  (`accepted` | `rejected`).
+- The receiver explicitly accepts or rejects any `temporary_context_refs`
+  (`core/operational-artifacts.md`).
+- On retry, the sender declares how the new attempt differs (`change_rationale`).
+- If the same failure repeats after feedback (`repeated_failure=true`), escalate
+  immediately, without waiting for the loop limit.
+
+### Rejection feedback
+Defined by the PID (Handoff contract) until
+`core/schemas/rejection_feedback.v1.yaml` is completed by
+`PRD-product-coach-v4-workflows-handoffs-01`.
+- A rejection is invalid without `rejection_feedback`, which includes
+  `failed_criteria`, `evidence`, `required_change`, `prior_attempts`,
+  `rejection_category`, `suspected_origin_step`, and `self_check_result`.
+- A rejection without valid feedback is itself rejected by the orchestrator and
+  counts as `handoff_incomplete` for the rejecting step.
+- `repeated_failure=true` when a new rejection in the same loop has the same
+  `rejection_category` and overlapping `failed_criteria` as a previous one.
+
+### Rejection categories
+Canonical location. Closed vocabulary; each category has a default origin step,
+used for escape attribution when `suspected_origin_step` is not overridden with
+evidence.
+
+| Category | Default origin step |
+|---|---|
+| `brief_gap` | `W1` |
+| `requirement_gap` | `W2` |
+| `acceptance_criteria_gap` | `W2` |
+| `scope_mismatch` | `W2` |
+| `ux_gap` | `W2` |
+| `feasibility_issue` | `W2` |
+| `architecture_issue` | `W4` |
+| `standards_violation` | `W5` |
+| `code_defect` | `W5` |
+| `test_gap` | `W5` |
+| `regression` | `W5` |
+| `handoff_incomplete` | Sender step of the rejected handoff |
+| `evidence_missing` | Sender step of the rejected handoff |
+| `other` | Requires a free-text description; none by default |
+
+- A high `other` rate triggers a vocabulary review in a future PRD.
+
+### Origin attribution rules
+Canonical location.
+- `suspected_origin_step` is a diagnostic tool, not a way to deflect
+  responsibility.
+- Before attributing a problem to an earlier step, the detecting agent first
+  questions its own step: it rules out its own misreading, missing context, or
+  incorrect execution, and records that self-check (`self_check_result`).
+- Attribution to an earlier step requires evidence pointing to that step's
+  output. Without that evidence, the origin is the current step.
+- `A1` may reclassify an attribution during consolidation; reclassifications are
+  recorded in telemetry.
+- Escapes (problems inherited from an earlier step) are recorded by the agent that
+  detects them, following these rules.
+
+## Migrated from v3
+- Bootstrap sequence and routing assessment: Bootstrap sequence above.
+- Route matrix rows and classification labels: Routing table above; per-row
+  mapping in each workflow's `Migrated from v3` section.
+- The v3 cost-mode routing, risk scoring, and pre-documented small-change row are
+  removed; small changes route to `W8` (`small-change-candidate`).
+- Execution order of the v3 kernel (normalize -> UI/UX -> PID -> PRD -> refine ->
+  implement -> QA/fix -> close): `W1.1` -> `W2.1` -> `W2.2` -> `W2.3` -> `W2.4` ->
+  `W4`/`W5` -> `W6` -> `W7`.
+- Preset id mapping: `intake-normalization` -> `W1.1`; `request-hardening` ->
+  `W1.2`; `ui-ux-review` -> `W2.1`/`W4.3`/`W6.2`; `pid-maintain` -> `W2.2`/`W7.2`;
+  `prd-create-draft` -> `W2.3`; `prd-refine` -> `W2.4`/`W2.5`; `prd-ready-gate` ->
+  `W3.1`/`W3.2`; `prd-implement-ready-standard` -> `W4.4`/`W5.1`; `prd-qa-fix` ->
+  `W6.1`/`W6.4` with fixes in `W5.1`; `prd-close-done` -> `W7.1`..`W7.4`. The v3
+  small-path implementation preset is removed and replaced by `W8`.

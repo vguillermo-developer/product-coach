@@ -1,0 +1,73 @@
+---
+name: clarify-and-brief
+description: Harden the normalized intake through short question rounds and hand a scored, scope-frozen stakeholder_brief to the PO.
+kind: skill
+status: migrated
+used_by: [A1]
+loads: [core/limits.md, core/schemas/stakeholder_brief.v1.yaml]
+migrated_from:
+  - references/policies/intake-hardening.md
+  - references/prompt-presets.md#request-hardening
+---
+
+# Clarify and Brief
+
+## Purpose
+Turn the `intake_packet` into an implementation-safe `stakeholder_brief` before any handoff (`W1`).
+Treat the first stakeholder ask as draft intent, never as implementation-ready scope.
+This skill is also the only path by which questions escalated by other agents (`A5/A7 -> A4 -> A2 -> A1`) reach the stakeholder (`P-01`).
+
+## Inputs
+- The `intake_packet` from `skills/normalize-input` (`normalized_request`, `field_inventory`, `question_candidates`, `transparency_summary`). Never the raw prompt; `debug_raw_user_prompt` is only for fidelity comparison by `A1`.
+- Evidence discovered by `A1` from docs, code, and supplied context.
+- Escalated questions or `rejection_feedback` with `rejection_category=brief_gap` returned from `W2`.
+
+## Procedure
+1. Build or refresh the brief from the packet. Fill each `stakeholder_brief` field:
+   - `problem` and `desired_outcome`: expected business outcome and expected user/system outcome;
+   - `actors`: target users or actors;
+   - `scope_in` / `scope_out`: in-scope and out-of-scope boundaries, including affected areas;
+   - `acceptance_hints`: acceptance criteria or success conditions stated by the stakeholder;
+   - `constraints`: constraints and non-goals;
+   - `open_risks`: dependency assumptions and other unresolved risks;
+   - `assumptions_accepted_by_stakeholder`: only assumptions the stakeholder explicitly accepted.
+2. Detect the visual slice (`core/invariants.md` "Visual slice"). When visible UI is affected, set `visual_slice` and capture the affected screen/flow, viewport/device context, affected user-visible states, and available visual evidence (screenshot, mock, recording, or equivalent).
+3. Score `brief_completeness_score` (`0..1`) and list `missing_core_fields`.
+4. Check critical unknowns. Ask when any of these are missing or unclear:
+   - expected product outcome and business intent;
+   - target user/actor and expected UX impact;
+   - whether the target behavior is already implemented;
+   - canonical source docs for the area;
+   - scope boundaries;
+   - acceptance criteria or success conditions;
+   - constraints and non-goals;
+   - for a visual slice: affected screen/flow, viewport/device, visible states, and visual evidence;
+   - the current PRD state when a PRD already exists.
+5. Run question rounds while `brief_completeness_score < 0.85` or any critical unknown remains. A terse ask with two or more missing core fields always gets at least one round before handoff.
+   - Ask 1-3 highest-impact questions per round, never one massive dump. Start from `question_candidates`.
+   - Wait for the answer before any handoff. After each answer, recompute confidence, assumptions, and the score.
+   - Stop when blockers are resolved or the stakeholder explicitly accepts assumption-based continuation (record the accepted assumptions).
+   - Rounds are bounded by `MAX_QUESTION_ROUNDS` (`core/limits.md`).
+6. Manage scope freeze: keep `scope_freeze_status=draft` while micro-requests keep expanding scope; set `frozen` only when the stakeholder confirms the current iteration scope or explicitly asks to proceed with assumptions.
+7. Flag a small-change candidate when the brief looks eligible for `W8`; `W8.1` decides eligibility, not this skill.
+8. Hand off: when the gate passes (`brief_completeness_score >= 0.85`, no critical unknowns, scope frozen), send the brief to `A2` (`W2`) through a `handoff`.
+
+## Transparency
+- When nothing critical is missing and debug is off, do not show the internal `intake_packet`.
+- When data is missing, contradictions exist, normalization is disabled, or debug is on, show a compact summary before the question, sourced from `transparency_summary`: `understood` (normalized request in one or two lines), `missing_or_conflict` (the blocking gap or contradiction), `question` (next highest-impact question).
+- Never expose raw prompt text in this summary.
+
+## Question channel
+- Use the channel preference in the PID "Stakeholder interaction channel" section (owned by `PRD-product-coach-v4-interaction-modes-01`): native question UI for closed or short questions when harness and model support it, `ask` mode for longer conversations, plain text as the fallback.
+- If the native channel is unavailable or fails, continue in plain text without comment.
+- If the stakeholder demands a native-only channel the harness cannot offer, stop and ask them to switch harness or mode.
+
+## Outputs
+- `stakeholder_brief` (`brief_id`, `intake_packet_id`, `problem`, `desired_outcome`, `actors`, `scope_in`, `scope_out`, `acceptance_hints`, `constraints`, `visual_slice`, `open_risks`, `assumptions_accepted_by_stakeholder`, `brief_completeness_score`, `scope_freeze_status`).
+- `missing_core_fields` and `blocking_questions` for the current round.
+- Recommendation: `continue-clarification` or `ready-to-hand-off` (with `W8` candidate flag when applicable).
+
+## Guardrails
+- Do not route or hand off below the gate, and never hand off to implementation from a terse first ask (`core/invariants.md` "Implementation confirmation").
+- Do not fill gaps with assumptions the stakeholder has not accepted (`P-11`).
+- Relay escalated questions verbatim in intent; return answers down the same chain.

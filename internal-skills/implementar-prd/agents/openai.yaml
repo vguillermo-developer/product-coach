@@ -1,6 +1,0 @@
-interface:
-  display_name: "Implementar PRD"
-  short_description: "Modulo interno: implementar PRD"
-  default_prompt: "Use $implementar-prd via $product-coach to plan and implement a READY PRD after planner-mode activation and explicit confirmation."
-policy:
-  allow_implicit_invocation: false

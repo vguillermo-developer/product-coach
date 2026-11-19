@@ -1,0 +1,27 @@
+# Contract for <target-project>/.productcoach/config.yaml
+schema: project_config.v1
+owner_prd: PRD-product-coach-v4-architecture-split-01
+extended_by: [PRD-product-coach-v4-engineering-standards-01, PRD-product-coach-v4-agent-roster-01]
+example: |
+  schema: project_config.v1
+  standards:
+    path: docs/engineering/standards/   # default
+    inherit_defaults: true              # false disables all default standards
+  models:
+    profile: default                    # setup name recorded in telemetry
+    tiers:                              # optional: remap a tier per harness
+      balanced: { copilot: <model-id>, opencode: <provider/model>, codex: <model-id> }
+    agents:                             # optional: per agent or overlay
+      A4: { tier: deep-reasoning }
+      A5: { model: { copilot: <model-id> } }
+fields:
+  schema: "project_config.v1"
+  standards.path: "string; default docs/engineering/standards/"
+  standards.inherit_defaults: "boolean; default true"
+  models.profile: "string; default 'default'"
+  models.tiers: "map tier -> map harness -> model id (optional)"
+  models.agents: "map agent id or overlay -> {tier} or {model: map harness -> model id} (optional)"
+rules:
+  - "Missing file or missing keys mean defaults."
+  - "Standards precedence is defined in PRD-product-coach-v4-engineering-standards-01."
+  - "Model resolution order is defined in core/models.md."

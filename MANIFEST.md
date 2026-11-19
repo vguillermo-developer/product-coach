@@ -1,85 +1,43 @@
 # Product Coach Plugin Manifest
 
 - Plugin: `product-coach`
-- Plugin version: `3.0.0`
-- Local skillset snapshot version: `3.0.0`
-- Status: `stable`
-- Public entrypoint: `$product-coach`
-- Current product PID: `docs/product/v3/PID.md`
-- Historical v2 product docs: `docs/product/v2/`
+- Plugin version: `4.0.0`
+- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 02–07 pending implementation)
+- Public entrypoint: `$product-coach` (root `SKILL.md`, delegates to `agents/product-coach.md`)
+- Current product PID: `docs/product/v4/PID.md`
+- Historical product docs: `docs/product/v2/`, `docs/product/v3/`
 
 ## Scope
-- Single entrypoint for product work using canonical `PID` + single `PRD` model with states (`DRAFT`, `TO REFINE`, `READY`, `QA`, `DONE`).
-- Orchestrates internal specialist skills with evidence-first routing, interactive questioning, and plan integrity controls.
+- Portable set of skills, agents, and workflows for agile digital product development.
+- The stakeholder talks only to Product Coach (`A1`); a product team (`A2`, `A3`) defines PID/PRDs; a development team (`A4`, `A5`, `A7`, `A8`) designs, implements, and reviews; validation is technical (`A6`) and functional (`A2`).
+- Supported harnesses (adapters pending): GitHub Copilot CLI, OpenCode, Codex.
 
-## Bundled internal modules (included in this repository)
-- `internal-skills/definir-pid`
-- `internal-skills/normalizar-entrada`
-- `internal-skills/analizar-ui-ux`
-- `internal-skills/definir-prd`
-- `internal-skills/refinar-pid-prd`
-- `internal-skills/implementar-prd`
+## Layout
+- `SKILL.md`: thin, harness-neutral public entrypoint.
+- `core/`: principles, invariants, document model, limits, modes, models, operational artifacts, `schemas/`.
+- `skills/<slug>/SKILL.md`: reusable capabilities used by agents.
+- `agents/<slug>.md`: roles `A1..A8` and `overlays.md`.
+- `workflows/W1..W8-*.md`: lifecycle workflows and routing index.
+- `standards/`: default engineering standards (Tech Lead).
+- `tools/`: `check_layout.py` (layout validator); adapter and telemetry tools pending.
+- `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
+- Run `python3 tools/check_layout.py` to validate the canonical source.
 
-## Release highlights (`3.0.0`)
-- Aligned canonical product documentation to v3:
-  - current PID lives at `docs/product/v3/PID.md`,
-  - v2 product docs remain historical baselines,
-  - new v3 PRDs should be created under `docs/product/v3/PRDs/`.
-- Added internal input-normalization module `normalizar-entrada`:
-  - mandatory first pass from raw user request to `intake_packet`,
-  - `intake_packet` becomes the official input for discovery, routing, presets, handoffs, and subskills,
-  - `intake_packet.v1` is route-neutral and defines `settings_effective`, `source_context`, `normalized_request`, `field_inventory`, `transparency_summary`, and confidence fields,
-  - raw prompt is never operational downstream; debug uses a non-operational `debug_raw_user_prompt` audit block,
-  - returns question candidates without silently enriching or rewriting user intent,
-  - adds request-scoped `input_normalization_enabled` and `input_normalization_debug` settings for exceptional debug paths.
-- Refactored top-level Product Coach into a lighter decision kernel:
-  - detailed governance moved into policy references under `references/policies/`,
-  - top-level skill now keeps only hard stops, load order, routing workflow, and output contract,
-  - route matrix consumes normalized input and policies are authoritative for detailed rules.
+## Release highlights (`4.0.0`)
+### Implemented
+- `PRD-product-coach-v4-architecture-split-01`: the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
 
-## Release highlights (`2.1.1`)
-- Fixed internal module resolution for bundled Product Coach modules:
-  - internal modules are now resolved by local `internal-skills/.../SKILL.md` path instead of public skill-registry lookup,
-  - Product Coach no longer reports "skill not found" for bundled local modules such as `analizar-ui-ux`,
-  - execution and route-matrix instructions now explicitly use local module files.
+### Pending (defined, `READY`)
+- Agent roster v4 (`A8` Code Reviewer, re-scoped `A1/A2/A4/A6`, model tiers), workflows and handoffs, interaction modes, engineering standards, observability, harness adapters.
 
-## Release highlights (`2.1.0`)
-- Added internal visual-review module `analizar-ui-ux`:
-  - mandatory routing for any `visual_slice`,
-  - diagnostic, proposal, pre-implementation review, and post-implementation review modes,
-  - explicit UI evidence pack and heuristic review rubric.
-- Hardened Product Coach orchestration for UI work:
-  - visible UI changes now extend request hardening with screen/flow, viewport, states, and visual evidence,
-  - `ui-problem-framed` can feed PID refinement,
-  - mixed changes split into `visual_slice` and `non_visual_slice`.
-- Strengthened downstream traceability and QA gating:
-  - PRD and Change Contract flows now preserve visual acceptance criteria and `ui_review_pack_ref`,
-  - implementation requires pre-review verdict for visual work,
-  - QA requires post-implementation visual validation or explicit `user-risk-override`.
+## Breaking changes from v3
+- `internal-skills/` and `references/` are removed; their content lives in `core/`, `skills/`, `agents/`, and `workflows/`.
+- `lite` / `full` flows, risk `R`, the flow-selection policy, and Change Contracts are removed. Small changes use workflow `W8` and are documented afterwards.
+- Internal module names change from Spanish to English skill slugs (for example `normalizar-entrada` -> `normalize-input`).
+- `build-vs-buy` is renamed to dependency evaluation (`skills/evaluate-dependency`).
+- `intake_packet.v1` transparency keys are now `understood`, `missing_or_conflict`, `question`.
+- Requirement prefixes `RF-`/`RN-` become `FR-`/`NFR-` in new documents.
+- `agents/openai.yaml` moves to `adapters/codex/templates/openai.yaml`.
 
-## Release highlights (`2.0.1`)
-- Hardened `lite` flow to prevent premature implementation:
-  - mandatory request-hardening gate before routing/handoff,
-  - `brief_completeness_score` and `scope_freeze_status` required in triage,
-  - forced clarification loop for terse asks before specialist handoff.
-- Added mandatory `lite` approval gates:
-  - triad validation (`PO`, `UX`, `Tech Lead`) in Change Contract,
-  - explicit user approval before implementation,
-  - escalation to `full` when scope expansions exceed limits.
-- Strengthened Change Contract and internal standards:
-  - updated `.productcoach` contract template/README with hardening and triad fields,
-  - internal implementation module now blocks `lite` execution when validation gates are missing.
-
-## Release highlights (`2.0.0`)
-- Introduced full v2 product process model:
-  - problem definition in PID states (`DRAFT -> TO REFINE -> READY`),
-  - implementation via `full` PRD flow and `lite` Change Contract flow.
-- Runtime aligned to v2 governance:
-  - readiness committee with weighted voting (`PO=1`, `UX=1`, `Tech Lead=2`),
-  - anti-loop controls and explicit user-risk override gate.
-- `automatic` mode removed from v2 operational runtime (kept out of scope until a future dedicated PRD).
-- Added dual-layer planner policy (`global` + `local`) with host-agnostic transport reporting.
-- Added `.productcoach` operational workspace with:
-  - decision logs and exchange contracts,
-  - token telemetry (`token_meter.py`, local/global indexes, doc finalize hooks),
-  - cleanup policy on `PRD:DONE`.
+## Previous releases
+See git history and `docs/product/v3/PID.md` for `3.0.0`, `2.1.x`, and `2.0.x` highlights.

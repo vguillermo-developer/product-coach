@@ -1,5 +1,7 @@
 # .productcoach workspace
 
+> **v4 note (PRD-product-coach-v4-architecture-split-01):** this workspace still runs the v3 process while v4 is built (`full` PRD path only). `change-contracts/` is deprecated in v4 and ignored for routing (`core/operational-artifacts.md`). `metrics/` and `tools/token_meter.py` are replaced by v4 telemetry in `PRD-product-coach-v4-observability-01`.
+
 Internal working folder for Product Coach artifacts that are not part of the final product docs.
 
 ## Structure

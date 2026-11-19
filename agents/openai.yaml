@@ -1,6 +1,0 @@
-interface:
-  display_name: "Product Coach"
-  short_description: "Punto de entrada unico de producto"
-  default_prompt: "Use $product-coach as the single entrypoint to normalize raw product requests, classify work, select the right PID/PRD operation, and orchestrate execution end-to-end."
-policy:
-  allow_implicit_invocation: true

@@ -1,6 +1,0 @@
-interface:
-  display_name: "Refinar PID/PRD"
-  short_description: "Modulo interno: refinar docs"
-  default_prompt: "Use $refinar-pid-prd via $product-coach to audit and refine an existing non-implemented PID/PRD."
-policy:
-  allow_implicit_invocation: false

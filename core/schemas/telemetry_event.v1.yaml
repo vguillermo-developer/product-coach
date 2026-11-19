@@ -1,0 +1,4 @@
+# Stub: defined by PRD-product-coach-v4-observability-01 (see its "Event schema" section)
+schema: telemetry_event.v1
+status: stub
+owner_prd: PRD-product-coach-v4-observability-01

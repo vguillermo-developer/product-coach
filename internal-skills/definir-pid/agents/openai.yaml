@@ -1,6 +1,0 @@
-interface:
-  display_name: "Definir PID"
-  short_description: "Modulo interno: definir PID"
-  default_prompt: "Use $definir-pid via $product-coach to draft or update a PID with clear scope, use cases, and RF/RN/DD traceability."
-policy:
-  allow_implicit_invocation: false

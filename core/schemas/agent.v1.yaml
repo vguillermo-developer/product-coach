@@ -1,0 +1,28 @@
+# Frontmatter contract for agents/<slug>.md
+# PRD-product-coach-v4-agent-roster-01 may extend this contract; it must not remove keys.
+schema: agent.v1
+owner_prd: PRD-product-coach-v4-agent-roster-01
+required_keys: [id, slug, kind, status, display_name, team, mission, primary_focus, decision_rights, must_check, must_not_do, skills, loads, expected_outputs, escalation_target, multiplicity, default_mode, allowed_modes, model_tier, workflows, allowed_overlays]
+fields:
+  id: "A1..A8"
+  slug: "kebab-case, equals the file name"
+  kind: "always 'agent'"
+  status: "migrated | stub | ready"
+  owner_prd: "PRD that owns the final definition"
+  display_name: "human-readable role name"
+  team: "stakeholder_interface | product | development | validation"
+  mission: "one sentence"
+  primary_focus: "list"
+  decision_rights: "list"
+  must_check: "list"
+  must_not_do: "list"
+  skills: "list of skill slugs under skills/"
+  loads: "list of repo-relative files always loaded for this agent"
+  expected_outputs: "list"
+  escalation_target: "agent id or 'stakeholder'"
+  multiplicity: "single | multiple_allowed"
+  default_mode: "ask | plan | agent(<scope>)"
+  allowed_modes: "list of modes"
+  model_tier: "deep-reasoning | balanced | fast"
+  workflows: "list of workflow ids"
+  allowed_overlays: "list of overlay names (may be empty: [])"

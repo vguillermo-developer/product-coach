@@ -1,0 +1,63 @@
+---
+name: decompose-stories
+description: Split a READY PRD (or a W8 change brief) into temporary technical stories with verifiable acceptance criteria and an execution plan with declared parallelism.
+kind: skill
+status: migrated
+used_by: [A4]
+loads: [core/limits.md, core/operational-artifacts.md, core/schemas/story.v1.yaml]
+migrated_from:
+  - references/policies/delivery-governance.md#planner
+  - references/policies/delivery-governance.md#implementation-handoff
+  - internal-skills/implementar-prd/SKILL.md
+  - internal-skills/implementar-prd/references/pid-prd-standard.md
+  - references/prompt-presets.md#prd-implement-ready-standard
+---
+
+# Decompose Stories
+
+## Purpose
+Produce the global plan for implementation: technical stories (`story.v1`), an execution plan with parallel groups, and `standards_effective` (`FR-009`).
+Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
+
+## Inputs
+- PRD in `READY` (`W4`), or the accepted `change_brief` (`W8.2`).
+- PID and related evidence; the architecture from `skills/design-architecture`.
+- `standards_effective` resolution (owned by `PRD-product-coach-v4-engineering-standards-01`).
+- Closed `dependency_evaluation` blocks (`skills/evaluate-dependency`) when a dependency decision applies.
+- For a visual slice: `ui_review_pack_ref`, `ui_acceptance_criteria`, and `review_verdict=ui-ready-for-visual-implementation` from the `W4` pre-implementation review (`skills/review-ui-ux`).
+
+## Procedure
+1. Work in `plan` mode (`core/modes.md`). Planning always comes before any implementation analysis or code change. If the harness has no native planning or plan-approval support, produce the plan as text and record the fallback reason.
+2. Confirm the input artifact: the PRD state is `READY` (or the change brief is accepted with eligibility passed).
+3. Analyze critically before closing the plan: contradictions, ambiguities, compatibility risks, uncovered requirements. Do not assume unstated requirements. If the PRD needs text changes or is not implementable, do not edit it: reject to `W2` with `rejection_feedback` (PRD `READY -> TO REFINE`). Escalate product questions to `A2`.
+4. Build the requirement map: PID requirement -> PRD requirement and acceptance criterion -> story.
+5. Write one story per coherent unit of work with the `story.v1` fields: `story_id`, `prd_ref`, `requirement_refs`, `description`, `owner_role` (`A5` non-visual, `A7` visual/interactive), `boundaries` (files/modules), `depends_on`, `parallel_group`, `standards_refs`, `acceptance_criteria` (technical, verifiable by `A6`), and runtime `status`.
+   - Visual stories reference the UI review pack, its acceptance criteria, and the verdict.
+   - Stories that add or update a dependency reference the closed dependency evaluation.
+6. Build the execution plan: order, `foundation` stories first, sequential dependencies, and parallel groups. Stories may share a parallel group only with disjoint `boundaries`.
+7. Declare per story whether a local planner is mandatory: mandatory when the story runs in parallel or is handed off between implementers; optional otherwise.
+8. Record `standards_effective` (`{rule_id, level, source: default|project, file}`). If none are effective, record the technical decisions in the architecture instead.
+9. Persist stories and plan under `.productcoach/tmp/<work-id>/stories/` (`agent` mode, `write_scope=tmp`).
+10. Produce a plan summary for `A1`, who presents it with the architecture to collect the stakeholder go-ahead before `W5` (`core/invariants.md` "Implementation confirmation").
+
+## Replan and coordination
+- During `W5`, track story status. Replan when an implementer escalates a boundary crossing, a shared foundation discovered mid-story (extract a foundation story), a blocking issue, or a hotspot collision. Replans are bounded by `MAX_REPLAN_CYCLES`; repeated parallel collisions follow `MAX_HOTSPOT_COLLISIONS` (temporary single owner) in `core/limits.md`.
+- When every story and the integrated review are approved by `A8`, report completion to `A1`, who triggers the `READY -> QA` transition (`W5.4`, `FR-015`); otherwise report an explicit non-transition reason.
+- Use `.productcoach/tmp/<work-id>/handoff-context/` for intermediate implementer context per `core/operational-artifacts.md`, and purge it after integration, replan, or abandonment of that path.
+
+## W8 use
+- In `W8.1`, confirm technical eligibility (no shared-contract change, no new or updated dependency, no overlap with code owned by a PRD in `W4`..`W6`) and estimate the story count. If the estimate exceeds `MAX_SMALL_CHANGE_STORIES`, report it to `A1`.
+- In `W8.2`, write the stories (usually 1 to 3), without parallel execution.
+
+## Outputs
+- Story files and execution plan with parallel groups and per-story local-planner requirement.
+- Requirement-to-story traceability table.
+- `standards_effective`.
+- Dependency and risk summary; impacted files/areas; compatibility/transition notes when implemented behavior changes.
+- Plan summary for the go-ahead; planning fallback reason when applicable.
+- Rejection to `W2` with `rejection_feedback` when the PRD is not implementable.
+
+## Guardrails
+- No code (`W4` produces no code).
+- The code-review gate belongs to `A8`, not to this skill.
+- Telemetry keeps story ids, never story content (`skills/record-telemetry`).

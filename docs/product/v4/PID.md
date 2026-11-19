@@ -3,7 +3,11 @@
 ## Metadata
 - Area: `product-coach` skillset (skills, agents, workflows, harness adapters, observability)
 - Target version: `v4`
-- State: `DRAFT`
+- State: `READY`
+- Readiness: stakeholder declared readiness to start PRD work on `2026-11-19`.
+  `Q-007` resolved by the stakeholder on `2026-11-19`: mode switching is
+  autonomous, and permissions are delegated to the harness.
+  `Q-008`..`Q-010` (model assignment) confirmed by the stakeholder on `2026-11-19`.
 - Type: `PID` (canonical area specification once `READY`)
 - Date: `2026-11-19`
 - Language: `en` (existing Spanish v2/v3 docs remain as-is)
@@ -96,6 +100,12 @@ Provide a portable agile product-development system where:
 - Mandatory structured rejection feedback for every rejected handoff.
 - Updated anti-loop limits, including `MAX_REVIEW_CYCLES=2`.
 - Generic telemetry, not tied to any harness.
+- Interaction modes (`ask`, `plan`, `agent`) that agents switch autonomously, with
+  execution permissions delegated to the harness, plus a stakeholder interaction
+  channel policy.
+- Per-agent model assignment: Product Coach ships default model tiers per agent,
+  projects can override them to test different setups, and telemetry records the
+  model used.
 
 ## Scope excluded
 - `automatic` runtime mode (remains interactive only).
@@ -380,8 +390,12 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - Minimum fields per step event: `trace_id`, `span_id`, `parent_span_id`, `work_id`,
   `workflow_id`, `step_id`, `actor_id`, `iteration`, `handoff_result`,
   `rejection_category`, `suspected_origin_step`, `repeated_failure`, `harness`,
-  `model`, `token_usage_source` (`native` | `estimated` | `unavailable`), token
-  counts when available, and timestamps.
+  `model`, `model_profile`, `model_tier`, `model_requested`, `model_actual`,
+  `model_source` (`default` | `project`), `mode`, `mode_switch` (`none` | `switched`), `permission_outcome`
+  (`allowed` | `blocked_by_harness`),
+  `interaction_channel` (`native_ui` | `ask` | `text` | `none`),
+  `token_usage_source` (`native` | `estimated` | `unavailable`), token counts when
+  available, and timestamps.
 - Process-quality metrics per step and per harness/model:
   - first-pass acceptance rate;
   - mean and distribution of iterations;
@@ -393,7 +407,12 @@ attribution when `suspected_origin_step` is not overridden with evidence.
     where efficiency can be improved (for example, the cost of `A8` per-story
     review vs final integrated review);
   - **`W8` health**: promotion rate to `W2`, escapes from `W8`, documentation
-    completion (target 100%), and the time between acceptance and documentation.
+    completion (target 100%), and the time between acceptance and documentation;
+  - **mode health**: mode switches per step and harness, actions blocked by
+    harness permissions, and steps that ran in a mode different from their
+    `required_mode`;
+  - **model comparison**: all metrics above grouped by `model_profile`, by agent
+    and model, plus the rate of `model_requested != model_actual` per harness.
 - Token attribution per actor and step is only as precise as the
   `token_usage_source` allows. Harness token reports are usually visible to the
   stakeholder but not to the agents, so `native` may often be unavailable.
@@ -420,10 +439,117 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `tools/build_adapters.py` generates `dist/<harness>/` from per-harness templates.
   `--check` fails when generated adapters drift from the canonical source.
 - A capability matrix per harness covers subagents, parallelism, agent and skill
-  file formats, and tool permissions. The exact per-harness formats are verified
+  file formats, tool permissions, native mode switching, per-agent permission
+  profiles, native question UI, plan-approval UI, available models, and per-agent
+  model selection. The exact per-harness formats are verified
   in the adapters PRD, not assumed here.
 
+## Interaction modes
+Agents work in one of three abstract interaction modes. A mode is a capability
+profile, not a harness feature: the canonical source declares the modes, and each
+harness adapter maps them to its native mechanisms.
+
+| Mode | Capabilities | Typical use |
+|---|---|---|
+| `ask` | Read-only, conversational | `A1` with the stakeholder (`W1`, `W7`, `W8.1`, `W8.4`); longer clarifications |
+| `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.2` story writing); `A8` reviews; `A3` UI reviews; `W3` committee |
+| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.5`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.2`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits) |
+
+- `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), and `code`
+  (story boundaries only).
+- Every agent declares a `default_mode`. Every workflow step declares
+  `required_mode` and, for `agent`, its `write_scope`.
+
+### Switching rules
+- Agents switch modes autonomously (up or down) as each step's `required_mode`
+  demands. Product Coach does not manage execution permissions or approvals.
+- **Permissions are owned by the harness.** Whether a file write or command runs,
+  is blocked, or asks for approval depends on the harness configuration. In
+  "allow all" setups the switch is transparent; in restricted setups the harness
+  prompts or blocks. Product Coach trusts that behavior and never works around it.
+- If the harness blocks an action, the agent stops that action, records it, and
+  escalates through the normal chain to `A1`, who informs the stakeholder. The
+  agent never retries the same action through a different tool to bypass the
+  block.
+- Modes and `write_scope` express **intent and responsibility** (what a step is
+  supposed to do), not a security boundary. A step must not do work outside its
+  declared `required_mode` and `write_scope`.
+- Product gates are independent of permissions: the stakeholder go-ahead before
+  `W5`/`W8.2` (`FR-030`) remains a product decision collected by `A1`.
+
+### Stakeholder interaction channel
+- Only `A1` interacts with the stakeholder (`P-01`).
+- Channel preference:
+  1. native question UI, when both the harness and the model support it, for
+     closed or short questions (1–3 per turn);
+  2. `ask` mode for longer, open conversations;
+  3. plain-text questions as the fallback.
+- Plan approval (for example the `W4` plan before the `W5` go-ahead) uses native
+  plan-approval UI when available, or an explicit question otherwise.
+
+### Operational writes
+- Telemetry events and temporary artifacts are written whenever a step needs to,
+  switching mode if required.
+- If the harness blocks the write, the step returns the pending items in its
+  handoff (`pending_events`), and the next step that can write persists them. No
+  event may be lost.
+
+## Model assignment
+Each agent can run on a different model, so the stakeholder can tune quality and
+cost per role and compare setups.
+
+### Model tiers
+- Agents declare an abstract `model_tier`, not a vendor model ID, because model
+  identifiers differ per harness.
+- Tiers: `deep-reasoning`, `balanced`, `fast`.
+- Each harness adapter maps every tier to a concrete model ID
+  (`adapters/<harness>/models.yaml`). The concrete IDs are verified in the
+  adapters PRD against the models each harness actually offers; they are not
+  assumed here.
+
+### Default assignment (shipped by Product Coach)
+| Agent | Default tier | Rationale |
+|---|---|---|
+| `A1` Product Coach | `balanced` | Conversation, normalization, orchestration |
+| `A2` Product Owner | `deep-reasoning` | Requirements quality and functional validation |
+| `A3` UX | `balanced` | Flow and state review |
+| `A4` Tech Lead | `deep-reasoning` | Architecture, dependency evaluation, story decomposition |
+| `A5` SWE | `balanced` | Story implementation |
+| `A6` QA | `balanced` | Technical validation |
+| `A7` Frontend | `balanced` | Visual story implementation |
+| `A8` Code Reviewer | `deep-reasoning` | Independent review and cross-story consistency |
+
+- Overlays inherit the base agent's model unless the configuration sets one.
+- `fast` is not assigned by default; it is available for overrides and
+  experiments.
+
+### Project override (`.productcoach/config.yaml`)
+```yaml
+models:
+  profile: default            # name of this setup, recorded in telemetry
+  tiers:                      # optional: remap a tier per harness
+    balanced: { copilot: <model-id>, opencode: <provider/model>, codex: <model-id> }
+  agents:                     # optional: per agent (or overlay)
+    A4: { tier: deep-reasoning }
+    A5: { model: { copilot: <model-id> } }   # concrete model, per harness
+```
+- Resolution order, per agent and harness: project concrete `model` → project
+  `tier` → project `tiers` remap → default tier → adapter tier mapping.
+- `profile` names the setup so that experiments can be compared in telemetry.
+
+### Harness limits
+- If the harness cannot run an agent on its own model (for example sequential
+  emulation in one session, or no per-agent model setting), the agent runs on the
+  session model.
+- The run is not blocked. Telemetry records both `model_requested` and
+  `model_actual`, and `A1` warns the stakeholder once per session.
+
 ## Migration from v3
+- Implementation bootstrap (accepted by stakeholder on 2026-11-19): v4 is built
+  with the v3 process, using only the `full` PRD path, under
+  `.productcoach/SELF-REFERENCE-OPERATING-CONTRACT.md` `phase_lock` rules.
+- Projects already using v3 need no extra migration beyond the warn-and-ignore rule
+  below.
 - v3 Change Contracts (`.productcoach/change-contracts/`) and `flow-decision.json`
   files are deprecated and not migrated.
 - The v4 runtime warns when it finds them and ignores them for routing.
@@ -456,6 +582,11 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `UC-010` A target project overrides the default engineering standards.
 - `UC-011` Stakeholder requests a small change in conversation; it is delivered
   through `W8` and documented afterwards in a PRD and/or the PID.
+- `UC-012` Agents switch between `ask`, `plan`, and `agent` as each workflow step
+  requires, and `A1` uses the best available channel to talk to the stakeholder.
+- `UC-013` The stakeholder runs the same work with different per-agent model
+  setups (project override profiles) and compares quality, iterations, and cost
+  in telemetry.
 
 ## Functional requirements
 - `FR-001` The stakeholder interacts only with `A1`.
@@ -527,6 +658,30 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `FR-035` A small change is closed only after `A2` documents it in a non-`DONE`
   PRD that covers it, or in a new increment PRD, plus the PID when the
   specification changes.
+- `FR-036` Every agent declares a `default_mode`; every workflow step declares a
+  `required_mode` (`ask` | `plan` | `agent`) and, for `agent`, a `write_scope`.
+- `FR-037` Agents switch modes autonomously as each step requires; Product Coach
+  does not manage execution permissions or approvals.
+- `FR-038` Execution permissions and approvals are delegated to the harness. When
+  the harness blocks an action, the agent records it, does not bypass it, and
+  escalates to `A1`.
+- `FR-039` `A1` uses native question UI when harness and model support it, `ask`
+  mode for longer conversations, and plain text as the fallback.
+- `FR-040` Operational writes (telemetry, temporary artifacts) are never lost: if
+  the harness blocks them, they travel in the handoff and the next step that can
+  write persists them.
+- `FR-041` Each agent (and optionally each overlay) declares a default
+  `model_tier`. Product Coach ships the default assignment table.
+- `FR-042` Each harness adapter maps every tier to a concrete model ID available
+  on that harness.
+- `FR-043` A project overrides models per agent through `.productcoach/config.yaml`
+  (tier or concrete model per harness), with a named `profile`.
+- `FR-044` When a harness cannot honor the requested model, the agent runs on the
+  session model without blocking. `model_requested` and `model_actual` are
+  recorded, and the stakeholder is warned once per session.
+- `FR-045` Telemetry records `model_profile`, `model_tier`, `model_requested`,
+  `model_actual`, and `model_source` for every step, and the report compares
+  metrics by profile, agent, and model.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -541,6 +696,8 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `NFR-008` Input fidelity: no silent enrichment of stakeholder intent.
 - `NFR-009` Runtime artifacts (skills, agents, workflows, schemas) are written in
   English.
+- `NFR-010` Scope discipline: a step does not do work outside its declared
+  `required_mode` and `write_scope`. Security enforcement belongs to the harness.
 
 ## Design decisions
 - `DD-001` Split into core, skills, agents, workflows, adapters, observability.
@@ -561,24 +718,35 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `DD-011` Small changes are delivered first and documented afterwards (`W8`).
   The definition path is optional for them; delivery gates and documentation are
   not.
+- `DD-012` Interaction modes are abstract profiles mapped per harness. Agents
+  switch them autonomously; the harness owns permissions and execution
+  approvals. Product gates (such as the go-ahead before `W5`) remain separate.
+- `DD-013` Agents reference abstract model tiers. Concrete model IDs live in
+  per-harness adapter mappings and project overrides, so the canonical source
+  stays harness-neutral and setups can be compared.
 
-## PRD breakdown (confirmed by stakeholder on 2026-11-19)
+## PRD breakdown (confirmed by stakeholder on 2026-11-19; interaction modes and model assignment added)
 Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 1. `PRD-product-coach-v4-architecture-split-01`: architecture split and repository
    layout (core / skills / agents / workflows) and migration of `internal-skills/`
    and `references/`.
 2. `PRD-product-coach-v4-agent-roster-01`: agent roster v4 (`A1`, `A2`, `A4`, `A6`
-   re-scope; new `A8`) in the agent catalog.
+   re-scope; new `A8`; `default_mode` and default `model_tier` per agent) in the
+   agent catalog, and the project model override.
 3. `PRD-product-coach-v4-workflows-handoffs-01`: workflows `W1..W8` (including the
-   small-change workflow), handoff
-   contract, rejection feedback, rejection categories, origin attribution, and
-   anti-loop limits.
-4. `PRD-product-coach-v4-engineering-standards-01`: default engineering standards
+   small-change workflow and `required_mode` per step), handoff contract,
+   rejection feedback, rejection categories, origin attribution, and anti-loop
+   limits.
+4. `PRD-product-coach-v4-interaction-modes-01`: mode profiles, switching rules,
+   stakeholder interaction channel, plan approval, and operational writes in
+   read-only modes.
+5. `PRD-product-coach-v4-engineering-standards-01`: default engineering standards
    and project override mechanism.
-5. `PRD-product-coach-v4-observability-01`: telemetry event schema, storage,
+6. `PRD-product-coach-v4-observability-01`: telemetry event schema, storage,
    metrics, and the `validate`/`report` script.
-6. `PRD-product-coach-v4-harness-adapters-01`: adapter generator, templates, and
-   capability matrix for Copilot CLI, OpenCode, and Codex.
+7. `PRD-product-coach-v4-harness-adapters-01`: adapter generator, templates, and
+   capability matrix (including mode mapping, available models, and tier-to-model
+   mapping) for Copilot CLI, OpenCode, and Codex.
 
 ## Risks
 - `R-001` Splitting into many artifacts can increase total context if agents load
@@ -601,6 +769,19 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `R-008` Changes delivered through `W8` may stay undocumented. Mitigation: a
   small change cannot close without `documentation_status=done`; telemetry
   tracks documentation completion.
+- `R-009` Restrictive harness configurations block steps or prompt often.
+  Mitigation: blocked actions are recorded and escalated, and telemetry shows the
+  block rate per harness so the stakeholder can tune the configuration.
+- `R-010` Permissive ("allow all") configurations let an agent act beyond its
+  step. Mitigation: `NFR-010` scope discipline, `A8` review of story boundaries,
+  and an explicit trade-off that the stakeholder owns through the harness
+  configuration.
+- `R-011` Mixed-model setups can make results hard to compare, or cost more than
+  expected. Mitigation: every run records `model_profile`, and the report compares
+  profiles on the same metrics, including tokens.
+- `R-012` Some harnesses cannot run agents on different models, especially in
+  sequential emulation. Mitigation: a non-blocking fallback to the session model,
+  `model_requested` vs `model_actual` in telemetry, and a capability matrix entry.
 
 ## Open questions
 - None.
@@ -620,6 +801,18 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `Q-005` `A8` performs per-story reviews plus a final integrated review; token
   cost is observable per actor and step.
 - `Q-006` Rejection categories: resolved in Handoff contract.
+- `Q-007` Mode switching autonomy (resolved by the stakeholder): agents switch
+  modes autonomously. Read/write and command execution permissions and approvals
+  are managed by the harness and trusted as configured.
+- `Q-008` Confirmed by the stakeholder (2026-11-19): agents declare
+  abstract tiers (`deep-reasoning`, `balanced`, `fast`), adapters map them to
+  harness model IDs, and projects can override the tier or set a concrete model
+  per harness.
+- `Q-009` Confirmed by the stakeholder: if a harness cannot honor the requested model, fall back
+  to the session model without blocking, and record and warn.
+- `Q-010` Confirmed by the stakeholder: default tiers are as in the Model assignment table
+  (`deep-reasoning` for `A2`, `A4`, `A8`; `balanced` for the rest). Overrides are
+  per agent or overlay, not per workflow step.
 
 ## Success criteria
 - The same request yields equivalent workflow paths, gates, and artifacts on Copilot
@@ -633,6 +826,10 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   paths.
 - Every small change delivered through `W8` is documented in a PRD and/or the
   PID (100% documentation completion in telemetry).
+- Every step runs in its `required_mode`, and every mode switch is recorded in
+  telemetry.
+- Two model profiles can run the same scenario, and the report compares them per
+  agent on iterations, escapes, and tokens.
 
 ## Token cost table
 - `status`: `pending-finalize`

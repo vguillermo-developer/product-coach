@@ -1,0 +1,29 @@
+---
+id: core-limits
+kind: core
+title: Anti-loop limits
+canonical_for: [limits, escalation]
+---
+
+# Anti-loop limits
+
+Single source for every loop limit. Workflows reference these names; they never restate values.
+
+| Limit | Value | Applies to |
+|---|---|---|
+| `MAX_QUESTION_ROUNDS` | 4 | `W1` clarification rounds |
+| `MAX_VOTE_ITERATIONS` | 3 | `W3 -> W2` rejections |
+| `MAX_REPLAN_CYCLES` | 3 | `W4` replans |
+| `MAX_REVIEW_CYCLES` | 2 | `A8` -> implementer rejections in `W5`/`W8.2`, counted separately per story review and for the final integrated review; then escalate to `A4` |
+| `MAX_QA_FIX_CYCLES` | 3 | `W6 -> W5` rejections (technical or functional) |
+| `MAX_ACK_REJECTIONS` | 2 | Any handoff rejection at any boundary |
+| `MAX_SCOPE_EXPANSIONS` | 2 | The third non-critical expansion opens a new PRD; in `W8`, the second expansion forces promotion to `W2` |
+| `MAX_DECISION_REVERSALS` | 2 | The third reversal without new evidence escalates |
+| `MAX_HOTSPOT_COLLISIONS` | 2 | Parallel `A5`/`A7` collisions; the third enforces a temporary single owner |
+| `MAX_EVIDENCE_ROUNDS` | 2 | The third round without new evidence escalates |
+| `MAX_SMALL_CHANGE_STORIES` | 3 | `W8` advisory size limit; when exceeded, `A1` recommends the standard path and the stakeholder decides |
+
+## Escalation
+- When a limit is reached, or a retry repeats the same failure after feedback (`repeated_failure=true`), escalate immediately along the chain: implementer -> `A4` -> `A2` -> `A1` -> stakeholder.
+- `A1` presents a `dissent_summary` with consequences and options. The stakeholder may continue with an explicit `user-risk-override`, which is recorded with the accepted risk.
+- Readiness committee specifics: iterations 1-2 without unanimity keep the PRD in `TO REFINE` and return consolidated feedback to `W2`; iteration 3 without unanimity escalates the dissent summary to the stakeholder.

@@ -1,6 +1,0 @@
-interface:
-  display_name: "Analizar UI/UX"
-  short_description: "Modulo interno: diagnostico y revision visual"
-  default_prompt: "Use $analizar-ui-ux via $product-coach to diagnose, propose, or review visible UI/UX changes before handoff, implementation, or QA."
-policy:
-  allow_implicit_invocation: false

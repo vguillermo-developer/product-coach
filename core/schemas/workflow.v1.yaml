@@ -1,0 +1,20 @@
+# Frontmatter contract for workflows/<Wn>-<slug>.md
+# PRD-product-coach-v4-workflows-handoffs-01 may extend this contract (structured steps); it must not remove keys.
+schema: workflow.v1
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+required_keys: [id, name, kind, status, owner, participants, entry_criteria, exit_criteria, steps, gate, on_accept, on_reject, limits]
+fields:
+  id: "W1..W8"
+  name: "workflow name"
+  kind: "always 'workflow'"
+  status: "skeleton | ready"
+  owner_prd: "PRD that owns the final definition"
+  owner: "agent id"
+  participants: "list of agent ids / overlays"
+  entry_criteria: "list"
+  exit_criteria: "list"
+  steps: "list of step ids; step details live in the body table (actor, skill, required_mode, write_scope, outputs)"
+  gate: "one-line gate description"
+  on_accept: "next workflow or terminal outcome"
+  on_reject: "rejection target"
+  limits: "list of limit names from core/limits.md"
