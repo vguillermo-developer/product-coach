@@ -82,7 +82,7 @@ Provide a portable agile product-development system where:
      (`intake_packet`, `handoff`, `rejection_feedback`, `vote`, `telemetry_event`).
   2. **Skills**: small reusable capabilities used by agents.
   3. **Agents**: role definitions (`A1..A8`) referencing the skills they may use.
-  4. **Workflows**: declarative phase definitions `W1..W7` with entry/exit criteria,
+  4. **Workflows**: declarative phase definitions `W1..W8` with entry/exit criteria,
      participants, gates, and handoff boundaries.
   5. **Harness adapters**: thin projections for Copilot CLI, OpenCode, and Codex,
      generated from the core.
@@ -110,7 +110,9 @@ Provide a portable agile product-development system where:
 ## Removed from v3
 - `lite` / `full` flow modes, risk `R`, `flow-selection` policy, `E_lite`/`E_full`,
   and `flow-decision.json`.
-- Change Contract and its states; every change is a PRD.
+- Change Contract and its states. A Change Contract was documentation written
+  before implementation. The v4 small-change workflow (`W8`) is different: it
+  writes the documentation after delivery, into a PRD and/or the PID.
 - Code-review gate ownership by the Tech Lead (moves to `A8`).
 - Codex-specific global metrics path (`~/.codex/skills/product-coach/.metrics/`).
 
@@ -125,6 +127,8 @@ Stakeholder <-> A1 Product Coach  (W1 Intake & Discovery, W7 Review & Acceptance
                 Validation: A6 QA (technical) + A2 PO (functional)  (W6)
                      |
                 A1 Product Coach -> Stakeholder  (W7)
+
+Small changes (W8): Stakeholder <-> A1 -> A4 -> A5/A7 -> A8 -> A6 + A2 -> A1 -> A2 documents
 ```
 - Questions from the development team escalate `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`.
   No development agent addresses the stakeholder directly.
@@ -167,6 +171,74 @@ Rules:
   an explicit stakeholder go-ahead collected by `A1`, presented together with the
   `W4` architecture and plan summary. The stakeholder may pre-authorize the
   go-ahead per PRD; the pre-authorization is recorded in the PRD.
+
+## Small change workflow (W8)
+Purpose: let the stakeholder request a small change in conversation with
+Product Coach, without going through the full definition path (`W1..W3`) first.
+Delivery quality gates are kept. Documentation moves to after delivery, but it is
+mandatory: a small change is not closed until it is documented.
+
+### Eligibility (all required)
+- One well-bounded intent with acceptance criteria agreed with the stakeholder.
+- No change to shared contracts (public API, data model, permissions, external
+  integrations).
+- No new or updated third-party dependency, because that would open dependency
+  evaluation.
+- No contradiction with the PID scope exclusions or principles.
+- No overlap with code owned by a PRD currently in `W4`..`W6`.
+
+Advisory size limit (not a hard criterion):
+- Expected size is at most `MAX_SMALL_CHANGE_STORIES=3` technical stories, with no
+  parallel execution needed.
+- If the estimate or the actual work exceeds the limit, `A1` recommends creating a
+  PRD and a PID update through the standard path. The stakeholder decides, and
+  the decision is respected and recorded (`stakeholder_path_decision`).
+
+Classification:
+- `A1` proposes the small-change path.
+- `A4` confirms technical eligibility.
+- The stakeholder confirms the path. The stakeholder may always choose the
+  standard path instead.
+
+### Steps
+| Step | Owner / participants | Output |
+|---|---|---|
+| `W8.1` Intake & eligibility | `A1` with stakeholder; `A4` eligibility check (+`A3` for visual slices) | `change_brief` with intent, acceptance criteria, and eligibility result; stakeholder go-ahead |
+| `W8.2` Implementation | `A4` writes the stories (usually 1 to 3); `A5`/`A7` implement; `A8` reviews | Implemented, review-approved change |
+| `W8.3` Validation | `A6` technical + `A2` functional against the `change_brief` (+`A3` post-review for visual slices) | Validation report |
+| `W8.4` Acceptance | `A1` with stakeholder | Stakeholder acceptance or feedback |
+| `W8.5` Documentation (mandatory) | `A2` writes; `A1` presents to the stakeholder | PRD and/or PID updated; temporary artifacts purged |
+
+- The `change_brief` is temporary
+  (`.productcoach/tmp/<work-id>/change-brief.md`). It is folded into the
+  documentation in `W8.5`.
+- The stakeholder go-ahead in `W8.1` satisfies the interactive invariant before
+  implementation.
+- Handoff contract, rejection feedback, and anti-loop limits apply as in the
+  standard workflows.
+
+### Promotion to the standard path
+- If a mandatory eligibility criterion stops being met at any step, `A1` or `A4`
+  promotes the change to `W2`, using the `change_brief` as the brief. `A1` informs
+  the stakeholder.
+- Exceeding the advisory size limit does not force promotion: `A1` recommends it
+  and the stakeholder decides.
+- A second scope expansion of the same small change forces promotion.
+- Work already implemented is kept and referenced in the resulting PRD.
+
+### Documentation target rules (`W8.5`)
+1. **Existing PRD:** if a PRD that is not `DONE` clearly covers the change in its
+   scope, `A2` appends the change as a delivered amendment (`delivered_via: W8`).
+   This does not change the PRD state and adds no pending work.
+2. **Increment PRD:** otherwise, `A2` creates a new increment PRD for this change
+   (`PRD-<area>-increment-<seq>`). It is created directly in `DONE` with
+   `origin: W8` and references the validation evidence.
+3. **PID:** if the change alters the current specification (requirements, use
+   cases, behavior), `A2` updates the PID as well. Both a PRD and the PID may be
+   updated.
+- `DONE` PRDs stay immutable. A small change is never appended to a `DONE` PRD.
+- A small change cannot be closed without completed documentation
+  (`documentation_status=done`).
 
 ## Handoff contract
 - Every workflow boundary uses one structured `handoff` record with sender,
@@ -226,6 +298,8 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   - `READY -> TO REFINE` is allowed when `W4` rejects the PRD as not implementable.
 - No persistent `IN_PROGRESS` state; active progress is runtime state.
 - `DONE` PRDs are immutable except for editorial errata.
+- Increment PRDs from `W8` are created directly in `DONE`, because they document
+  changes that are already delivered and accepted.
 - Decision reversals use `decision-supersedes` with evidence and impact assessment.
 
 ## Technical stories (temporary)
@@ -285,6 +359,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 | `MAX_DECISION_REVERSALS=2` | Third reversal without new evidence escalates |
 | `MAX_HOTSPOT_COLLISIONS=2` | Parallel `A5`/`A7` collisions in `W5`; third enforces single owner |
 | `MAX_EVIDENCE_ROUNDS=2` | Third round without new evidence escalates |
+| `MAX_SMALL_CHANGE_STORIES=3` | `W8` advisory size limit; when exceeded, `A1` recommends the standard path and the stakeholder decides |
 
 - When a limit is reached, escalate along the chain up to the stakeholder via `A1`.
   The stakeholder may continue with an explicit `user-risk-override`.
@@ -316,7 +391,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
     to the step that let them through;
   - **token cost** aggregated by `actor_id`, `step_id`, and `workflow_id`, to locate
     where efficiency can be improved (for example, the cost of `A8` per-story
-    review vs final integrated review).
+    review vs final integrated review);
+  - **`W8` health**: promotion rate to `W2`, escapes from `W8`, documentation
+    completion (target 100%), and the time between acceptance and documentation.
 - Token attribution per actor and step is only as precise as the
   `token_usage_source` allows. Harness token reports are usually visible to the
   stakeholder but not to the agents, so `native` may often be unavailable.
@@ -377,6 +454,8 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `UC-009` Process owner analyzes telemetry to find steps with unwanted iterations
   or escapes and opens improvement PRDs.
 - `UC-010` A target project overrides the default engineering standards.
+- `UC-011` Stakeholder requests a small change in conversation; it is delivered
+  through `W8` and documented afterwards in a PRD and/or the PID.
 
 ## Functional requirements
 - `FR-001` The stakeholder interacts only with `A1`.
@@ -389,7 +468,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   allowed skills, expected outputs, and escalation target.
 - `FR-006` Each workflow declares owner, participants, entry criteria, exit
   criteria, gates, and rejection target.
-- `FR-007` Workflows `W1..W7` are defined as specified in this PID.
+- `FR-007` Workflows `W1..W8` are defined as specified in this PID.
 - `FR-008` `W3` sets the PRD to `READY` only on approval; otherwise it returns to
   `W2` with feedback.
 - `FR-009` `W4` produces architecture, technical stories with verifiable acceptance
@@ -419,8 +498,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   immediately.
 - `FR-021` Anti-loop limits apply as specified, with `MAX_REVIEW_CYCLES=2`.
 - `FR-022` Technical stories are temporary and purged after `W7` acceptance.
-- `FR-023` Every PRD change uses the PRD flow; there is no `lite`/Change Contract
-  path.
+- `FR-023` Every change ends documented in a PRD and/or the PID. Standard changes
+  are documented before delivery (`W2`); small changes are documented after
+  delivery (`W8.5`). There is no `lite`/Change Contract path.
 - `FR-024` Telemetry records trace, step, iteration, handoff result, rejection
   data, harness, and model for every step execution.
 - `FR-025` Telemetry provides first-pass acceptance, iterations, rejection
@@ -435,6 +515,18 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   recorded per-PRD pre-authorization.
 - `FR-031` Origin attribution requires a recorded self-check and evidence that
   points to the earlier step.
+- `FR-032` `W8` lets the stakeholder request small changes in conversation with
+  `A1`, without prior PRD/PID definition, when all eligibility criteria are met
+  and the stakeholder confirms the path.
+- `FR-033` `W8` keeps the delivery gates: `A8` code review, `A6` technical
+  validation, `A2` functional validation, and `A3` review for visual slices.
+- `FR-034` `W8` promotes the change to `W2` as soon as a mandatory eligibility
+  criterion is no longer met. When the advisory size limit
+  (`MAX_SMALL_CHANGE_STORIES=3`) is exceeded, `A1` recommends the standard path,
+  and the stakeholder's decision is respected and recorded.
+- `FR-035` A small change is closed only after `A2` documents it in a non-`DONE`
+  PRD that covers it, or in a new increment PRD, plus the PID when the
+  specification changes.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -454,7 +546,8 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `DD-001` Split into core, skills, agents, workflows, adapters, observability.
 - `DD-002` Product Coach is the single stakeholder interface; the PO focuses on
   requirements and functional validation.
-- `DD-003` Workflows follow the agile lifecycle (`W1..W7`), not cost modes.
+- `DD-003` Workflows follow the agile lifecycle (`W1..W7`) plus a small-change
+  workflow (`W8`), not cost modes.
 - `DD-004` `lite`/`full` and Change Contract are removed.
 - `DD-005` `A8` Code Reviewer is a new canonical actor (independent decision rights
   from `A4`), not an overlay.
@@ -465,6 +558,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - `DD-009` Observability is local, trace-based, and measures both iterations and
   escapes.
 - `DD-010` Harness adapters are generated projections of the canonical source.
+- `DD-011` Small changes are delivered first and documented afterwards (`W8`).
+  The definition path is optional for them; delivery gates and documentation are
+  not.
 
 ## PRD breakdown (confirmed by stakeholder on 2026-11-19)
 Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
@@ -473,7 +569,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
    and `references/`.
 2. `PRD-product-coach-v4-agent-roster-01`: agent roster v4 (`A1`, `A2`, `A4`, `A6`
    re-scope; new `A8`) in the agent catalog.
-3. `PRD-product-coach-v4-workflows-handoffs-01`: workflows `W1..W7`, handoff
+3. `PRD-product-coach-v4-workflows-handoffs-01`: workflows `W1..W8` (including the
+   small-change workflow), handoff
    contract, rejection feedback, rejection categories, origin attribution, and
    anti-loop limits.
 4. `PRD-product-coach-v4-engineering-standards-01`: default engineering standards
@@ -495,8 +592,15 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   metric attributed to the originating gate.
 - `R-005` Parallel implementation can produce collisions. Mitigation: disjoint story
   ownership and `MAX_HOTSPOT_COLLISIONS`.
-- `R-006` Removing `lite` may increase cost for trivial changes. Mitigation: measure
-  tokens per step; revisit in a future PRD if needed.
+- `R-006` Removing `lite` may increase cost for trivial changes. Mitigation: `W8`
+  for small changes; measure tokens per step.
+- `R-007` `W8` may be used to bypass definition for changes that are not small.
+  Mitigation: eligibility confirmed by `A4`, mandatory promotion for hard
+  criteria, a recorded `stakeholder_path_decision` when the advisory size limit
+  is exceeded, and telemetry on `W8` promotion rate, size overrides, and escapes.
+- `R-008` Changes delivered through `W8` may stay undocumented. Mitigation: a
+  small change cannot close without `documentation_status=done`; telemetry
+  tracks documentation completion.
 
 ## Open questions
 - None.
@@ -527,6 +631,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   only durable truth.
 - No runtime artifact references `lite`/`full`, Change Contract, or Codex-specific
   paths.
+- Every small change delivered through `W8` is documented in a PRD and/or the
+  PID (100% documentation completion in telemetry).
 
 ## Token cost table
 - `status`: `pending-finalize`
