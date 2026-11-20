@@ -38,12 +38,12 @@ step_fields:
   outputs: "non-empty list"
   condition: "optional; when the step runs (e.g. visual_slice=true)"
   independence: "optional; 'required' when the actor must run in a fresh context that did not produce the work under review (A8 review-code and A6 validate-technical steps)"
-telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, freshness_check, pid_sync, closure]
+telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, freshness_check, pid_sync, closure, correction]
 rules:
-  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits freshness_check, pid_sync, and closure (PRD-product-coach-increment-01); W4 emits freshness_check and W7 emits freshness_check, pid_sync, and closure (PRD-product-coach-v4-audit-redirection-01)."
+  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits freshness_check, pid_sync, and closure (PRD-product-coach-increment-01); W4 emits freshness_check and W7 emits freshness_check, pid_sync, and closure (PRD-product-coach-v4-audit-redirection-01); W2 and W8 emit correction when the PRD corrects closed work (PRD-product-coach-v4-observability-01)."
   - "Every agent, overlay, workflow, workflow step, and limit has a display name (RED-001)."
   - "Steps whose actor is A8 with review-code, or A6 with validate-technical, declare independence: required (RED-007)."
   - "Steps with skill maintain-pid and write_scope docs edit the PID only at closure (W7.2, W8.6) or during the PID's own definition (condition 'PID in DRAFT or TO REFINE') (RED-002)."
-  - "Event types follow PRD-product-coach-v4-observability-01; each actor appends its own events through skills/record-telemetry (no central writer)."
+  - "Event types follow core/schemas/telemetry_event.v1.yaml (PRD-product-coach-v4-observability-01); each actor records its own events through skills/record-telemetry (no central writer)."
   - "Agents load only the current step definition (R-WF-002)."
   - "No workflow references the removed v3 cost-mode paths."

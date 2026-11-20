@@ -11,10 +11,8 @@ change-contracts/*
 
 metrics/*
 !metrics/README.md
-!metrics/token-usage-log.template.csv
-!metrics/flow-decision.template.json
-!metrics/work-index.template.csv
-!metrics/global-work-summary.template.csv
+
+telemetry/
 
 tmp/*
 !tmp/.gitkeep

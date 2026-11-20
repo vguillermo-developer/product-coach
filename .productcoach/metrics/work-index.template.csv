@@ -1,2 +1,0 @@
-timestamp_utc,project_root,work_id,work_type,doc_path,event,state,flow,prompt_total,completion_total,total_tokens,definition_tokens,implementation_tokens,native_tokens,estimated_tokens,notes
-2026-03-03T10:00:00Z,/path/to/project,PID-product-area,pid,/path/to/PID.md,state-transition,ready,lite,4200,1800,6000,6000,0,5200,800,first ready close

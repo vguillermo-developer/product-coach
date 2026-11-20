@@ -21,7 +21,7 @@ on_reject: W1 with rejection_feedback (brief_gap) when the brief is insufficient
 limits: [MAX_ACK_REJECTIONS, MAX_SCOPE_EXPANSIONS, MAX_DECISION_REVERSALS, MAX_EVIDENCE_ROUNDS]
 accept_targets: [W3]
 reject_targets: [W1]
-telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, correction]
 steps:
 - step_id: W2.1
   name: UI/UX diagnosis

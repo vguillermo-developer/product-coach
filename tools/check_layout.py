@@ -19,7 +19,9 @@ PRD-product-coach-v4-interaction-modes-01 (modes, write scopes, and telemetry va
 from core/modes.md; no runtime instruction to request
 permission for a mode change), and
 PRD-product-coach-v4-engineering-standards-01 (the 11 default standard files under
-standards/ validate against the standard file format, via tools/standards.py).
+standards/ validate against the standard file format, via tools/standards.py), and
+PRD-product-coach-v4-observability-01 (telemetry tool and schema present, event types equal to
+the workflow vocabulary, telemetry gitignored, no v3 token meter or metric templates, AC-OBS-004).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -120,6 +122,7 @@ FORBIDDEN_PATTERNS = [
     (r"normalizar-entrada|analizar-ui-ux|definir-pid|definir-prd|refinar-pid-prd|implementar-prd", "v3 Spanish module name"),
     (r"internal-skills/|references/policies|references/agent-|references/orchestration|references/prompt-presets", "deleted v3 path"),
     (r"~/\.codex", "harness-specific path"),
+    (r"token_meter", "v3 token meter (replaced by tools/telemetry.py)"),
 ]
 
 # Files allowed to mention removed concepts because they document the removal.
@@ -172,6 +175,10 @@ COMMIT_CODE_RE = re.compile(
 # branch of a parallel story (operational, local commit in its worktree, W5 Git policy) is allowed.
 COMMIT_ALLOWED_RE = re.compile(
     r"authoriz|\bnever\b|\bnot\b|\bno\b|\bpc/<work-id>/<story-id>|\btemporary\s+(?:story\s+)?branch", re.I)
+# PRD-product-coach-v4-observability-01: telemetry tool, schema, and removed v3 metric artifacts (AC-OBS-004).
+TELEMETRY_PATHS = ["tools/telemetry.py", "skills/record-telemetry/SKILL.md", "core/schemas/telemetry_event.v1.yaml"]
+REMOVED_V3_METRICS = [".productcoach/tools/token_meter.py", ".productcoach/metrics/*.template.*"]
+TELEMETRY_GITIGNORE = ".productcoach/telemetry/"
 LIMIT_ROW_RE = re.compile(r"^\| `(MAX_[A-Z_]+)` \| (\d+) \|([^|]*)\|", re.M)
 
 # PRD-product-coach-v4-interaction-modes-01: core/modes.md frontmatter lists are the single source (MODE-002).
@@ -827,6 +834,33 @@ def check_standards(root: Path, rep: Report) -> None:
         rep.check(False, f"{err} (AC-STD-001)")
 
 
+def check_telemetry(root: Path, rep: Report) -> None:
+    """PRD-product-coach-v4-observability-01: schema matches the workflow vocabulary; v3 metric tools removed."""
+    from yaml_subset import YamlSubsetError, loads
+
+    for rel in TELEMETRY_PATHS:
+        rep.check((root / rel).is_file(), f"missing {rel} (PRD-product-coach-v4-observability-01)")
+    for pattern in REMOVED_V3_METRICS:
+        for path in sorted(root.glob(pattern)):
+            rep.check(False, f"v3 metric artifact still present: {path.relative_to(root).as_posix()} (AC-OBS-004)")
+    gitignore = root / ".gitignore"
+    if gitignore.is_file():
+        rep.check(TELEMETRY_GITIGNORE in gitignore.read_text().splitlines(),
+                  f".gitignore does not ignore {TELEMETRY_GITIGNORE}")
+    try:
+        schema = loads((root / "core/schemas/telemetry_event.v1.yaml").read_text())
+        workflow = loads((root / "core/schemas/workflow.v1.yaml").read_text())
+    except (OSError, YamlSubsetError) as exc:
+        rep.check(False, f"telemetry schemas do not parse: {exc}")
+        return
+    types = list((schema.get("event_types") or {}))
+    rep.check(schema.get("status") == "ready", "telemetry_event.v1: status != ready")
+    rep.check(types == ((schema.get("fields") or {}).get("event_type") or {}).get("values"),
+              "telemetry_event.v1: event_types keys != event_type values")
+    rep.check(sorted(types) == sorted(workflow.get("telemetry_event_types") or []),
+              f"workflow.v1 telemetry_event_types != telemetry_event.v1 event types {types}")
+
+
 def check_manifest(root: Path, rep: Report) -> None:
     text = (root / "MANIFEST.md").read_text() if (root / "MANIFEST.md").is_file() else ""
     rep.check("4.0.0" in text, "MANIFEST.md does not declare version 4.0.0")
@@ -851,6 +885,7 @@ def main() -> int:
     check_commit_policy(root, rep)
     check_modes(root, rep)
     check_standards(root, rep)
+    check_telemetry(root, rep)
     check_manifest(root, rep)
     if rep.errors:
         print(f"FAIL: {len(rep.errors)} problem(s)")

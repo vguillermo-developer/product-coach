@@ -1,3 +1,4 @@
 .idea/
 .productcoach/worktrees/
 __pycache__/
+.productcoach/telemetry/

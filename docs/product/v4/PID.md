@@ -628,9 +628,11 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   - Not purged on `DONE`, so that analysis across PRDs is possible.
   - Field naming follows OpenTelemetry conventions (`trace`/`span`) to keep a
     future export possible, without committing to it in v4.
-- Tooling: agents append events directly following `telemetry_event.v1`. A
-  deterministic stdlib script offers `validate` (schema check) and `report`
-  (metrics below); there is no record command.
+- Tooling: agents record events with `tools/telemetry.py record`, which
+  validates each event and appends it under a lock; direct writes are the
+  fallback when the harness cannot run the tool. The same stdlib script offers
+  `validate` (schema, span tree, and detectable losses) and `report` (metrics
+  below).
 - Each work item (PRD) has a `trace_id`; each workflow step execution is a span
   with `span_id` and `parent_span_id`, so the full path can be reconstructed.
 - Project kick-off runs use `work_id=kickoff`, with one `trace_id` per run.
@@ -659,6 +661,12 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   - **mode health**: mode switches per step and harness, actions blocked by
     harness permissions, and steps that ran in a mode different from their
     `required_mode`;
+  - **execution health**: `execution_mode` per actor and harness, and the rate
+    of `independence=not_achieved` for `A8` and `A6`; **efficacy**: stakeholder
+    corrections by `correction_class`, first-pass delivery acceptance by
+    `acceptance_basis`, defects after `DONE`, tokens per accepted change, and
+    rework tokens. Token savings alone are never evidence of improvement;
+    monetary cost is out of scope.
   - **model comparison**: all metrics above grouped by `model_profile`, by agent
     and model, plus the rate of `model_requested != model_actual` per harness.
 - Token attribution per actor and step is only as precise as the
@@ -993,6 +1001,9 @@ models:
 - `FR-065` Cleanup starts only after durable decisions are recorded.
 - `FR-066` Corrections of closed work record `corrects` and `correction_class`
   (`avoidable` | `new_information`).
+- `FR-067` Telemetry reports efficacy metrics (stakeholder corrections, first-pass
+  delivery acceptance, defects after `DONE`, tokens per accepted change, rework
+  tokens), split by `acceptance_basis` and `correction_class`.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -1125,11 +1136,12 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - None.
 
 ## Resolved questions
-- `Q-002` Telemetry tooling (accepted by stakeholder): agents append events directly; there is no custom
-  record tool. A small deterministic stdlib script provides `validate` and
-  `report` only, because LLM-computed metrics are not reproducible and cost
-  tokens. Harness token reports are visible to the stakeholder but usually not to
-  agents, and they do not split usage by agent or step.
+- `Q-002` Telemetry tooling: superseded on 2026-11-20 by `Q-OBS-002` of
+  `PRD-product-coach-v4-observability-01`. A minimal `record` command validates
+  and serializes writes; direct writes are the fallback. Metrics are still
+  computed only by the deterministic `report`, never by a model. Harness token
+  reports are visible to the stakeholder but usually not to agents, and they do
+  not split usage by agent or step.
 - `Q-001` Project-level standards overrides: resolved in Engineering standards.
 - `Q-003` Removed. Dependency evaluation covers third-party code only, and no
   SaaS-specific step will be added. The step is renamed from `build-vs-buy` to

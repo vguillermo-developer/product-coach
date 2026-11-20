@@ -1,2 +1,0 @@
-timestamp_utc,project_root,work_id,work_type,doc_path,event,state,flow,prompt_total,completion_total,total_tokens,definition_tokens,implementation_tokens,native_tokens,estimated_tokens,notes
-2026-03-03T10:00:00Z,/path/to/project,PRD-feature-01,prd,/path/to/PRD-feature-01.md,state-transition,done,full,9500,4300,13800,5200,8600,12000,1800,done with implementation

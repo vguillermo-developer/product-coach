@@ -266,7 +266,7 @@ on_reject: Freshness conflict before implementation returns to W8.1 (READY -> DR
 limits: [MAX_SMALL_CHANGE_STORIES, MAX_SCOPE_EXPANSIONS, MAX_REVIEW_CYCLES, MAX_QA_FIX_CYCLES, MAX_ACK_REJECTIONS, MAX_QUESTION_ROUNDS]
 accept_targets: [terminal, W2]
 reject_targets: [W8, W1]
-telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified, stakeholder_decision, freshness_check, pid_sync, closure]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified, stakeholder_decision, correction, freshness_check, pid_sync, closure]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix (small-path row, removed and replaced by W8)
 ---

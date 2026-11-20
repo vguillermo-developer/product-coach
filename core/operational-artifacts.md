@@ -18,7 +18,7 @@ Operational artifacts support the process. They are never a source of truth; PID
   - `stories/`: technical stories (`story.v1`) from `W4`/`W8.4`.
   - `progress.md`: progress file of the work item (see [Session recovery](#session-recovery)).
 - `.productcoach/worktrees/<work-id>/<story-id>/`: git worktrees of parallel stories, on temporary branches `pc/<work-id>/<story-id>` (see [Story worktrees](#story-worktrees)). The target project gitignores `.productcoach/worktrees/` (or `A4` places the worktrees outside the main working tree).
-- `.productcoach/telemetry/<work-id>/events.jsonl`: telemetry (defined by `PRD-product-coach-v4-observability-01`).
+- `.productcoach/telemetry/<work-id>/events.jsonl`: telemetry (`core/schemas/telemetry_event.v1.yaml`, `skills/record-telemetry`); `<work-id>` is the PRD id, the increment PRD id in `W8`. Recorded, validated, and reported with `tools/telemetry.py`; gitignored by default (`.productcoach/telemetry/`) and never purged.
 
 ## Temporary context
 - Temporary context files are transport aids, not durable decision records.
@@ -92,4 +92,10 @@ Optional project-specific behavior rules, governed by `core/invariants.md`.
 
 ## v3 deprecations
 - `.productcoach/change-contracts/` and `flow-decision.json` files are deprecated and not migrated. When found, warn once and ignore them for routing.
-- v3 token CSV metrics are replaced by v4 telemetry (`PRD-product-coach-v4-observability-01`).
+- v3 token CSV metrics are replaced by v4 telemetry (`PRD-product-coach-v4-observability-01`). Migration:
+  - `.productcoach/tools/token_meter.py`, the `.productcoach/metrics/*.template.*` files, and the `finalize`
+    document mutation are removed; no runtime file references `token_meter.py` or a harness-specific global
+    metrics path (`~/.codex/...`) (`tools/check_layout.py`, AC-OBS-004).
+  - Existing v3 metric files (`.productcoach/metrics/<work-id>/`, `work-index.csv`, `_global-fallback/`) move to
+    `.productcoach/metrics/_v3-archive/`, read-only and not used by v4.
+  - PID/PRD "Token cost table" sections become an optional summary pasted from `tools/telemetry.py report`.
