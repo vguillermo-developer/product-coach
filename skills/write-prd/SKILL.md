@@ -1,6 +1,6 @@
 ---
 name: write-prd
-description: Create or update a PRD (historical change document) aligned to the PID and hand it to readiness in TO REFINE.
+description: Create or update a PRD (historical change document) aligned to the PID and hand it to readiness in TO REFINE, or write an increment PRD pinned to a PID commit in W8.
 kind: skill
 status: migrated
 used_by: [A2]
@@ -16,6 +16,7 @@ migrated_from:
 
 ## Purpose
 Create a PRD in `DRAFT` (or update a non-implemented PRD) as the historical delta of one concrete product change, coherent with the PID (`core/document-model.md` "PRD role").
+In `W8`, write increment PRDs (`kind: increment`, "Increment PRD" below) and record their state transitions.
 Readiness voting belongs to `skills/vote-readiness`; closure documentation belongs to `skills/document-change`.
 
 ## Inputs
@@ -24,6 +25,7 @@ Readiness voting belongs to `skills/vote-readiness`; closure documentation belon
 - `A3` input from `skills/review-ui-ux` (`ui-ready-for-solutioning`, `ui_review_pack_ref`) for visual slices.
 - `A4` feasibility input (`skills/refine-prd`).
 - `rejection_feedback` from `W3` or `W4` when the PRD comes back.
+- In `W8.1`: the increment definition input collected by `A1` (`skills/clarify-and-brief`), the `A4` size estimate, and `rejection_feedback` when the increment returns to `W8.1`.
 
 ## Procedure
 1. Discover product docs and behavior context (`core/document-model.md` heuristics).
@@ -40,6 +42,18 @@ Readiness voting belongs to `skills/vote-readiness`; closure documentation belon
 9. When the draft is complete enough for refinement, set `TO REFINE` and hand the PRD to `W3`.
 10. When committee or refinement work needs intermediate context across turns, use `.productcoach/tmp/<work-id>/committee-context/` per `core/operational-artifacts.md`.
 
+## Increment PRD (`W8`)
+- File `PRD-<area>-increment-<NN>.md`, title `PRD Increment - ...`, metadata `kind: increment`; optional `corrects: <work_id>` when it corrects a closed PRD or increment.
+- `pid_ref`: `<PID path>@<hash of the last commit that touched the PID>` (`git log -1 --format=%H -- <PID>`). Read the PID at that commit with `git show <hash>:<path>`. If the PID has uncommitted changes, warn `A1`, who asks the stakeholder to commit before `pid_ref` is recorded. Start `pid_ref_history: []`.
+- Never edit the PID in `W8.1`; the PID changes live in the PRD until closure (`W8.6`).
+- Required sections: summary, scope included/excluded, acceptance criteria (visual ones included), `PID changes`, simplified readiness record, freshness check record, closure record.
+- `PID changes`: a table `| Op | Target | Before | After |` with `ADD` | `MODIFY` | `REMOVE` on `UC/FR/NFR/DD/R/P/Q` IDs or PID sections:
+  - `MODIFY`/`REMOVE` of an item with an ID: `before` quotes the PID text at `pid_ref` literally, between `"..."`; a `|` inside a cell is written `\|`;
+  - section-level operations (no ID) may summarize `before`;
+  - new IDs are provisional (`FR-NEW-1`) and get final IDs at closure.
+- An increment never amends another PRD. If an open PRD already covers the change, modify that PRD instead (Refine/Fix) and report it to `A1`.
+- State transitions recorded by `A2`: `DRAFT -> READY` (`W8.2`), `READY -> QA` (`W8.4`), `QA -> READY` (validation fixes), `READY -> DRAFT` and `QA -> DRAFT` (freshness conflict or scope change). `QA -> DONE` belongs to `skills/document-change` at `W8.6`. An increment PRD is never created in `DONE`.
+
 ## Outputs
 - PRD draft or update, with the operation selected and the evidence for the detected state.
 - Findings: coherence, compatibility, completeness.
@@ -50,7 +64,7 @@ Readiness voting belongs to `skills/vote-readiness`; closure documentation belon
 
 ## Guardrails
 - Write only product documentation (`agent` mode, `write_scope=docs`); never change code.
-- Use the single PRD model; there are no other change-document types.
+- Use the single PRD model; an increment PRD is a PRD type, and there are no other change-document types.
 - Preserve semantics: the PID is the current specification; the PRD is a historical delta. Never use one PRD to modify another.
 - Project behavior memory only with explicit stakeholder approval (`core/operational-artifacts.md`).
 - Write the PRD in the stakeholder's language by default; use English when unclear.

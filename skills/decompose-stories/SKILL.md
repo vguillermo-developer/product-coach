@@ -1,6 +1,6 @@
 ---
 name: decompose-stories
-description: Split a READY PRD (or a W8 change brief) into temporary technical stories with verifiable acceptance criteria and an execution plan with declared parallelism.
+description: Split a READY PRD (or a READY increment PRD in W8) into temporary technical stories with verifiable acceptance criteria and an execution plan with declared parallelism.
 kind: skill
 status: migrated
 used_by: [A4]
@@ -20,7 +20,7 @@ Produce the global plan for implementation: technical stories (`story.v1`), an e
 Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
 
 ## Inputs
-- PRD in `READY` (`W4`), or the accepted `change_brief` (`W8.2`).
+- PRD in `READY` (`W4`), or the increment PRD in `READY` with a passed freshness check (`W8.4`).
 - PID and related evidence; the architecture from `skills/design-architecture`.
 - `standards_effective` resolution (owned by `PRD-product-coach-v4-engineering-standards-01`).
 - Closed `dependency_evaluation` blocks (`skills/evaluate-dependency`) when a dependency decision applies.
@@ -28,7 +28,7 @@ Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
 
 ## Procedure
 1. Work in `plan` mode (`core/modes.md`). Planning always comes before any implementation analysis or code change. If the harness has no native planning or plan-approval support, produce the plan as text and record the fallback reason.
-2. Confirm the input artifact: the PRD state is `READY` (or the change brief is accepted with eligibility passed).
+2. Confirm the input artifact: the PRD state is `READY` (for an increment PRD, the `W8.3` freshness check returned `fresh` or `rebased`).
 3. Analyze critically before closing the plan: contradictions, ambiguities, compatibility risks, uncovered requirements. Do not assume unstated requirements. If the PRD needs text changes or is not implementable, do not edit it: reject to `W2` with `rejection_feedback` (PRD `READY -> TO REFINE`). Escalate product questions to `A2`.
 4. Build the requirement map: PID requirement -> PRD requirement and acceptance criterion -> story.
 5. Write one story per coherent unit of work with the `story.v1` fields: `story_id`, `prd_ref`, `requirement_refs`, `description`, `owner_role` (`A5` non-visual, `A7` visual/interactive), `boundaries` (files/modules), `depends_on`, `parallel_group`, `standards_refs`, `acceptance_criteria` (technical, verifiable by `A6`), and runtime `status`.
@@ -46,8 +46,12 @@ Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
 - Use `.productcoach/tmp/<work-id>/handoff-context/` for intermediate implementer context per `core/operational-artifacts.md`, and purge it after integration, replan, or abandonment of that path.
 
 ## W8 use
-- In `W8.1`, confirm technical eligibility (no shared-contract change, no new or updated dependency, no overlap with code owned by a PRD in `W4`..`W6`) and estimate the story count. If the estimate exceeds `MAX_SMALL_CHANGE_STORIES`, report it to `A1`.
-- In `W8.2`, write the stories (usually 1 to 3), without parallel execution.
+- In `W8.1` (`plan`), estimate the story count and check eligibility on the increment PRD draft:
+  - blocking: overlap with code owned by a PRD in `W4`..`W6` or by another increment in `W8.4`..`W8.5`;
+  - recommendation triggers: estimated stories above `MAX_SMALL_CHANGE_STORIES` (advisory), a need for parallel execution, or a shared-contract change (public API, data model, permissions, external integrations);
+  - a new or updated third-party dependency is allowed and opens `skills/evaluate-dependency` in `W8.2`.
+  Report the result to `A1`, who recommends and records the stakeholder's path decision.
+- In `W8.4`, write the stories (usually 1 to `MAX_SMALL_CHANGE_STORIES`), without parallel execution; `prd_ref` is the increment PRD id.
 
 ## Outputs
 - Story files and execution plan with parallel groups and per-story local-planner requirement.

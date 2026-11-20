@@ -1,0 +1,80 @@
+{
+  "scenario_id": "W8-conflict-at-closure-keeps-code",
+  "workflow": "W8",
+  "terminal": [
+    "W8"
+  ],
+  "description": "At closure the PID changed and the semantic check finds a contradiction: the PRD goes QA -> DRAFT and returns to W8.1; the implemented code stays in the working tree and the PID is untouched. After the revision only the delta is re-reviewed and re-validated, and closure passes.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A6-A2-1",
+        "trace_id": "PRD-example-increment-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A6",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-increment-01.md",
+          "src/label.py"
+        ],
+        "expected_outputs": [
+          "closure"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W8.5",
+        "to_step": "W8.6",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "freshness:op-4:FR-NEW-1"
+          ],
+          "evidence": [
+            {
+              "ref": "docs/product/PRDs/PRD-example-increment-01.md#freshness-check-record",
+              "observation": "freshness:op-4:FR-NEW-1 failed",
+              "origin_step": "W8.1"
+            }
+          ],
+          "required_change": "revise op-4 in W8.1 (QA -> DRAFT, code kept), new stakeholder OK in W8.2, rerun A8/A6 on the delta",
+          "prior_attempts": [],
+          "rejection_category": "requirement_gap",
+          "detected_in_step": "W8.6",
+          "suspected_origin_step": "W8.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W8"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A6-A2-2",
+        "trace_id": "PRD-example-increment-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A6",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-increment-01.md",
+          "src/label.py"
+        ],
+        "expected_outputs": [
+          "closure"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W8.5",
+        "to_step": "W8.6",
+        "change_rationale": "op-4 revised; delta re-reviewed by A8 and re-validated by A6"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W8"
+  }
+}

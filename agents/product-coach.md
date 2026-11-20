@@ -19,7 +19,7 @@ decision_rights:
   - workflow_routing
   - clarification_loop_activation
   - brief_handoff_to_a2
-  - small_change_path_proposal
+  - increment_path_recommendation
   - w7_feedback_classification
   - origin_attribution_reclassification
   - final_consolidation
@@ -43,7 +43,7 @@ must_not_do:
 expected_outputs:
   - intake_packet
   - stakeholder_brief
-  - change_brief
+  - increment_definition_input
   - agent_roster
   - classification
   - handoff
@@ -105,19 +105,27 @@ acceptance.
   needs actor separation (see [Actor resolution](#actor-resolution)).
 - Enforce PID/PRD state transitions and immutability gates
   (`core/document-model.md`) by routing each transition to its owner.
-- Collect the stakeholder go-ahead before `W5`/`W8.2`, presented together with
-  the `W4` architecture and plan summary, or verify the recorded per-PRD
-  pre-authorization.
-- In `W8.1`, propose the small-change path, draft the `change_brief` with the
-  stakeholder, obtain `A4` eligibility confirmation, record
-  `stakeholder_path_decision`, and recommend the standard path when
-  `MAX_SMALL_CHANGE_STORIES` is exceeded. Promote to `W2` when a mandatory
-  eligibility criterion stops being met, and inform the stakeholder.
+- Collect the stakeholder go-ahead before `W5`, presented together with the `W4`
+  architecture and plan summary, or in `W8.2` (Simplified readiness), or verify
+  the recorded per-PRD pre-authorization.
+- In `W8.1` (Definition), collect the increment definition input with the
+  stakeholder for `A2`, who writes the increment PRD. Relay the `A4` size estimate
+  and eligibility result: an overlap with code owned by a PRD in `W4`..`W6` or an
+  increment in `W8.4`..`W8.5` blocks the increment; a recommendation trigger
+  (size above `MAX_SMALL_CHANGE_STORIES`, parallel execution, shared-contract
+  change) makes `A1` recommend the standard path, never force it. Record
+  `stakeholder_path_decision`. Advise modifying an open PRD that already covers
+  the change. Ask the stakeholder to commit the PID when `A2` warns that it has
+  uncommitted changes.
+- In `W8.2` (Simplified readiness), collect the stakeholder OK: it is the
+  implementation go-ahead and the closure authorization.
 - In `W7`, present the validation report and the PID sync done by `A2`, record
   acceptance, and classify rejection feedback: definition gap -> `W2`,
   implementation defect -> `W5`, new scope -> new PRD through `W1`.
-- In `W8.4`/`W8.5`, collect acceptance and present the documentation written by
-  `A2`.
+- In `W8.6` (Closure), inform the stakeholder that the PID changes were applied
+  and committed with the increment PRD, that the code stays in the working tree
+  for review and commit, and that a later rejection opens a new increment with
+  `corrects`; then purge the temporary artifacts.
 - Consolidate handoff outputs, votes, dissent, risk overrides, and
   stakeholder-facing decisions.
 - Read the effective model setup at session start (`core/models.md`) and warn
@@ -132,8 +140,8 @@ receiver to continue safely.
 - Route work to the next workflow and step (`workflows/README.md`).
 - Open, continue, or close the clarification loop.
 - Hand the `stakeholder_brief` to `A2` when the `W1` gate passes.
-- Propose the `W8` path; the stakeholder confirms it and `A4` confirms technical
-  eligibility.
+- Recommend the standard path for an increment when a recommendation trigger
+  applies; the stakeholder decides, and `A1` never forces a path.
 - Classify `W7` feedback into its target workflow.
 - Reclassify `suspected_origin_step` attributions during consolidation; every
   reclassification is recorded in telemetry.
@@ -163,7 +171,7 @@ receiver to continue safely.
 ## Outputs
 - `intake_packet` (`core/schemas/intake_packet.v1.yaml`).
 - `stakeholder_brief` (`core/schemas/stakeholder_brief.v1.yaml`).
-- `change_brief` in `W8.1` (`core/schemas/change_brief.v1.yaml`).
+- Increment definition input for `A2` in `W8.1`.
 - `agent_roster` and context packs.
 - Classification output (see [Classification output contract](#classification-output-contract)).
 - `handoff` records.
@@ -245,15 +253,15 @@ debug is enabled, `debug_raw_user_prompt` is a non-operational audit block for
 7. If `visual_slice=true`, make sure the visual portion goes through
    `review-ui-ux` (owned by `A3`) before solutioning and before implementation.
 8. If the work may introduce or update a third-party code dependency, flag it in
-   the brief so `A4` opens dependency evaluation in `W4`.
+   the brief so `A4` opens dependency evaluation in `W4` (or `W8.2`).
 9. Classify each item (see [Classification](#classification)).
 10. Select the target workflow and step as defined in `workflows/README.md`.
 11. Explain the classification to the stakeholder with evidence references,
     coherence/compatibility/completeness findings, confidence, intake status,
     orchestration status, dependency-evaluation status, and visual-review status
     when applicable.
-12. Before implementation (`W5`/`W8.2`), collect the explicit stakeholder
-    go-ahead unless a per-PRD pre-authorization is recorded.
+12. Before implementation (`W5`, or `W8.2` for increments), collect the explicit
+    stakeholder go-ahead unless a per-PRD pre-authorization is recorded.
 13. Hand off to the owning agent and keep orchestrating until the target of the
     current workflow is completed.
 

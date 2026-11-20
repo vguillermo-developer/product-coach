@@ -1,6 +1,6 @@
 ---
 name: validate-functional
-description: Validate as PO that the implemented change delivers the functional outcomes and acceptance criteria of the PRD (W6.3) or the change brief (W8.3), and pass or reject to W5 with rejection_feedback.
+description: Validate as PO that the implemented change delivers the functional outcomes and acceptance criteria of the PRD (W6.3), and pass or reject to W5 with rejection_feedback. Not used in W8.
 kind: skill
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
@@ -13,13 +13,13 @@ loads: [core/schemas/rejection_feedback.v1.yaml, core/limits.md]
 ## Purpose
 `A2` checks, in `plan` mode, that the delivered behavior meets the user and
 business outcomes and the functional acceptance criteria (`P-02`, `FR-016`).
-It runs in `W6.3` against the PRD and in `W8.3` against the `change_brief`.
+It runs in `W6.3` against the PRD. It is not used in `W8` (Increment), where `A6`
+validates every acceptance criterion (`skills/validate-technical`).
 Technical validation (`A6`, `skills/validate-technical`) is separate; both must
 pass before the validation report goes to `W7` (`WF-011`).
 
 ## Inputs
-- PRD in `QA` (functional requirements and acceptance criteria), or the accepted
-  `change_brief` (`core/schemas/change_brief.v1.yaml`) in `W8`.
+- PRD in `QA` (functional requirements and acceptance criteria).
 - Evidence of the implemented behavior: `A6` technical validation results,
   demos, screenshots or recordings, command output, or a walkthrough provided by
   the development team.
@@ -33,7 +33,7 @@ pass before the validation report goes to `W7` (`WF-011`).
    criterion without evidence is `fail` with category `evidence_missing`; ask for
    the evidence through `A1` instead of assuming it.
 3. Check the outcome, not only the letter of the criteria: the change must do what
-   the PRD (or `change_brief`) intends for its actors, without contradicting the
+   the PRD intends for its actors, without contradicting the
    PID.
 4. Classify every failure:
    - In-scope deviation: reject to `W5` with `rejection_feedback`

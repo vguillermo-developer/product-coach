@@ -1,6 +1,6 @@
 # Change Contracts (`lite` flow)
 
-> **Deprecated in v4.** Change Contracts are not used by v4; small changes use workflow `W8` (`workflows/W8-small-change.md`). Existing files are kept for history only.
+> **Deprecated in v4.** Change Contracts are not used by v4; increments use workflow `W8` (`workflows/W8-increment.md`). Existing files are kept for history only.
 
 `Change Contract` is the minimal pre-implementation agreement when a change runs in `lite` mode (without full PRD).
 

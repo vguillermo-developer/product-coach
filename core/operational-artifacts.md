@@ -15,8 +15,7 @@ Operational artifacts support the process. They are never a source of truth; PID
 - `.productcoach/exchanges/<work-id>/`: handoff records.
 - `.productcoach/tmp/<work-id>/`: temporary artifacts.
   - `handoff-context/`, `committee-context/`: temporary context bundles.
-  - `stories/`: technical stories (`story.v1`) from `W4`/`W8.2`.
-  - `change-brief.md`: `W8` change brief (`change_brief.v1`).
+  - `stories/`: technical stories (`story.v1`) from `W4`/`W8.4`.
 - `.productcoach/telemetry/<work-id>/events.jsonl`: telemetry (defined by `PRD-product-coach-v4-observability-01`).
 
 ## Temporary context
@@ -27,7 +26,7 @@ Operational artifacts support the process. They are never a source of truth; PID
 - Each temporary context file records: `context_id`, `phase_state`, `created_by_agent_context_id`, `consumer_actor_ids`, `purpose`, `canonical_refs`, `open_issues`, `expires_when`, `cleanup_owner`.
 
 ## Cleanup
-- After `W7` acceptance (PRD `DONE`) or `W8.5` completion, purge that work item's `tmp/`, `exchanges/`, and non-durable decision logs.
+- After `W7` acceptance (PRD `DONE`) or `W8.6` closure (increment PRD `DONE`), purge that work item's `tmp/`, `exchanges/`, and non-durable decision logs.
 - Never purge PID/PRD documents, durable decision artifacts needed for traceability, or telemetry.
 
 ## Project behavior memory

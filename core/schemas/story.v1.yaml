@@ -1,4 +1,4 @@
-# Temporary technical story written by A4 in W4.5 / W8.2 under .productcoach/tmp/<work-id>/stories/ (PID "Technical stories").
+# Temporary technical story written by A4 in W4.5 / W8.4 under .productcoach/tmp/<work-id>/stories/ (PID "Technical stories").
 schema: story.v1
 kind: data_schema
 status: ready
@@ -7,7 +7,7 @@ purpose: One coherent unit of implementation work with technical acceptance crit
 required_keys: [story_id, prd_ref, requirement_refs, description, owner_role, boundaries, depends_on, parallel_group, standards_refs, acceptance_criteria]
 fields:
   story_id: {type: string, pattern: "^S[0-9]+$"}
-  prd_ref: {type: string, description: "PRD id, or W8-<change_id> for small changes"}
+  prd_ref: {type: string, description: "PRD id (the increment PRD id in W8)"}
   requirement_refs: {type: list, items: string, min_items: 1}
   description: {type: string}
   owner_role: {type: enum, values: [A5, A7], description: "A5 non-visual, A7 visual/interactive"}
@@ -35,4 +35,4 @@ rules:
 - id: ST-003
   text: "local_planner=mandatory when the story shares its parallel_group with another story."
 - id: ST-004
-  text: "Stories are purged after W7 acceptance or W8.5 completion (WF-014); telemetry keeps story ids only."
+  text: "Stories are purged after W7 acceptance or W8.6 closure (WF-014); telemetry keeps story ids only."

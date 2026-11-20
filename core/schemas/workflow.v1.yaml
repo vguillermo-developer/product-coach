@@ -35,9 +35,9 @@ step_fields:
   inputs: "non-empty list"
   outputs: "non-empty list"
   condition: "optional; when the step runs (e.g. visual_slice=true)"
-telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, documentation]
+telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, freshness_check, pid_sync, closure]
 rules:
-  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits documentation."
+  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits freshness_check, pid_sync, and closure (PRD-product-coach-increment-01)."
   - "Event types follow PRD-product-coach-v4-observability-01; each actor appends its own events through skills/record-telemetry (no central writer)."
   - "Agents load only the current step definition (R-WF-002)."
   - "No workflow references the removed v3 cost-mode paths."

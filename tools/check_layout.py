@@ -8,7 +8,9 @@ PRD-product-coach-v4-agent-roster-01 (roster table, modes, escalation, model tie
 stakeholder interface, code-review gate, overlays, generated agents/INDEX.md), and
 PRD-product-coach-v4-workflows-handoffs-01 (structured workflow steps, routing targets,
 telemetry events, body tables in sync, shared schemas, limits and rejection-category
-parity, no stubs owned by closed PRDs, no v3 cost-mode terms in workflows).
+parity, no stubs owned by closed PRDs, no v3 cost-mode terms in workflows), and
+PRD-product-coach-increment-01 (Increment workflow file, freshness skill and tool, no
+references to the removed Small Change artifacts).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -50,7 +52,6 @@ REQUIRED_SCHEMAS = [
     "rejection_feedback.v1.yaml",
     "vote.v1.yaml",
     "story.v1.yaml",
-    "change_brief.v1.yaml",
     "telemetry_event.v1.yaml",
     "project_config.v1.yaml",
     "skill.v1.yaml",
@@ -69,7 +70,8 @@ ROSTER = {
     "A1": ("product-coach", "stakeholder_interface", ["normalize-input", "clarify-and-brief", "record-telemetry"],
            "ask", ["ask", "plan", "agent(tmp)"], "stakeholder", "balanced"),
     "A2": ("product-owner", "product", ["maintain-pid", "write-prd", "refine-prd", "vote-readiness",
-           "validate-functional", "document-change"], "agent(docs)", ["ask", "plan", "agent(docs)"], "A1", "deep-reasoning"),
+           "validate-functional", "document-change", "check-pid-freshness"], "agent(docs)", ["ask", "plan", "agent(docs)"],
+           "A1", "deep-reasoning"),
     "A3": ("ux", "product", ["review-ui-ux", "refine-prd", "vote-readiness"],
            "plan", ["plan", "agent(tmp)"], "A1", "balanced"),
     "A4": ("tech-lead", "development", ["design-architecture", "evaluate-dependency", "decompose-stories",
@@ -119,13 +121,29 @@ FORBIDDEN_ALLOWLIST = {
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 # PRD-product-coach-v4-workflows-handoffs-01
-WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "change_brief", "vote"]
+WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote"]
 WORKFLOW_TARGETS = EXPECTED_WORKFLOWS | {"terminal"}
 STEP_ID_RE = re.compile(r"^(W[1-8])\.\d+$")
 ACTOR_TOKEN_RE = re.compile(r"`(A[1-8]|committee_member|proposer_engineer|qa_security)`")
 WORKFLOW_FORBIDDEN_RE = re.compile(r"\blite\b|\bfull\b|change[ -_]?contract|flow[-_ ]selection", re.I)
 PRD_DIR = "docs/product/v4/PRDs"
 PID_PATH = "docs/product/v4/PID.md"
+
+# PRD-product-coach-increment-01: the Increment workflow replaces the Small Change workflow.
+INCREMENT_PATHS = ["workflows/W8-increment.md", "skills/check-pid-freshness/SKILL.md", "tools/pid_freshness.py"]
+REMOVED_W8_PATHS = ["workflows/W8-small-change.md", "core/schemas/change_brief.v1.yaml"]
+W8_EVENTS = {"freshness_check", "pid_sync", "closure"}
+REMOVED_W8_PATTERNS = [
+    (r"change[_-]brief", "replaced by the increment PRD"),
+    (r"prd_amendment|delivered_via", "PRD amendments were removed"),
+    (r"documentation_(status|target)", "documentation after delivery was removed"),
+    (r"\bw8_path\b|\bdocumentation_targets\b", "replaced by increment_path_recommendation"),
+    (r"[Ss]mall[ _-][Cc]hange", "renamed to Increment"),
+]
+# Case-sensitive on purpose: the limit name MAX_SMALL_CHANGE_STORIES is kept.
+# Only these may name the removed W8 artifacts: this checker, and the migration note of the W8 file.
+REMOVED_W8_ALLOWLIST = {"tools/check_layout.py"}
+REMOVED_W8_NOTE = ("workflows/W8-increment.md", "## Migrated from")
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -415,7 +433,7 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
         if wid in {"W4", "W7", "W8"}:
             required_events.add("stakeholder_decision")
         if wid == "W8":
-            required_events.add("documentation")
+            required_events |= W8_EVENTS
         for event in sorted(required_events - events):
             rep.errors.append(f"{rel}: telemetry_events lacks '{event}'")
         expected_rows = []
@@ -576,6 +594,29 @@ def check_forbidden_terms(root: Path, rep: Report) -> None:
                     rep.checks += 1
 
 
+def check_increment(root: Path, rep: Report) -> None:
+    """PRD-product-coach-increment-01: W8 Increment files exist and the Small Change artifacts are gone."""
+    for rel in INCREMENT_PATHS:
+        rep.check((root / rel).is_file(), f"missing {rel} (PRD-product-coach-increment-01)")
+    for rel in REMOVED_W8_PATHS:
+        rep.check(not (root / rel).exists(), f"removed W8 artifact still present: {rel}")
+    for path in iter_runtime_files(root):
+        rel = path.relative_to(root).as_posix()
+        if rel in REMOVED_W8_ALLOWLIST:
+            continue
+        text = strip_frontmatter_list(path.read_text(), "migrated_from")
+        in_note = False
+        rep.checks += 1
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if line.startswith("## "):
+                in_note = (rel, line.strip()) == REMOVED_W8_NOTE
+            if in_note:
+                continue
+            for pattern, reason in REMOVED_W8_PATTERNS:
+                if re.search(pattern, line):
+                    rep.errors.append(f"{rel}:{lineno}: removed W8 concept ({reason}): {line.strip()[:100]}")
+
+
 def check_manifest(root: Path, rep: Report) -> None:
     text = (root / "MANIFEST.md").read_text() if (root / "MANIFEST.md").is_file() else ""
     rep.check("4.0.0" in text, "MANIFEST.md does not declare version 4.0.0")
@@ -596,6 +637,7 @@ def main() -> int:
         check_workflows(root, rep, skills)
         check_contracts(root, rep)
     check_forbidden_terms(root, rep)
+    check_increment(root, rep)
     check_manifest(root, rep)
     if rep.errors:
         print(f"FAIL: {len(rep.errors)} problem(s)")

@@ -1,0 +1,78 @@
+{
+  "scenario_id": "W8-conflict-before-implementation",
+  "workflow": "W8",
+  "terminal": [
+    "W8"
+  ],
+  "description": "The PID changed after pid_ref and a quoted before no longer matches: the W8.3 freshness check returns conflict, the PRD goes READY -> DRAFT and returns to W8.1; after the revision and a new stakeholder OK the check passes.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A1-A2-1",
+        "trace_id": "PRD-example-increment-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-increment-01.md"
+        ],
+        "expected_outputs": [
+          "freshness check"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W8.2",
+        "to_step": "W8.3",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "freshness:op-2:FR-012"
+          ],
+          "evidence": [
+            {
+              "ref": "docs/product/PRDs/PRD-example-increment-01.md#freshness-check-record",
+              "observation": "freshness:op-2:FR-012 failed",
+              "origin_step": "W8.1"
+            }
+          ],
+          "required_change": "revise PID change op-2 against the current PID (READY -> DRAFT, back to W8.1)",
+          "prior_attempts": [],
+          "rejection_category": "requirement_gap",
+          "detected_in_step": "W8.3",
+          "suspected_origin_step": "W8.1",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "own reading and execution re-checked"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W8"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A1-A2-2",
+        "trace_id": "PRD-example-increment-01",
+        "from_workflow": "W8",
+        "to_workflow": "W8",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-increment-01.md"
+        ],
+        "expected_outputs": [
+          "freshness check"
+        ],
+        "attempt": 2,
+        "result": "accepted",
+        "from_step": "W8.2",
+        "to_step": "W8.3",
+        "change_rationale": "op-2 rewritten against the current PID in W8.1; new stakeholder OK in W8.2"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W8"
+  }
+}

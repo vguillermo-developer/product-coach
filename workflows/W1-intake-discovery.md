@@ -53,7 +53,7 @@ steps:
   - rationale and confidence
   - handoff to the target workflow
 gate: brief_completeness_score >= 0.85, no critical unknowns, scope frozen
-on_accept: stakeholder_brief handed to W2, or to the workflow selected by the routing table (W8.1 for small-change candidates)
+on_accept: stakeholder_brief handed to W2, or to the workflow selected by the routing table (W8.1 for increment candidates)
 on_reject: stay in W1 for the next question round
 limits: [MAX_QUESTION_ROUNDS, MAX_EVIDENCE_ROUNDS, MAX_ACK_REJECTIONS]
 accept_targets: [W2, W4, W6, W7, W8]
@@ -95,7 +95,7 @@ Sequencing:
   `ask`, then plain text).
 - `W1.3` explains the classification with evidence references, coherence and
   completeness findings, confidence, and visual-review status when applicable.
-- `W1.3` only detects small-change candidates; eligibility is decided in `W8.1`.
+- `W1.3` only detects increment candidates; the path is decided in `W8.1`.
 
 ## Gate
 - `brief_completeness_score >= 0.85`, no critical unknowns, and
@@ -107,7 +107,7 @@ Sequencing:
 - `stakeholder_brief` handed to `A2` in `W2`.
 - Or the workflow and step selected by the routing table in
   `workflows/README.md` (for example `W4.1` for `ready-for-implementation`,
-  `W8.1` for `small-change-candidate`).
+  `W8.1` for `increment-candidate`).
 
 ## On reject
 - Gate not met: stay in `W1` and run the next question round

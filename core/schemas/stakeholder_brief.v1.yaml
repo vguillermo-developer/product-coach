@@ -22,7 +22,7 @@ fields:
   brief_completeness_score: {type: number, min: 0, max: 1}
   scope_freeze_status: {type: enum, values: [draft, frozen]}
   critical_unknowns: {type: list, items: string, description: "added by this PRD to make the W1 gate checkable; must be empty to hand off"}
-  small_change_candidate: {type: boolean, description: "W1.3 flag only; W8.1 decides eligibility (Q-WF-001)"}
+  increment_candidate: {type: boolean, description: "W1.3 flag only; W8.1 decides the path (Q-WF-001)"}
 rules:
 - id: SB-001
   text: "W1 gate: brief_completeness_score >= 0.85, critical_unknowns empty, scope_freeze_status=frozen."

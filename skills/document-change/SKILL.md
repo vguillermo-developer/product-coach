@@ -1,6 +1,6 @@
 ---
 name: document-change
-description: Close delivered work in the documentation - PRD closure and PID sync after W7 acceptance, and mandatory post-delivery documentation of W8 small changes.
+description: Close delivered work in the documentation - PRD closure and PID sync after W7 acceptance, and closure of increment PRDs in W8.6 (PID changes applied, PRD DONE, one commit with the PID and the PRD).
 kind: skill
 status: migrated
 used_by: [A2]
@@ -14,14 +14,16 @@ migrated_from:
 # Document Change
 
 ## Purpose
-Make sure every delivered change ends documented in a PRD and/or the PID (`FR-023`, `FR-035`).
+Close validated work in the documentation (`FR-023`, `FR-035`). Every change is
+documented in a PRD before implementation; this skill records the closure and
+keeps the PID in sync. There is no documentation after delivery.
 
 ## Operations
 - `close-prd` (`W7`): close a PRD from `QA` to `DONE` after stakeholder acceptance and sync the PID when the PRD changed PID requirements.
-- `document-small-change` (`W8.5`): document a delivered and accepted small change.
+- `close-increment` (`W8.6`): close an increment PRD from `QA` to `DONE` with delegated acceptance, after its PID changes are applied.
 
 ## Inputs
-- Validation reports (technical and functional), the stakeholder acceptance recorded by `A1`, and the PRD or `change_brief`.
+- Validation reports and the PRD. For `close-prd`, the stakeholder acceptance recorded by `A1`; for `close-increment`, the stakeholder OK recorded in `W8.2`.
 - `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner`.
 
 ## Procedure: `close-prd`
@@ -31,22 +33,23 @@ Make sure every delivered change ends documented in a PRD and/or the PID (`FR-02
 4. Write closure notes into the PRD, preserving `qa_validation_mode`, `e2e_validation_status`, and `manual_validation_owner` explicitly.
 5. Set the PRD to `DONE`. `A1` presents the result to the stakeholder.
 
-## Procedure: `document-small-change`
-Apply the documentation target rules of the PID "Documentation target rules (W8.5)":
-1. Existing PRD: if a non-`DONE` PRD clearly covers the change in its scope, append it as a delivered amendment (`delivered_via: W8`). The PRD state does not change and no pending work is added.
-2. Increment PRD: otherwise create `PRD-<area>-increment-<NN>` directly in `DONE` with `origin: W8` and references to the validation evidence.
-3. PID: if the change alters the current specification (requirements, use cases, behavior), update the PID as well (`skills/maintain-pid`). Both a PRD and the PID may be updated.
-4. Fold the `change_brief` into the documentation and set `documentation_status=done`. `A1` presents the result to the stakeholder.
+## Procedure: `close-increment`
+1. Verify closure (`PASS` / `FAIL`): the `A8` review and the `A6` validation report (every acceptance criterion, the `A3` verdict included for visual slices) passed, and the stakeholder OK of `W8.2` is recorded.
+2. Run the closure freshness check (`skills/check-pid-freshness`). On `conflict`, do not close: the PRD goes `QA -> DRAFT` and returns to `W8.1`; the implemented code is kept and the PID is not touched.
+3. Apply the PID changes (`skills/maintain-pid` `apply-increment`); the closure record lists every operation with its status and final ID.
+4. Write the closure record and set the PRD `QA -> DONE` with `acceptance_basis=delegated`.
+5. Commit only the PID and the increment PRD, in one commit. Code stays in the working tree; `A1` tells the stakeholder to review and commit it.
+6. If the stakeholder later rejects the result, the `DONE` PRD is not reopened: a new increment (or PRD) is opened with `corrects: <work_id>`.
 
 ## Outputs
-- `closure_verification` (`PASS` / `FAIL`) and `final_state_decision` (`DONE`, or back to `READY`/`QA`).
-- PID changes required or applied.
-- `documentation_target` (`prd_amendment` | `increment_prd` | `pid`) and `documentation_status`.
+- `closure_verification` (`PASS` / `FAIL`) and `final_state_decision` (`DONE`, or back to `READY`/`QA`/`DRAFT`).
+- PID changes required or applied; closure record for increments.
+- `acceptance_basis=delegated` for increments (kept apart from explicit stakeholder acceptance in `W7`).
 - Out-of-scope follow-ups as candidate PRDs.
 - Cleanup summary.
 
 ## Guardrails
-- `DONE` PRDs are immutable; never append a small change to a `DONE` PRD.
-- A small change is never closed without `documentation_status=done`.
+- `DONE` PRDs are immutable (editorial errata excepted); never append a change to a `DONE` PRD.
+- An increment PRD is never created in `DONE`; it reaches `DONE` only through `close-increment`.
 - After completion, purge temporary artifacts of the work item per `core/operational-artifacts.md` "Cleanup" (telemetry is never purged).
-- Write only product documentation (`agent` mode, `write_scope=docs`).
+- Write only product documentation (`agent` mode, `write_scope=docs`); the closure commit never stages code.

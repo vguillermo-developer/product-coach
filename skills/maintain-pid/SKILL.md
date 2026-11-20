@@ -20,13 +20,15 @@ Capture the `what` (problem, objectives, scope, use cases, requirements, rules, 
 
 ## Operations
 - `define` / `update` (`W2`): create or change the PID from the `stakeholder_brief`.
-- `sync` (`W7` after stakeholder acceptance, or `W8.5`): apply the PID requirement changes recorded in a PRD (`before -> after`). Sync is documentary: it runs only after validation and acceptance are recorded and does not own the closure decision.
+- `sync` (`W7` after stakeholder acceptance): apply the PID requirement changes recorded in a PRD (`before -> after`). Sync is documentary: it runs only after validation and acceptance are recorded and does not own the closure decision.
+- `apply-increment` (`W8.6`): apply the `PID changes` table of an increment PRD after the closure freshness check (`skills/check-pid-freshness`) passed. See "Procedure: `apply-increment`".
 
 ## Inputs
 - `stakeholder_brief` from `W1` (never raw stakeholder input or the `intake_packet`).
 - Existing PID, related PIDs, PRDs in any state, and implemented behavior.
 - `skills/review-ui-ux` outputs with verdict `ui-problem-framed`, usable as evidence while they still describe user-facing friction or an unmet need rather than a solution.
 - For `sync`: the PRD "PID requirement changes" section and the validation evidence.
+- For `apply-increment`: the increment PRD (`PID changes`, closure freshness check record, closure record) and the `W8.5` validation report.
 
 ## Procedure
 1. Discover candidate product docs and context with the heuristics in `core/document-model.md`. Identify the canonical files for the area; if several candidates conflict, stop and ask.
@@ -38,6 +40,15 @@ Capture the `what` (problem, objectives, scope, use cases, requirements, rules, 
 7. Collaborate with `A3` (via `skills/review-ui-ux`) when the area has user-visible behavior.
 8. Hand off with the PRD work (`skills/write-prd`) when the change also needs a PRD.
 
+## Procedure: `apply-increment`
+1. Confirm that the closure freshness check returned `fresh` or `rebased`, and note the PID commit it used.
+2. Run `python3 tools/pid_freshness.py status <prd.md>`. Operations already `applied` are not applied again (idempotent resume after an interruption).
+3. Apply each `pending` operation in table order: `MODIFY` replaces the quoted `before` with the `after`; `REMOVE` deletes the item; `ADD` inserts the item in its section. `unknown` operations are section-level rows with summarized text: `A2` checks them against the PID by hand and applies them when they are not applied yet. Keep the PID style and numbering.
+4. Give provisional IDs (`FR-NEW-1`) the next free final IDs of their prefix, and rewrite references to them inside the same PRD's `after` texts.
+5. Record every operation in the PRD closure record: index, target, final ID, status (`applied`).
+6. Before committing, if the last PID commit changed since the closure check, rerun the check (`skills/check-pid-freshness`); a `conflict` stops the closure and the PID changes in the working tree are reverted.
+7. Commit only the PID and the increment PRD, in one commit (`skills/document-change` sets the PRD `DONE` first). Never stage code.
+
 ## Outputs
 - Findings: coherence, compatibility, completeness.
 - Open questions escalated to `A1`.
@@ -47,5 +58,6 @@ Capture the `what` (problem, objectives, scope, use cases, requirements, rules, 
 ## Guardrails
 - Write only product documentation (`agent` mode, `write_scope=docs`); never change code.
 - Never use one PRD to silently rewrite another PRD's history or to rewrite the PID outside a recorded transition.
+- Increment PRDs never edit the PID before closure (`W8.6`); the PID changes travel in the PRD until then.
 - Project behavior memory follows `core/operational-artifacts.md` and `core/invariants.md`: read or write it only with explicit stakeholder approval.
 - Write the PID in the stakeholder's language by default; use English when unclear.

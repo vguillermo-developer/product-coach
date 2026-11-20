@@ -15,7 +15,7 @@ edit by hand: change `agents/<slug>.md` or `agents/overlays.md` and regenerate.
 | ID | Agent | Team | Skills | Default mode | Allowed modes | Model tier | Escalates to | Multiplicity | Workflows | Overlays |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `A1` | [Product Coach](product-coach.md) | `stakeholder_interface` | `normalize-input`, `clarify-and-brief`, `record-telemetry` | `ask` | `ask`, `plan`, `agent(tmp)` | `balanced` | `stakeholder` | `single` | `W1`, `W2`, `W3`, `W4`, `W5`, `W6`, `W7`, `W8` | - |
-| `A2` | [Product Owner](product-owner.md) | `product` | `maintain-pid`, `write-prd`, `refine-prd`, `vote-readiness`, `validate-functional`, `document-change`, `record-telemetry` | `agent(docs)` | `ask`, `plan`, `agent(docs)` | `deep-reasoning` | `A1` | `single` | `W2`, `W3`, `W5`, `W6`, `W7`, `W8` | `committee_member` |
+| `A2` | [Product Owner](product-owner.md) | `product` | `maintain-pid`, `write-prd`, `refine-prd`, `vote-readiness`, `validate-functional`, `document-change`, `check-pid-freshness`, `record-telemetry` | `agent(docs)` | `ask`, `plan`, `agent(docs)` | `deep-reasoning` | `A1` | `single` | `W2`, `W3`, `W5`, `W6`, `W7`, `W8` | `committee_member` |
 | `A3` | [UX](ux.md) | `product` | `review-ui-ux`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W2`, `W3`, `W4`, `W6`, `W8` | `committee_member` |
 | `A4` | [Tech Lead](tech-lead.md) | `development` | `design-architecture`, `evaluate-dependency`, `decompose-stories`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)` | `deep-reasoning` | `A2` | `single` | `W2`, `W3`, `W4`, `W5`, `W8` | `committee_member` |
 | `A5` | [Software Engineer](software-engineer.md) | `development` | `implement-story`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W4`, `W5`, `W8` | `proposer_engineer` |
@@ -30,13 +30,14 @@ Defined in [overlays.md](overlays.md).
 | Overlay | Base agents | Workflows | Added skills | Escalates to |
 |---|---|---|---|---|
 | `committee_member` | `A2`, `A3`, `A4` | `W3` | `vote-readiness` | `A1` |
-| `proposer_engineer` | `A5`, `A7` | `W4` | `evaluate-dependency` | `A4` |
-| `qa_security` | `A6` | `W4` | `evaluate-dependency` | `A4` |
+| `proposer_engineer` | `A5`, `A7` | `W4`, `W8` | `evaluate-dependency` | `A4` |
+| `qa_security` | `A6` | `W4`, `W8` | `evaluate-dependency` | `A4` |
 
 ## Skills by agent
 
 | Skill | Used by |
 |---|---|
+| [`check-pid-freshness`](../skills/check-pid-freshness/SKILL.md) | `A2` |
 | [`clarify-and-brief`](../skills/clarify-and-brief/SKILL.md) | `A1` |
 | [`decompose-stories`](../skills/decompose-stories/SKILL.md) | `A4` |
 | [`design-architecture`](../skills/design-architecture/SKILL.md) | `A4` |

@@ -58,7 +58,7 @@
 | references/policies/runtime-gates.md#dependency-build-vs-buy-gate | core/invariants.md#dependencies + skills/evaluate-dependency | migrated | Renamed to dependency evaluation |
 | references/policies/delivery-governance.md#anti-loop-limits | core/limits.md | migrated | MAX_REVIEW_CYCLES and MAX_SMALL_CHANGE_STORIES added (PID) |
 | references/policies/delivery-governance.md#anti-loop-limits (decision-supersedes) | core/invariants.md#decisions | migrated | |
-| references/policies/flow-selection.md (all sections) | - | removed | lite/full, R, lite eligibility, triad approval removed (PID DD-004); small changes -> workflows/W8-small-change.md |
+| references/policies/flow-selection.md (all sections) | - | removed | lite/full, R, lite eligibility, triad approval removed (PID DD-004); small changes -> workflows/W8-increment.md |
 | references/policies/operational-artifacts.md#storage | core/operational-artifacts.md#storage | migrated | change-contracts and metrics paths deprecated |
 | references/policies/operational-artifacts.md#temporary-context, #required-temporary-context-metadata | core/operational-artifacts.md#temporary-context | migrated | |
 | references/policies/operational-artifacts.md#telemetry | skills/record-telemetry | migrated | See S2; v4 format owned by observability PRD |
@@ -557,7 +557,7 @@
 | orchestration-playbook.md#route-matrix "improve PRD quality + DRAFT/TO REFINE/READY -> prd-refine (or definir-prd if scope changes) -> A2+A3+A4" | W2-definition-refinement.md#steps (`W2.4`, `W2.5`; scope change re-enters `W2.2`/`W2.3`) | migrated | |
 | orchestration-playbook.md#route-matrix "prepare PRD readiness + DRAFT/TO REFINE -> prd-ready-gate -> A2+A3+A4 committee_member" | W3-readiness.md#steps (`W3.1`..`W3.3`) | migrated | Entered through the W2 -> W3 handoff |
 | orchestration-playbook.md#route-matrix "implement PRD + READY + flow=full -> prd-implement-ready-standard -> A4 + A5/A7" | W4-technical-design-planning.md#steps (`W4.1`..`W4.6`); W5-implementation.md#steps; README#routing-table (`ready-for-implementation`) | migrated | `flow=full` condition dropped |
-| orchestration-playbook.md#route-matrix "implement change + flow=lite + approved Change Contract -> change-contract-implement-lite -> A4 + A5/A7" | W8-small-change.md (frontmatter `migrated_from`); README#routing-table (`small-change-candidate`) | removed | Replaced by W8 (documentation after delivery) |
+| orchestration-playbook.md#route-matrix "implement change + flow=lite + approved Change Contract -> change-contract-implement-lite -> A4 + A5/A7" | W8-increment.md (frontmatter `migrated_from`); README#routing-table (`increment-candidate`) | removed | Replaced by W8 (documentation after delivery) |
 | orchestration-playbook.md#route-matrix "QA/fix + QA + in-scope -> prd-qa-fix -> A6 (+A4/A5/A7)" | W6-validation.md#steps (`W6.1`, `W6.4`), fixes in W5-implementation.md#steps (`W5.1`); README#routing-table (`in-qa-fix`) | migrated | |
 | orchestration-playbook.md#route-matrix "close + QA + validated -> prd-close-done -> A1+A6, optional sync A2+A3" | W7-review-acceptance.md#steps (`W7.1`..`W7.4`); README#routing-table (`ready-to-close`) | migrated | Documentary sync owned by A2 (PID) |
 | orchestration-playbook.md#route-matrix (precondition: use only after intake_packet exists) | workflows/README.md#bootstrap-sequence (step 7-8) | migrated | |
@@ -573,7 +573,7 @@
 | SKILL.md#orchestration-workflow `in-qa-fix` | README#routing-table -> `W6.1` | migrated | |
 | SKILL.md#orchestration-workflow `ready-to-close` | README#routing-table -> `W7.1` | migrated | |
 | SKILL.md#orchestration-workflow `blocked-needs-clarification` | README#routing-table -> `W1.2` | migrated | |
-| (new, PID W8 + PRD03 Q-WF-001) | README#routing-table `small-change-candidate` -> `W8.1` | migrated | W1 detects, W8.1 decides |
+| (new, PID W8 + PRD03 Q-WF-001) | README#routing-table `increment-candidate` -> `W8.1` | migrated | W1 detects, W8.1 decides |
 
 ### Prompt preset ids (`references/prompt-presets.md`)
 
@@ -587,7 +587,7 @@
 | prompt-presets.md#prd-refine | W2#steps (`W2.4`, `W2.5`) | migrated | Body -> skills/refine-prd |
 | prompt-presets.md#prd-ready-gate | W3#steps (`W3.1`..`W3.3`) | migrated | Body -> skills/vote-readiness |
 | prompt-presets.md#prd-implement-ready-standard | W4#steps (`W4.4`, `W4.5`), W5#steps (`W5.1`, `W5.4`) | migrated | Planning -> skills/decompose-stories; execution -> skills/implement-story |
-| prompt-presets.md#change-contract-implement-lite | W8-small-change.md#migrated-from-v3 (listed here only; `AC-WF-006`) | removed | Replaced by W8 |
+| prompt-presets.md#change-contract-implement-lite | W8-increment.md#migrated-from (listed here only; `AC-WF-006`) | removed | Replaced by W8 |
 | prompt-presets.md#prd-qa-fix | W6#steps (`W6.1`, `W6.4`), fix execution W5#steps (`W5.1`), `QA -> READY` in W6#on-reject | migrated | Body -> skills/validate-technical |
 | prompt-presets.md#prd-close-done | W7#steps (`W7.1`, `W7.3`, `W7.4`) | migrated | Body -> skills/document-change |
 | prompt-presets.md#shared-mandatory-block (consume official normalized input; return to bootstrap if no intake_packet) | README#bootstrap-sequence | referenced-core | Rule canonical in core/invariants.md#input-normalization |
@@ -620,7 +620,7 @@
 | delivery-governance.md#implementation-handoff (explicit confirmation before code unless pre-authorized) | W4-technical-design-planning.md#steps (`W4.6`); README#steps-modes-and-write-scope | migrated | Product decision collected by A1, not a permission |
 | delivery-governance.md#implementation-handoff (planner mode before routing to implementation) | W4#sequencing (global plan mandatory before handoff) | migrated | |
 | delivery-governance.md#implementation-handoff (READY -> QA on completion or explicit non-transition reason) | W5-implementation.md#steps (`W5.4`), #gate | migrated | Requires all stories + integrated review approved by A8 (PID FR-015) |
-| delivery-governance.md#implementation-handoff (structural trigger during lite execution -> escalate to full) | W8-small-change.md#promotion-to-the-standard-path | removed | Replaced by W8 promotion to W2 |
+| delivery-governance.md#implementation-handoff (structural trigger during lite execution -> escalate to full) | W8-increment.md#path-selection-and-eligibility | removed | Replaced by W8 promotion to W2 |
 | delivery-governance.md#qa-fix (classify findings in-scope / out-of-scope) | W6-validation.md#steps (`W6.4`), #on-reject | migrated | |
 | delivery-governance.md#qa-fix (new scope or changed intent -> stop, propose new PRD) | W6-validation.md#sequencing, #on-reject | migrated | |
 | delivery-governance.md#qa-fix (fixes preserve historical PRD intent) | W6-validation.md#sequencing | migrated | Also in core/document-model.md#operations-by-state |
@@ -672,8 +672,8 @@
 ### Removed v3 concepts
 | v3 source (file#section) | v4 location (file#section) | action | note |
 |---|---|---|---|
-| references/policies/flow-selection.md (whole) | W8-small-change.md#migrated-from-v3 (listed here only; `AC-WF-006`) | removed | PID DD-004 |
-| prompt-presets.md#change-contract-implement-lite | W8-small-change.md | removed | Replaced by W8 |
+| references/policies/flow-selection.md (whole) | W8-increment.md#migrated-from (listed here only; `AC-WF-006`) | removed | PID DD-004 |
+| prompt-presets.md#change-contract-implement-lite | W8-increment.md | removed | Replaced by W8 |
 | Risk R thresholds in planner rule | W5#steps | removed | |
 
 ### Not placed / open notes

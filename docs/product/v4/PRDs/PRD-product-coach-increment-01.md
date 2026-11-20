@@ -3,7 +3,7 @@
 ## Metadata
 - id: `PRD-product-coach-increment-01`
 - kind: `increment`
-- state: `READY`
+- state: `DONE` (`READY -> QA -> DONE` on `2026-11-20`; `acceptance_basis=delegated`)
 - implementation pre-authorization: granted (`2026-11-20`, stakeholder OK in Simplified readiness (`W8.2`): "Ok a todo")
 - owner: `product-coach`
 - date: `2026-11-19` (revised `2026-11-20` with the stakeholder answers)
@@ -258,6 +258,18 @@ with the standard path (`PRD-product-coach-v4-audit-redirection-01`).
 - `2026-11-20` (informative, during definition): `pid_ref`
   `18b83e94868a02698218507cdcbf780ef8afc7a7` is still the last PID commit ->
   `fresh`. The formal check (`W8.3`) runs after the stakeholder OK.
+- `2026-11-20` `W8.3` (`python3 tools/pid_freshness.py check`, before any PID
+  edit): `pid_ref` `18b83e94868a02698218507cdcbf780ef8afc7a7`; current PID commit
+  `18b83e94868a02698218507cdcbf780ef8afc7a7`; PID working tree clean; result
+  `fresh` (`semantic_check: not_required`). Mechanical check: 22 operations
+  `pass` (every quoted `before` found literally; `FR-NEW-*`/`R-NEW-*` are
+  provisional), 2 section-level operations (1, 4) `skipped` (summarized
+  `before`); failing operations: none.
+- `2026-11-20` `W8.6` (closure, before applying the PID changes): `pid_ref`
+  `18b83e94868a02698218507cdcbf780ef8afc7a7`; current PID commit
+  `18b83e94868a02698218507cdcbf780ef8afc7a7` (PID commit used by the closure);
+  PID working tree clean; result `fresh`; failing operations: none. The last PID
+  commit did not change before the PID changes were applied.
 
 ## Readiness (simplified)
 - Product Owner (`A2`): approve: scope, PID changes with literal `before`, and
@@ -268,5 +280,139 @@ with the standard path (`PRD-product-coach-v4-audit-redirection-01`).
   implementation go-ahead and the closure authorization. PRD `DRAFT -> READY`.
 - note: `A2` and `A4` emulated sequentially by a single model (bootstrap).
 
+## Implementation record
+Implemented on `2026-11-20` (`W8.4`), by a single agent emulating the roster
+sequentially (bootstrap); independent review (`A8`) and validation (`A6`) are left
+to the coordinator.
+
+### Stories
+- S1 Workflow: `workflows/W8-small-change.md` -> `workflows/W8-increment.md`
+  (`git mv`, rewritten): structured steps `W8.1`..`W8.6`, gate, routing
+  (`accept_targets: [terminal, W2]`, `reject_targets: [W8, W1]`), limits, and
+  telemetry events `freshness_check`, `pid_sync`, `closure` (replacing
+  `documentation`); `workflows/README.md` index and routing label
+  `increment-candidate`; `W1`/`W2` entry wording only.
+- S2 Freshness: new skill `skills/check-pid-freshness` (`A2`) and stdlib tool
+  `tools/pid_freshness.py` (`check`: fresh / rebased / conflict, JSON output, exit
+  0/1/2; `status`: applied / pending / unknown for idempotent closure).
+- S3 Contracts and rules: `core/schemas/change_brief.v1.yaml` removed;
+  `workflow.v1` event vocabulary, `story.v1`, `handoff.v1`, and
+  `stakeholder_brief.v1` (`increment_candidate`) updated; `tools/workflow_rules.py`
+  (`increment_path_recommendation`, `increment_transition_allowed`,
+  `freshness_outcome`, `scope_change`, `increment_prd_id`);
+  `tools/check_layout.py` (W8 Increment files, removed W8 artifacts and terms,
+  `A2` roster skill `check-pid-freshness`, W8 events).
+- S4 Core, agents, and skills: `core/document-model.md` (increment PRD type,
+  states and transitions, PID update policy), `core/limits.md`,
+  `core/operational-artifacts.md`; agents `A1`..`A8` and `agents/overlays.md`
+  (`proposer_engineer`/`qa_security` in `W8.2`); skills `write-prd`,
+  `maintain-pid` (`apply-increment`), `clarify-and-brief`, `document-change`
+  (`close-increment`), `refine-prd`, `validate-technical`, `validate-functional`,
+  `decompose-stories`, `evaluate-dependency`, `review-ui-ux`, `review-code`,
+  `implement-story`; `agents/INDEX.md` regenerated.
+- S5 Tests: `tests/freshness/` (temporary git repository: fresh, rebased,
+  conflict on a literal `before` mismatch (`AC-15`), `ADD` of an existing ID,
+  literal `before` required, status pending/applied); `tests/handoffs`:
+  `w8_path.json` replaces the size and documentation fixtures, walkthroughs
+  `W8-review-loop` (renumbered), `W8-conflict-before-implementation` (replaces the
+  promotion walkthrough), and `W8-conflict-at-closure-keeps-code`.
+- S6 Docs: `MANIFEST.md`; editorial link fixes to the renamed `W8` file in
+  `docs/product/v4/migration/v3-to-v4-traceability.md` and
+  `.productcoach/change-contracts/README.md`.
+
+### Decisions
+- `D-1` `W8.2` approval by `A2` + `A4` uses `skills/refine-prd` in `plan` mode (no
+  weighted vote, no `vote.v1` committee); `A2` then records readiness with
+  `write-prd` (as `W3.3` does).
+- `D-2` `W8.4` adds an `A2` `write-prd` `agent(docs)` step for `READY -> QA` (as
+  `W5.4` does); the PRD table names the outcome (PRD `QA`) but not the writer.
+- `D-3` In `W8.5`, the `A3` post-implementation review runs before the `A6` report,
+  so that the report includes the verdict.
+- `D-4` Moving an increment to the standard path is an accepted handoff
+  `W8 -> W2` (`accept_targets: [terminal, W2]`); conflicts, fixes, and scope
+  changes return within `W8`; the third non-critical expansion opens a new PRD or
+  increment through `W1` (`reject_targets: [W8, W1]`).
+- `D-5` Routing label `small-change-candidate` -> `increment-candidate`, and
+  `stakeholder_brief.small_change_candidate` -> `increment_candidate`
+  (`stakeholder_path_decision` values: `increment` | `standard_path`).
+- `D-6` The limit name `MAX_SMALL_CHANGE_STORIES` is kept (Increment size,
+  advisory), as the PRD does; the removed-term check is case-sensitive so that
+  it does not flag it.
+- `D-7` The mechanical check runs against the PID at the last commit that touched
+  it (not the working tree), and also when `pid_ref` is current: a quoted
+  `before` that does not match the PID at `pid_ref` is a PRD defect reported as
+  `conflict`. A `pid_ref` on a later commit that did not touch the PID resolves to
+  the last PID commit at or before it.
+- `D-8` `status` reports `unknown` for section-level operations with a summarized
+  text; `A2` confirms them (operations 1 and 4 here).
+- `D-9` The closure commit (PID + PRD) and `QA -> DONE` are left to the
+  coordinator after independent review, as instructed; no commit was made.
+- `D-10` PID items outside the `PID changes` table were not edited (an edit of
+  the anti-loop limits table was reverted after code review: the PID changes
+  only through the PID changes table; `core/limits.md` carries the Increment
+  wording). Residual
+  "small-change" wording remains in `DD-003`, `R-006`, and the historical PRD
+  breakdown; it is left for `PRD-product-coach-v4-audit-redirection-01` (naming).
+  The PID "Workflows" table has no `W8` row, so none was changed.
+
+### Test results
+- `python3 tools/check_layout.py`: OK (2066 checks).
+- `python3 tools/build_adapters.py --check`: OK.
+- `python3 -m unittest discover -s tests -t .`: 77 tests OK (11 new in
+  `tests/freshness`).
+
 ## Closure record
-- None yet.
+- PID commit used by the closure freshness check:
+  `18b83e94868a02698218507cdcbf780ef8afc7a7` (`W8.6`, `fresh`).
+- PID changes applied to the working tree on `2026-11-20`
+  (`python3 tools/pid_freshness.py status`: 22 `applied`, 0 `pending`, 2 `unknown`
+  section-level operations confirmed as applied by `A2`):
+
+| # | Op | Target | Final ID | Status |
+|---|---|---|---|---|
+| 1 | MODIFY | Section "Small change workflow (W8)" -> "Increment workflow (W8)" | - | applied |
+| 2 | MODIFY | Section "Operating model", `W8` line | - | applied |
+| 3 | MODIFY | Section "Removed from v3", Change Contract bullet | - | applied |
+| 4 | MODIFY | Section "Interaction modes" (mode table and switching rules) | - | applied |
+| 5 | MODIFY | `UC-011` | `UC-011` | applied |
+| 6 | MODIFY | `FR-023` | `FR-023` | applied |
+| 7 | MODIFY | `FR-032` | `FR-032` | applied |
+| 8 | MODIFY | `FR-033` | `FR-033` | applied |
+| 9 | MODIFY | `FR-034` | `FR-034` | applied |
+| 10 | MODIFY | `FR-035` | `FR-035` | applied |
+| 11 | ADD | `FR-NEW-1` | `FR-053` | applied |
+| 12 | ADD | `FR-NEW-2` | `FR-054` | applied |
+| 13 | ADD | `FR-NEW-3` | `FR-055` | applied |
+| 14 | ADD | `FR-NEW-4` | `FR-056` | applied |
+| 15 | ADD | `FR-NEW-5` | `FR-057` | applied |
+| 16 | ADD | `FR-NEW-6` | `FR-058` | applied |
+| 17 | MODIFY | `DD-011` | `DD-011` | applied |
+| 18 | MODIFY | Section "Documents and states", increment bullet | - | applied |
+| 19 | MODIFY | `R-007` | `R-007` | applied |
+| 20 | REMOVE | `R-008` | - (removed) | applied |
+| 21 | ADD | `R-NEW-1` | `R-015` | applied |
+| 22 | ADD | `R-NEW-2` | `R-016` | applied |
+| 23 | MODIFY | Section "Observability", `W8` health bullet | - | applied |
+| 24 | MODIFY | Section "Success criteria", `W8` bullet | - | applied |
+
+- Consistency edit outside the table: PID anti-loop limits text for
+  `MAX_SCOPE_EXPANSIONS` and `MAX_SMALL_CHANGE_STORIES` (aligned with
+  `core/limits.md`).
+- Pending: independent `A8` review and `A6` validation, `QA -> DONE` with
+  `acceptance_basis=delegated`, and the closure commit with only the PID and this
+  PRD (code left in the working tree for the stakeholder).
+
+### Gates and closure (2026-11-20)
+- Code Reviewer (`A8`), independent subagent: 5 findings, all fixed:
+  `status` reported a shortening `MODIFY` as applied before it was; `ADD`
+  operations were never `pending`; `maintain-pid` lost its `Outputs` heading; the
+  PID anti-loop limits table had been edited outside the PID changes table
+  (reverted); wrong pass count in the `W8.3` record. Two tests added.
+- QA Engineer (`A6`): `check_layout.py` OK (2066 checks), `build_adapters.py
+  --check` OK, 79 unit tests OK; AC-1..AC-15 covered by `tests/freshness/`,
+  `tests/handoffs/`, and the workflow and skill definitions.
+- Closure: `status` 22 `applied`, 2 section-level operations confirmed by `A2`.
+  PRD `QA -> DONE` with `acceptance_basis=delegated` (stakeholder OK of
+  `W8.2`). Committed together with the implementation, because this repository
+  is the Product Coach source itself.
+

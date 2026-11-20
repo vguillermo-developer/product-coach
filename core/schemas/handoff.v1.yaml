@@ -8,8 +8,8 @@ purpose: One record per boundary crossing; the receiver states an explicit resul
 required_keys: [handoff_id, trace_id, from_workflow, to_workflow, sender, receiver, payload_refs, expected_outputs, attempt, result]
 fields:
   handoff_id: {type: string, description: "unique id, e.g. ho-<work-id>-<from>-<to>-<attempt>"}
-  trace_id: {type: string, description: "trace of the work item (PRD id or W8-<change_id>), shared with telemetry"}
-  work_id: {type: string, description: "optional; PRD id or W8-<change_id>"}
+  trace_id: {type: string, description: "trace of the work item (PRD id, the increment PRD id in W8), shared with telemetry"}
+  work_id: {type: string, description: "optional; PRD id"}
   from_workflow: {type: string, pattern: "^W[1-8]$"}
   to_workflow: {type: string, pattern: "^W[1-8]$", description: "equal to from_workflow for in-workflow boundaries (e.g. W5 implementer -> A8)"}
   from_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$'}

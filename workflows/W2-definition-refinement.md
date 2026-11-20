@@ -10,7 +10,7 @@ entry_criteria:
 - stakeholder_brief accepted from W1
 - Or rejection_feedback from W3 (PRD stays TO REFINE) or W4 (PRD READY -> TO REFINE)
 - Or W7 feedback classified as a definition gap
-- Or a W8 change promoted to the standard path (change_brief used as the brief)
+- Or an increment the stakeholder moved to the standard path in W8 (increment PRD used as the brief)
 exit_criteria:
 - PID created or updated when canonical requirements change
 - PRD in TO REFINE, complete per core/document-model.md

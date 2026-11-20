@@ -59,7 +59,7 @@ Implement visual and interactive technical stories within their declared
 boundaries. Several instances may run in parallel on disjoint stories.
 
 ## Responsibilities
-- `W5` and `W8.2`: implement each assigned visual story (`implement-story`) from
+- `W5` and `W8.4`: implement each assigned visual story (`implement-story`) from
   its `story.v1` definition, within its `boundaries` and `standards_refs`, and
   faithful to the visual acceptance criteria.
 - Join UI/UX reviews of visual slices (`review-ui-ux`) in `W2`, `W4`, and `W6`
@@ -69,8 +69,8 @@ boundaries. Several instances may run in parallel on disjoint stories.
   the architecture and the other stories.
 - Address `A8` review feedback and `W6` validation feedback with a declared
   `change_rationale` on every retry.
-- `W4`: contribute candidate rationale as `proposer_engineer` during dependency
-  evaluation (`agents/overlays.md`).
+- `W4` and `W8.2`: contribute candidate rationale as `proposer_engineer` during
+  dependency evaluation (`agents/overlays.md`).
 - Record step telemetry with `record-telemetry`.
 
 ## Decision rights

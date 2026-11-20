@@ -287,43 +287,73 @@ class WalkthroughTest(unittest.TestCase):
         self.assertEqual(wr.escalation_path("A1", REPO), ["stakeholder"])
 
 
-class SmallChangeTest(unittest.TestCase):
-    """WF-013, AC-WF-004, AC-WF-005."""
+class IncrementTest(unittest.TestCase):
+    """PRD-product-coach-increment-01: W8 Increment rules (AC-3, AC-4, AC-6, AC-8, AC-9, AC-14)."""
 
-    def test_ac_wf_004_documentation_targets(self) -> None:
-        cases = load("w8_documentation.json")["cases"]
-        self.assertEqual({t for c in cases for t in c["expected_targets"]}, set(wr.DOC_TARGETS))
-        for case in cases:
-            targets = wr.documentation_targets(case["covering_prds"], case["changes_specification"])
-            self.assertEqual(targets, case["expected_targets"], case["case_id"])
-            self.assertEqual(case["change_brief"]["documentation_target"], targets, case["case_id"])
-            self.assertEqual(wr.validate("change_brief", case["change_brief"], REPO), [], case["case_id"])
-            if "expected_increment_id" in case:
-                self.assertEqual(wr.increment_prd_id("export", 1), case["expected_increment_id"])
+    def test_path_recommendation_cases(self) -> None:
+        for case in load("w8_path.json")["cases"]:
+            result = wr.increment_path_recommendation(**case["input"], repo=REPO)
+            self.assertEqual(result, case["expected"], case["case_id"])
 
-    def test_done_requires_documentation(self) -> None:
-        brief = load("w8_documentation.json")["cases"][0]["change_brief"]
-        for broken in ({"documentation_refs": []}, {"documentation_target": []}, {"documentation_target": ["pid"]},
-                       {"documentation_target": ["prd_amendment", "increment_prd"]}):
-            self.assertTrue(wr.validate("change_brief", {**brief, **broken}, REPO), broken)
+    def test_size_is_advisory_and_never_forces_the_path(self) -> None:
+        limit = REPO.limits["MAX_SMALL_CHANGE_STORIES"]
+        self.assertEqual(wr.increment_path_recommendation(limit, repo=REPO)["status"], "stay")
+        over = wr.increment_path_recommendation(limit + 1, stakeholder_path_decision="increment", repo=REPO)
+        self.assertEqual((over["path"], over["reason"]), ("W8", "stakeholder_override"))
+        with self.assertRaises(ValueError):
+            wr.increment_path_recommendation(1, stakeholder_path_decision="promote", repo=REPO)
 
-    def test_ac_wf_005_size_recommendation_and_both_choices(self) -> None:
-        for case in load("w8_size.json")["cases"]:
-            brief = case["change_brief"]
-            self.assertGreater(brief["estimated_stories"], REPO.limits["MAX_SMALL_CHANGE_STORIES"])
-            self.assertEqual(wr.validate("change_brief", brief, REPO), [], case["case_id"])
-            result = wr.w8_path(brief, REPO)
-            for key, value in case["expected"].items():
-                self.assertEqual(result[key], value, f"{case['case_id']}: {key}")
-        brief = load("w8_size.json")["cases"][0]["change_brief"]
-        self.assertTrue(wr.validate("change_brief", {**brief, "size_recommendation": "none"}, REPO))
+    def test_increment_states(self) -> None:
+        self.assertTrue(wr.increment_transition_allowed(None, "DRAFT"))
+        self.assertFalse(wr.increment_transition_allowed(None, "DONE"), "never created in DONE")
+        for allowed in (("DRAFT", "READY"), ("READY", "QA"), ("QA", "DONE"), ("READY", "DRAFT"), ("QA", "DRAFT"), ("QA", "READY")):
+            self.assertTrue(wr.increment_transition_allowed(*allowed), allowed)
+        for forbidden in (("DRAFT", "TO REFINE"), ("READY", "DONE"), ("DRAFT", "DONE"), ("DONE", "DRAFT")):
+            self.assertFalse(wr.increment_transition_allowed(*forbidden), forbidden)
 
-    def test_promotion_rules(self) -> None:
-        brief = load("w8_size.json")["cases"][0]["change_brief"]
-        failing = {**brief, "eligibility": {**brief["eligibility"], "no_dependency_change": "fail"}}
-        self.assertEqual(wr.w8_path(failing, REPO)["path"], "W2")
-        self.assertEqual(wr.w8_path({**brief, "scope_expansions": 1}, REPO)["path"], "W8")
-        self.assertEqual(wr.w8_path({**brief, "scope_expansions": 2}, REPO)["reason"], "second_scope_expansion")
+    def test_freshness_outcomes(self) -> None:
+        before = wr.freshness_outcome("conflict", "W8.3")
+        self.assertEqual((before["next_step"], before["transition"], before["apply_pid_changes"]), ("W8.1", ("READY", "DRAFT"), False))
+        closure = wr.freshness_outcome("conflict", "W8.6")
+        self.assertEqual((closure["next_step"], closure["transition"], closure["keep_code"], closure["apply_pid_changes"]),
+                         ("W8.1", ("QA", "DRAFT"), True, False))
+        self.assertEqual(wr.freshness_outcome("fresh", "W8.3")["next_step"], "W8.4")
+        rebased = wr.freshness_outcome("rebased", "W8.6")
+        self.assertTrue(rebased["update_pid_ref"] and rebased["semantic_check"] and rebased["apply_pid_changes"])
+        with self.assertRaises(ValueError):
+            wr.freshness_outcome("conflict", "W8.4")
+
+    def test_scope_changes(self) -> None:
+        limit = REPO.limits["MAX_SCOPE_EXPANSIONS"]
+        first = wr.scope_change("READY", 1, repo=REPO)
+        self.assertEqual((first["next_step"], first["transition"], first["requires_new_stakeholder_ok"]), ("W8.1", ("READY", "DRAFT"), True))
+        self.assertEqual(wr.scope_change("QA", limit, repo=REPO)["transition"], ("QA", "DRAFT"))
+        self.assertTrue(wr.scope_change("QA", limit + 1, repo=REPO)["new_work_item"])
+        self.assertFalse(wr.scope_change("QA", limit + 1, critical=True, repo=REPO)["new_work_item"])
+
+    def test_increment_prd_id(self) -> None:
+        self.assertEqual(wr.increment_prd_id("export", 1), "PRD-export-increment-01")
+
+    def test_ac_8_no_removed_contract(self) -> None:
+        self.assertNotIn("change" + "_brief", wr.DATA_SCHEMAS)
+        self.assertFalse((ROOT / "core/schemas" / ("change" + "_brief.v1.yaml")).exists())
+        w8 = REPO.workflows["W8"]
+        self.assertIn("W8", w8["reject_targets"], "conflicts return to W8.1")
+        self.assertNotIn("A2", {a for s in w8["steps"] if s["step_id"] == "W8.5" for a in s["actor"]},
+                         "no functional validation by A2 in W8")
+        gate_actors = {a for s in w8["steps"] if s["step_id"] in ("W8.4", "W8.5") and s["skill"] in (["review-code"], ["validate-technical"])
+                       for a in s["actor"]}
+        self.assertEqual(gate_actors, {"A8", "A6"}, "AC-7: the approval gates are A8 and A6")
+
+    def test_conflict_walkthroughs_return_to_definition(self) -> None:
+        for name in ("W8-conflict-before-implementation.json", "W8-conflict-at-closure-keeps-code.json"):
+            scenario = json.loads((FIXTURES / "walkthroughs" / name).read_text())
+            result = wr.walkthrough(scenario, REPO)
+            self.assertEqual(result["problems"], [], name)
+            first = scenario["events"][0]
+            self.assertEqual((first["handoff"]["result"], first["next_workflow"]), ("rejected", "W8"), name)
+            self.assertEqual(first["handoff"]["rejection_feedback"]["suspected_origin_step"], "W8.1", name)
+            self.assertEqual(result["events"][0]["effective_origin"], "W8.1", name)
 
 
 class CheckerTest(unittest.TestCase):
@@ -383,8 +413,8 @@ class CheckerTest(unittest.TestCase):
         self.assertFails("unknown target W9")
 
     def test_minimum_telemetry_events(self) -> None:
-        self.edit("workflows/W8-small-change.md", ", documentation]", "]")
-        self.assertFails("telemetry_events lacks 'documentation'")
+        self.edit("workflows/W8-increment.md", ", freshness_check, pid_sync, closure]", ", pid_sync, closure]")
+        self.assertFails("telemetry_events lacks 'freshness_check'")
 
     def test_limits_parity_with_pid(self) -> None:
         self.edit("core/limits.md", "| `MAX_REVIEW_CYCLES` | 2 |", "| `MAX_REVIEW_CYCLES` | 3 |")
@@ -403,9 +433,25 @@ class CheckerTest(unittest.TestCase):
     def test_ac_wf_006_no_cost_mode_terms_in_workflows(self) -> None:
         for path in sorted((ROOT / "workflows").glob("*.md")):
             self.assertNotRegex(path.read_text(), r"(?i)\blite\b|\bfull\b|change[ -_]?contract")
-        self.edit("workflows/W8-small-change.md", "- references/orchestration-playbook.md#route-matrix (small-change row",
-                  "- references/prompt-presets.md#change-contract-implement-lite (small-change row")
+        self.edit("workflows/W8-increment.md", "- references/orchestration-playbook.md#route-matrix (small-path row",
+                  "- references/prompt-presets.md#change-contract-implement-lite (small-path row")
         self.assertFails("AC-WF-006")
+
+    def test_increment_files_and_removed_w8_concepts(self) -> None:
+        removed = "change" + "_brief"
+        self.edit("skills/write-prd/SKILL.md", "## Outputs", f"Fold the {removed} into the PRD.\n\n## Outputs")
+        self.assertFails("removed W8 concept (replaced by the increment PRD)")
+
+    def test_migration_note_of_w8_is_allowed_but_not_elsewhere(self) -> None:
+        result = run_checker(self.root)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.edit("workflows/W8-increment.md", "## Freshness check\n", "## Freshness check\n- No " + "prd" + "_amendment.\n")
+        self.assertFails("removed W8 concept (PRD amendments were removed)")
+
+    def test_missing_increment_workflow(self) -> None:
+        (self.root / "skills/check-pid-freshness/SKILL.md").unlink()
+        (self.root / "skills/check-pid-freshness").rmdir()
+        self.assertFails("missing skills/check-pid-freshness/SKILL.md")
 
 
 if __name__ == "__main__":

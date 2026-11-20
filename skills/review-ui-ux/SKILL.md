@@ -21,11 +21,11 @@ UI/UX review is a skill invoked inside workflows, never a workflow of its own.
 
 ## Modes and where they run
 - `diagnose` (default when intent is not explicit) and `propose`: `W2`, feeding the PID or PRD.
-- `pre-implementation-review`: `W4`, before stories for the visual slice are implemented.
-- `post-implementation-review`: `W6` (and `W8.3`), before validation of the visual slice is closed.
+- `pre-implementation-review`: `W4` (and `W8.1`), before stories for the visual slice are implemented.
+- `post-implementation-review`: `W6` (and `W8.5`), before validation of the visual slice is closed. In `W8.5`, the verdict is part of the `A6` validation report, and a blocking finding fails validation.
 
 ## Inputs
-- Product context from the PID, the PRD, or the `W8` change brief; the `stakeholder_brief` visual fields.
+- Product context from the PID, the PRD, or the `W8` increment PRD; the `stakeholder_brief` visual fields.
 - Current implemented behavior and the implementing story (post-review).
 - Visual evidence when available: screenshot, mock, recording, design reference.
 

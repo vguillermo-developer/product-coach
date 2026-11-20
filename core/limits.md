@@ -14,21 +14,19 @@ Single source for every loop limit. Workflows reference these names; they never 
 | `MAX_QUESTION_ROUNDS` | 4 | `W1` clarification rounds |
 | `MAX_VOTE_ITERATIONS` | 3 | `W3 -> W2` rejections |
 | `MAX_REPLAN_CYCLES` | 3 | `W4` replans |
-| `MAX_REVIEW_CYCLES` | 2 | `A8` -> implementer rejections in `W5`/`W8.2`, counted separately per story review and for the final integrated review; then escalate to `A4` |
-| `MAX_QA_FIX_CYCLES` | 3 | `W6 -> W5` rejections (technical or functional) |
+| `MAX_REVIEW_CYCLES` | 2 | `A8` -> implementer rejections in `W5`/`W8.4`, counted separately per story review and for the final integrated review; then escalate to `A4` |
+| `MAX_QA_FIX_CYCLES` | 3 | `W6 -> W5` and `W8.5 -> W8.4` rejections (technical or functional) |
 | `MAX_ACK_REJECTIONS` | 2 | Any handoff rejection at any boundary |
-| `MAX_SCOPE_EXPANSIONS` | 2 | The third non-critical expansion opens a new PRD; in `W8`, the second expansion forces promotion to `W2` |
+| `MAX_SCOPE_EXPANSIONS` | 2 | The third non-critical expansion opens a new PRD; in `W8`, any scope change returns to `W8.1`, and the third non-critical expansion goes to a new PRD or increment chosen by the stakeholder |
 | `MAX_DECISION_REVERSALS` | 2 | The third reversal without new evidence escalates |
 | `MAX_HOTSPOT_COLLISIONS` | 2 | Parallel `A5`/`A7` collisions; the third enforces a temporary single owner |
 | `MAX_EVIDENCE_ROUNDS` | 2 | The third round without new evidence escalates |
-| `MAX_SMALL_CHANGE_STORIES` | 3 | `W8` advisory size limit; when exceeded, `A1` recommends the standard path and the stakeholder decides |
+| `MAX_SMALL_CHANGE_STORIES` | 3 | Increment size (`W8`, advisory); when exceeded, `A1` recommends the standard path and the stakeholder decides |
 
 ## Counting
 - A limit `N` allows `N` cycles of the loop it applies to; the event that would start cycle `N + 1` escalates instead (`limit_reached`). For example, `MAX_REVIEW_CYCLES=2` returns the first two `A8` rejections of a story to the implementer and escalates the third.
-- Exceptions:
-  - `MAX_VOTE_ITERATIONS` counts committee iterations, not retries: iteration 3 without unanimity escalates (Readiness committee specifics below), and there is no fourth vote.
-  - In `W8`, the second scope expansion already forces promotion to `W2`.
-- `MAX_SMALL_CHANGE_STORIES` is advisory: exceeding it never escalates by itself; it triggers the `A1` recommendation and a recorded stakeholder decision.
+- Exception: `MAX_VOTE_ITERATIONS` counts committee iterations, not retries: iteration 3 without unanimity escalates (Readiness committee specifics below), and there is no fourth vote.
+- `MAX_SMALL_CHANGE_STORIES` (Increment size) is advisory: exceeding it never escalates by itself; it triggers the `A1` recommendation and a recorded stakeholder decision. It never forces the standard path.
 - Limits are read by `tools/workflow_rules.py` from the table above; never restate values elsewhere.
 
 ## Escalation

@@ -13,7 +13,7 @@ loads: [core/schemas/rejection_feedback.v1.yaml]
 ## Purpose
 `A8` owns the code-review gate (`DD-005`, `FR-014`, `FR-015`), with decision
 rights independent from `A4`. Review runs in `plan` mode in `W5.2`, `W5.3`, and
-`W8.2`. Rule catalogs and precedence of `standards_effective` are owned by
+`W8.4`. Rule catalogs and precedence of `standards_effective` are owned by
 `PRD-product-coach-v4-engineering-standards-01`; this skill owns the review
 procedure and verdicts.
 
@@ -25,7 +25,7 @@ procedure and verdicts.
   this is a retry, plus the implementer's `change_rationale`.
 
 ## Procedure
-### Story review (`W5.2`, `W8.2`)
+### Story review (`W5.2`, `W8.4`)
 1. Confirm the change stays inside the story boundaries; anything outside is a
    `scope_mismatch` finding, never silently accepted.
 2. Check consistency with the architecture and the `W4` technical decisions.

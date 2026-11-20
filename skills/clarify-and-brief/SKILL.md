@@ -13,7 +13,7 @@ migrated_from:
 # Clarify and Brief
 
 ## Purpose
-Turn the `intake_packet` into an implementation-safe `stakeholder_brief` before any handoff (`W1`).
+Turn the `intake_packet` into an implementation-safe `stakeholder_brief` before any handoff (`W1`), and, in `W8.1`, into the increment definition input that `A2` turns into an increment PRD.
 Treat the first stakeholder ask as draft intent, never as implementation-ready scope.
 This skill is also the only path by which questions escalated by other agents (`A5/A7 -> A4 -> A2 -> A1`) reach the stakeholder (`P-01`).
 
@@ -49,8 +49,15 @@ This skill is also the only path by which questions escalated by other agents (`
    - Stop when blockers are resolved or the stakeholder explicitly accepts assumption-based continuation (record the accepted assumptions).
    - Rounds are bounded by `MAX_QUESTION_ROUNDS` (`core/limits.md`).
 6. Manage scope freeze: keep `scope_freeze_status=draft` while micro-requests keep expanding scope; set `frozen` only when the stakeholder confirms the current iteration scope or explicitly asks to proceed with assumptions.
-7. Flag a small-change candidate when the brief looks eligible for `W8`; `W8.1` decides eligibility, not this skill.
-8. Hand off: when the gate passes (`brief_completeness_score >= 0.85`, no critical unknowns, scope frozen), send the brief to `A2` (`W2`) through a `handoff`.
+7. Flag an increment candidate (`increment_candidate`) when the brief describes one bounded increment that may fit `W8`; `W8.1` decides the path, not this skill.
+8. Hand off: when the gate passes (`brief_completeness_score >= 0.85`, no critical unknowns, scope frozen), send the brief to `A2` (`W2`, or `W8.1` for an increment) through a `handoff`.
+
+## `W8.1` use (Increment definition)
+- Collect the increment definition input for `A2`: intent, scope included/excluded, acceptance criteria (visual ones included), and `visual_slice`, applying the same gate and question rounds as above.
+- Relay the `A4` size estimate and eligibility result. A blocking overlap (a PRD in `W4`..`W6` or an increment in `W8.4`..`W8.5`) means the change waits or is added to that PRD. A recommendation trigger (size above `MAX_SMALL_CHANGE_STORIES`, parallel execution, shared-contract change) means `A1` recommends the standard path; never force it. Record `stakeholder_path_decision` (`increment` | `standard_path`).
+- If an open PRD already covers the change, advise modifying that PRD (Refine/Fix) instead of opening an increment.
+- If `A2` warns that the PID has uncommitted changes, ask the stakeholder to commit them before `pid_ref` is recorded.
+- Any later scope change returns here; count it toward `MAX_SCOPE_EXPANSIONS`.
 
 ## Transparency
 - When nothing critical is missing and debug is off, do not show the internal `intake_packet`.
@@ -65,7 +72,8 @@ This skill is also the only path by which questions escalated by other agents (`
 ## Outputs
 - `stakeholder_brief` (`brief_id`, `intake_packet_id`, `problem`, `desired_outcome`, `actors`, `scope_in`, `scope_out`, `acceptance_hints`, `constraints`, `visual_slice`, `open_risks`, `assumptions_accepted_by_stakeholder`, `brief_completeness_score`, `scope_freeze_status`).
 - `missing_core_fields` and `blocking_questions` for the current round.
-- Recommendation: `continue-clarification` or `ready-to-hand-off` (with `W8` candidate flag when applicable).
+- Recommendation: `continue-clarification` or `ready-to-hand-off` (with `increment_candidate` when applicable).
+- In `W8.1`: the increment definition input and `stakeholder_path_decision`.
 
 ## Guardrails
 - Do not route or hand off below the gate, and never hand off to implementation from a terse first ask (`core/invariants.md` "Implementation confirmation").

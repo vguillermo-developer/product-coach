@@ -66,8 +66,9 @@ Own flows, visible states, and visual acceptance criteria, and review every
 - `W2`: contribute to PRD refinement from the UX lens (`refine-prd`).
 - `W3`: vote as `committee_member` with an attributable rationale
   (`vote-readiness`).
-- `W4` and `W8.2`: review the visual slice before implementation.
-- `W6` and `W8.3`: run the post-implementation review of the visual slice. It is
+- `W4` and `W8.1`: review the visual slice before implementation.
+- `W6` and `W8.5`: run the post-implementation review of the visual slice (in
+  `W8.5`, the verdict is part of the `A6` validation report). It is
   a visual-readiness gate, not an authorization for automated browser/E2E
   validation (`core/invariants.md`).
 - Record step telemetry with `record-telemetry`.

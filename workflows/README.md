@@ -30,14 +30,14 @@ current step.
 
 | ID | File | Owner | Entry | Exit (accepted) |
 |---|---|---|---|---|
-| `W1` | `workflows/W1-intake-discovery.md` | `A1` | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or `W8.1` candidate) |
+| `W1` | `workflows/W1-intake-discovery.md` | `A1` | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or to `W8.1` for an increment candidate) |
 | `W2` | `workflows/W2-definition-refinement.md` | `A2` | Brief from `W1`, or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` |
 | `W3` | `workflows/W3-readiness.md` | `A1` | PRD `TO REFINE` | PRD `READY` handed to `W4` |
 | `W4` | `workflows/W4-technical-design-planning.md` | `A4` | PRD `READY` | Architecture + stories + plan, stakeholder go-ahead, handed to `W5` |
 | `W5` | `workflows/W5-implementation.md` | `A4` | Stories + plan + go-ahead | Stories review-approved, PRD `READY -> QA`, handed to `W6` |
 | `W6` | `workflows/W6-validation.md` | `A6` | PRD in `QA` | Validation report handed to `W7` |
 | `W7` | `workflows/W7-review-acceptance.md` | `A1` | Validation report | PRD `DONE`, PID synced, temporary artifacts purged |
-| `W8` | `workflows/W8-small-change.md` | `A1` | Small-change candidate | Change delivered and documented (`documentation_status=done`) |
+| `W8` | `workflows/W8-increment.md` | `A1` | Increment candidate | Increment PRD `DONE`, PID changes applied and committed with the PRD, temporary artifacts purged |
 
 ## Bootstrap sequence
 Runs once per stakeholder input, before any routing. Rules live in
@@ -83,16 +83,17 @@ document state.
 | `ready-for-implementation` | PRD `READY` and an explicit, unambiguous request to implement | `W4` · `W4.1` | `W5` starts only after the go-ahead in `W4.6` |
 | `in-qa-fix` | PRD in `QA` with validation pending or in-scope findings | `W6` · `W6.1` | Fixes loop through `W5`; new scope stops and opens a new PRD via `W1` |
 | `ready-to-close` | PRD in `QA` with a passed validation report | `W7` · `W7.1` | Closure needs explicit stakeholder acceptance |
-| `small-change-candidate` | One bounded intent that may meet the `W8` eligibility criteria | `W8` · `W8.1` | `W1` only detects the candidate; `W8.1` decides eligibility and the stakeholder confirms the path |
+| `increment-candidate` | One bounded functional increment or adjustment that may fit the Increment path | `W8` · `W8.1` | `W1` only detects the candidate; in `W8.1`, `A4` checks eligibility, `A1` recommends, and the stakeholder decides the path |
 
 Rules:
 - A `visual_slice` always routes its visual portion through `skills/review-ui-ux`
-  at the step listed in the target workflow (`W2.1`, `W4.3`, `W6.2`, `W8.1`, `W8.3`).
+  at the step listed in the target workflow (`W2.1`, `W4.3`, `W6.2`, `W8.1`, `W8.5`).
 - A `READY` PRD may stay idle until an explicit implementation request
   (`core/invariants.md`, Implementation confirmation).
-- Stakeholder feedback after delivery enters through `W7` (or `W8.4`), where `A1`
-  classifies it; it is not re-classified from scratch.
-- When a classification is ambiguous between `small-change-candidate` and a
+- Stakeholder feedback after delivery enters through `W7`, where `A1` classifies
+  it; it is not re-classified from scratch. A rejection of a closed increment
+  opens a new increment (or PRD) with `corrects` through `W1`.
+- When a classification is ambiguous between `increment-candidate` and a
   standard label, `A1` presents both paths and the stakeholder decides.
 
 ## Shared rules
@@ -109,7 +110,7 @@ Rules:
   allowed in any step. If blocked, they travel as `pending_events` in the handoff
   and the next step that can write persists them.
 - Every step execution emits telemetry through `skills/record-telemetry`.
-- The stakeholder go-ahead before `W5` (`W4.6`) and in `W8.1` is a product decision
+- The stakeholder go-ahead before `W5` (`W4.6`) and in `W8.2` is a product decision
   collected by `A1` (`stakeholder_decision: go_ahead`) or a per-PRD
   pre-authorization recorded in the PRD. It is not an execution permission.
 
@@ -232,8 +233,8 @@ Canonical location.
 - Bootstrap sequence and routing assessment: Bootstrap sequence above.
 - Route matrix rows and classification labels: Routing table above; per-row
   mapping in each workflow's `Migrated from v3` section.
-- The v3 cost-mode routing, risk scoring, and pre-documented small-change row are
-  removed; small changes route to `W8` (`small-change-candidate`).
+- The v3 cost-mode routing, risk scoring, and pre-documented small-path row are
+  removed; increments route to `W8` (`increment-candidate`).
 - Execution order of the v3 kernel (normalize -> UI/UX -> PID -> PRD -> refine ->
   implement -> QA/fix -> close): `W1.1` -> `W2.1` -> `W2.2` -> `W2.3` -> `W2.4` ->
   `W4`/`W5` -> `W6` -> `W7`.

@@ -4,32 +4,32 @@
   "terminal": [
     "W8"
   ],
-  "description": "A8 rejects the small change once; the retry passes review and goes to validation.",
+  "description": "A8 rejects the increment story once; the retry passes review and the change goes to validation (W8.5).",
   "events": [
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A1-A4-1",
-        "trace_id": "PRD-example-feature-01",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A2-A4-1",
+        "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
-        "sender": "A1",
+        "sender": "A2",
         "receiver": "A4",
         "payload_refs": [
-          ".productcoach/tmp/W8-fix-label/change-brief.md"
+          "docs/product/PRDs/PRD-example-increment-01.md"
         ],
         "expected_outputs": [
           "stories"
         ],
         "attempt": 1,
         "result": "accepted",
-        "from_step": "W8.1",
-        "to_step": "W8.2"
+        "from_step": "W8.3",
+        "to_step": "W8.4"
       }
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A5-A8-1",
-        "trace_id": "PRD-example-feature-01",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A5-A8-1",
+        "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
         "sender": "A5",
@@ -42,23 +42,23 @@
         ],
         "attempt": 1,
         "result": "rejected",
-        "from_step": "W8.2",
-        "to_step": "W8.2",
+        "from_step": "W8.4",
+        "to_step": "W8.4",
         "rejection_feedback": {
           "failed_criteria": [
             "std:naming-01"
           ],
           "evidence": [
             {
-              "ref": "PRD-example-feature-01:std:naming-01",
+              "ref": "src/label.py:3",
               "observation": "std:naming-01 not met"
             }
           ],
           "required_change": "satisfy std:naming-01",
           "prior_attempts": [],
           "rejection_category": "standards_violation",
-          "detected_in_step": "W8.2",
-          "suspected_origin_step": "W8.2",
+          "detected_in_step": "W8.4",
+          "suspected_origin_step": "W8.4",
           "self_check_result": {
             "status": "own_step_ruled_out",
             "notes": "own reading and execution re-checked"
@@ -71,8 +71,8 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A5-A8-2",
-        "trace_id": "PRD-example-feature-01",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A5-A8-2",
+        "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
         "sender": "A5",
@@ -85,30 +85,31 @@
         ],
         "attempt": 2,
         "result": "accepted",
-        "from_step": "W8.2",
-        "to_step": "W8.2",
+        "from_step": "W8.4",
+        "to_step": "W8.4",
         "change_rationale": "renamed per std:naming-01"
       },
       "loop": "S1-review"
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W8-W8-A4-A6-1",
-        "trace_id": "PRD-example-feature-01",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A2-A6-1",
+        "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
-        "sender": "A4",
+        "sender": "A2",
         "receiver": "A6",
         "payload_refs": [
+          "docs/product/PRDs/PRD-example-increment-01.md",
           "src/label.py"
         ],
         "expected_outputs": [
-          "technical validation"
+          "validation report"
         ],
         "attempt": 1,
         "result": "accepted",
-        "from_step": "W8.2",
-        "to_step": "W8.3"
+        "from_step": "W8.4",
+        "to_step": "W8.5"
       }
     }
   ],

@@ -124,9 +124,8 @@ Provide a portable agile product-development system where:
 ## Removed from v3
 - `lite` / `full` flow modes, risk `R`, `flow-selection` policy, `E_lite`/`E_full`,
   and `flow-decision.json`.
-- Change Contract and its states. A Change Contract was documentation written
-  before implementation. The v4 small-change workflow (`W8`) is different: it
-  writes the documentation after delivery, into a PRD and/or the PID.
+- Change Contract and its states. Increments (`W8`) use an increment PRD instead: a
+  PRD type pinned to a PID commit, with its own simplified states.
 - Code-review gate ownership by the Tech Lead (moves to `A8`).
 - Codex-specific global metrics path (`~/.codex/skills/product-coach/.metrics/`).
 
@@ -144,7 +143,7 @@ Stakeholder <-> A1 Product Coach  (W1 Intake & Discovery, W7 Review & Acceptance
                      |
                 A1 Product Coach -> Stakeholder  (W7)
 
-Small changes (W8): Stakeholder <-> A1 -> A4 -> A5/A7 -> A8 -> A6 + A2 -> A1 -> A2 documents
+Increments (W8): Stakeholder <-> A1 + A2 (increment PRD) -> A2 + A4 readiness -> A2 freshness -> A4 -> A5/A7 -> A8 -> A6 -> A2 applies PID changes -> A1 informs
 ```
 - Questions from the development team escalate `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`.
   No development agent addresses the stakeholder directly.
@@ -255,73 +254,122 @@ configuration. It adds no new configurable settings.
 - The handoff contract, rejection feedback, and `MAX_QUESTION_ROUNDS` apply as in
   `W1`.
 
-## Small change workflow (W8)
-Purpose: let the stakeholder request a small change in conversation with
-Product Coach, without going through the full definition path (`W1..W3`) first.
-Delivery quality gates are kept. Documentation moves to after delivery, but it is
-mandatory: a small change is not closed until it is documented.
+## Increment workflow (W8)
+Purpose: a fast, low-overhead path for small functional increments and
+adjustments. An increment PRD is written before implementation, pinned to a PID
+commit, and contains the PID changes it introduces. The PID is not edited
+beforehand; the PID changes are applied when the increment closes.
 
-### Eligibility (all required)
-- One well-bounded intent with acceptance criteria agreed with the stakeholder.
-- No change to shared contracts (public API, data model, permissions, external
-  integrations).
-- No new or updated third-party dependency, because that would open dependency
-  evaluation.
-- No contradiction with the PID scope exclusions or principles.
-- No overlap with code owned by a PRD currently in `W4`..`W6`.
+### Naming
+- Workflow `W8` is **Increment** (`workflows/W8-increment.md`). Steps: Definition
+  (`W8.1`), Simplified readiness (`W8.2`), Freshness check (`W8.3`),
+  Implementation (`W8.4`), Validation (`W8.5`), Closure (`W8.6`).
 
-Advisory size limit (not a hard criterion):
-- Expected size is at most `MAX_SMALL_CHANGE_STORIES=3` technical stories, with no
-  parallel execution needed.
-- If the estimate or the actual work exceeds the limit, `A1` recommends creating a
-  PRD and a PID update through the standard path. The stakeholder decides, and
-  the decision is respected and recorded (`stakeholder_path_decision`).
+### Increment PRD
+- A separate PRD type: `PRD-<area>-increment-<NN>.md`, title
+  `PRD Increment - ...`, metadata `kind: increment`.
+- `pid_ref`: `<PID path>@<hash of the last commit that touched the PID file>`; the
+  PID is read with `git show <hash>:<path>`. A declared PID version is informative
+  only; git is the version source. If the PID has uncommitted changes, `A2` warns
+  and `A1` asks the stakeholder to commit before `pid_ref` is recorded. Several
+  increments may pin the same PID commit.
+- Optional `corrects: <work_id>` when the increment corrects the result of a
+  closed PRD or increment.
+- Required sections: summary, scope included/excluded, acceptance criteria,
+  `PID changes`, simplified readiness record, freshness check record, closure
+  record.
+- `PID changes`: operations `ADD | MODIFY | REMOVE` on `UC/FR/NFR/DD/R/P/Q` IDs or
+  PID sections, each with `before` and `after`. `MODIFY`/`REMOVE` of an item with
+  an ID quotes the PID text at `pid_ref` literally; section-level operations may
+  summarize `before`; new IDs are provisional (`FR-NEW-1`) and get final IDs at
+  closure.
+- An increment never amends another PRD; an open PRD that already covers the
+  change is modified directly (Refine/Fix), as `A1` advises.
 
-Classification:
-- `A1` proposes the small-change path.
-- `A4` confirms technical eligibility.
-- The stakeholder confirms the path. The stakeholder may always choose the
-  standard path instead.
+### States
+- `DRAFT -> READY -> QA -> DONE` (no `TO REFINE`); never created directly in
+  `DONE`.
+- `READY -> DRAFT`: freshness conflict or scope change before implementation.
+- `QA -> READY`: validation requests in-scope fixes.
+- `QA -> DRAFT`: freshness conflict at closure, or a scope change after
+  implementation started.
+
+### Path selection and eligibility
+- Blocking: overlap with code owned by a PRD in `W4`..`W6`, or by another
+  increment in `W8.4`..`W8.5`. The change waits, or it is added to that PRD.
+- Recommendation triggers: estimated stories above `MAX_SMALL_CHANGE_STORIES=3`
+  (Increment size, advisory), a need for parallel execution, or a shared-contract
+  change (public API, data model, permissions, external integrations). `A1`
+  recommends the standard path and never forces it; the stakeholder decides, and
+  the decision is recorded (`stakeholder_path_decision`). There is no mandatory
+  promotion to `W2`.
+- Third-party code dependencies are allowed; a new or updated dependency runs
+  dependency evaluation (`A4` with `proposer_engineer` and `qa_security`) in
+  `W8.2`, before the stakeholder OK.
+- Choosing `W8` never disables an invariant (input normalization, visual slice
+  review, E2E opt-in, implementation confirmation, dependency evaluation).
 
 ### Steps
 | Step | Owner / participants | Output |
 |---|---|---|
-| `W8.1` Intake & eligibility | `A1` with stakeholder; `A4` eligibility check (+`A3` for visual slices) | `change_brief` with intent, acceptance criteria, and eligibility result; stakeholder go-ahead |
-| `W8.2` Implementation | `A4` writes the stories (usually 1 to 3); `A5`/`A7` implement; `A8` reviews | Implemented, review-approved change |
-| `W8.3` Validation | `A6` technical + `A2` functional against the `change_brief` (+`A3` post-review for visual slices) | Validation report |
-| `W8.4` Acceptance | `A1` with stakeholder | Stakeholder acceptance or feedback |
-| `W8.5` Documentation (mandatory) | `A2` writes; `A1` presents to the stakeholder | PRD and/or PID updated; temporary artifacts purged |
+| `W8.1` Definition | `A1` with the stakeholder; `A2` writes (`agent(docs)`); `A4` estimates size and checks eligibility (`plan`); `A3` pre-implementation review for visual slices (`plan`) | Increment PRD `DRAFT` with `pid_ref`, scope, acceptance criteria, PID changes, and path decision |
+| `W8.2` Simplified readiness | `A2` and `A4` approve (no weighted vote); dependency evaluation when needed; `A1` gets the stakeholder OK | PRD `READY`; the stakeholder OK is the implementation go-ahead and the closure authorization |
+| `W8.3` Freshness check | `A2` (`check-pid-freshness`) | `fresh` / `rebased` / `conflict` |
+| `W8.4` Implementation | `A4` writes stories; `A5`/`A7` implement; `A8` reviews | Review-approved change; PRD `QA` |
+| `W8.5` Validation | `A6` validates every acceptance criterion, functional ones included; `A3` post-implementation review for visual slices | One validation report |
+| `W8.6` Closure | `A2` repeats the freshness check, applies the PID changes, sets the PRD `DONE`, and commits the PID and the PRD; `A1` informs the stakeholder and purges `tmp` | PID updated and committed; PRD `DONE` |
 
-- The `change_brief` is temporary
-  (`.productcoach/tmp/<work-id>/change-brief.md`). It is folded into the
-  documentation in `W8.5`.
-- The stakeholder go-ahead in `W8.1` satisfies the interactive invariant before
-  implementation.
+- Approval gates: `A8` code review and `A6` validation. No functional validation
+  by `A2` and no stakeholder acceptance step in `W8`.
+- Visual slices: `A3` reviews before and after implementation; the
+  post-implementation verdict is part of the `A6` report, and a blocking finding
+  fails validation. UX review is not a separate approval gate.
+- The closure commit contains only the PID and the increment PRD; code stays in
+  the working tree for the stakeholder to review and commit, and `A1` says so.
 - Handoff contract, rejection feedback, and anti-loop limits apply as in the
   standard workflows.
 
-### Promotion to the standard path
-- If a mandatory eligibility criterion stops being met at any step, `A1` or `A4`
-  promotes the change to `W2`, using the `change_brief` as the brief. `A1` informs
-  the stakeholder.
-- Exceeding the advisory size limit does not force promotion: `A1` recommends it
-  and the stakeholder decides.
-- A second scope expansion of the same small change forces promotion.
-- Work already implemented is kept and referenced in the resulting PRD.
+### Freshness check
+- Runs before implementation (`W8.3`) and at closure (`W8.6`); the skill
+  (`check-pid-freshness`) is shared with the standard path.
+- Mechanical check: each quoted `before` of a `MODIFY`/`REMOVE` with an ID is
+  still present literally in the current PID; each `ADD` target does not exist
+  yet. Semantic check: `A2` confirms that no `after` contradicts PID changes made
+  after `pid_ref`, and records the rationale.
+- Results: `fresh` (no PID commit since `pid_ref`); `rebased` (PID changed and
+  every operation passes: `pid_ref` updated, previous ref kept in
+  `pid_ref_history`); `conflict` (any operation fails).
+- Each run is written to the freshness check record (date, `pid_ref`, current PID
+  commit, result, failing operations).
 
-### Documentation target rules (`W8.5`)
-1. **Existing PRD:** if a PRD that is not `DONE` clearly covers the change in its
-   scope, `A2` appends the change as a delivered amendment (`delivered_via: W8`).
-   This does not change the PRD state and adds no pending work.
-2. **Increment PRD:** otherwise, `A2` creates a new increment PRD for this change
-   (`PRD-<area>-increment-<seq>`). It is created directly in `DONE` with
-   `origin: W8` and references the validation evidence.
-3. **PID:** if the change alters the current specification (requirements, use
-   cases, behavior), `A2` updates the PID as well. Both a PRD and the PID may be
-   updated.
-- `DONE` PRDs stay immutable. A small change is never appended to a `DONE` PRD.
-- A small change cannot be closed without completed documentation
-  (`documentation_status=done`).
+### Conflict handling
+- Before implementation (`W8.3`): `READY -> DRAFT`, back to `W8.1`; nothing is
+  implemented or applied to the PID.
+- At closure (`W8.6`): the implemented code is kept; `QA -> DRAFT`, back to
+  `W8.1` and then `W8.2` with a new stakeholder OK; only the delta is
+  implemented, and `A8` and `A6` rerun only on the changed code and criteria; the
+  PID is not touched and the PRD is not `DONE` until the conflict is resolved.
+
+### Atomic and resumable closure
+- `A2` records the PID commit used by the closure freshness check and reruns the
+  check if the last PID commit changes before the closure commit.
+- The closure record lists every PID operation with its status (`pending` /
+  `applied`); on resume, an operation whose `after` is already in the PID is not
+  applied twice.
+
+### Closure without a final acceptance step
+- The stakeholder OK in `W8.2` authorizes implementation and closure, provided
+  the `A8` and `A6` gates pass.
+- `DONE` stays immutable; a later rejection opens a new increment (or PRD) with
+  `corrects: PRD-...`.
+- Increments close with `acceptance_basis=delegated`; telemetry never mixes them
+  with explicit stakeholder acceptance from `W7` without this label.
+
+### Scope changes
+- Any scope change returns to `W8.1`; the PRD is revised and `W8.2` runs again
+  with a new stakeholder OK.
+- `MAX_SCOPE_EXPANSIONS`: the third non-critical expansion goes to a new PRD or
+  increment, chosen by the stakeholder.
 
 ## Handoff contract
 - Every workflow boundary uses one structured `handoff` record with sender,
@@ -381,8 +429,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   - `READY -> TO REFINE` is allowed when `W4` rejects the PRD as not implementable.
 - No persistent `IN_PROGRESS` state; active progress is runtime state.
 - `DONE` PRDs are immutable except for editorial errata.
-- Increment PRDs from `W8` are created directly in `DONE`, because they document
-  changes that are already delivered and accepted.
+- Increment PRDs follow `DRAFT -> READY -> QA -> DONE`, with `READY -> DRAFT` and
+  `QA -> DRAFT` on a freshness conflict or a scope change, and `QA -> READY` for
+  in-scope fixes.
 - Decision reversals use `decision-supersedes` with evidence and impact assessment.
 
 ## Technical stories (temporary)
@@ -481,8 +530,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   - **token cost** aggregated by `actor_id`, `step_id`, and `workflow_id`, to locate
     where efficiency can be improved (for example, the cost of `A8` per-story
     review vs final integrated review);
-  - **`W8` health**: promotion rate to `W2`, escapes from `W8`, documentation
-    completion (target 100%), and the time between acceptance and documentation;
+  - **`W8` health**: recommendation rate and stakeholder overrides, freshness
+    results (`fresh` / `rebased` / `conflict`), escapes from `W8`, and corrections
+    of closed increments;
   - **mode health**: mode switches per step and harness, actions blocked by
     harness permissions, and steps that ran in a mode different from their
     `required_mode`;
@@ -526,9 +576,9 @@ harness adapter maps them to its native mechanisms.
 
 | Mode | Capabilities | Typical use |
 |---|---|---|
-| `ask` | Read-only, conversational | `A1` with the stakeholder (`W0`, `W1`, `W7`, `W8.1`, `W8.4`); longer clarifications |
-| `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.2` story writing); `A4` stack detection and standards proposal (`W0.4`); `A8` reviews; `A3` UI reviews; `W3` committee |
-| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.5`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.2`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
+| `ask` | Read-only, conversational | `A1` with the stakeholder (`W0`, `W1`, `W7`, `W8.1`, `W8.2`); longer clarifications |
+| `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.4` story writing); `A4` stack detection and standards proposal (`W0.4`); `A8` reviews; `A3` UI reviews; `W3` committee |
+| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.1`, `W8.6`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.4`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
 
 - `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), `code`
   (story boundaries only), and `config` (`.productcoach/config.yaml` and the
@@ -551,7 +601,7 @@ harness adapter maps them to its native mechanisms.
   supposed to do), not a security boundary. A step must not do work outside its
   declared `required_mode` and `write_scope`.
 - Product gates are independent of permissions: the stakeholder go-ahead before
-  `W5`/`W8.2` (`FR-030`) remains a product decision collected by `A1`.
+  `W5`/`W8.4` (`FR-030`) remains a product decision collected by `A1`.
 
 ### Stakeholder interaction channel
 - Only `A1` interacts with the stakeholder (`P-01`).
@@ -657,8 +707,8 @@ models:
 - `UC-009` Process owner analyzes telemetry to find steps with unwanted iterations
   or escapes and opens improvement PRDs.
 - `UC-010` A target project overrides the default engineering standards.
-- `UC-011` Stakeholder requests a small change in conversation; it is delivered
-  through `W8` and documented afterwards in a PRD and/or the PID.
+- `UC-011` Stakeholder requests an increment; `A2` writes an increment PRD pinned to
+  the PID commit; it is implemented, and its PID changes are applied at closure.
 - `UC-012` Agents switch between `ask`, `plan`, and `agent` as each workflow step
   requires, and `A1` uses the best available channel to talk to the stakeholder.
 - `UC-013` The stakeholder runs the same work with different per-agent model
@@ -714,9 +764,9 @@ models:
   immediately.
 - `FR-021` Anti-loop limits apply as specified, with `MAX_REVIEW_CYCLES=2`.
 - `FR-022` Technical stories are temporary and purged after `W7` acceptance.
-- `FR-023` Every change ends documented in a PRD and/or the PID. Standard changes
-  are documented before delivery (`W2`); small changes are documented after
-  delivery (`W8.5`). There is no `lite`/Change Contract path.
+- `FR-023` Every change is documented in a PRD before implementation: a standard PRD
+  from `W2`, or an increment PRD from `W8.1`. There is no `lite`/Change Contract
+  path.
 - `FR-024` Telemetry records trace, step, iteration, handoff result, rejection
   data, harness, and model for every step execution.
 - `FR-025` Telemetry provides first-pass acceptance, iterations, rejection
@@ -731,18 +781,18 @@ models:
   recorded per-PRD pre-authorization.
 - `FR-031` Origin attribution requires a recorded self-check and evidence that
   points to the earlier step.
-- `FR-032` `W8` lets the stakeholder request small changes in conversation with
-  `A1`, without prior PRD/PID definition, when all eligibility criteria are met
-  and the stakeholder confirms the path.
-- `FR-033` `W8` keeps the delivery gates: `A8` code review, `A6` technical
-  validation, `A2` functional validation, and `A3` review for visual slices.
-- `FR-034` `W8` promotes the change to `W2` as soon as a mandatory eligibility
-  criterion is no longer met. When the advisory size limit
-  (`MAX_SMALL_CHANGE_STORIES=3`) is exceeded, `A1` recommends the standard path,
-  and the stakeholder's decision is respected and recorded.
-- `FR-035` A small change is closed only after `A2` documents it in a non-`DONE`
-  PRD that covers it, or in a new increment PRD, plus the PID when the
-  specification changes.
+- `FR-032` `W8` lets the stakeholder request an increment in conversation with `A1`.
+  The increment is defined in an increment PRD, without prior PID edits.
+- `FR-033` `W8` approval gates are `A8` code review and `A6` validation of every
+  acceptance criterion. For visual slices, `A3` reviews before and after
+  implementation; its post-implementation verdict is part of the `A6` report, and a
+  blocking finding fails validation.
+- `FR-034` An overlap with code owned by a PRD in `W4`..`W6` or an increment in
+  `W8.4`..`W8.5` blocks `W8`. Size above `MAX_SMALL_CHANGE_STORIES`, parallel
+  execution, or a shared-contract change makes `A1` recommend the standard path;
+  `A1` never forces it, and the stakeholder's decision is recorded.
+- `FR-035` An increment closes when a second freshness check passes, `A2` applies
+  and commits its PID changes, and the PRD is `DONE`.
 - `FR-036` Every agent declares a `default_mode`; every workflow step declares a
   `required_mode` (`ask` | `plan` | `agent`) and, for `agent`, a `write_scope`.
 - `FR-037` Agents switch modes autonomously as each step requires; Product Coach
@@ -785,6 +835,19 @@ models:
   invalid configuration makes `A1` propose the kick-off in edit mode.
 - `FR-052` Kick-off writes use `write_scope=config`, which covers
   `.productcoach/config.yaml` and the project standard files only.
+- `FR-053` An increment PRD records `pid_ref` = PID path plus the hash of the last
+  commit that touched it; there is no canonical PID versioning.
+- `FR-054` A freshness check runs before implementation and at closure. A conflict
+  returns the PRD to `W8.1`; at closure the implemented code is kept, and the PID is
+  not changed until the conflict is resolved.
+- `FR-055` An increment never amends another PRD; open PRDs are modified directly.
+- `FR-056` The stakeholder OK in `W8.2` authorizes implementation and closure when
+  the `A8` and `A6` gates pass. A later rejection opens a new increment or PRD with
+  `corrects`.
+- `FR-057` Choosing `W8` never disables an invariant; a new or updated third-party
+  dependency is evaluated in `W8.2`.
+- `FR-058` Closure applies the PID changes atomically and idempotently, and commits
+  only the PID and the increment PRD.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -818,9 +881,9 @@ models:
 - `DD-009` Observability is local, trace-based, and measures both iterations and
   escapes.
 - `DD-010` Harness adapters are generated projections of the canonical source.
-- `DD-011` Small changes are delivered first and documented afterwards (`W8`).
-  The definition path is optional for them; delivery gates and documentation are
-  not.
+- `DD-011` Increments are self-contained PRDs pinned by git commit; the PID is
+  updated at closure. The standard definition path is optional for them; the `A8`
+  and `A6` gates and the invariants are not.
 - `DD-012` Interaction modes are abstract profiles mapped per harness. Agents
   switch them autonomously; the harness owns permissions and execution
   approvals. Product gates (such as the go-ahead before `W5`) remain separate.
@@ -872,13 +935,9 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   ownership and `MAX_HOTSPOT_COLLISIONS`.
 - `R-006` Removing `lite` may increase cost for trivial changes. Mitigation: `W8`
   for small changes; measure tokens per step.
-- `R-007` `W8` may be used to bypass definition for changes that are not small.
-  Mitigation: eligibility confirmed by `A4`, mandatory promotion for hard
-  criteria, a recorded `stakeholder_path_decision` when the advisory size limit
-  is exceeded, and telemetry on `W8` promotion rate, size overrides, and escapes.
-- `R-008` Changes delivered through `W8` may stay undocumented. Mitigation: a
-  small change cannot close without `documentation_status=done`; telemetry
-  tracks documentation completion.
+- `R-007` `W8` may be used for changes that are not small. Mitigation: `A4` size
+  estimate, `A1` recommendation, recorded `stakeholder_path_decision`, and telemetry
+  on recommendations ignored and escapes.
 - `R-009` Restrictive harness configurations block steps or prompt often.
   Mitigation: blocked actions are recorded and escalated, and telemetry shows the
   block rate per harness so the stakeholder can tune the configuration.
@@ -896,6 +955,10 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   Mitigation: the `defaults` path writes a minimal configuration in one step.
 - `R-014` Stack detection proposes wrong or outdated standards. Mitigation:
   detected facts are drafts that require stakeholder approval before writing.
+- `R-015` Stale increments conflict with the evolved PID. Mitigation: freshness
+  checks before implementation and at closure.
+- `R-016` Delegated closure may close a result the stakeholder would reject.
+  Mitigation: `corrects` links and correction metrics.
 
 ## Open questions
 - None.
@@ -947,8 +1010,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   only durable truth.
 - No runtime artifact references `lite`/`full`, Change Contract, or Codex-specific
   paths.
-- Every small change delivered through `W8` is documented in a PRD and/or the
-  PID (100% documentation completion in telemetry).
+- Every increment has a `pid_ref`, passes a freshness check before implementation
+  and at closure, and has its PID changes applied when it is `DONE`.
 - Every step runs in its `required_mode`, and every mode switch is recorded in
   telemetry.
 - Two model profiles can run the same scenario, and the report compares them per

@@ -25,7 +25,8 @@ decision_rights:
   - story_decomposition
   - execution_plan_and_parallelism
   - replan
-  - small_change_technical_eligibility
+  - increment_size_and_eligibility_estimate
+  - increment_readiness_approval
 must_check:
   - feasibility
   - shared_contracts
@@ -49,7 +50,7 @@ expected_outputs:
   - dependency_evaluation_block
   - stories
   - execution_plan
-  - eligibility_result
+  - increment_size_and_eligibility_result
   - vote_rationale
 skills: [design-architecture, evaluate-dependency, decompose-stories, refine-prd, vote-readiness, record-telemetry]
 loads:
@@ -102,9 +103,16 @@ and plan and coordinate (parallel) execution.
   `MAX_HOTSPOT_COLLISIONS` is reached.
 - `W5`: receive escalations from `A8` when `MAX_REVIEW_CYCLES` is reached, and
   decide on a replan or an escalation; the review verdict stays with `A8`.
-- `W8.1`: confirm technical eligibility of a small change; `W8.2`: write its
-  stories (usually 1 to 3). Promote to `W2` when a mandatory eligibility
-  criterion stops being met.
+- `W8.1`: estimate the size of an increment and check eligibility
+  (`decompose-stories`, `plan`): an overlap with code owned by a PRD in
+  `W4`..`W6` or an increment in `W8.4`..`W8.5` blocks it; size above
+  `MAX_SMALL_CHANGE_STORIES`, parallel execution, or a shared-contract change are
+  recommendation triggers reported to `A1`.
+- `W8.2`: approve the increment PRD together with `A2` (`refine-prd`, no weighted
+  vote), and run dependency evaluation (`evaluate-dependency`) when a third-party
+  dependency is added or updated, before the stakeholder OK.
+- `W8.4`: write the stories of the increment (usually 1 to
+  `MAX_SMALL_CHANGE_STORIES`, no parallel groups) and coordinate `A5`/`A7`.
 - Answer development questions from `A5`/`A7`; escalate product questions to
   `A2`.
 - Record step telemetry with `record-telemetry`.
@@ -115,7 +123,8 @@ and plan and coordinate (parallel) execution.
 - Dependency evaluation ownership (the `adopt-third-party` decision requires the
   unanimous vote defined in `skills/evaluate-dependency`).
 - Story decomposition, execution plan, parallelism, and replans.
-- Technical eligibility of small changes.
+- Size estimate and eligibility result of increments, and their readiness
+  approval in `W8.2`.
 - `A4` has no code-review decision right: the code-review gate belongs to `A8`.
 
 ## Must check
@@ -142,7 +151,7 @@ and plan and coordinate (parallel) execution.
 - Dependency evaluation block when applicable.
 - Technical stories (`story.v1`) and the execution plan (task graph with parallel
   groups).
-- `W8` eligibility result.
+- Increment size and eligibility result (`W8.1`).
 - `vote_rationale`.
 - `rejection_feedback` for every rejected handoff.
 

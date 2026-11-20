@@ -1,0 +1,30 @@
+{
+  "description": "FR-034 / AC-6 / AC-14: Increment path selection (blocking overlap, recommendation triggers, stakeholder decision)",
+  "cases": [
+    {
+      "case_id": "eligible-small-increment",
+      "input": {"estimated_stories": 2, "needs_parallel": false, "shared_contract_change": false, "overlap_with_active_prd": false, "stakeholder_path_decision": "pending"},
+      "expected": {"status": "stay", "path": "W8", "reason": "eligible", "triggers": [], "recommendation": null}
+    },
+    {
+      "case_id": "overlap-blocks",
+      "input": {"estimated_stories": 1, "needs_parallel": false, "shared_contract_change": false, "overlap_with_active_prd": true, "stakeholder_path_decision": "increment"},
+      "expected": {"status": "blocked", "path": null, "reason": "overlap_with_active_work", "triggers": [], "recommendation": null}
+    },
+    {
+      "case_id": "size-recommendation-pending",
+      "input": {"estimated_stories": 4, "needs_parallel": false, "shared_contract_change": false, "overlap_with_active_prd": false, "stakeholder_path_decision": "pending"},
+      "expected": {"status": "recommend_standard_path", "path": null, "reason": "awaiting_stakeholder_decision", "triggers": ["size_above_limit"], "recommendation": "standard_path"}
+    },
+    {
+      "case_id": "stakeholder-keeps-increment",
+      "input": {"estimated_stories": 4, "needs_parallel": true, "shared_contract_change": true, "overlap_with_active_prd": false, "stakeholder_path_decision": "increment"},
+      "expected": {"status": "recommend_standard_path", "path": "W8", "reason": "stakeholder_override", "triggers": ["size_above_limit", "parallel_execution", "shared_contract_change"], "recommendation": "standard_path"}
+    },
+    {
+      "case_id": "stakeholder-chooses-standard-path",
+      "input": {"estimated_stories": 2, "needs_parallel": false, "shared_contract_change": true, "overlap_with_active_prd": false, "stakeholder_path_decision": "standard_path"},
+      "expected": {"status": "recommend_standard_path", "path": "W2", "reason": "stakeholder_chose_standard_path", "triggers": ["shared_contract_change"], "recommendation": "standard_path"}
+    }
+  ]
+}

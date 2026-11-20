@@ -48,6 +48,11 @@ Each role refines through its own lens: `A2` scope and value, `A3` user experien
 6. Build a proposal grouped by severity. Escalate product decisions that evidence cannot settle to `A1`; ask whether to split mixed scope.
 7. In `refine` mode, apply the approved refinements with explicit traceability.
 
+## Simplified readiness (`W8.2`)
+- `A2` and `A4` audit the increment PRD (`plan` mode) and each records `approve` or a rejection with `rejection_feedback`; there is no weighted vote and no committee.
+- `A2` checks scope, acceptance criteria, and `PID changes` (literal `before` for every `MODIFY`/`REMOVE` of an item with an ID, provisional IDs for `ADD`); `A4` checks feasibility, size, and eligibility.
+- A rejection returns the PRD to `W8.1`; both approvals go to `A1` for the stakeholder OK.
+
 ## Outputs
 - Findings by severity and blocking questions.
 - Proposed or applied refinements, with scope-change warnings when applicable.

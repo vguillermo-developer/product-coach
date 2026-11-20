@@ -16,7 +16,7 @@ Reference for `skills/review-ui-ux`.
 - In mixed changes, split the visual slice from the non-visual slice.
 
 ## Inputs
-- Product context from the PID, the PRD, or the `W8` change brief.
+- Product context from the PID, the PRD, or the `W8` increment PRD.
 - Current implemented behavior.
 - The stakeholder's description of the problem or goal (through the `stakeholder_brief`).
 - Visual evidence when available: screenshot, mock, recording, design reference.

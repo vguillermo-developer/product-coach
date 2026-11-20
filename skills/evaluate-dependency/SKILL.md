@@ -18,12 +18,12 @@ migrated_from:
 
 ## Purpose
 Decide, with primary evidence, whether a capability uses a framework-native option, a third-party package, or in-house code.
-This is the `dependency-evaluation-gate`: an internal step of `W4` owned by `A4` (`FR-012`). Any solution that may add or update a third-party code dependency needs a closed evaluation before implementation (`core/invariants.md` "Dependencies").
+This is the `dependency-evaluation-gate`: an internal step of `W4` (and of `W8.2` for increments) owned by `A4` (`FR-012`). Any solution that may add or update a third-party code dependency needs a closed evaluation before implementation (`core/invariants.md` "Dependencies").
 
 ## When to open the gate
 - Only for third-party code dependencies, when the work points to a commodity capability, a known protocol or format, a security-sensitive surface, a compatibility-heavy integration, an edge-case-heavy implementation, or a likely dependency decision.
 - Skipping is allowed for domain-specific or differentiating capabilities, with a recorded justification (`decision=not-applicable`).
-- In `W8`, a new or updated dependency breaks eligibility: the change is promoted to `W2` instead of evaluated here.
+- In `W8` (Increment), a new or updated dependency is allowed: the gate runs in Simplified readiness (`W8.2`) with the same participants, before the stakeholder OK.
 
 ## Participants
 - `A4` owns the gate and the final decision.

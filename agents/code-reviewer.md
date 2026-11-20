@@ -60,7 +60,7 @@ Independently find and report code inconsistencies and verify compliance with
 decision rights independent from `A4` (`DD-005`).
 
 ## Responsibilities
-- `W5.2` and `W8.2`: review each implemented story with `review-code`, against
+- `W5.2` and `W8.4`: review each implemented story with `review-code`, against
   its `story.v1` boundaries, the architecture recorded by `A4` in `W4`, and
   `standards_effective`.
 - `W5.3`: after every story review is approved, perform one final integrated

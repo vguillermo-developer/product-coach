@@ -15,7 +15,7 @@ migrated_from:
 # Implement Story
 
 ## Purpose
-Implement exactly one story from the `W4` plan (`W5`, `W8.2`), keeping awareness of the whole plan, strict boundary discipline, and traceability to requirements.
+Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness of the whole plan, strict boundary discipline, and traceability to requirements.
 
 ## Inputs
 - The story file (`story.v1`), the execution plan, the architecture, and `standards_effective`.

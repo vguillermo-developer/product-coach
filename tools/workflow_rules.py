@@ -2,15 +2,16 @@
 """Deterministic workflow rules for Product Coach v4.
 
 Implements the mechanically checkable parts of
-PRD-product-coach-v4-workflows-handoffs-01:
+PRD-product-coach-v4-workflows-handoffs-01 and PRD-product-coach-increment-01:
 - validation of `handoff.v1`, `rejection_feedback.v1`, `story.v1`,
-  `stakeholder_brief.v1`, `change_brief.v1`, and `vote.v1` instances, driven by the
-  field specs in `core/schemas/*.yaml` plus the rule ids listed there;
+  `stakeholder_brief.v1`, and `vote.v1` instances, driven by the field specs in
+  `core/schemas/*.yaml` plus the rule ids listed there;
 - loops: retry vs escalation, `repeated_failure`, limits from `core/limits.md`;
 - escalation path from each agent's `escalation_target`;
 - origin attribution (self-check first, evidence required);
-- the W1 brief gate, story plan checks, vote consolidation, and W8 path and
-  documentation-target rules;
+- the W1 brief gate, story plan checks, vote consolidation, and the W8 Increment
+  rules (path recommendation, increment PRD states, freshness outcomes, scope
+  changes; the freshness check itself is `tools/pid_freshness.py`);
 - scripted walkthroughs over workflow boundaries (`walkthrough`).
 
 Python standard library only.
@@ -34,13 +35,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from yaml_subset import load_frontmatter, loads  # noqa: E402
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
-DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "change_brief", "vote"]
+DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote"]
 ESCALATION_TERMINAL = "stakeholder"
 BRIEF_GATE_SCORE = 0.85
 STEP_RE = re.compile(r"^W([1-8])(?:\.(\d+))?$")
 COND_RE = re.compile(r"^(\w+)\s+(==|!=|>=|<=|>|<|is_non_empty)\s*(.*)$")
 VOTE_ROLE_ACTORS = {"PO": {"A2"}, "UX": {"A3"}, "TL": {"A4"}, "proposer_engineer": {"A5", "A7"}, "qa_security": {"A6"}}
-DOC_TARGETS = ("prd_amendment", "increment_prd", "pid")
 # Limits that count iterations (attempts) instead of retries: the rejection of iteration N escalates
 # (core/limits.md, Counting and "Readiness committee specifics").
 ITERATION_LIMITS = {"MAX_VOTE_ITERATIONS"}
@@ -266,27 +266,6 @@ def _rules_story(story: dict, repo: Repo, path: str) -> list[str]:
     return errors
 
 
-def _rules_change_brief(cb: dict, repo: Repo, path: str) -> list[str]:
-    errors = []
-    limit = repo.limits["MAX_SMALL_CHANGE_STORIES"]
-    expected = "standard_path" if cb["estimated_stories"] > limit else "none"
-    if "size_recommendation" in cb and cb["size_recommendation"] != expected:
-        errors.append(f"{path}: CB-003 size_recommendation must be '{expected}' for {cb['estimated_stories']} stories")
-    if cb["estimated_stories"] > limit and "size_recommendation" not in cb:
-        errors.append(f"{path}: CB-003 size_recommendation required above MAX_SMALL_CHANGE_STORIES={limit}")
-    targets = cb["documentation_target"]
-    if "prd_amendment" in targets and "increment_prd" in targets:
-        errors.append(f"{path}: CB-004 prd_amendment and increment_prd are mutually exclusive")
-    if len(targets) != len(set(targets)):
-        errors.append(f"{path}: CB-004 duplicated documentation_target")
-    if cb["documentation_status"] == "done":
-        if not targets or not ("prd_amendment" in targets or "increment_prd" in targets):
-            errors.append(f"{path}: CB-004 done requires a PRD target (prd_amendment or increment_prd)")
-        if not cb.get("documentation_refs"):
-            errors.append(f"{path}: CB-004 done requires documentation_refs")
-    return errors
-
-
 def _rules_vote(record: dict, repo: Repo, path: str) -> list[str]:
     errors = []
     expected = consolidate_votes(record, repo)
@@ -308,7 +287,6 @@ RULES = {
     "rejection_feedback": _rules_rejection_feedback,
     "handoff": _rules_handoff,
     "story": _rules_story,
-    "change_brief": _rules_change_brief,
     "vote": _rules_vote,
 }
 
@@ -508,34 +486,77 @@ class Loop:
         return decision
 
 
-# ---------------------------------------------------------------- W8
+# ---------------------------------------------------------------- W8 Increment
 
-def w8_path(change_brief: dict, repo: Repo | None = None) -> dict:
-    """FR-034 / CB-001..CB-003: stay in W8, promote to W2, or wait for the stakeholder size decision."""
+INCREMENT_PATH_DECISIONS = ("pending", "increment", "standard_path")
+# PRD-product-coach-increment-01, States: never created in DONE, no TO REFINE.
+INCREMENT_TRANSITIONS = {
+    ("DRAFT", "READY"), ("READY", "QA"), ("QA", "DONE"),
+    ("READY", "DRAFT"), ("QA", "DRAFT"), ("QA", "READY"),
+}
+
+
+def increment_path_recommendation(estimated_stories: int, needs_parallel: bool = False,
+                                  shared_contract_change: bool = False, overlap_with_active_prd: bool = False,
+                                  stakeholder_path_decision: str = "pending", repo: Repo | None = None) -> dict:
+    """FR-034: an overlap blocks W8; size, parallelism, or a shared-contract change make A1 recommend the
+    standard path; A1 never forces it and the stakeholder decision is recorded."""
     repo = repo or Repo()
-    failed = sorted(k for k, v in change_brief["eligibility"].items() if v != "pass")
-    if failed:
-        return {"path": "W2", "reason": "eligibility_failed", "failed_criteria": failed, "recommendation": None}
-    if change_brief.get("scope_expansions", 0) >= 2:
-        return {"path": "W2", "reason": "second_scope_expansion", "failed_criteria": [], "recommendation": None}
+    if stakeholder_path_decision not in INCREMENT_PATH_DECISIONS:
+        raise ValueError(f"stakeholder_path_decision '{stakeholder_path_decision}' not in {INCREMENT_PATH_DECISIONS}")
+    if overlap_with_active_prd:
+        return {"status": "blocked", "path": None, "reason": "overlap_with_active_work",
+                "triggers": [], "recommendation": None}
     limit = repo.limits["MAX_SMALL_CHANGE_STORIES"]
-    over = change_brief["estimated_stories"] > limit
-    recommendation = "standard_path" if over else None
-    decision = change_brief["stakeholder_path_decision"]
-    if decision == "pending":
-        return {"path": None, "reason": "awaiting_stakeholder_decision", "failed_criteria": [], "recommendation": recommendation}
-    if decision == "standard_path":
-        return {"path": "W2", "reason": "stakeholder_chose_standard_path", "failed_criteria": [], "recommendation": recommendation}
-    return {"path": "W8", "reason": "size_override" if over else "eligible", "failed_criteria": [], "recommendation": recommendation}
+    triggers = [name for name, hit in (("size_above_limit", estimated_stories > limit),
+                                       ("parallel_execution", needs_parallel),
+                                       ("shared_contract_change", shared_contract_change)) if hit]
+    recommendation = "standard_path" if triggers else None
+    status = "recommend_standard_path" if triggers else "stay"
+    if stakeholder_path_decision == "standard_path":
+        path, reason = "W2", "stakeholder_chose_standard_path"
+    elif stakeholder_path_decision == "increment":
+        path, reason = "W8", "stakeholder_override" if triggers else "eligible"
+    elif triggers:
+        path, reason = None, "awaiting_stakeholder_decision"
+    else:
+        path, reason = "W8", "eligible"
+    return {"status": status, "path": path, "reason": reason, "triggers": triggers, "recommendation": recommendation}
 
 
-def documentation_targets(covering_prds: list[dict], changes_specification: bool) -> list[str]:
-    """W8.5 rules: amendment to a covering non-DONE PRD, else an increment PRD; plus the PID when the spec changes."""
-    open_prds = [p for p in covering_prds if p["state"] != "DONE"]
-    targets = ["prd_amendment" if open_prds else "increment_prd"]
-    if changes_specification:
-        targets.append("pid")
-    return targets
+def increment_transition_allowed(from_state: str | None, to_state: str) -> bool:
+    """Increment PRD states; `from_state=None` is creation, which is only allowed in DRAFT."""
+    if from_state is None:
+        return to_state == "DRAFT"
+    return (from_state, to_state) in INCREMENT_TRANSITIONS
+
+
+def freshness_outcome(result: str, step: str) -> dict:
+    """Route a freshness check result at W8.3 (before implementation) or W8.6 (closure)."""
+    if result not in ("fresh", "rebased", "conflict"):
+        raise ValueError(f"unknown freshness result: {result}")
+    if step not in ("W8.3", "W8.6"):
+        raise ValueError(f"freshness checks run in W8.3 or W8.6, not {step}")
+    before_implementation = step == "W8.3"
+    outcome = {"result": result, "update_pid_ref": result == "rebased", "semantic_check": result == "rebased",
+               "keep_code": not before_implementation}
+    if result == "conflict":
+        outcome.update(next_step="W8.1", transition=("READY", "DRAFT") if before_implementation else ("QA", "DRAFT"),
+                       apply_pid_changes=False)
+    else:
+        outcome.update(next_step="W8.4" if before_implementation else "W8.6", transition=None,
+                       apply_pid_changes=not before_implementation)
+    return outcome
+
+
+def scope_change(state: str, expansion_number: int, critical: bool = False, repo: Repo | None = None) -> dict:
+    """Any scope change returns to W8.1 with a new stakeholder OK in W8.2; the third non-critical expansion
+    goes to a new PRD or increment, chosen by the stakeholder (MAX_SCOPE_EXPANSIONS)."""
+    repo = repo or Repo()
+    if expansion_number > repo.limits["MAX_SCOPE_EXPANSIONS"] and not critical:
+        return {"next_step": None, "new_work_item": True, "transition": None, "requires_new_stakeholder_ok": False}
+    transition = (state, "DRAFT") if state in ("READY", "QA") else None
+    return {"next_step": "W8.1", "new_work_item": False, "transition": transition, "requires_new_stakeholder_ok": True}
 
 
 def increment_prd_id(area: str, seq: int) -> str:
