@@ -4,11 +4,10 @@
 - id: `PRD-product-coach-v4-interaction-modes-01`
 - slug: `product-coach-v4-interaction-modes`
 - sequence: `01`
-- state: `READY`
+- state: `READY` (refined on 2026-11-20, see [Refinement record](#refinement-record-2026-11-20))
 - owner: `product-coach`
-- date: `2026-11-19`
-- pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
-- pid_baseline_to: `docs/product/v4/PID.md@2026-11-19-ready` (no PID change expected)
+- date: `2026-11-19` (refined `2026-11-20`)
+- pid_ref: `docs/product/v4/PID.md@18b83e94868a02698218507cdcbf780ef8afc7a7` (replaces `pid_baseline_from`/`pid_baseline_to`: `@2026-11-19-ready`)
 - coverage_delta: `partial` (`FR-036..FR-040`, `NFR-010`, `DD-012`, `UC-012`, `Q-007`)
 - depends_on: `PRD-product-coach-v4-workflows-handoffs-01`
 
@@ -61,8 +60,9 @@ profiles; the adapters PRD maps them to each harness.
   - it escalates through the normal chain to `A1`, who informs the stakeholder
     and offers options (for example, adjust the harness configuration, or perform
     the step manually).
-- Product gates stay separate: the stakeholder go-ahead before `W5`/`W8.2` is a
-  product decision collected by `A1`, regardless of harness permissions.
+- Product gates stay separate: the stakeholder go-ahead before Implementation
+  (`W5`) and before Increment implementation (`W8.4`) is a product decision
+  collected by `A1`, regardless of harness permissions.
 - If the harness offers no way to switch mode programmatically, the agent behaves
   according to the `required_mode` intent within whatever mode the harness is in.
   The actual harness mode is recorded when it can be detected.
@@ -84,6 +84,10 @@ profiles; the adapters PRD maps them to each harness.
 - If the harness blocks the write, the items travel in `handoff.v1.pending_events`
   and the next step that can write persists them. A handoff with `pending_events`
   is not complete until they are persisted.
+- No storage can guarantee that nothing is ever lost (for example when a session
+  is interrupted before persistence). Losses must therefore be detectable:
+  `tools/telemetry.py validate` reports unclosed steps and announced
+  `pending_events` that were never persisted.
 
 ### Telemetry fields (consumed by the observability PRD)
 `mode`, `required_mode`, `mode_switch` (`none` | `switched`), `permission_outcome`
@@ -107,7 +111,9 @@ profiles; the adapters PRD maps them to each harness.
 - `MODE-006` `A1` selects the interaction channel by the selection order, and no
   other agent uses one.
 - `MODE-007` Plan approval before `W5` uses native UI when available.
-- `MODE-008` Operational writes are never lost (`pending_events`).
+- `MODE-008` Operational writes blocked by the harness travel as
+  `pending_events` until a later step persists them; losses are detectable by
+  `validate`.
 - `MODE-009` Mode switches, blocked actions, and channel use are recorded in
   telemetry.
 
@@ -121,8 +127,9 @@ profiles; the adapters PRD maps them to each harness.
   mode change.
 - `AC-MODE-004` Closed questions use native UI where available; open discovery
   uses `ask`.
-- `AC-MODE-005` With writes blocked, telemetry events arrive via `pending_events`,
-  with no loss.
+- `AC-MODE-005` With writes blocked, telemetry events travel via
+  `pending_events` and are persisted by the next step that can write; in a run
+  interrupted before persistence, `validate` reports the missing events.
 
 ## Readiness committee (W3)
 - vote_iteration_count: `1`
@@ -149,6 +156,23 @@ profiles; the adapters PRD maps them to each harness.
 - `Q-MODE-001` Should `A6` run tests in `agent(tmp)`, or does it need a dedicated
   `execute` profile? Resolved: `agent(tmp)`, because the harness governs command
   execution anyway.
+
+## Refinement record (2026-11-20)
+- Origin: `PRD-product-coach-v4-audit-redirection-01` (audit `AUD-05`,
+  `SD-RED-011`) and `PRD-product-coach-increment-01` (step renumbering).
+- Changes: `MODE-008` and `AC-MODE-005` promise detectable losses instead of "no
+  loss"; go-ahead reference moves from `W8.2` to Increment implementation
+  (`W8.4`).
+- State: stays `READY`. The change narrows a guarantee to what can be achieved
+  and adds no scope; approved by the stakeholder on 2026-11-20.
+- `write_scope=integration` (Tech Lead (`A4`) merging parallel stories) is
+  defined by `PRD-product-coach-v4-audit-redirection-01`.
+
+## PID changes
+| Op | Target | Before | After |
+|---|---|---|---|
+| MODIFY | `FR-040` | "`FR-040` Operational writes (telemetry, temporary artifacts) are never lost: if the harness blocks them, they travel in the handoff and the next step that can write persists them." | "`FR-040` Operational writes (telemetry, temporary artifacts) blocked by the harness travel in the handoff as `pending_events` until a later step persists them. Losses, such as an interruption before persistence, are detectable by `validate`." |
+| MODIFY | Section "Interaction modes", Operational writes, second bullet | "If the harness blocks the write, the step returns the pending items in its handoff (`pending_events`), and the next step that can write persists them. No event may be lost." | "If the harness blocks the write, the step returns the pending items in its handoff (`pending_events`), and the next step that can write persists them. Events that are never persisted are reported by `validate`." |
 
 ## Token cost table
 - `status`: `pending-finalize`

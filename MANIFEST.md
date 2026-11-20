@@ -30,9 +30,16 @@
 - `PRD-product-coach-v4-workflows-handoffs-01` (`DONE`): workflows `W1..W8` with structured steps (actor, skill, `required_mode`, `write_scope`, inputs, outputs), routing targets, and telemetry events; shared contracts `handoff`, `rejection_feedback`, `story`, `stakeholder_brief`, `change_brief`, `vote`; repeated-failure and limit escalation; `W8` path and documentation rules; skills `design-architecture` and `validate-functional`.
 
 ### Pending (defined, `READY`)
-- Interaction modes, engineering standards, observability, harness adapters, project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
+- Interaction modes (refined 2026-11-20), engineering standards, project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
+
+### In refinement (`TO REFINE`, after the v4 audit of 2026-11-19)
+- `PRD-product-coach-v4-observability-01`: `record` command, efficacy metrics, execution and independence fields.
+- `PRD-product-coach-v4-harness-adapters-01`: equivalence of invariants and gate outcomes, limitations register.
+
+- `PRD-product-coach-increment-01` (`READY`, stakeholder OK 2026-11-20): replaces the Small Change workflow (`W8`) with the Increment workflow (`W8`): increment PRDs pinned to a PID commit, freshness checks, PID changes applied at closure.
 
 ### Draft
+- `PRD-product-coach-v4-audit-redirection-01`: applies the v4 audit (`docs/product/product-coach-v4-audit.md`): `Name (code)` naming, PID as accepted baseline with `pid_ref` on every PRD, roles vs agent executions, git policy, session recovery, durable decisions before cleanup. Depends on the increment PRD; stakeholder approved the definition on 2026-11-20.
 - `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.
 
 ## Breaking changes from v3
