@@ -14,7 +14,7 @@
   modes, Model assignment, Scope excluded, Success criteria)
 - depends_on: `PRD-product-coach-increment-01` (increment PRD format, `pid_ref`,
   `skills/check-pid-freshness`)
-- source: `docs/product/product-coach-v4-audit.md` (audit of v2, v3, and v4,
+- source: `../product-coach-v4-audit.md` (audit of v2, v3, and v4,
   2026-11-19)
 - visual_slice: `false`
 - implementation pre-authorization: granted (`2026-11-20`, stakeholder: "Ok a todo" and "implement them all sequentially")

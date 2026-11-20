@@ -1,0 +1,6 @@
+schema: project_config.v1
+models:
+  profile: default
+standards:
+  path: docs/engineering/standards/
+  inherit_defaults: true
