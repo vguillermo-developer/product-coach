@@ -1,0 +1,119 @@
+{
+  "scenario_id": "W4-freshness-conflict-back-to-w2",
+  "workflow": "W4",
+  "terminal": [
+    "W5"
+  ],
+  "description": "Freshness and go-ahead (W4.6): another PRD closed and changed FR-012 after pid_ref; the quoted before of op-2 is gone (conflict). A2 sets the PRD READY -> TO REFINE and returns it to W2 before any implementation; after the PID changes are revised against the new PID, the PRD passes W3 again, the re-check is rebased, and the go-ahead hands it to W5.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W4-W4-A4-A2-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W4",
+        "to_workflow": "W4",
+        "sender": "A4",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "freshness check record",
+          "go-ahead"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W4.5",
+        "to_step": "W4.6",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "freshness:op-2:FR-012"
+          ],
+          "evidence": [
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#freshness-check-record",
+              "observation": "freshness:op-2:FR-012 failed: quoted before no longer in the PID",
+              "origin_step": "W2"
+            }
+          ],
+          "required_change": "revise op-2 against the current PID in W2 (PRD READY -> TO REFINE); nothing is implemented",
+          "prior_attempts": [],
+          "rejection_category": "requirement_gap",
+          "detected_in_step": "W4.6",
+          "suspected_origin_step": "W2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "freshness tool output and semantic check re-read"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "vote_record",
+          "readiness_decision"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W2.5",
+        "to_step": "W3.1"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W3-W4-A1-A4-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W3",
+        "to_workflow": "W4",
+        "sender": "A1",
+        "receiver": "A4",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "architecture"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W3.3",
+        "to_step": "W4.1"
+      }
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W4-W5-A1-A5-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W4",
+        "to_workflow": "W5",
+        "sender": "A1",
+        "receiver": "A5",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "story implemented"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W4.6",
+        "to_step": "W5.1"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W5"
+  }
+}

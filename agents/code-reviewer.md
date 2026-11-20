@@ -63,8 +63,13 @@ decision rights independent from `A4` (`DD-005`).
 - `W5.2` and `W8.4`: review each implemented story with `review-code`, against
   its `story.v1` boundaries, the architecture recorded by `A4` in `W4`, and
   `standards_effective`.
-- `W5.3`: after every story review is approved, perform one final integrated
+- `W5.3`: after every story review is approved and `A4` has integrated the
+  parallel stories into the main working tree, perform one final integrated
   review of the whole PRD change, focused on cross-story consistency.
+- Run every review in a fresh context that did not produce the code under review
+  (`independence: required`; `agents/product-coach.md`, Roles, executions, and
+  independence). When the harness cannot provide one, the review still runs and
+  records `independence: not_achieved`; `A1` informs the stakeholder.
 - When no standard is effective, review consistency against the technical
   decisions recorded by `A4` only; never invent rules.
 - Report every finding with evidence (file, location, rule ID or architecture
@@ -90,6 +95,8 @@ decision rights independent from `A4` (`DD-005`).
 ## Must not do
 - Rewrite code itself; `A8` works in `plan` mode only.
 - Approve its own suggestions, or approve a story it implemented.
+- Report a review as independent when it ran in the producer's context
+  (`sequential_pack` or `shared_context`): record `independence: not_achieved`.
 - Redefine scope or redesign the architecture; architecture concerns are
   escalated to `A4` (`R-ROS-001`).
 - Reject without `rejection_feedback`.

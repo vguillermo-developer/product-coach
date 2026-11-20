@@ -4,6 +4,10 @@
 - Area: `product-coach` skillset (skills, agents, workflows, harness adapters, observability)
 - Target version: `v4`
 - State: `READY`
+- baseline: `target` (the PID describes the target vision of v4; it becomes
+  `accepted` when every PRD of `target_scope` is `DONE`,
+  `PRD-product-coach-v4-audit-redirection-01`)
+- target_scope: the PRDs of the section "PRD breakdown"
 - Readiness: stakeholder declared readiness to start PRD work on `2026-11-19`.
   `Q-007` resolved by the stakeholder on `2026-11-19`: mode switching is
   autonomous, and permissions are delegated to the harness.
@@ -66,10 +70,14 @@ Provide a portable agile product-development system where:
   with verifiable acceptance criteria.
 - `P-03` **Evidence first**: every relevant decision has evidence, owner, and
   confidence.
-- `P-04` **Single source of truth**: PID is the current specification; PRDs are the
-  history of deltas; everything else is operational and temporary.
+- `P-04` **Single source of truth**: the PID is the accepted current
+  specification; PRDs carry pending and historical deltas, applied to the PID when
+  they close; git holds the implementation; everything else is operational and
+  temporary.
 - `P-05` **Separation of concerns**: product definition, technical design,
-  implementation, review, and validation are owned by different agents.
+  implementation, review, and validation are owned by different roles. A role is a
+  responsibility, not necessarily a separate agent execution; code review and
+  validation run in an independent context.
 - `P-06` **Explicit handoffs**: every boundary between workflows uses a structured
   handoff with explicit accept/reject.
 - `P-07` **Feedback that changes the next attempt**: a rejection is only valid
@@ -120,6 +128,7 @@ Provide a portable agile product-development system where:
 - Harnesses other than Copilot CLI, OpenCode, and Codex.
 - Dynamic capability-based agent matching (the catalog remains a static registry).
 - Rewriting historical v2/v3 documents (except editorial errata).
+- Comparative evaluation against the native harness or v3; risk classes; monetary cost.
 
 ## Removed from v3
 - `lite` / `full` flow modes, risk `R`, `flow-selection` policy, `E_lite`/`E_full`,
@@ -164,18 +173,61 @@ Increments (W8): Stakeholder <-> A1 + A2 (increment PRD) -> A2 + A4 readiness ->
 Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`, `A7`),
 `qa_security` (`A6`).
 
+## Naming
+- Every agent, overlay, workflow, workflow step, and limit has a display name.
+  Codes stay as stable identifiers.
+- Product Coach (`A1`) and every document present them as `Name (code)`, for
+  example "Code Reviewer (`A8`)" or "Freshness check (`W8.3`)". Tables may use a
+  name column next to a code column.
+- Requirement IDs (`FR-`, `NFR-`, `DD-`, `UC-`, `R-`, `Q-`) keep their codes. When
+  Product Coach mentions one to the stakeholder, it adds a short description.
+
+| Code | Name | Code | Name |
+|---|---|---|---|
+| `A1` | Product Coach | `W0` | Project Kick-off |
+| `A2` | Product Owner | `W1` | Intake & Discovery |
+| `A3` | UX | `W2` | Definition & Refinement |
+| `A4` | Tech Lead | `W3` | Readiness |
+| `A5` | Software Engineer | `W4` | Technical Design & Planning |
+| `A6` | QA Engineer | `W5` | Implementation |
+| `A7` | Frontend Engineer | `W6` | Validation |
+| `A8` | Code Reviewer | `W7` | Review & Acceptance |
+| `committee_member` | Committee Member | `W8` | Increment |
+| `proposer_engineer` | Proposer Engineer | | |
+| `qa_security` | QA-Security Engineer | | |
+
+| Limit | Name |
+|---|---|
+| `MAX_QUESTION_ROUNDS` | Clarification rounds |
+| `MAX_VOTE_ITERATIONS` | Readiness votes |
+| `MAX_REPLAN_CYCLES` | Replans |
+| `MAX_REVIEW_CYCLES` | Code review cycles |
+| `MAX_QA_FIX_CYCLES` | Validation fix cycles |
+| `MAX_ACK_REJECTIONS` | Handoff rejections |
+| `MAX_SCOPE_EXPANSIONS` | Scope expansions |
+| `MAX_DECISION_REVERSALS` | Decision reversals |
+| `MAX_HOTSPOT_COLLISIONS` | Parallel collisions |
+| `MAX_EVIDENCE_ROUNDS` | Evidence rounds |
+| `MAX_SMALL_CHANGE_STORIES` | Increment size (advisory) |
+
+- Workflow steps get a short name (two to four words, verb or noun phrase) in the
+  workflow definition, for example "Brief gate (`W1.3`)"; the names are listed in
+  the workflows index.
+- Telemetry keeps codes; reports show `Name (code)`.
+- Historical documents (v2, v3, and `DONE` PRDs) are not rewritten.
+
 ## Workflows
 
 | ID | Workflow | Owner / participants | Entry | Exit (accepted) | On rejection |
 |---|---|---|---|---|---|
 | `W0` | Project Kick-off | `A1` with stakeholder; `A4` for technology and standards | No valid project configuration, or a stakeholder request to configure the project | Valid `.productcoach/config.yaml` and approved project standards written | Stays in `W0` (more questions or a revised proposal) |
 | `W1` | Intake & Discovery | `A1` with stakeholder | Valid project configuration + stakeholder input or feedback | Structured brief handed to `A2` | Stays in `W1` (more questions) |
-| `W2` | Definition & Refinement | `A2` (+`A3` for visual slices, +`A4` for feasibility) | Brief from `W1` or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` | Back to `W1` with feedback if the brief is insufficient |
+| `W2` | Definition & Refinement | `A2` (+`A3` for visual slices, +`A4` for feasibility) | Brief from `W1` or feedback from `W3`/`W4` | PRD `TO REFINE` with its PID changes handed to `W3`; a `READY` PID is never edited | Back to `W1` with feedback if the brief is insufficient |
 | `W3` | Readiness | Committee `A2`, `A3`, `A4` (`committee_member`) | PRD `TO REFINE` | PRD set to `READY` and handed to `W4` | Back to `W2` with feedback; PRD stays `TO REFINE` |
 | `W4` | Technical Design & Planning | `A4` (+`proposer_engineer`, `qa_security` for dependency evaluation) | PRD `READY` + effective engineering standards (optional) | Architecture + technical stories + execution plan handed to `W5` | Back to `W2` with feedback if the PRD is not implementable (PRD returns to `TO REFINE`) |
 | `W5` | Implementation | `A5*`/`A7*` coordinated by `A4`; `A8` reviews | Stories + plan | All stories implemented and review-approved; PRD `READY -> QA`; handed to `W6` | Implementer -> `W4` (replan); `A8` -> implementer with feedback |
 | `W6` | Validation | `A6` technical + `A2` functional (+`A3` post-review for visual slices) | Implemented PRD in `QA` | Validation report handed to `W7` | Back to `W5` with feedback |
-| `W7` | Review & Acceptance | `A1` with stakeholder; `A2` for PID sync | Validation report | Stakeholder accepts: PRD `DONE`, PID synced by `A2` and presented by `A1`, temporary artifacts purged | Back to `W1`; `A1` classifies the feedback: definition gap -> `W2`, implementation defect -> `W5`, new scope -> new PRD |
+| `W7` | Review & Acceptance | `A1` with stakeholder; `A2` for PID sync | Validation report | Stakeholder accepts: freshness check, PID changes applied and committed by `A2` and presented by `A1`, PRD `DONE`, durable decisions recorded, temporary artifacts purged | Back to `W1`; `A1` classifies the feedback: definition gap -> `W2`, implementation defect -> `W5`, new scope -> new PRD |
 
 Rules:
 - UI/UX review is a skill, not a workflow. It runs in `W2` (diagnosis/proposal),
@@ -189,6 +241,9 @@ Rules:
   go-ahead per PRD; the pre-authorization is recorded in the PRD.
 - `W1` and `W8.1` start only with a valid project configuration (see
   [Project kick-off (W0)](#project-kick-off-w0)).
+- A freshness check runs before the `W5` go-ahead and before PID changes are
+  applied in `W7`; conflicts follow the conflict handling of
+  `PRD-product-coach-v4-audit-redirection-01`.
 
 ## Project kick-off (W0)
 Purpose: initialize, once per project, everything this PID already allows a
@@ -433,6 +488,11 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   `QA -> DRAFT` on a freshness conflict or a scope change, and `QA -> READY` for
   in-scope fixes.
 - Decision reversals use `decision-supersedes` with evidence and impact assessment.
+- Every PRD records `pid_ref` (PID path and commit hash) and a `PID changes`
+  section; `pid_baseline_from`/`pid_baseline_to` remain only in older PRDs. A PID
+  declares `baseline: target | accepted`. PRD transitions add `QA -> TO REFINE`
+  for a freshness conflict at closure. Corrections of closed work record
+  `corrects` and `correction_class`.
 
 ## Technical stories (temporary)
 - Created by `A4` in `W4` under `.productcoach/tmp/<work-id>/stories/`.
@@ -442,8 +502,71 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   **technical acceptance criteria verifiable by `A6`**.
 - The plan declares which stories can run in parallel (disjoint ownership) and
   which are sequential (`foundation` first).
-- Stories are deleted once the stakeholder confirms correct implementation of the
-  PRD (`W7` acceptance). Telemetry keeps story ids, not content.
+- Stories are deleted at closure, after durable decisions are recorded in the PRD
+  implementation record or in approved project standards. Telemetry keeps story
+  ids, not content.
+
+## Roles and executions
+### Execution modes and independence
+- A role (`A1`..`A8` and overlays) is a responsibility with decision rights, not a
+  mandatory agent instance.
+
+| `execution_mode` | Meaning | Independent |
+|---|---|---|
+| `subagent` | A fresh context started through the harness | Yes |
+| `sequential_pack` | Same session, role switched with a separate context pack | No |
+| `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
+
+- Independence is required for Code Reviewer (`A8`) reviews and QA Engineer
+  (`A6`) validation: each runs in a fresh context that did not produce the code
+  under review. Any other role may share a context with another role; each role
+  still produces its own attributable output.
+- Product Coach (`A1`) chooses the simplest mode that meets these rules, and a
+  `subagent` when real parallelism or context isolation brings a clear benefit.
+- When the harness cannot start a fresh context for a required independent role,
+  the run continues, the step records `independence: not_achieved`, and `A1`
+  informs the stakeholder once per session.
+- No risk classes or intensity levels: the light path is Increment (`W8`).
+- Telemetry fields per step: `execution_mode` and `independence` (`achieved` |
+  `not_achieved` | `not_required`).
+
+### Git policy
+- Closure commit: when PID changes are applied (Review & Acceptance (`W7`) or
+  Closure (`W8.6`)), the Product Owner (`A2`) commits only the PID and the closed
+  PRD. Any other commit only with explicit stakeholder authorization, recorded as
+  a `stakeholder_decision`.
+- Implemented code stays uncommitted in the main working tree for the
+  stakeholder to review; at closure, `A1` states which code changes are still
+  uncommitted and offers to commit them (with authorization).
+- Sequential stories work directly in the main working tree. Each parallel story
+  runs in its own git worktree (`.productcoach/worktrees/<work-id>/<story-id>/`,
+  gitignored) on a temporary branch; those commits are operational and local. The
+  Tech Lead (`A4`) integrates each finished story into the main working tree as
+  uncommitted changes (`write_scope=integration`); integration conflicts that need
+  code edits return to the owning implementer with `rejection_feedback` and count
+  toward `MAX_HOTSPOT_COLLISIONS`; the `A8` integrated review runs after
+  integration; temporary branches and worktrees are then removed.
+- Worktrees isolate files, not resources: shared non-git resources are declared in
+  the plan, and stories that share them run sequentially. Worktrees are not a
+  security sandbox.
+
+### Session recovery
+- One progress file per work item (`.productcoach/tmp/<work-id>/progress.md`):
+  `work_id`, PRD ref and state, current workflow and step (`Name (code)`), last
+  completed step, open handoffs, active artifacts (stories, worktrees, pending
+  events), pending stakeholder decisions, and the next action.
+- Updated at every step end and handoff by the actor that completes the step. At
+  session start, `A1` lists open work items and offers to resume them. Purged with
+  the other temporary artifacts at closure.
+
+### Durable decisions before cleanup
+- Before purging temporary artifacts at closure, `A1` checks that durable
+  decisions are recorded: technical decisions and their rationale in the PRD
+  section `Implementation record` (written by `A2` from the `A4` input); lasting
+  technical constraints in the project standards, written only after stakeholder
+  approval (`write_scope=config`); verified behavior as tests and the validation
+  report reference.
+- Cleanup does not start until the check passes. Telemetry is never purged.
 
 ## Engineering standards
 - A default set of engineering standards ships with the Tech Lead agent.
@@ -581,7 +704,8 @@ harness adapter maps them to its native mechanisms.
 | `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.1`, `W8.6`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.4`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
 
 - `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), `code`
-  (story boundaries only), and `config` (`.productcoach/config.yaml` and the
+  (story boundaries only), `integration` (merging parallel story branches into the
+  main working tree, `A4` only), and `config` (`.productcoach/config.yaml` and the
   project standard files under `standards.path`).
 - Every agent declares a `default_mode`. Every workflow step declares
   `required_mode` and, for `agent`, its `write_scope`.
@@ -648,6 +772,8 @@ cost per role and compare setups.
 - Overlays inherit the base agent's model unless the configuration sets one.
 - `fast` is not assigned by default; it is available for overrides and
   experiments.
+- The default assignment is an experimental hypothesis, to be confirmed or changed
+  with model profile comparisons in telemetry.
 
 ### Project override (`.productcoach/config.yaml`)
 ```yaml
@@ -746,7 +872,8 @@ models:
 - `FR-012` Dependency evaluation runs inside `W4` only for third-party code
   dependencies.
 - `FR-013` `W5` supports multiple `A5`/`A7` instances in parallel with disjoint
-  ownership.
+  ownership; each parallel story runs in its own git worktree and temporary
+  branch, and `A4` integrates them before the integrated review.
 - `FR-014` `A8` reviews each implemented story and then performs a final integrated
   review of the full PRD change, focused on cross-story consistency. In both
   reviews it looks for code inconsistencies and standards compliance. `A8` owns
@@ -763,7 +890,8 @@ models:
 - `FR-020` Every retry declares `change_rationale`; repeated failures escalate
   immediately.
 - `FR-021` Anti-loop limits apply as specified, with `MAX_REVIEW_CYCLES=2`.
-- `FR-022` Technical stories are temporary and purged after `W7` acceptance.
+- `FR-022` Technical stories and other temporary artifacts are purged at closure,
+  after durable decisions are recorded.
 - `FR-023` Every change is documented in a PRD before implementation: a standard PRD
   from `W2`, or an increment PRD from `W8.1`. There is no `lite`/Change Contract
   path.
@@ -848,10 +976,28 @@ models:
   dependency is evaluated in `W8.2`.
 - `FR-058` Closure applies the PID changes atomically and idempotently, and commits
   only the PID and the increment PRD.
+- `FR-059` Every agent, overlay, workflow, workflow step, and limit has a display
+  name; `A1` and documents present them as `Name (code)`.
+- `FR-060` `W2` never edits a `READY` PID; PRD PID changes are applied at closure
+  (`W7` or `W8.6`).
+- `FR-061` Every PRD records `pid_ref`; freshness checks run before the `W5`
+  go-ahead and before PID changes are applied in `W7`.
+- `FR-062` Every step records `execution_mode` and `independence`; `A8` review and
+  `A6` validation require a fresh context, and when it is unavailable the run
+  continues and the stakeholder is informed once per session.
+- `FR-063` Product Coach commits only the PID and the closed PRD at closure, or
+  with recorded stakeholder authorization.
+- `FR-064` Each open work item keeps a progress file that allows resuming it in a
+  new session.
+- `FR-065` Cleanup starts only after durable decisions are recorded.
+- `FR-066` Corrections of closed work record `corrects` and `correction_class`
+  (`avoidable` | `new_information`).
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
-- `NFR-002` Determinism: same input and evidence yield the same workflow decisions.
+- `NFR-002` Determinism of contracts: transitions, gates, limits, and schemas are
+  checkable rules; the same recorded inputs and evidence yield the same rule
+  outcomes. Model reasoning itself is not deterministic.
 - `NFR-003` Auditability: every decision and handoff is traceable.
 - `NFR-004` Context efficiency: each agent loads only its role, its skills, and the
   current workflow step.
@@ -869,7 +1015,7 @@ models:
 - `DD-001` Split into core, skills, agents, workflows, adapters, observability.
 - `DD-002` Product Coach is the single stakeholder interface; the PO focuses on
   requirements and functional validation.
-- `DD-003` Workflows follow the agile lifecycle (`W1..W7`) plus a small-change
+- `DD-003` Workflows follow the agile lifecycle (`W1..W7`) plus the Increment
   workflow (`W8`) and a project kick-off (`W0`), not cost modes.
 - `DD-004` `lite`/`full` and Change Contract are removed.
 - `DD-005` `A8` Code Reviewer is a new canonical actor (independent decision rights
@@ -889,11 +1035,19 @@ models:
   approvals. Product gates (such as the go-ahead before `W5`) remain separate.
 - `DD-013` Agents reference abstract model tiers. Concrete model IDs live in
   per-harness adapter mappings and project overrides, so the canonical source
-  stays harness-neutral and setups can be compared.
+  stays harness-neutral and setups can be compared. The default assignment is an
+  experimental hypothesis.
 - `DD-014` Project configuration is initialized and edited through a guided
   kick-off workflow (`W0`), not by hand-editing files. The configuration always
   exists, possibly minimal, so every run starts from an explicit, validated
   project setup.
+- `DD-015` Roles are responsibilities; executions adapt to the harness and the
+  task. Independence is required only for code review and validation. There are no
+  risk classes.
+- `DD-016` The PID is the accepted baseline; PRDs carry deltas applied at closure,
+  pinned by `pid_ref`.
+- `DD-017` Minimal git policy: closure commits for PID and PRD only; code stays
+  uncommitted; parallel stories use temporary worktrees and branches.
 
 ## PRD breakdown (confirmed by stakeholder on 2026-11-19; interaction modes, model assignment, and project kick-off added)
 Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
@@ -933,8 +1087,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   metric attributed to the originating gate.
 - `R-005` Parallel implementation can produce collisions. Mitigation: disjoint story
   ownership and `MAX_HOTSPOT_COLLISIONS`.
-- `R-006` Removing `lite` may increase cost for trivial changes. Mitigation: `W8`
-  for small changes; measure tokens per step.
+- `R-006` Removing `lite` may increase cost for trivial changes. Mitigation:
+  Increment (`W8`) for small increments; measure tokens per step.
 - `R-007` `W8` may be used for changes that are not small. Mitigation: `A4` size
   estimate, `A1` recommendation, recorded `stakeholder_path_decision`, and telemetry
   on recommendations ignored and escapes.
@@ -959,6 +1113,12 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   checks before implementation and at closure.
 - `R-016` Delegated closure may close a result the stakeholder would reject.
   Mitigation: `corrects` links and correction metrics.
+- `R-017` Shared contexts weaken role separation. Mitigation: independence
+  required for `A8` and `A6`, recorded per step.
+- `R-018` The PID closure commit may precede the code commit. Mitigation: `A1`
+  reports uncommitted code at closure and offers to commit it.
+- `R-019` Integration of parallel stories may conflict. Mitigation: disjoint
+  boundaries, implementer-owned conflict resolution, and `MAX_HOTSPOT_COLLISIONS`.
 
 ## Open questions
 - None.
@@ -1018,6 +1178,11 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   agent on iterations, escapes, and tokens.
 - No `W1` or `W8` run starts in a project without a valid configuration, and a
   kick-off in edit mode changes only the values the stakeholder asked for.
+- The stakeholder never needs to look up a code: every agent, workflow, step, and
+  limit is shown as `Name (code)`. Every closed PRD has its PID changes applied
+  after a freshness check. Every `A8` review and `A6` validation records whether
+  independence was achieved. An interrupted work item can be resumed from its
+  progress file.
 
 ## Token cost table
 - `status`: `pending-finalize`

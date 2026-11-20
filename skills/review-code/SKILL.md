@@ -13,7 +13,11 @@ loads: [core/schemas/rejection_feedback.v1.yaml]
 ## Purpose
 `A8` owns the code-review gate (`DD-005`, `FR-014`, `FR-015`), with decision
 rights independent from `A4`. Review runs in `plan` mode in `W5.2`, `W5.3`, and
-`W8.4`. Rule catalogs and precedence of `standards_effective` are owned by
+`W8.4`, always in a fresh context that did not produce the code under review
+(`independence: required`). When the harness cannot provide one, the review still
+runs and records `independence: not_achieved`; `A1` informs the stakeholder once
+per session. The integrated review (`W5.3`) runs after `A4` has integrated the
+parallel stories into the main working tree. Rule catalogs and precedence of `standards_effective` are owned by
 `PRD-product-coach-v4-engineering-standards-01`; this skill owns the review
 procedure and verdicts.
 

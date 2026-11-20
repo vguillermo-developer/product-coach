@@ -62,6 +62,11 @@ boundaries. Several instances may run in parallel on disjoint stories.
 - `W5` and `W8.4`: implement each assigned visual story (`implement-story`) from
   its `story.v1` definition, within its `boundaries` and `standards_refs`, and
   faithful to the visual acceptance criteria.
+- Parallel story (`W5`): work only in its worktree and commit the finished
+  story (and every fix) there, on its temporary branch `pc/<work-id>/<story-id>`;
+  that commit is operational and local, never pushed and never on the
+  stakeholder's branches. Sequential stories stay uncommitted in the main
+  working tree (`workflows/W5-implementation.md`, Git policy).
 - Join UI/UX reviews of visual slices (`review-ui-ux`) in `W2`, `W4`, and `W6`
   with the implementation-fit lens, against the same evidence pack as `A3`. The
   UX verdict stays with `A3`.

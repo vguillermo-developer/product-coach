@@ -15,10 +15,12 @@ A PRD written against the PID records `pid_ref` (`<PID path>@<hash of the last
 commit that touched the PID>`) and a `PID changes` table. Before its PID changes
 are relied on, the Product Owner (`A2`) confirms that they still apply to the
 current PID. The check runs:
-- before implementation (`W8.3`) and at closure (`W8.6`) for increment PRDs;
-- on the standard path too: the skill is shared, and
-  `PRD-product-coach-v4-audit-redirection-01` adopts it for every PRD with
-  `pid_ref`.
+- standard PRDs: right before the go-ahead for Implementation (`W5`), in
+  Freshness and go-ahead (`W4.6`), and after stakeholder acceptance, before the
+  PID changes are applied, in Freshness and PID changes (`W7.2`)
+  (`PRD-product-coach-v4-audit-redirection-01`);
+- increment PRDs: Freshness check (`W8.3`) before implementation and Closure
+  (`W8.6`).
 
 ## Inputs
 - The PRD: `pid_ref`, `pid_ref_history`, and the `PID changes` table
@@ -49,11 +51,17 @@ current PID. The check runs:
      `pid_ref_history`;
    - `conflict`: any operation fails a check.
 4. Write the run to the PRD freshness check record (format below).
-5. Report the result to the workflow. A `conflict` stops the step: the PRD
-   returns to Definition (`W8.1`), `READY -> DRAFT` before implementation or
-   `QA -> DRAFT` at closure (the implemented code is kept).
+5. Report the result to the workflow. A `conflict` stops the step and returns
+   the PRD with `rejection_feedback` (failing operations as `failed_criteria`,
+   category `requirement_gap`); `freshness_outcome` in `tools/workflow_rules.py`
+   gives the route:
+   - `W4.6`: PRD `READY -> TO REFINE`, back to Definition & Refinement (`W2`);
+     nothing is implemented;
+   - `W7.2`: PRD `QA -> TO REFINE`, back to `W2`; the implemented code is kept;
+   - `W8.3`: PRD `READY -> DRAFT`, back to Definition (`W8.1`);
+   - `W8.6`: PRD `QA -> DRAFT`, back to `W8.1`; the implemented code is kept.
 
-## Closure support (`W8.6`)
+## Closure support (`W7.2`, `W8.6`)
 - Record the PID commit used by the closure check. Before the closure commit, if
   the last PID commit changed, run the check again.
 - `python3 tools/pid_freshness.py status <prd.md>` reports, per operation, whether
@@ -63,7 +71,7 @@ current PID. The check runs:
 
 ## Freshness check record (in the PRD)
 One entry per run:
-- `<date>` `<step>` (`W8.3` | `W8.6` | standard-path step): `pid_ref`
+- `<date>` `<step>` (`W4.6` | `W7.2` | `W8.3` | `W8.6`): `pid_ref`
   `<hash>`; current PID commit `<hash>`; result `fresh` | `rebased` | `conflict`;
   semantic check rationale when `rebased`; failing operations (index, target,
   reason) when `conflict`.
@@ -75,7 +83,7 @@ One entry per run:
 
 ## Guardrails
 - Never edit the PID in this skill; PID changes are applied by
-  `skills/maintain-pid` at closure.
+  `skills/maintain-pid` (`apply-prd-changes`) at closure.
 - The tool is deterministic and does not judge meaning; the semantic check is
   `A2`'s judgement and always has a recorded rationale.
 - Write only product documentation (`agent` mode, `write_scope=docs`).

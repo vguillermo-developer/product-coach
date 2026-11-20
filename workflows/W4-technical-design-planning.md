@@ -5,7 +5,7 @@ kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A4
-participants: [A4, proposer_engineer, qa_security, A3, A7, A1]
+participants: [A4, proposer_engineer, qa_security, A3, A7, A2, A1]
 entry_criteria:
 - PRD READY handed from W3
 - Effective engineering standards (optional)
@@ -15,10 +15,12 @@ exit_criteria:
 - Dependency evaluation closed when a third-party code dependency may be introduced or updated
 - Visual pre-implementation review passed for every visual_slice
 - story.v1 files under .productcoach/tmp/<work-id>/stories/ with technical acceptance criteria verifiable by A6
-- Execution plan with parallel groups and foundation stories first
+- Execution plan with parallel groups, foundation stories first, and shared non-git resources declared
+- Freshness check fresh or rebased right before the go-ahead
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
 steps:
 - step_id: W4.1
+  name: Architecture design
   actor: [A4]
   skill: [design-architecture]
   required_mode: plan
@@ -33,6 +35,7 @@ steps:
   - standards_effective
   - dependency evaluation trigger
 - step_id: W4.2
+  name: Dependency evaluation
   actor: [A4]
   overlays: [proposer_engineer, qa_security]
   skill: [evaluate-dependency]
@@ -46,6 +49,7 @@ steps:
   - dependency evaluation block
   - vote.v1 record (dependency committee)
 - step_id: W4.3
+  name: UI/UX pre-review
   actor: [A3, A7]
   skill: [review-ui-ux]
   required_mode: plan
@@ -58,6 +62,7 @@ steps:
   outputs:
   - pre-implementation review verdict
 - step_id: W4.4
+  name: Story plan
   actor: [A4]
   skill: [decompose-stories]
   required_mode: plan
@@ -71,6 +76,7 @@ steps:
   - global plan with stories and parallel groups
   - requirement-to-story traceability
 - step_id: W4.5
+  name: Story files
   actor: [A4]
   skill: [decompose-stories]
   required_mode: agent
@@ -81,6 +87,20 @@ steps:
   - "story.v1 files under .productcoach/tmp/<work-id>/stories/"
   - persisted execution plan
 - step_id: W4.6
+  name: Freshness and go-ahead
+  actor: [A2]
+  skill: [check-pid-freshness]
+  required_mode: agent
+  write_scope: docs
+  inputs:
+  - PRD READY with pid_ref and PID changes
+  - PID git history
+  outputs:
+  - freshness check record (fresh, rebased, or conflict)
+  - pid_ref and pid_ref_history updated when rebased
+  - "on conflict: PRD READY -> TO REFINE and rejection_feedback for W2"
+- step_id: W4.6
+  name: Freshness and go-ahead
   actor: [A1]
   skill: []
   required_mode: ask
@@ -88,17 +108,18 @@ steps:
   inputs:
   - architecture summary
   - plan summary
+  - freshness check result fresh or rebased
   - PRD pre-authorization field
   outputs:
   - stakeholder_decision go_ahead or confirmed pre-authorization
   - handoff to W5
-gate: Stories have verifiable acceptance criteria, the plan declares parallelism, standards_effective is recorded, and the stakeholder go-ahead is collected
+gate: Stories have verifiable acceptance criteria, the plan declares parallelism and shared resources, standards_effective is recorded, the freshness check is fresh or rebased, and the stakeholder go-ahead is collected
 on_accept: W5 after the stakeholder go-ahead collected by A1
-on_reject: W2 with rejection_feedback; PRD READY -> TO REFINE
+on_reject: W2 with rejection_feedback (not implementable, or freshness conflict); PRD READY -> TO REFINE; nothing is implemented
 limits: [MAX_REPLAN_CYCLES, MAX_ACK_REJECTIONS, MAX_DECISION_REVERSALS, MAX_EVIDENCE_ROUNDS]
 accept_targets: [W5]
 reject_targets: [W2]
-telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, stakeholder_decision]
+telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, stakeholder_decision, freshness_check]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
 - references/agent-orchestration-model.md#spawn-policy-by-phase (Implementation; UI/UX review; Dependency / build-vs-buy evaluation)
@@ -116,18 +137,20 @@ migrated_from:
 `A4` assesses the `READY` PRD, proposes the architecture, applies the effective
 engineering standards, runs dependency evaluation when needed, and splits the PRD
 into temporary technical stories with an execution plan. `W4` produces no code.
-It ends with the stakeholder go-ahead for implementation, collected by `A1`.
+It ends with a freshness check of the PRD `pid_ref` by `A2` and the stakeholder
+go-ahead for implementation, collected by `A1`.
 
 ## Steps
 
-| Step | Actor | Skill | required_mode | write_scope | Outputs |
-|---|---|---|---|---|---|
-| `W4.1` | `A4` | `skills/design-architecture` | `plan` | - | Architecture, `standards_effective` (each standard with source `default` or `project`), technical decisions when no standards apply |
-| `W4.2` | `A4` + `proposer_engineer` + `qa_security` | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and committee vote (only when a third-party code dependency may be introduced or updated) |
-| `W4.3` | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
-| `W4.4` | `A4` | `skills/decompose-stories` | `plan` | - | Global plan: stories, parallel groups, `foundation` stories first, requirement-to-story traceability |
-| `W4.5` | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/`, persisted execution plan |
-| `W4.6` | `A1` | - | `ask` | - | Architecture and plan summary presented; `stakeholder_decision: go_ahead` recorded, or per-PRD pre-authorization confirmed |
+| Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|---|
+| `W4.1` | Architecture design | `A4` | `skills/design-architecture` | `plan` | - | Architecture, `standards_effective` (each standard with source `default` or `project`), technical decisions when no standards apply |
+| `W4.2` | Dependency evaluation | `A4` + `proposer_engineer` + `qa_security` | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and committee vote (only when a third-party code dependency may be introduced or updated) |
+| `W4.3` | UI/UX pre-review | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
+| `W4.4` | Story plan | `A4` | `skills/decompose-stories` | `plan` | - | Global plan: stories, parallel groups, `foundation` stories first, requirement-to-story traceability |
+| `W4.5` | Story files | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/`, persisted execution plan |
+| `W4.6` | Freshness and go-ahead | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` (PRD `READY -> TO REFINE`, back to `W2`) |
+| `W4.6` | Freshness and go-ahead | `A1` | - | `ask` | - | Architecture and plan summary presented; `stakeholder_decision: go_ahead` recorded, or per-PRD pre-authorization confirmed |
 
 Sequencing:
 - `W4` starts right after `W3` sets the PRD to `READY`, or later on an explicit
@@ -137,8 +160,18 @@ Sequencing:
   Dependencies). `W4.3` runs before implementation for every `visual_slice`.
 - The global plan by `A4` is mandatory for every implementation; implementation
   is never handed off without it.
-- `W4.6` uses native plan-approval UI when available, or an explicit question.
-  The go-ahead is a product decision, not an execution permission.
+- Freshness and go-ahead (`W4.6`): `A2` runs `skills/check-pid-freshness` on the
+  PRD right before the go-ahead (`RED-005`). `fresh` or `rebased` (with the
+  semantic check recorded) lets `A1` ask for the go-ahead; `conflict` stops
+  `W4` before any implementation.
+- The go-ahead uses native plan-approval UI when available, or an explicit
+  question. It is a product decision, not an execution permission.
+- Parallel stories run in git worktrees on temporary branches (`W5`); the plan
+  declares, per parallel group, the shared non-git resources (databases, ports,
+  external services), and stories that share one are planned sequentially.
+  Worktrees live under `.productcoach/worktrees/<work-id>/<story-id>/`
+  (gitignored), decided for every project by
+  `PRD-product-coach-v4-audit-redirection-01`.
 
 ## Gate
 - Every story has technical acceptance criteria verifiable by `A6`.
@@ -146,6 +179,7 @@ Sequencing:
   are sequential.
 - `standards_effective` is recorded; dependency evaluation and visual pre-review
   are closed when they apply.
+- Freshness check `fresh` or `rebased` (`W4.6`).
 - Stakeholder go-ahead or recorded per-PRD pre-authorization (`W4.6`).
 
 ## On accept
@@ -155,12 +189,17 @@ Sequencing:
 - `A4` rejects the PRD as not implementable: back to `W2` with
   `rejection_feedback`; PRD `READY -> TO REFINE`. Rejections require valid
   `rejection_feedback` (`workflows/README.md`, Rejection feedback).
+- Freshness conflict in Freshness and go-ahead (`W4.6`): `A2` sets the PRD
+  `READY -> TO REFINE` and returns it to `W2` with `rejection_feedback` (failing
+  PID change operations as `failed_criteria`, category `requirement_gap`).
+  Nothing is implemented and the go-ahead is not requested.
 - The stakeholder declines the go-ahead: the PRD stays `READY` and idle; `A1`
   records the decision. Feedback on the plan re-enters `W4.1` or `W4.4`.
 - Replan requests from `W5` re-enter `W4.1` or `W4.4` (`MAX_REPLAN_CYCLES`).
 
 ## Roster and parallelism
 - Planning: `A4` first; `A5`/`A7` join only in `W5`.
+- Freshness check: `A2` (`W4.6`).
 - Dependency evaluation: required `proposer_engineer`, `A4`, `qa_security`.
   Evidence gathering may run in parallel; the committee decision is sequential.
   `A4` publishes one dependency evaluation block and one committee vote.

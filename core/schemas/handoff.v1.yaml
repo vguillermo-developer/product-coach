@@ -22,6 +22,7 @@ fields:
   change_rationale: {type: string, required_when: "attempt > 1", description: "how this attempt differs from the rejected one"}
   temporary_context_refs: {type: list, items: string, description: "optional; .productcoach/tmp/<work-id>/... bundles the receiver must accept or reject"}
   cleanup_condition: {type: string, required_when: "temporary_context_refs is_non_empty"}
+  sender_context_id: {type: string, description: "optional; agent_context_id of the execution that produced the payload; a receiver step with independence: required runs in a different context (RED-007)"}
   pending_events: {type: list, items: object, description: "telemetry or temporary writes blocked by the harness; persisted by the next step that can write (PRD-product-coach-v4-interaction-modes-01)"}
   result: {type: enum, values: [accepted, rejected]}
   rejection_feedback: {type: object, schema: rejection_feedback.v1, required_when: "result == rejected", forbidden_when: "result == accepted"}

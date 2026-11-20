@@ -394,8 +394,8 @@ class CheckerTest(unittest.TestCase):
         self.assertFails("agent mode needs write_scope")
 
     def test_wf_002_mode_not_allowed_for_actor(self) -> None:
-        self.edit("workflows/W5-implementation.md", "- step_id: W5.2\n  actor: [A8]\n  skill: [review-code]\n  required_mode: plan\n  write_scope: none",
-                  "- step_id: W5.2\n  actor: [A8]\n  skill: [review-code]\n  required_mode: agent\n  write_scope: code")
+        self.edit("workflows/W5-implementation.md", "- step_id: W5.2\n  name: Story review\n  actor: [A8]\n  skill: [review-code]\n  required_mode: plan\n  write_scope: none",
+                  "- step_id: W5.2\n  name: Story review\n  actor: [A8]\n  skill: [review-code]\n  required_mode: agent\n  write_scope: code")
         self.assertFails("A8 cannot run agent(code)")
 
     def test_step_skill_not_used_by_actor(self) -> None:
@@ -403,7 +403,12 @@ class CheckerTest(unittest.TestCase):
         self.assertFails("skills/validate-technical used_by lacks A2")
 
     def test_body_table_out_of_sync(self) -> None:
-        self.edit("workflows/W1-intake-discovery.md", "| `W1.3` | `A1` | `skills/clarify-and-brief` | `ask` |", "| `W1.3` | `A1` | `skills/clarify-and-brief` | `plan` |")
+        self.edit("workflows/W1-intake-discovery.md", "| `W1.3` | Brief gate | `A1` | `skills/clarify-and-brief` | `ask` |",
+                  "| `W1.3` | Brief gate | `A1` | `skills/clarify-and-brief` | `plan` |")
+        self.assertFails("body Steps table out of sync")
+
+    def test_body_table_name_out_of_sync(self) -> None:
+        self.edit("workflows/W1-intake-discovery.md", "| `W1.3` | Brief gate |", "| `W1.3` | Routing |")
         self.assertFails("body Steps table out of sync")
 
     def test_unknown_limit_and_target(self) -> None:

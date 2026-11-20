@@ -72,10 +72,11 @@ def render_index(root: Path) -> str:
             f"| {_fmt(a.get('workflows'))} | {_fmt(a.get('allowed_overlays'))} |"
         )
     out += ["", "## Overlays", "", "Defined in [overlays.md](overlays.md).", "",
-            "| Overlay | Base agents | Workflows | Added skills | Escalates to |", "|---|---|---|---|---|"]
+            "| Overlay | Name | Base agents | Workflows | Added skills | Escalates to |", "|---|---|---|---|---|---|"]
     for name in overlays.get("overlays", []) or []:
         out.append(
-            f"| `{name}` | {_fmt(overlays.get(f'{name}_base_actors'))} | {_fmt(overlays.get(f'{name}_workflows'))} "
+            f"| `{name}` | {overlays.get(f'{name}_display_name') or '-'} | {_fmt(overlays.get(f'{name}_base_actors'))} "
+            f"| {_fmt(overlays.get(f'{name}_workflows'))} "
             f"| {_fmt(overlays.get(f'{name}_skills'))} | {_fmt(overlays.get(f'{name}_escalation_target'))} |"
         )
     skill_users: dict[str, list[str]] = {}

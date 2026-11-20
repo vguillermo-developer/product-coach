@@ -15,6 +15,7 @@ exit_criteria:
 - Item classified with one routing label from workflows/README.md
 steps:
 - step_id: W1.1
+  name: Input normalization
   actor: [A1]
   skill: [normalize-input]
   required_mode: ask
@@ -28,6 +29,7 @@ steps:
   - settings_effective
   - normalization_status
 - step_id: W1.2
+  name: Clarification and brief
   actor: [A1]
   skill: [clarify-and-brief]
   required_mode: ask
@@ -40,6 +42,7 @@ steps:
   - question rounds
   - stakeholder_brief
 - step_id: W1.3
+  name: Brief gate
   actor: [A1]
   skill: [clarify-and-brief]
   required_mode: ask
@@ -81,11 +84,11 @@ processes raw stakeholder input.
 
 ## Steps
 
-| Step | Actor | Skill | required_mode | write_scope | Outputs |
-|---|---|---|---|---|---|
-| `W1.1` | `A1` | `skills/normalize-input` | `ask` | - | `intake_packet` (official input), `settings_effective`, `normalization_status` |
-| `W1.2` | `A1` | `skills/clarify-and-brief` | `ask` | - | Question rounds, evidence map, `stakeholder_brief` with `brief_completeness_score`, `scope_freeze_status`, `visual_slice`, `open_risks` |
-| `W1.3` | `A1` | `skills/clarify-and-brief` | `ask` | - | Classification label (routing table), evidence-backed rationale and confidence, `handoff` to the target workflow |
+| Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|---|
+| `W1.1` | Input normalization | `A1` | `skills/normalize-input` | `ask` | - | `intake_packet` (official input), `settings_effective`, `normalization_status` |
+| `W1.2` | Clarification and brief | `A1` | `skills/clarify-and-brief` | `ask` | - | Question rounds, evidence map, `stakeholder_brief` with `brief_completeness_score`, `scope_freeze_status`, `visual_slice`, `open_risks` |
+| `W1.3` | Brief gate | `A1` | `skills/clarify-and-brief` | `ask` | - | Classification label (routing table), evidence-backed rationale and confidence, `handoff` to the target workflow |
 
 Sequencing:
 - `W1.1` runs before any discovery, classification, question, or handoff

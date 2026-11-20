@@ -26,6 +26,9 @@ fields:
         criterion: {type: string}
         verification: {type: string, description: "command, test, or check A6 runs"}
   local_planner: {type: enum, values: [mandatory, optional]}
+  shared_resources: {type: list, items: string, description: "non-git resources the story uses (databases, ports, external services); stories sharing one never run in parallel"}
+  worktree: {type: string, pattern: '^[.]productcoach/worktrees/[^/]+/S[0-9]+/?$', description: "parallel stories only: git worktree of the story (.productcoach/worktrees/<work-id>/<story-id>/)"}
+  branch: {type: string, pattern: "^pc/[^/]+/S[0-9]+$", description: "parallel stories only: temporary local branch pc/<work-id>/<story-id>"}
   status: {type: enum, values: [pending, in_progress, in_review, approved, rejected, blocked], description: "runtime only; never written to PID/PRD"}
 rules:
 - id: ST-001
@@ -35,4 +38,6 @@ rules:
 - id: ST-003
   text: "local_planner=mandatory when the story shares its parallel_group with another story."
 - id: ST-004
-  text: "Stories are purged after W7 acceptance or W8.6 closure (WF-014); telemetry keeps story ids only."
+  text: "Stories are purged at closure (W7.4 or W8.6) after the durable decision check passes (WF-014, RED-011); telemetry keeps story ids only."
+- id: ST-005
+  text: "Stories that declare the same shared_resources entry never share a parallel_group (RED-009); parallel stories run in their own worktree and branch (worktree_plan in tools/workflow_rules.py)."

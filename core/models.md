@@ -24,6 +24,11 @@ Agents declare an abstract `model_tier` in their frontmatter, never a vendor
 model ID.
 
 ## Default assignment
+The default assignment is an experimental hypothesis, to be confirmed or changed
+with model profile comparisons in telemetry (`RED-013`,
+`PRD-product-coach-v4-observability-01`). It is a starting point, not settled
+evidence that a tier fits a role.
+
 | Agent | Default tier |
 |---|---|
 | `A1` Product Coach | `balanced` |

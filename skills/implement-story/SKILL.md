@@ -30,13 +30,13 @@ Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness
 ## Procedure
 1. Plan locally in `plan` mode before touching code. The local plan is mandatory when the plan marks the story as parallel or handed off; optional otherwise.
 2. Restate the story boundary (`in-scope`, `out-of-scope`, dependencies, done criteria) and the remaining-plan context.
-3. Switch to `agent` mode with `write_scope=code`, limited to the story `boundaries`.
+3. Switch to `agent` mode with `write_scope=code`, limited to the story `boundaries`. A sequential story works in the main working tree; a parallel story works only in its own worktree (`story.v1` `worktree`, branch `pc/<work-id>/<story-id>`), created by `A4`.
 4. Execute only the current story. Log future-scope work as deferred items (parking lot) instead of implementing it opportunistically.
 5. If the story requires crossing into another story's scope, or a shared foundation is discovered, stop, explain, and ask `A4` to replan. A blocker exception proceeds only once approved through replan.
-6. Report hotspot collisions with parallel implementers to `A4` (`MAX_HOTSPOT_COLLISIONS`).
+6. Report hotspot collisions with parallel implementers to `A4` (`MAX_HOTSPOT_COLLISIONS`). An integration conflict returned by `A4` with `rejection_feedback` is resolved in your story code; it counts as a collision.
 7. Cover each story acceptance criterion with tests per `standards_effective`.
 8. When the change alters implemented behavior, produce a compatibility/transition assessment.
-9. Run post-story reconciliation and emit the status block.
+9. Run post-story reconciliation and emit the status block. Parallel story: commit the finished story in its worktree on its temporary branch `pc/<work-id>/<story-id>` (`git add -A && git commit`), and again after every fix; `A4` integrates only committed work and cannot remove a worktree with uncommitted work. This commit on the temporary branch is operational and local: never push that branch, never merge it yourself, and never touch the main working tree or its index.
 10. Hand off to `A8` for review (`handoff.v1`). For a visual story, also provide screenshot or equivalent evidence for the post-implementation review (`skills/review-ui-ux`).
 11. On rejection, address the `rejection_feedback` and declare `change_rationale` on the retry. Retries follow `MAX_REVIEW_CYCLES` / `MAX_QA_FIX_CYCLES` and the repeated-failure rule in `core/limits.md`.
 12. Fixes after validation stay within the PRD scope and preserve its intent. If a fix reveals new scope or changed intent, stop and escalate to `A4` (toward a new PRD).
@@ -55,4 +55,6 @@ Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness
 - Decision reversals require `decision-supersedes` metadata; without it, keep the prior decision and escalate (`core/invariants.md`).
 - Do not launch automated browser/E2E validation (`core/invariants.md`).
 - Do not set PRD states; `READY -> QA` is the `W5` gate.
+- Never commit to the stakeholder's branches; implemented code stays uncommitted in the main working tree (`core/document-model.md`, Git policy). The only commits allowed are those of a parallel story on its own temporary branch `pc/<work-id>/<story-id>`, inside its worktree.
+- Shared non-git resources (databases, ports, external services) are used only as declared in the plan; a parallel story never uses one that another running story declares.
 - Project behavior memory only with explicit stakeholder approval (`core/operational-artifacts.md`).

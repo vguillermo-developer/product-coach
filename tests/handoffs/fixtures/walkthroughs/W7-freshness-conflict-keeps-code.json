@@ -1,0 +1,78 @@
+{
+  "scenario_id": "W7-freshness-conflict-keeps-code",
+  "workflow": "W7",
+  "terminal": [
+    "W3"
+  ],
+  "description": "Freshness and PID changes (W7.2): after stakeholder acceptance the closure check finds a conflict on op-1. The implemented code is kept in the working tree, the PID is not touched, and the PRD goes QA -> TO REFINE back to W2 to revise the PID changes; W3 then votes only on the changed parts.",
+  "events": [
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W7-W7-A1-A2-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W7",
+        "to_workflow": "W7",
+        "sender": "A1",
+        "receiver": "A2",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "closure freshness check",
+          "PID changes applied"
+        ],
+        "attempt": 1,
+        "result": "rejected",
+        "from_step": "W7.1",
+        "to_step": "W7.2",
+        "rejection_feedback": {
+          "failed_criteria": [
+            "freshness:op-1:FR-004"
+          ],
+          "evidence": [
+            {
+              "ref": "docs/product/PRDs/PRD-example-feature-01.md#freshness-check-record",
+              "observation": "freshness:op-1:FR-004 failed: quoted before no longer in the PID",
+              "origin_step": "W2"
+            }
+          ],
+          "required_change": "revise op-1 in W2 (PRD QA -> TO REFINE, code kept); W3 votes on the changed parts; W5/W6 rerun only on what changes",
+          "prior_attempts": [],
+          "rejection_category": "requirement_gap",
+          "detected_in_step": "W7.2",
+          "suspected_origin_step": "W2",
+          "self_check_result": {
+            "status": "own_step_ruled_out",
+            "notes": "freshness tool output and semantic check re-read"
+          }
+        }
+      },
+      "limit": "MAX_ACK_REJECTIONS",
+      "next_workflow": "W2"
+    },
+    {
+      "handoff": {
+        "handoff_id": "ho-PRD-example-feature-01-W2-W3-A2-A1-1",
+        "trace_id": "PRD-example-feature-01",
+        "from_workflow": "W2",
+        "to_workflow": "W3",
+        "sender": "A2",
+        "receiver": "A1",
+        "payload_refs": [
+          "docs/product/PRDs/PRD-example-feature-01.md"
+        ],
+        "expected_outputs": [
+          "vote_record on the changed parts"
+        ],
+        "attempt": 1,
+        "result": "accepted",
+        "from_step": "W2.5",
+        "to_step": "W3.1"
+      }
+    }
+  ],
+  "expect": {
+    "outcome": "completed",
+    "final_workflow": "W3"
+  }
+}

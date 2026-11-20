@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""PID freshness check for increment PRDs (Product Coach v4).
+"""PID freshness check for PRDs pinned to a PID commit (Product Coach v4).
 
 Implements the deterministic part of `skills/check-pid-freshness`
-(PRD-product-coach-increment-01):
+(PRD-product-coach-increment-01; extended to standard PRDs by
+PRD-product-coach-v4-audit-redirection-01). It reads only `pid_ref` and the `PID changes`
+table, so standard and increment PRDs (`kind: increment`) are handled alike:
 - parse the `pid_ref` metadata (`<PID path>@<commit hash>`) and the `PID changes`
   table (`| Op | Target | Before | After |`) of a PRD;
 - `check`: compare `pid_ref` with the last commit that touched the PID and run the
   mechanical check of every operation against the PID at that commit:
   `fresh` (PID unchanged), `rebased` (PID changed, every operation still passes),
   or `conflict` (some operation fails);
-- `status`: report, for an idempotent closure (`W8.6`), whether each operation is
+- `status`: report, for an idempotent closure (`W7.2`, `W8.6`), whether each operation is
   already `applied` in the PID working tree, still `pending`, or `unknown` (the
   Product Owner decides).
 
@@ -40,6 +42,7 @@ PID_REF_RE = re.compile(r"^\s*-\s*pid_ref:\s*`?([^`@\s]+)@([0-9a-fA-F]{7,40})`?"
 ID_RE = re.compile(r"^`?((UC|FR|NFR|DD|R|P|Q)-(\d+|NEW-\d+))`?$")
 PROVISIONAL_RE = re.compile(r"-NEW-\d+$")
 CELL_SPLIT_RE = re.compile(r"(?<!\\)\|")
+NONE_RE = re.compile(r"^[-*]?\s*`?none`?\b", re.I)
 
 
 class UsageError(Exception):
@@ -104,8 +107,11 @@ def parse_pid_changes(text: str) -> list[dict]:
     if lines is None:
         raise UsageError("'## PID changes' section not found")
     rows = [line for line in lines if line.strip().startswith("|")]
+    text = [line.strip() for line in lines if line.strip()]
+    if not rows and text and NONE_RE.match(text[0]):
+        return []  # `PID changes: none` (a PRD that implements a target baseline)
     if len(rows) < 2:
-        raise UsageError("'## PID changes' has no table")
+        raise UsageError("'## PID changes' has no table (write 'none' when the PRD changes no PID item)")
     header = [c.lower() for c in split_row(rows[0])]
     if header[:4] != ["op", "target", "before", "after"]:
         raise UsageError(f"PID changes header must be Op | Target | Before | After, got {header}")
@@ -208,7 +214,7 @@ def _load(prd: Path, pid_path: str | None, repo: Path | None) -> tuple[str, str,
 
 
 def check(prd: Path, pid_path: str | None = None, repo: Path | None = None) -> dict:
-    """Freshness check of one increment PRD (mechanical part)."""
+    """Freshness check of one PRD (mechanical part)."""
     _, pid_path, ref_hash, root, operations = _load(prd, pid_path, repo)
     git(root, "cat-file", "-e", f"{ref_hash}^{{commit}}")
     ref_commit = last_pid_commit(root, pid_path, ref_hash)

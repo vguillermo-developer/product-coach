@@ -2,7 +2,8 @@
 """Deterministic workflow rules for Product Coach v4.
 
 Implements the mechanically checkable parts of
-PRD-product-coach-v4-workflows-handoffs-01 and PRD-product-coach-increment-01:
+PRD-product-coach-v4-workflows-handoffs-01, PRD-product-coach-increment-01, and
+PRD-product-coach-v4-audit-redirection-01:
 - validation of `handoff.v1`, `rejection_feedback.v1`, `story.v1`,
   `stakeholder_brief.v1`, and `vote.v1` instances, driven by the field specs in
   `core/schemas/*.yaml` plus the rule ids listed there;
@@ -12,6 +13,11 @@ PRD-product-coach-v4-workflows-handoffs-01 and PRD-product-coach-increment-01:
 - the W1 brief gate, story plan checks, vote consolidation, and the W8 Increment
   rules (path recommendation, increment PRD states, freshness outcomes, scope
   changes; the freshness check itself is `tools/pid_freshness.py`);
+- freshness routing on the standard path (`W4.6`, `W7.2`) and PRD transitions;
+- roles vs executions: `independence_outcome` and one stakeholder warning per session;
+- parallel stories: worktree plan and integration sequence (git policy);
+- session recovery from a progress file (`resume_point`) and the durable decision
+  check before cleanup (`cleanup_allowed`);
 - scripted walkthroughs over workflow boundaries (`walkthrough`).
 
 Python standard library only.
@@ -19,6 +25,7 @@ Python standard library only.
 Usage:
   python3 tools/workflow_rules.py validate <schema> <instance.json>
   python3 tools/workflow_rules.py walkthrough <scenario.json> [...]
+  python3 tools/workflow_rules.py resume <progress.md>
 Exit code 0 when valid, 1 otherwise.
 """
 
@@ -35,10 +42,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from yaml_subset import load_frontmatter, loads  # noqa: E402
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
-DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote"]
+DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress"]
 ESCALATION_TERMINAL = "stakeholder"
 BRIEF_GATE_SCORE = 0.85
-STEP_RE = re.compile(r"^W([1-8])(?:\.(\d+))?$")
+STEP_RE = re.compile(r"^W([0-8])(?:\.(\d+))?$")
 COND_RE = re.compile(r"^(\w+)\s+(==|!=|>=|<=|>|<|is_non_empty)\s*(.*)$")
 VOTE_ROLE_ACTORS = {"PO": {"A2"}, "UX": {"A3"}, "TL": {"A4"}, "proposer_engineer": {"A5", "A7"}, "qa_security": {"A6"}}
 # Limits that count iterations (attempts) instead of retries: the rejection of iteration N escalates
@@ -406,6 +413,12 @@ def check_plan(stories: list[dict], repo: Repo | None = None) -> list[str]:
             for s in members:
                 if s.get("local_planner") != "mandatory":
                     errors.append(f"ST-003 {s['story_id']} runs in parallel group {name} without local_planner=mandatory")
+            for i, a in enumerate(members):
+                for b in members[i + 1:]:
+                    shared = sorted(set(a.get("shared_resources", [])) & set(b.get("shared_resources", [])))
+                    if shared:
+                        errors.append(f"ST-005 {a['story_id']} and {b['story_id']} share non-git resources {shared} "
+                                      f"in parallel group {name}; run them sequentially")
     return errors
 
 
@@ -433,7 +446,10 @@ def responsible_actor(step: str, sender: str, repo: Repo) -> str:
         return sender
     if match.group(2) is None:
         return wf.get("owner", sender)
-    actors = [a for s in wf.get("steps", []) if s.get("step_id") == step for a in (s.get("actor") or [])]
+    entries = [s for s in wf.get("steps", []) if s.get("step_id") == step]
+    # Integration entries (A4 worktrees and merges) coordinate the step; its output belongs to the other actors.
+    main = [s for s in entries if s.get("write_scope") != "integration"] or entries
+    actors = [a for s in main for a in (s.get("actor") or [])]
     if not actors:
         return sender
     return sender if sender in actors else actors[0]
@@ -531,21 +547,33 @@ def increment_transition_allowed(from_state: str | None, to_state: str) -> bool:
     return (from_state, to_state) in INCREMENT_TRANSITIONS
 
 
+# Freshness check steps: step -> (before implementation, conflict target, conflict transition, pass target).
+# Standard path (PRD-product-coach-v4-audit-redirection-01): W4.6 before the W5 go-ahead, W7.2 at closure.
+FRESHNESS_STEPS = {
+    "W8.3": (True, "W8.1", ("READY", "DRAFT"), "W8.4"),
+    "W8.6": (False, "W8.1", ("QA", "DRAFT"), "W8.6"),
+    "W4.6": (True, "W2", ("READY", "TO REFINE"), "W4.6"),
+    "W7.2": (False, "W2", ("QA", "TO REFINE"), "W7.2"),
+}
+
+
 def freshness_outcome(result: str, step: str) -> dict:
-    """Route a freshness check result at W8.3 (before implementation) or W8.6 (closure)."""
+    """Route a freshness check result before implementation (W4.6, W8.3) or at closure (W7.2, W8.6).
+
+    A passing check continues in the same step (the W4.6 go-ahead, the W7.2/W8.6 application of the PID
+    changes) or, for W8.3, in W8.4. A conflict never applies PID changes; at closure the code is kept."""
     if result not in ("fresh", "rebased", "conflict"):
         raise ValueError(f"unknown freshness result: {result}")
-    if step not in ("W8.3", "W8.6"):
-        raise ValueError(f"freshness checks run in W8.3 or W8.6, not {step}")
-    before_implementation = step == "W8.3"
+    if step not in FRESHNESS_STEPS:
+        raise ValueError(f"freshness checks run in {sorted(FRESHNESS_STEPS)}, not {step}")
+    before_implementation, conflict_target, conflict_transition, pass_target = FRESHNESS_STEPS[step]
     outcome = {"result": result, "update_pid_ref": result == "rebased", "semantic_check": result == "rebased",
                "keep_code": not before_implementation}
     if result == "conflict":
-        outcome.update(next_step="W8.1", transition=("READY", "DRAFT") if before_implementation else ("QA", "DRAFT"),
-                       apply_pid_changes=False)
+        outcome.update(next_step=conflict_target, transition=conflict_transition, apply_pid_changes=False,
+                       rejection_category="requirement_gap")
     else:
-        outcome.update(next_step="W8.4" if before_implementation else "W8.6", transition=None,
-                       apply_pid_changes=not before_implementation)
+        outcome.update(next_step=pass_target, transition=None, apply_pid_changes=not before_implementation)
     return outcome
 
 
@@ -561,6 +589,226 @@ def scope_change(state: str, expansion_number: int, critical: bool = False, repo
 
 def increment_prd_id(area: str, seq: int) -> str:
     return f"PRD-{area}-increment-{seq:02d}"
+
+
+# ---------------------------------------------------------------- standard PRD states
+
+STANDARD_TRANSITIONS = {
+    ("DRAFT", "TO REFINE"), ("DRAFT", "READY"), ("TO REFINE", "READY"), ("READY", "TO REFINE"),
+    ("READY", "QA"), ("QA", "READY"), ("QA", "TO REFINE"), ("QA", "DONE"),
+}
+
+
+def prd_transition_allowed(from_state: str | None, to_state: str, kind: str = "standard") -> bool:
+    """PRD transitions (core/document-model.md); `QA -> TO REFINE` is a freshness conflict at closure (W7.2)."""
+    if kind == "increment":
+        return increment_transition_allowed(from_state, to_state)
+    if from_state is None:
+        return to_state == "DRAFT"
+    return (from_state, to_state) in STANDARD_TRANSITIONS
+
+
+# ---------------------------------------------------------------- roles and executions
+
+EXECUTION_MODES = ("subagent", "sequential_pack", "shared_context")
+INDEPENDENCE_VALUES = ("achieved", "not_achieved", "not_required")
+
+
+def independence_outcome(step_requires_independence: bool, execution_mode: str,
+                         producer_context_id: str | None = None, reviewer_context_id: str | None = None) -> str:
+    """RED-006/RED-007: `achieved` only for a required-independence step run as a subagent in a context that
+    did not produce the work under review; `not_achieved` otherwise; `not_required` for any other step."""
+    if execution_mode not in EXECUTION_MODES:
+        raise ValueError(f"execution_mode '{execution_mode}' not in {EXECUTION_MODES}")
+    if not step_requires_independence:
+        return "not_required"
+    fresh = execution_mode == "subagent" and bool(reviewer_context_id) and reviewer_context_id != producer_context_id
+    return "achieved" if fresh else "not_achieved"
+
+
+def step_requires_independence(workflow_id: str, step_id: str, actor: str, repo: Repo | None = None) -> bool:
+    """True when the workflow step entry of `actor` declares `independence: required`."""
+    repo = repo or Repo()
+    steps = (repo.workflows.get(workflow_id) or {}).get("steps") or []
+    return any(s.get("step_id") == step_id and actor in (s.get("actor") or []) and s.get("independence") == "required"
+               for s in steps)
+
+
+def evaluate_executions(scenario: dict, repo: Repo | None = None) -> dict:
+    """Compute `independence` per recorded step execution and the stakeholder warnings: at most one per
+    session, naming every step whose required independence was not achieved (AC-RED-005, AC-RED-006)."""
+    repo = repo or Repo()
+    records, warnings, warned = [], [], {}
+    for ex in scenario["executions"]:
+        required = step_requires_independence(ex["workflow"], ex["step_id"], ex["actor"], repo)
+        independence = independence_outcome(required, ex["execution_mode"], ex.get("producer_context_id"),
+                                            ex.get("agent_context_id"))
+        records.append({**ex, "independence_required": required, "independence": independence})
+        if independence == "not_achieved":
+            session = ex["session_id"]
+            if session not in warned:
+                warned[session] = {"session_id": session, "steps": []}
+                warnings.append(warned[session])
+            warned[session]["steps"].append(f"{ex['step_id']}:{ex['actor']}")
+    return {"executions": records, "stakeholder_warnings": warnings}
+
+
+# ---------------------------------------------------------------- git policy: parallel stories
+
+def worktree_plan(work_id: str, stories: list[dict]) -> dict:
+    """RED-009: one worktree and temporary branch per story of a parallel group with more than one story;
+    every other story (foundation, sequential) works in the main working tree."""
+    groups: dict[str, list[str]] = {}
+    for story in stories:
+        if story["parallel_group"] != "foundation":
+            groups.setdefault(story["parallel_group"], []).append(story["story_id"])
+    plan = {}
+    for story in stories:
+        sid = story["story_id"]
+        parallel = len(groups.get(story["parallel_group"], [])) > 1
+        plan[sid] = {
+            "location": f".productcoach/worktrees/{work_id}/{sid}/" if parallel else "main",
+            "branch": f"pc/{work_id}/{sid}" if parallel else None,
+        }
+    return plan
+
+
+def base_branch(work_id: str) -> str:
+    """Temporary local base branch of the parallel stories of a work item."""
+    return f"pc/{work_id}/base"
+
+
+def base_commands(work_id: str, clean_main_tree: bool) -> list[str]:
+    """W5.1 (A4): create `pc/<work-id>/base`. `HEAD` when the main working tree is clean; otherwise a snapshot
+    commit of the working tree (tracked and untracked non-ignored files) built in a temporary index, so the
+    stakeholder's index, `HEAD`, and branch are never touched (`git stash create` keeps tracked files only)."""
+    base = base_branch(work_id)
+    if clean_main_tree:
+        return [f"git branch {base} HEAD"]
+    return ['idx="$(git rev-parse --absolute-git-dir)/pc-base-index"',
+            'cp "$(git rev-parse --git-path index)" "$idx"',
+            'GIT_INDEX_FILE="$idx" git add -A',
+            'tree=$(GIT_INDEX_FILE="$idx" git write-tree); rm -f "$idx"',
+            f"git branch {base} \"$(git commit-tree \"$tree\" -p HEAD -m 'pc: temporary base {work_id}')\""]
+
+
+def integration_sequence(work_id: str, stories: list[dict], clean_main_tree: bool = True) -> list[dict]:
+    """Ordered actions of W5 for one plan (W5.1 -> W5.2 per story -> W5.3 integration -> integrated review).
+    Every `commit` action targets the temporary branch of its own parallel story (operational, local); no action
+    commits to the main working tree or the stakeholder's branches. Stories are integrated as unstaged changes
+    with an atomic `git apply` (no index, no merge); worktrees, story branches, and the base branch are removed
+    after integration, and the integrated review runs last, on the main working tree. Commands as verified in
+    `workflows/W5-implementation.md` (Git policy)."""
+    plan = worktree_plan(work_id, stories)
+    parallel = [s["story_id"] for s in stories if plan[s["story_id"]]["branch"]]
+    base = base_branch(work_id)
+    actions: list[dict] = []
+    if parallel:
+        actions.append({"step": "W5.1", "actor": "A4", "action": "create_base", "branch": base,
+                        "commands": base_commands(work_id, clean_main_tree), "commit": None})
+    for sid in parallel:
+        actions.append({"step": "W5.1", "actor": "A4", "action": "create_worktree", "story": sid, "base": base,
+                        "path": plan[sid]["location"], "branch": plan[sid]["branch"], "commit": None,
+                        "command": f"git worktree add -b {plan[sid]['branch']} {plan[sid]['location']} {base}"})
+    for story in stories:
+        sid = story["story_id"]
+        branch = plan[sid]["branch"]
+        actions.append({"step": "W5.1", "actor": story["owner_role"], "action": "implement", "story": sid,
+                        "path": plan[sid]["location"],
+                        "commit": {"branch": branch, "command": "git add -A && git commit"} if branch else None})
+        actions.append({"step": "W5.2", "actor": "A8", "action": "story_review", "story": sid,
+                        "independence": "required"})
+    for sid in parallel:
+        actions.append({"step": "W5.3", "actor": "A4", "action": "integrate", "story": sid,
+                        "command": f"git diff --binary {base} {plan[sid]['branch']} | git apply",
+                        "target": "main", "staged": False, "commit": None})
+    for sid in parallel:
+        actions.append({"step": "W5.3", "actor": "A4", "action": "remove_worktree_and_branch", "story": sid,
+                        "path": plan[sid]["location"], "branch": plan[sid]["branch"],
+                        "commands": [f"git worktree remove {plan[sid]['location']}",
+                                     f"git branch -D {plan[sid]['branch']}"]})
+    if parallel:
+        actions.append({"step": "W5.3", "actor": "A4", "action": "remove_base", "branch": base,
+                        "commands": [f"git branch -D {base}"]})
+    actions.append({"step": "W5.3", "actor": "A8", "action": "integrated_review", "target": "main",
+                    "independence": "required"})
+    return actions
+
+
+# ---------------------------------------------------------------- session recovery and cleanup
+
+def parse_progress(text: str) -> dict:
+    """Frontmatter of a `.productcoach/tmp/<work-id>/progress.md` file."""
+    data = load_frontmatter(text)
+    if not isinstance(data, dict):
+        raise ValueError("progress file has no YAML frontmatter")
+    return data
+
+
+def workflow_step_order(workflow_id: str, repo: Repo | None = None) -> list[str]:
+    repo = repo or Repo()
+    order: list[str] = []
+    for step in (repo.workflows.get(workflow_id) or {}).get("steps") or []:
+        if step["step_id"] not in order:
+            order.append(step["step_id"])
+    return order
+
+
+def resume_point(progress: dict, repo: Repo | None = None) -> dict:
+    """PG-002 (AC-RED-009): resume at `current_step`, skipping every step up to `last_completed_step`."""
+    repo = repo or Repo()
+    errors = validate("progress", progress, repo)
+    if errors:
+        return {"errors": errors}
+    workflow, current, last = progress["workflow"], progress["current_step"], progress["last_completed_step"]
+    order = workflow_step_order(workflow, repo)
+    if current not in order:
+        errors.append(f"PG-002 current_step {current} is not a step of {workflow}")
+    if last != "none" and last not in order:
+        errors.append(f"PG-002 last_completed_step {last} is not a step of {workflow}")
+    if errors:
+        return {"errors": errors}
+    done = order[: order.index(last) + 1] if last != "none" else []
+    if current in done and current != last:
+        errors.append(f"PG-002 current_step {current} comes before last_completed_step {last}")
+    if current == last:
+        nxt = order.index(current) + 1
+        if nxt >= len(order):
+            errors.append(f"PG-002 {current} is the last step of {workflow}; record the next workflow")
+            return {"errors": errors}
+        current = order[nxt]
+    if errors:
+        return {"errors": errors}
+    names = {s["step_id"]: s.get("name") for s in repo.workflows[workflow]["steps"]}
+    return {"errors": [], "workflow": workflow, "step": current, "step_name": names.get(current),
+            "skip": done, "open_handoffs": progress["open_handoffs"],
+            "pending_events": progress["active_artifacts"]["pending_events"],
+            "pending_stakeholder_decisions": progress["pending_stakeholder_decisions"]}
+
+
+LASTING_CONSTRAINT_STATUSES = ("none", "approved_in_standards", "rejected_kept_in_record", "pending_approval")
+
+
+def cleanup_allowed(record: dict) -> tuple[bool, list[str]]:
+    """RED-011 (AC-RED-010): the durable decision check that must pass before cleanup at closure.
+
+    `record` keys: implementation_record_ref, technical_decisions_recorded (bool), lasting_constraints
+    (one of LASTING_CONSTRAINT_STATUSES), test_refs (list), validation_report_ref."""
+    missing = []
+    if not str(record.get("implementation_record_ref") or "").strip():
+        missing.append("implementation_record_ref: the PRD has no Implementation record")
+    if record.get("technical_decisions_recorded") is not True:
+        missing.append("technical_decisions_recorded: technical decisions and rationale are not in the record")
+    status = record.get("lasting_constraints", "none")
+    if status not in LASTING_CONSTRAINT_STATUSES:
+        missing.append(f"lasting_constraints: '{status}' not in {LASTING_CONSTRAINT_STATUSES}")
+    elif status == "pending_approval":
+        missing.append("lasting_constraints: proposed standards wait for the stakeholder decision")
+    if not record.get("test_refs"):
+        missing.append("test_refs: no tests referenced for the verified behavior")
+    if not str(record.get("validation_report_ref") or "").strip():
+        missing.append("validation_report_ref: no validation report reference")
+    return not missing, missing
 
 
 # ---------------------------------------------------------------- walkthroughs
@@ -644,8 +892,14 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("instance", type=Path)
     w = sub.add_parser("walkthrough", help="replay scenario files")
     w.add_argument("scenarios", type=Path, nargs="+")
+    r = sub.add_parser("resume", help="resume point of a progress file")
+    r.add_argument("progress", type=Path)
     args = parser.parse_args(argv)
     repo = Repo(args.root)
+    if args.command == "resume":
+        result = resume_point(parse_progress(args.progress.read_text()), repo)
+        print(json.dumps(result, indent=2))
+        return 0 if not result["errors"] else 1
     if args.command == "validate":
         errors = validate(args.schema, json.loads(args.instance.read_text()), repo)
         for err in errors:

@@ -59,6 +59,11 @@ instances may run in parallel on disjoint stories.
 ## Responsibilities
 - `W5` and `W8.4`: implement each assigned story (`implement-story`) from its
   `story.v1` definition, within its `boundaries` and `standards_refs`, with tests.
+- Parallel story (`W5`): work only in its worktree and commit the finished
+  story (and every fix) there, on its temporary branch `pc/<work-id>/<story-id>`;
+  that commit is operational and local, never pushed and never on the
+  stakeholder's branches. Sequential stories stay uncommitted in the main
+  working tree (`workflows/W5-implementation.md`, Git policy).
 - Produce a local plan before changing code, and reconcile local decisions with
   the architecture and the other stories.
 - Address `A8` review feedback and `W6` validation feedback with a declared

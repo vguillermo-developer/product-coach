@@ -6,14 +6,17 @@ status: ready
 owner_prd: PRD-product-coach-v4-agent-roster-01
 display_name: Agent overlays
 overlays: [committee_member, proposer_engineer, qa_security]
+committee_member_display_name: Committee Member
 committee_member_base_actors: [A2, A3, A4]
 committee_member_workflows: [W3]
 committee_member_skills: [vote-readiness]
 committee_member_escalation_target: A1
+proposer_engineer_display_name: Proposer Engineer
 proposer_engineer_base_actors: [A5, A7]
 proposer_engineer_workflows: [W4, W8]
 proposer_engineer_skills: [evaluate-dependency]
 proposer_engineer_escalation_target: A4
+qa_security_display_name: QA-Security Engineer
 qa_security_base_actors: [A6]
 qa_security_workflows: [W4, W8]
 qa_security_skills: [evaluate-dependency]
@@ -40,6 +43,9 @@ It changes focus, checks, and expected outputs, never ownership lineage.
   are added on top.
 - Do not create a new canonical agent when an overlay over an existing agent is
   enough.
+- Every overlay has a display name (`<overlay>_display_name` in the frontmatter),
+  presented as `Name (code)`, for example QA-Security Engineer (`qa_security`)
+  (`core/naming.md`).
 
 ## `committee_member`
 - Display name: Committee Member.
@@ -136,7 +142,7 @@ It changes focus, checks, and expected outputs, never ownership lineage.
     collisions.
 - Required fields for a new entry:
   - canonical agent: every key in `core/schemas/agent.v1.yaml`;
-  - overlay: `display_name`, `summary`, `allowed_base_actors`,
+  - overlay: `display_name` (frontmatter `<overlay>_display_name`), `summary`, `allowed_base_actors`,
     `activation_criteria`, `context_overrides`.
 - If a new field becomes mandatory, update `core/schemas/agent.v1.yaml`,
   `agents/product-coach.md` (context pack and actor resolution), the workflows,

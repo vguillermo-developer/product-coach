@@ -70,6 +70,10 @@ acceptance criterion, functional ones included.
   verdict for visual slices; a blocking `A3` finding fails validation. Reject to
   `W8.4` with `rejection_feedback` for in-scope fixes.
 - Execute tests in `agent(tmp)`; never edit product code.
+- Validate in a fresh context that did not produce the code under validation
+  (`independence: required`); when the harness cannot provide one, validation
+  still runs and records `independence: not_achieved` (`agents/product-coach.md`,
+  Roles, executions, and independence).
 - Record `qa_validation_mode`, `e2e_validation_status`, and
   `manual_validation_owner`. Automated browser/E2E validation is opt-in only
   (`core/invariants.md`); the stakeholder approval is requested through `A1`.

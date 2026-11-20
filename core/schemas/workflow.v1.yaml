@@ -1,14 +1,15 @@
 # Frontmatter contract for workflows/<Wn>-<slug>.md
 # Extended by PRD-product-coach-v4-workflows-handoffs-01: structured steps, routing targets, telemetry_events.
+# Extended by PRD-product-coach-v4-audit-redirection-01: step names, independence, write_scope=integration.
 # The frontmatter is canonical; the body "Steps" table is a human-readable view that tools/check_layout.py
-# verifies against it (step_id, actors, skills, required_mode, write_scope, in order).
+# verifies against it (step_id, name, actors, skills, required_mode, write_scope, in order).
 schema: workflow.v1
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 required_keys: [id, name, kind, status, owner, participants, entry_criteria, exit_criteria, steps, gate, on_accept, on_reject, accept_targets, reject_targets, limits, telemetry_events]
 fields:
   id: "W1..W8"
-  name: "workflow name"
+  name: "workflow display name, shown as Name (code), e.g. Increment (`W8`)"
   kind: "always 'workflow'"
   status: "skeleton | ready"
   owner_prd: "PRD that owns the final definition"
@@ -24,20 +25,25 @@ fields:
   reject_targets: "workflow ids rejected work returns to when this workflow rejects an inbound handoff or its gate fails"
   limits: "list of limit names from core/limits.md"
   telemetry_events: "event types emitted by the actors of this workflow (vocabulary below)"
-step_required_keys: [step_id, actor, skill, required_mode, write_scope, inputs, outputs]
+step_required_keys: [step_id, name, actor, skill, required_mode, write_scope, inputs, outputs]
 step_fields:
   step_id: "<Wn>.<k>; the same step_id may repeat with a different actor (one span per step_id and actor)"
+  name: "short step display name (two to four words), shown as Name (code), e.g. Freshness check (`W8.3`); entries sharing a step_id share the name"
   actor: "list of agent ids (A1..A8); several ids mean alternative or parallel instances"
   overlays: "optional list of overlays applied in the step (committee_member, proposer_engineer, qa_security)"
   skill: "list of skill slugs under skills/, or [] when the actor works from its agent definition"
   required_mode: "ask | plan | agent"
-  write_scope: "none for ask/plan; docs | tmp | code for agent; actor allowed_modes must contain the resulting mode"
+  write_scope: "none for ask/plan; docs | tmp | code | integration for agent; actor allowed_modes must contain the resulting mode; integration is A4 only"
   inputs: "non-empty list"
   outputs: "non-empty list"
   condition: "optional; when the step runs (e.g. visual_slice=true)"
+  independence: "optional; 'required' when the actor must run in a fresh context that did not produce the work under review (A8 review-code and A6 validate-technical steps)"
 telemetry_event_types: [step_start, step_end, handoff, escape, attribution_reclassified, mode_switch, permission_blocked, stakeholder_decision, limit_reached, freshness_check, pid_sync, closure]
 rules:
-  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits freshness_check, pid_sync, and closure (PRD-product-coach-increment-01)."
+  - "Every workflow emits step_start, step_end, and handoff; workflows with limits emit limit_reached; W4, W7, and W8 emit stakeholder_decision; W8 emits freshness_check, pid_sync, and closure (PRD-product-coach-increment-01); W4 emits freshness_check and W7 emits freshness_check, pid_sync, and closure (PRD-product-coach-v4-audit-redirection-01)."
+  - "Every agent, overlay, workflow, workflow step, and limit has a display name (RED-001)."
+  - "Steps whose actor is A8 with review-code, or A6 with validate-technical, declare independence: required (RED-007)."
+  - "Steps with skill maintain-pid and write_scope docs edit the PID only at closure (W7.2, W8.6) or during the PID's own definition (condition 'PID in DRAFT or TO REFINE') (RED-002)."
   - "Event types follow PRD-product-coach-v4-observability-01; each actor appends its own events through skills/record-telemetry (no central writer)."
   - "Agents load only the current step definition (R-WF-002)."
   - "No workflow references the removed v3 cost-mode paths."

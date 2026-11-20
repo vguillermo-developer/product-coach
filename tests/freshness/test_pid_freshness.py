@@ -209,5 +209,40 @@ class StatusTest(RepoCase):
         self.assertEqual(pf.status(path)["operations"][0]["status"], "applied")
 
 
+class StandardPrdTest(RepoCase):
+    """PRD-product-coach-v4-audit-redirection-01: standard PRDs (no `kind: increment`) use the same tool."""
+
+    def write_standard(self, changes: str = CHANGES) -> Path:
+        text = prd(self.pid_commit, changes).replace("# PRD Increment - Scheduled exports (example increment 01)",
+                                                      "# PRD - Scheduled exports (01)")
+        text = text.replace("- kind: `increment`\n", "").replace("PRD-example-increment-01", "PRD-example-exports-01")
+        self.assertNotIn("kind:", text)
+        path = self.repo / "docs/PRDs/PRD-example-exports-01.md"
+        path.write_text(text)
+        return path
+
+    def test_fresh_and_rebased(self) -> None:
+        path = self.write_standard()
+        code, out = self.cli("check", str(path))
+        self.assertEqual((code, out["result"]), (0, "fresh"))
+        self.edit_pid("as CSV.", "as CSV or XLSX.")
+        current = self.commit("another PRD closed")
+        code, out = self.cli("check", str(path))
+        self.assertEqual((code, out["result"], out["new_pid_ref"]), (0, "rebased", f"{PID_PATH}@{current}"))
+
+    def test_conflict_and_status(self) -> None:
+        path = self.write_standard()
+        self.assertEqual([o["status"] for o in pf.status(path)["operations"]], ["pending", "pending", "pending", "unknown"])
+        self.edit_pid("header\n  row with column names", "header row with column titles")
+        self.commit("pid change")
+        self.assertEqual(pf.check(path)["result"], "conflict")
+
+    def test_pid_changes_none(self) -> None:
+        path = self.write_standard(changes="none (this PRD implements the target baseline)\n")
+        self.assertEqual(pf.parse_pid_changes(path.read_text()), [])
+        self.assertEqual(pf.check(path)["result"], "fresh")
+        self.assertEqual(pf.status(path)["counts"], {"applied": 0, "pending": 0, "unknown": 0})
+
+
 if __name__ == "__main__":
     unittest.main()

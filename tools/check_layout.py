@@ -10,7 +10,11 @@ PRD-product-coach-v4-workflows-handoffs-01 (structured workflow steps, routing t
 telemetry events, body tables in sync, shared schemas, limits and rejection-category
 parity, no stubs owned by closed PRDs, no v3 cost-mode terms in workflows), and
 PRD-product-coach-increment-01 (Increment workflow file, freshness skill and tool, no
-references to the removed Small Change artifacts).
+references to the removed Small Change artifacts), and
+PRD-product-coach-v4-audit-redirection-01 (display names of agents, overlays, workflows,
+steps, and limits; independence of A8 reviews and A6 validation; PID edits only at
+closure or during the PID's own definition; write_scope=integration for A4 only; no
+runtime instruction to commit code without stakeholder authorization).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -28,6 +32,7 @@ REQUIRED_PATHS = [
     "SKILL.md",
     "MANIFEST.md",
     "core/principles.md",
+    "core/naming.md",
     "core/invariants.md",
     "core/document-model.md",
     "core/limits.md",
@@ -57,6 +62,7 @@ REQUIRED_SCHEMAS = [
     "skill.v1.yaml",
     "agent.v1.yaml",
     "workflow.v1.yaml",
+    "progress.v1.yaml",
 ]
 
 REMOVED_V3_PATHS = ["internal-skills", "references", "agents/openai.yaml"]
@@ -75,7 +81,7 @@ ROSTER = {
     "A3": ("ux", "product", ["review-ui-ux", "refine-prd", "vote-readiness"],
            "plan", ["plan", "agent(tmp)"], "A1", "balanced"),
     "A4": ("tech-lead", "development", ["design-architecture", "evaluate-dependency", "decompose-stories",
-           "refine-prd", "vote-readiness"], "plan", ["plan", "agent(tmp)"], "A2", "deep-reasoning"),
+           "refine-prd", "vote-readiness"], "plan", ["plan", "agent(tmp)", "agent(integration)"], "A2", "deep-reasoning"),
     "A5": ("software-engineer", "development", ["implement-story"],
            "agent(code)", ["plan", "agent(code)"], "A4", "balanced"),
     "A6": ("qa-engineer", "validation", ["validate-technical"],
@@ -91,7 +97,9 @@ EXPECTED_OVERLAYS = {
     "proposer_engineer": ["A5", "A7"],
     "qa_security": ["A6"],
 }
-MODE_RE = re.compile(r"^(ask|plan|agent\((docs|tmp|code)\))$")
+MODE_RE = re.compile(r"^(ask|plan|agent\((docs|tmp|code|integration)\))$")
+WRITE_SCOPES = {"docs", "tmp", "code", "integration"}
+INTEGRATION_ACTORS = {"A4"}
 STAKEHOLDER_ADDRESS_RE = re.compile(
     r"^\s*-\s*(ask|tell|inform|notify|present|question|address|confirm with|report to)\b[^.]*\bstakeholder\b", re.I)
 
@@ -121,7 +129,7 @@ FORBIDDEN_ALLOWLIST = {
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 # PRD-product-coach-v4-workflows-handoffs-01
-WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote"]
+WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress"]
 WORKFLOW_TARGETS = EXPECTED_WORKFLOWS | {"terminal"}
 STEP_ID_RE = re.compile(r"^(W[1-8])\.\d+$")
 ACTOR_TOKEN_RE = re.compile(r"`(A[1-8]|committee_member|proposer_engineer|qa_security)`")
@@ -144,6 +152,24 @@ REMOVED_W8_PATTERNS = [
 # Only these may name the removed W8 artifacts: this checker, and the migration note of the W8 file.
 REMOVED_W8_ALLOWLIST = {"tools/check_layout.py"}
 REMOVED_W8_NOTE = ("workflows/W8-increment.md", "## Migrated from")
+
+# PRD-product-coach-v4-audit-redirection-01
+# Steps that must run in a fresh context (RED-007): (actor, skill).
+INDEPENDENT_STEPS = {("A8", "review-code"), ("A6", "validate-technical")}
+# maintain-pid may edit a READY PID only at closure (RED-002, AC-RED-003); elsewhere only a PID in definition.
+PID_CLOSURE_STEPS = {"W7.2", "W8.6"}
+PID_DEFINITION_CONDITION = "PID in DRAFT or TO REFINE"
+EVENTS_BY_WORKFLOW = {"W4": {"freshness_check"}, "W7": {"freshness_check", "pid_sync", "closure"}}
+# AC-RED-007: imperative instructions to commit code ("commit the [finished] story"); one optional qualifier
+# word, never PID/PRD (closure commit). Allowed only on a line that names the authorization.
+COMMIT_CODE_RE = re.compile(
+    r"\b(?:git\s+)?commit\s+(?:the\s+|all\s+|its\s+|their\s+|your\s+)?(?:(?!pid\b|prd\b)[a-z-]+\s+)?"
+    r"(?:code|changes|stor(?:y|ies)|implementation|work|diff)\b", re.I)
+# A line that names the authorization, a prohibition (negation, "Must not do" section), or the temporary story
+# branch of a parallel story (operational, local commit in its worktree, W5 Git policy) is allowed.
+COMMIT_ALLOWED_RE = re.compile(
+    r"authoriz|\bnever\b|\bnot\b|\bno\b|\bpc/<work-id>/<story-id>|\btemporary\s+(?:story\s+)?branch", re.I)
+LIMIT_ROW_RE = re.compile(r"^\| `(MAX_[A-Z_]+)` \| (\d+) \|([^|]*)\|", re.M)
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -269,6 +295,7 @@ def check_agents(root: Path, skills: dict[str, list[str]], rep: Report) -> None:
         for key in keys:
             rep.check(key in fm, f"{rel}: missing frontmatter key '{key}'")
         rep.check(fm.get("slug") == agent_md.stem, f"{rel}: slug '{fm.get('slug')}' != file name")
+        rep.check(bool(str(fm.get("display_name") or "").strip()), f"{rel}: agent has no display name (display_name)")
         ids.add(fm.get("id"))
         agents[fm.get("id")] = {**fm, "_rel": rel, "_body": FRONTMATTER_RE.sub("", agent_md.read_text(), count=1)}
         for skill in fm.get("skills", []) or []:
@@ -302,7 +329,9 @@ def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str
         rep.check(sorted(modes) == sorted(allowed_modes), f"{rel}: allowed_modes {modes} != roster {allowed_modes}")
         rep.check(fm.get("default_mode") in modes, f"{rel}: default_mode not in allowed_modes")
         for mode in modes:
-            rep.check(MODE_RE.match(mode) is not None, f"{rel}: mode '{mode}' must be ask, plan, or agent(docs|tmp|code)")
+            rep.check(MODE_RE.match(mode) is not None, f"{rel}: mode '{mode}' must be ask, plan, or agent(docs|tmp|code|integration)")
+            if mode == "agent(integration)":
+                rep.check(agent_id in INTEGRATION_ACTORS, f"{rel}: only {sorted(INTEGRATION_ACTORS)} may run agent(integration)")
         rep.check(fm.get("escalation_target") == escalation, f"{rel}: escalation_target '{fm.get('escalation_target')}' != roster '{escalation}'")
         rep.check(fm.get("model_tier") == tier, f"{rel}: model_tier '{fm.get('model_tier')}' != default '{tier}'")
         rights = fm.get("decision_rights", []) or []
@@ -332,6 +361,9 @@ def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str
     if ov:
         rep.check(sorted(ov.get("overlays", []) or []) == sorted(EXPECTED_OVERLAYS), f"agents/overlays.md: overlays != {sorted(EXPECTED_OVERLAYS)}")
         for name, bases in EXPECTED_OVERLAYS.items():
+            display = ov.get(f"{name}_display_name")
+            rep.check(isinstance(display, str) and bool(display.strip()),
+                      f"agents/overlays.md: overlay {name} has no display name ({name}_display_name)")
             declared = ov.get(f"{name}_base_actors", []) or []
             rep.check(sorted(declared) == bases, f"agents/overlays.md: {name} base actors {declared} != {bases}")
             for base in bases:
@@ -354,7 +386,7 @@ def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str
 
 
 def _body_steps(body: str) -> list[tuple]:
-    """Rows of the body `## Steps` table as (step_id, actors+overlays, skills, mode, scope)."""
+    """Rows of the body `## Steps` table as (step_id, name, actors+overlays, skills, mode, scope)."""
     rows, in_steps = [], False
     for line in body.splitlines():
         if line.startswith("## "):
@@ -363,15 +395,15 @@ def _body_steps(body: str) -> list[tuple]:
         if not (in_steps and line.startswith("| `W")):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 6:
+        if len(cells) < 7:
             rows.append(("<malformed>", line))
             continue
-        step = cells[0].strip("`")
-        actors = tuple(sorted(set(ACTOR_TOKEN_RE.findall(cells[1]))))
-        skills = tuple(sorted(re.findall(r"`skills/([a-z-]+)`", cells[2])))
-        modes = re.findall(r"`(ask|plan|agent)`", cells[3])
-        scope = cells[4].strip("`") if cells[4] != "-" else "none"
-        rows.append((step, actors, skills, modes[0] if len(modes) == 1 else f"<{cells[3]}>", scope))
+        step, name = cells[0].strip("`"), cells[1]
+        actors = tuple(sorted(set(ACTOR_TOKEN_RE.findall(cells[2]))))
+        skills = tuple(sorted(re.findall(r"`skills/([a-z-]+)`", cells[3])))
+        modes = re.findall(r"`(ask|plan|agent)`", cells[4])
+        scope = cells[5].strip("`") if cells[5] != "-" else "none"
+        rows.append((step, name, actors, skills, modes[0] if len(modes) == 1 else f"<{cells[4]}>", scope))
     return rows
 
 
@@ -387,6 +419,9 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
     vocabulary = set(schema["telemetry_event_types"])
     limits_text = (root / "core/limits.md").read_text() if (root / "core/limits.md").is_file() else ""
     limit_names = set(re.findall(r"^\| `(MAX_[A-Z_]+)` \|", limits_text, re.M))
+    for limit, _, display in LIMIT_ROW_RE.findall(limits_text):
+        rep.check(bool(display.strip()) and not display.strip().startswith("`"),
+                  f"core/limits.md: limit {limit} has no display name (Name column)")
     agents, overlay_bases, overlay_workflows = {}, {}, {}
     for agent_md in sorted((root / "agents").glob("*.md")):
         fm = load_frontmatter(agent_md.read_text())
@@ -397,6 +432,7 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
                 overlay_bases[name] = fm.get(f"{name}_base_actors", [])
                 overlay_workflows[name] = fm.get(f"{name}_workflows", [])
     skills = skills or {}
+    readme = (root / "workflows/README.md").read_text() if (root / "workflows/README.md").is_file() else ""
     ids = set()
     for wf_md in sorted((root / "workflows").glob("W*.md")):
         rel = wf_md.relative_to(root).as_posix()
@@ -413,6 +449,7 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
             rep.check(key in fm, f"{rel}: missing frontmatter key '{key}'")
         wid = fm.get("id")
         ids.add(wid)
+        rep.check(isinstance(fm.get("name"), str) and bool(fm.get("name", "").strip()), f"{rel}: workflow has no display name (name)")
         rep.check(wf_md.name.startswith(f"{wid}-"), f"{rel}: file name does not start with id {wid}")
         rep.check(fm.get("status") == "ready", f"{rel}: status '{fm.get('status')}' != ready")
         participants = set(_as_list(fm.get("participants")))
@@ -434,9 +471,10 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
             required_events.add("stakeholder_decision")
         if wid == "W8":
             required_events |= W8_EVENTS
+        required_events |= EVENTS_BY_WORKFLOW.get(wid, set())
         for event in sorted(required_events - events):
             rep.errors.append(f"{rel}: telemetry_events lacks '{event}'")
-        expected_rows = []
+        expected_rows, step_names = [], {}
         steps = fm.get("steps") if isinstance(fm.get("steps"), list) else []
         rep.check(bool(steps), f"{rel}: steps must be a non-empty list of step maps")
         for n, step in enumerate(steps):
@@ -449,19 +487,38 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
             sid = str(step.get("step_id"))
             match = STEP_ID_RE.match(sid)
             rep.check(bool(match) and match.group(1) == wid, f"{where}: step_id '{sid}' must be {wid}.<n>")
+            step_name = step.get("name")
+            rep.check(isinstance(step_name, str) and bool(step_name.strip()), f"{where} ({sid}): step has no display name (name)")
+            if sid in step_names:
+                rep.check(step_names[sid] == step_name, f"{where} ({sid}): name '{step_name}' != '{step_names[sid]}' of the same step_id")
+            step_names.setdefault(sid, step_name)
             actors, overlays = _as_list(step.get("actor")), _as_list(step.get("overlays"))
             step_skills = _as_list(step.get("skill"))
             mode, scope = step.get("required_mode"), step.get("write_scope")
             rep.check(bool(actors), f"{where} ({sid}): actor is empty")
             rep.check(mode in {"ask", "plan", "agent"}, f"{where} ({sid}): required_mode '{mode}'")
             if mode == "agent":
-                rep.check(scope in {"docs", "tmp", "code"}, f"{where} ({sid}): agent mode needs write_scope docs|tmp|code")
+                rep.check(scope in WRITE_SCOPES, f"{where} ({sid}): agent mode needs write_scope docs|tmp|code|integration")
                 effective = f"agent({scope})"
+                if scope == "integration":
+                    rep.check(set(actors) <= INTEGRATION_ACTORS and not overlays,
+                              f"{where} ({sid}): write_scope integration is reserved to {sorted(INTEGRATION_ACTORS)}")
             else:
                 rep.check(scope == "none", f"{where} ({sid}): write_scope must be none for {mode}")
                 effective = mode
             for key in ("inputs", "outputs"):
                 rep.check(bool(_as_list(step.get(key))), f"{where} ({sid}): {key} is empty")
+            independence = step.get("independence")
+            rep.check(independence in (None, "required"), f"{where} ({sid}): independence must be 'required' when set")
+            for actor in actors:
+                for skill in step_skills:
+                    if (actor, skill) in INDEPENDENT_STEPS:
+                        rep.check(independence == "required",
+                                  f"{where} ({sid}): {actor} {skill} step must declare independence: required (RED-007)")
+            if "maintain-pid" in step_skills and scope == "docs" and sid not in PID_CLOSURE_STEPS:
+                rep.check(PID_DEFINITION_CONDITION in str(step.get("condition") or ""),
+                          f"{where} ({sid}): maintain-pid edits the PID outside closure ({sorted(PID_CLOSURE_STEPS)}) "
+                          f"without condition '{PID_DEFINITION_CONDITION}' (AC-RED-003)")
             for overlay in overlays:
                 rep.check(overlay in overlay_bases, f"{where} ({sid}): unknown overlay {overlay}")
                 rep.check(overlay in participants, f"{rel}: overlay {overlay} of {sid} not in participants")
@@ -483,8 +540,10 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
                 for actor in actors:
                     if skill in skills:
                         rep.check(actor in skills[skill], f"{where} ({sid}): skills/{skill} used_by lacks {actor}")
-            expected_rows.append((sid, tuple(sorted(set(actors) | set(overlays))), tuple(sorted(step_skills)),
+            expected_rows.append((sid, step_name, tuple(sorted(set(actors) | set(overlays))), tuple(sorted(step_skills)),
                                   mode, scope))
+        for label, code in [(fm.get("name"), wid)] + [(name, sid) for sid, name in step_names.items()]:
+            rep.check(f"{label} (`{code}`)" in readme, f"workflows/README.md: Names lacks '{label} (`{code}`)'")
         body_rows = _body_steps(FRONTMATTER_RE.sub("", text, count=1))
         rep.check(body_rows == expected_rows,
                   f"{rel}: body Steps table out of sync with frontmatter steps: "
@@ -617,6 +676,24 @@ def check_increment(root: Path, rep: Report) -> None:
                     rep.errors.append(f"{rel}:{lineno}: removed W8 concept ({reason}): {line.strip()[:100]}")
 
 
+def check_commit_policy(root: Path, rep: Report) -> None:
+    """AC-RED-007: no runtime instruction tells an agent to commit code without a recorded authorization."""
+    for path in iter_runtime_files(root):
+        rel = path.relative_to(root).as_posix()
+        if rel == "tools/check_layout.py":
+            continue
+        rep.checks += 1
+        section = ""
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            if line.startswith("## "):
+                section = line[3:].strip().lower()
+            if section == "must not do":
+                continue
+            if COMMIT_CODE_RE.search(line) and not COMMIT_ALLOWED_RE.search(line):
+                rep.errors.append(f"{rel}:{lineno}: instruction to commit code without stakeholder authorization "
+                                  f"(AC-RED-007): {line.strip()[:100]}")
+
+
 def check_manifest(root: Path, rep: Report) -> None:
     text = (root / "MANIFEST.md").read_text() if (root / "MANIFEST.md").is_file() else ""
     rep.check("4.0.0" in text, "MANIFEST.md does not declare version 4.0.0")
@@ -638,6 +715,7 @@ def main() -> int:
         check_contracts(root, rep)
     check_forbidden_terms(root, rep)
     check_increment(root, rep)
+    check_commit_policy(root, rep)
     check_manifest(root, rep)
     if rep.errors:
         print(f"FAIL: {len(rep.errors)} problem(s)")

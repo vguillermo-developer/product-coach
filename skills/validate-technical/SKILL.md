@@ -29,7 +29,7 @@ In `W8.5` (Increment), this skill is the only validation: `A6` validates every a
 1. Respect the recorded validation strategy. Before any automated browser/E2E validation, follow `core/invariants.md` "Automated browser/E2E validation": the stakeholder is asked through `A1` unless approval is already recorded.
    - Approved: record `qa_validation_mode=automated-e2e` or `mixed` and use that evidence path.
    - Declined: record `e2e_validation_status=declined`, set `manual_validation_owner`, and continue on the agreed non-E2E path.
-2. Run tests and checks in `agent` mode with `write_scope=tmp`; never edit code.
+2. Run tests and checks in `agent` mode with `write_scope=tmp`; never edit code. Validate in a fresh context that did not produce the code (`independence: required`); when the harness cannot provide one, continue and record `independence: not_achieved`.
 3. Verify each technical acceptance criterion, regressions, and negative cases.
 4. Classify every finding as in-scope or out-of-scope.
    - In-scope: return to `W5` with `rejection_feedback` (failed criteria, evidence, required change); the PRD goes `QA -> READY` (`core/document-model.md`). Fixes must preserve the PRD's historical intent.

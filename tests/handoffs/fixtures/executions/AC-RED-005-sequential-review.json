@@ -1,0 +1,69 @@
+{
+  "scenario_id": "AC-RED-005-sequential-review",
+  "description": "The harness has no subagents: the A8 reviews and the A6 validation run as sequential_pack in the session that produced the code. Each records independence not_achieved and the run continues; the stakeholder gets one warning in session s1. Session s2 runs A8 as a fresh subagent.",
+  "executions": [
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.1",
+      "actor": "A5",
+      "execution_mode": "sequential_pack",
+      "agent_context_id": "ctx-s1-a5"
+    },
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.2",
+      "actor": "A8",
+      "execution_mode": "sequential_pack",
+      "agent_context_id": "ctx-s1-a8",
+      "producer_context_id": "ctx-s1-a5"
+    },
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.3",
+      "actor": "A8",
+      "execution_mode": "sequential_pack",
+      "agent_context_id": "ctx-s1-a8",
+      "producer_context_id": "ctx-s1-a5"
+    },
+    {
+      "session_id": "s1",
+      "workflow": "W6",
+      "step_id": "W6.1",
+      "actor": "A6",
+      "execution_mode": "sequential_pack",
+      "agent_context_id": "ctx-s1-a6",
+      "producer_context_id": "ctx-s1-a5"
+    },
+    {
+      "session_id": "s2",
+      "workflow": "W8",
+      "step_id": "W8.4",
+      "actor": "A8",
+      "execution_mode": "subagent",
+      "agent_context_id": "ctx-s2-a8",
+      "producer_context_id": "ctx-s2-a5"
+    }
+  ],
+  "expect": {
+    "independence": [
+      "not_required",
+      "not_achieved",
+      "not_achieved",
+      "not_achieved",
+      "achieved"
+    ],
+    "stakeholder_warnings": [
+      {
+        "session_id": "s1",
+        "steps": [
+          "W5.2:A8",
+          "W5.3:A8",
+          "W6.1:A6"
+        ]
+      }
+    ]
+  }
+}

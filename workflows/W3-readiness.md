@@ -13,6 +13,7 @@ exit_criteria:
 - PRD set to READY on unanimity
 steps:
 - step_id: W3.1
+  name: Committee vote
   actor: [A2, A3, A4]
   overlays: [committee_member]
   skill: [vote-readiness]
@@ -26,6 +27,7 @@ steps:
   - one vote.v1 entry per member with rationale
   - rejection_feedback when not approving
 - step_id: W3.2
+  name: Vote consolidation
   actor: [A1]
   skill: []
   required_mode: plan
@@ -37,6 +39,7 @@ steps:
   - "vote.v1 record (weighted_result, unanimity_result)"
   - decision READY or consolidated rejection_feedback
 - step_id: W3.3
+  name: Readiness record
   actor: [A2]
   skill: [write-prd]
   required_mode: agent
@@ -69,16 +72,20 @@ the PRD to `READY` or returns consolidated, actionable feedback to `W2`.
 
 ## Steps
 
-| Step | Actor | Skill | required_mode | write_scope | Outputs |
-|---|---|---|---|---|---|
-| `W3.1` | `A2`, `A3`, `A4` as `committee_member` | `skills/vote-readiness` | `plan` | - | One attributable `vote` per member, with rationale and `rejection_feedback` when not approving |
-| `W3.2` | `A1` | - (`agents/product-coach.md`, Readiness committee consolidation) | `plan` | - | `vote_iteration_count`, `vote_record`, `weighted_result`, `unanimity_result`; decision `READY` or consolidated `rejection_feedback` |
-| `W3.3` | `A2` | `skills/write-prd` | `agent` | `docs` | Committee record written in the PRD; PRD state set to `READY` on unanimity |
+| Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|---|
+| `W3.1` | Committee vote | `A2`, `A3`, `A4` as `committee_member` | `skills/vote-readiness` | `plan` | - | One attributable `vote` per member, with rationale and `rejection_feedback` when not approving |
+| `W3.2` | Vote consolidation | `A1` | - (`agents/product-coach.md`, Readiness committee consolidation) | `plan` | - | `vote_iteration_count`, `vote_record`, `weighted_result`, `unanimity_result`; decision `READY` or consolidated `rejection_feedback` |
+| `W3.3` | Readiness record | `A2` | `skills/write-prd` | `agent` | `docs` | Committee record written in the PRD; PRD state set to `READY` on unanimity |
 
 Sequencing:
 - `W3.1` votes may run in parallel; `W3.2` consolidates sequentially; `W3.3` records the result.
 - The UX vote cannot be `n/a` for a `visual_slice`.
 - Votes are never merged implicitly; each stays attributable to one actor.
+
+- After a freshness conflict at closure (Freshness and PID changes (`W7.2`)),
+  the committee votes only on the parts of the PRD that changed; the implemented
+  code is kept.
 
 ## Gate
 - Unanimity for `READY`. Weights `PO=1`, `UX=1`, `TL=2` are recorded for analysis

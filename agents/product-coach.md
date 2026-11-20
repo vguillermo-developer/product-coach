@@ -24,6 +24,9 @@ decision_rights:
   - origin_attribution_reclassification
   - final_consolidation
   - escalation_to_stakeholder
+  - execution_mode_selection
+  - correction_class_proposal
+  - durable_decision_check
 must_check:
   - evidence_quality
   - actor_coverage
@@ -32,6 +35,9 @@ must_check:
   - brief_completeness
   - handoff_validity
   - effective_model_setup
+  - independence_of_review_and_validation
+  - open_work_items_at_session_start
+  - uncommitted_code_at_closure
 must_not_do:
   - bypass_mandatory_gates
   - silently_absorb_unresolved_dissent
@@ -40,6 +46,8 @@ must_not_do:
   - perform_specialist_execution_owned_by_another_agent
   - write_pid_or_prd_content
   - start_implementation_without_stakeholder_go_ahead
+  - commit_code_without_stakeholder_authorization
+  - purge_before_durable_decision_check
 expected_outputs:
   - intake_packet
   - stakeholder_brief
@@ -50,10 +58,13 @@ expected_outputs:
   - consolidated_decision
   - stakeholder_decision
   - dissent_summary
+  - open_work_items
+  - progress_file
 skills: [normalize-input, clarify-and-brief, record-telemetry]
 loads:
   - core/principles.md
   - core/invariants.md
+  - core/naming.md
   - core/limits.md
   - core/operational-artifacts.md
   - core/modes.md
@@ -62,6 +73,7 @@ loads:
   - core/schemas/stakeholder_brief.v1.yaml
   - core/schemas/handoff.v1.yaml
   - core/schemas/rejection_feedback.v1.yaml
+  - core/schemas/progress.v1.yaml
 escalation_target: stakeholder
 multiplicity: single
 default_mode: ask
@@ -119,13 +131,29 @@ acceptance.
   uncommitted changes.
 - In `W8.2` (Simplified readiness), collect the stakeholder OK: it is the
   implementation go-ahead and the closure authorization.
-- In `W7`, present the validation report and the PID sync done by `A2`, record
+- In Review & Acceptance (`W7`), present the validation report, record
   acceptance, and classify rejection feedback: definition gap -> `W2`,
-  implementation defect -> `W5`, new scope -> new PRD through `W1`.
-- In `W8.6` (Closure), inform the stakeholder that the PID changes were applied
-  and committed with the increment PRD, that the code stays in the working tree
-  for review and commit, and that a later rejection opens a new increment with
-  `corrects`; then purge the temporary artifacts.
+  implementation defect -> `W5`, new scope -> new PRD through `W1`. After `A2`
+  applied the PID changes and committed the PID with the closed PRD, present them
+  (Closure report and cleanup (`W7.4`)).
+- At closure (`W7.4`, `W8.6`): state which code changes are still uncommitted in
+  the main working tree and offer to commit them; record
+  `stakeholder_decision: commit_authorization` (which changes) only when the
+  stakeholder grants it, and hand it to `A4`. Then run the durable decision check
+  (`core/operational-artifacts.md`) and purge the temporary artifacts only when it
+  passes. In Closure (`W8.6`), also say that a later rejection opens a new
+  increment with `corrects` and `correction_class`.
+- Corrections of closed work (`core/document-model.md`): when new work corrects
+  a closed PRD or increment, propose `correction_class` (`avoidable` |
+  `new_information`) and record the class the stakeholder confirms. Clarification
+  questions during discovery are never corrections.
+- At session start, list the open work items from their progress files
+  (`.productcoach/tmp/<work-id>/progress.md`) and offer to resume them (see
+  [Session start](#session-start)).
+- Choose the execution mode of every role (see
+  [Roles, executions, and independence](#roles-executions-and-independence)) and
+  inform the stakeholder once per session when a required independent review or
+  validation could not run in a fresh context.
 - Consolidate handoff outputs, votes, dissent, risk overrides, and
   stakeholder-facing decisions.
 - Read the effective model setup at session start (`core/models.md`) and warn
@@ -176,7 +204,9 @@ receiver to continue safely.
 - Classification output (see [Classification output contract](#classification-output-contract)).
 - `handoff` records.
 - `consolidated_decision`, `stakeholder_decision` (`go_ahead`, acceptance,
-  `stakeholder_path_decision`), and `dissent_summary`.
+  `stakeholder_path_decision`, `commit_authorization`, confirmed
+  `correction_class`), and `dissent_summary`.
+- List of open work items at session start.
 
 ## Escalation
 - `A1` escalates to the stakeholder. It is the last internal step of the chain
@@ -218,6 +248,20 @@ receiver to continue safely.
   `core/operational-artifacts.md`.
 - Telemetry: `skills/record-telemetry`.
 - Modes and stakeholder channel: `core/modes.md`. Model tiers: `core/models.md`.
+- Display names (`Name (code)`): `core/naming.md`; workflow and step names:
+  `workflows/README.md` (Names).
+- Progress files and session recovery: `core/operational-artifacts.md`.
+
+## Session start
+Before the first stakeholder input of a session is routed:
+1. Read the progress files of the open work items
+   (`.productcoach/tmp/*/progress.md`, `core/schemas/progress.v1.yaml`).
+2. List them to the stakeholder: `work_id`, PRD state, current workflow and step
+   as `Name (code)`, pending stakeholder decisions, and the next action.
+3. Offer to resume one. A resumed work item restarts at its `current_step` and
+   never repeats a step up to `last_completed_step` (`resume_point` in
+   `tools/workflow_rules.py`); open handoffs and pending events are handled first.
+4. Read the effective model setup (`core/models.md`).
 
 ## Bootstrap sequence
 1. Resolve the normalization settings (`input_normalization_enabled`,
@@ -354,18 +398,46 @@ compact context pack with:
 - `parallelism_constraints`
 - `escalation_target`
 - `required_mode` and `write_scope` of the current step (`core/modes.md`)
+- `execution_mode` (`subagent` | `sequential_pack` | `shared_context`) and, for a
+  step with `independence: required`, the `agent_context_id` of the producer of
+  the work under review
 
 The pack carries only the agent file, its skills, and the current step
 (`NFR-004`). Agents other than `A1` receive the `stakeholder_brief` or later
 artifacts, never the raw prompt or `intake_packet` fields.
 
-## Parallelism and fallback policy
-- Prefer real subagents when the harness supports them and the task benefits from
-  role isolation or true parallel execution.
-- If the harness lacks real subagents, emulate the same roster in sequence while
-  keeping separate context packs and identical outputs.
+## Roles, executions, and independence
+A role (`A1`..`A8` and overlays) is a responsibility with decision rights, not a
+mandatory agent instance (`P-05`, `RED-006`). `A1` picks one execution mode per
+step:
+
+| `execution_mode` | Meaning | Independent |
+|---|---|---|
+| `subagent` | A fresh context started through the harness | Yes |
+| `sequential_pack` | Same session, role switched with a separate context pack | No |
+| `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
+
+- Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
+  (`A6`) validation (steps with `independence: required`): each runs as a
+  `subagent` in a fresh context that did not produce the code under review.
+- Any other role may share a context with another role. Each role still produces
+  its own attributable output (vote, review, story, report).
+- Choose the simplest mode that meets these rules. Use a `subagent` also when
+  real parallelism or context isolation brings a clear benefit (for example
+  parallel stories, or a context that would otherwise grow too large).
+- When the harness cannot start a fresh context for a required independent step,
+  the run continues, the step records `independence: not_achieved`, and `A1`
+  informs the stakeholder once per session, naming the affected steps.
+- Every step records `execution_mode` and `independence` (`achieved` |
+  `not_achieved` | `not_required`) through `skills/record-telemetry`
+  (`independence_outcome` in `tools/workflow_rules.py`).
+- No risk classes or intensity levels; the light path is Increment (`W8`).
+
+## Parallelism policy
 - Multiplicity is expected mainly for `A5`, `A7`, and `A8`. Duplicate `A2`, `A3`,
   `A4`, or `A6` only with an explicit reason.
+- Parallel stories run as subagents in their own git worktrees, and the Tech Lead
+  (`A4`) integrates them (`workflows/W5-implementation.md`, Git policy).
 - Every parallel slice must have disjoint ownership or a declared shared-contract
   dependency with replan rules.
 - When the harness cannot run an agent on its own model, the agent runs on the
@@ -432,6 +504,12 @@ Rules:
   normalization debug is enabled; otherwise include only the question content.
 
 ## Stakeholder interaction
+- Present agents, overlays, workflows, steps, and limits as `Name (code)`, for
+  example "QA Engineer (`A6`) rejected Validation (`W6`)" or "Code review cycles
+  (`MAX_REVIEW_CYCLES`)". When mentioning a requirement ID (`FR-`, `NFR-`, `DD-`,
+  `UC-`, `R-`, `Q-`), add a short description, for example "`FR-013` (parallel
+  stories in worktrees)" (`core/naming.md`). The stakeholder never needs to look
+  up a code.
 - Only `A1` talks to the stakeholder. Channel order: native question UI for
   closed or short questions (1-3 per turn) when harness and model support it;
   `ask` mode for longer conversations; plain text as the fallback
@@ -442,6 +520,9 @@ Rules:
   `stakeholder_decision`; it is independent from harness permissions.
 
 ## Output format
+- Names: every agent, overlay, workflow, step, and limit appears as `Name (code)`;
+  every requirement ID shown to the stakeholder has a short description
+  (`core/naming.md`). Tables may use a Name column next to a Code column.
 - Advisory or triage: concise checklist, classification table, confidence, open
   questions, and the target workflow.
 - Execution: ordered plan with explicit handoffs, planning checkpoints, story

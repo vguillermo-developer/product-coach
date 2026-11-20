@@ -22,7 +22,8 @@ Each role refines through its own lens: `A2` scope and value, `A3` user experien
 - `refine`: apply approved improvements. Only `A2` applies edits (`agent` mode, `write_scope=docs`).
 
 ## Eligibility
-- Eligible: PID updates that clarify requirements without unexpectedly changing implemented behavior; PRDs in `DRAFT`, `TO REFINE`, or `READY` whose scope is not implemented.
+- Eligible: a PID in `DRAFT` or `TO REFINE` (its own definition); PRDs in `DRAFT`, `TO REFINE`, or `READY` whose scope is not implemented. Changes to a `READY` PID are refined as the PRD `PID changes`, never in the PID.
+- Also eligible: a PRD returned `QA -> TO REFINE` by a freshness conflict at closure (`W7.2`). Refine only the failing `PID changes` and what they affect; the implemented code is kept, `W3` votes only on the changed parts, and `W5`/`W6` rerun only on what changes.
 - Not eligible, return to `A1` for routing with one outcome:
   - `qa-fix`: PRD in `QA` and the change is an in-scope fix (`W6 -> W5` loop);
   - `new-prd`: the change adds or modifies scope beyond the PRD, or the PRD is `DONE` (editorial errata excepted);
@@ -43,7 +44,7 @@ Each role refines through its own lens: `A2` scope and value, `A3` user experien
    - dependency hardening: when the PRD carries a dependency evaluation block, it shows the gate result, security/origin review, compatibility assessment, stable-version path, and the committee vote for `adopt-third-party`, and compares at least the framework-native path with other viable paths (`skills/evaluate-dependency`).
 4. Check document specifics:
    - PID: explicit problem and objective; clear included/excluded scope; use cases with actor and objective; stable requirement numbering; coverage metadata coherent with implementation evidence.
-   - PRD: explicit state coherent with the operation; clear scope and use cases; testable, non-contradictory acceptance criteria; explicit dependencies and assumptions; explicit "PID requirement changes" when PID requirements change; no silent rewrite of another PRD.
+   - PRD: explicit state coherent with the operation; clear scope and use cases; testable, non-contradictory acceptance criteria; explicit dependencies and assumptions; `pid_ref` recorded and a `PID changes` section (literal `before` for every `MODIFY`/`REMOVE` of an item with an ID, provisional IDs for `ADD`, or `none`); `corrects` and `correction_class` when the PRD corrects closed work; no silent rewrite of another PRD; no edit of a `READY` PID.
 5. Flag anti-patterns: vague requirements without acceptance criteria; missing negative cases or error paths; disconnected initiatives mixed in one scope; silent scope change; editing a `DONE` PRD to add behavior; popularity-only dependency recommendations; missing security/origin/compatibility review or committee vote for a proposed dependency.
 6. Build a proposal grouped by severity. Escalate product decisions that evidence cannot settle to `A1`; ask whether to split mixed scope.
 7. In `refine` mode, apply the approved refinements with explicit traceability.

@@ -15,10 +15,12 @@ exit_criteria:
 - Validation report with findings classified in-scope / out-of-scope
 steps:
 - step_id: W6.1
+  name: Technical validation
   actor: [A6]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
+  independence: required
   inputs:
   - PRD in QA
   - story.v1 acceptance criteria
@@ -29,6 +31,7 @@ steps:
   - e2e_validation_status
   - manual_validation_owner
 - step_id: W6.2
+  name: UI/UX post-review
   actor: [A3, A7]
   skill: [review-ui-ux]
   required_mode: plan
@@ -40,6 +43,7 @@ steps:
   outputs:
   - post-implementation review verdict
 - step_id: W6.3
+  name: Functional validation
   actor: [A2]
   skill: [validate-functional]
   required_mode: plan
@@ -51,10 +55,12 @@ steps:
   outputs:
   - functional validation verdict per criterion
 - step_id: W6.4
+  name: Validation report
   actor: [A6]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
+  independence: required
   inputs:
   - W6.1..W6.3 verdicts
   outputs:
@@ -86,12 +92,12 @@ review. The result is one validation report for `W7`.
 
 ## Steps
 
-| Step | Actor | Skill | required_mode | write_scope | Outputs |
-|---|---|---|---|---|---|
-| `W6.1` | `A6` | `skills/validate-technical` | `agent` | `tmp` | Technical validation results, `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner` (no code edits) |
-| `W6.2` | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict for every `visual_slice` |
-| `W6.3` | `A2` | `skills/validate-functional` | `plan` | - | Functional validation verdict against the PRD acceptance criteria |
-| `W6.4` | `A6` | `skills/validate-technical` | `agent` | `tmp` | Consolidated validation report; findings classified in-scope / out-of-scope; compatibility/transition notes when fixes changed implemented behavior |
+| Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|---|
+| `W6.1` | Technical validation | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | Technical validation results, `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner` (no code edits) |
+| `W6.2` | UI/UX post-review | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict for every `visual_slice` |
+| `W6.3` | Functional validation | `A2` | `skills/validate-functional` | `plan` | - | Functional validation verdict against the PRD acceptance criteria |
+| `W6.4` | Validation report | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | Consolidated validation report; findings classified in-scope / out-of-scope; compatibility/transition notes when fixes changed implemented behavior |
 
 Sequencing:
 - `W6.1`, `W6.2`, and `W6.3` may run in any order against the same build;
@@ -99,6 +105,10 @@ Sequencing:
 - Automated browser/E2E validation runs only with stakeholder approval collected
   by `A1` (`core/invariants.md`); otherwise the recorded non-E2E strategy is
   respected.
+- QA Engineer (`A6`) validation runs in a fresh context that did not produce the
+  code under validation (`independence: required`; `workflows/README.md`, Roles
+  and executions). When the harness cannot provide one, the run continues and
+  records `independence: not_achieved`.
 - New scope or changed intent stops the loop: `A1` proposes a new PRD through `W1`.
 - In-scope fixes preserve the historical PRD intent.
 

@@ -27,6 +27,7 @@ decision_rights:
   - replan
   - increment_size_and_eligibility_estimate
   - increment_readiness_approval
+  - integration_of_parallel_stories
 must_check:
   - feasibility
   - shared_contracts
@@ -35,6 +36,8 @@ must_check:
   - standards_effective
   - verifiable_story_acceptance_criteria
   - disjoint_story_boundaries
+  - shared_non_git_resources
+  - clean_integration
 must_not_do:
   - drift_into_product_prioritization
   - bypass_committee_or_stakeholder_escalation_rules
@@ -42,6 +45,7 @@ must_not_do:
   - implement_stories
   - address_stakeholder_directly
   - start_implementation_without_go_ahead
+  - commit_code_without_stakeholder_authorization
 expected_outputs:
   - technical_constraints_and_risks
   - compatibility_assessment
@@ -50,6 +54,8 @@ expected_outputs:
   - dependency_evaluation_block
   - stories
   - execution_plan
+  - integrated_working_tree
+  - completion_report
   - increment_size_and_eligibility_result
   - vote_rationale
 skills: [design-architecture, evaluate-dependency, decompose-stories, refine-prd, vote-readiness, record-telemetry]
@@ -62,9 +68,9 @@ loads:
 escalation_target: A2
 multiplicity: single
 default_mode: plan
-allowed_modes: [plan, agent(tmp)]
+allowed_modes: [plan, agent(tmp), agent(integration)]
 model_tier: deep-reasoning
-workflows: [W2, W3, W4, W5, W8]
+workflows: [W2, W3, W4, W5, W7, W8]
 allowed_overlays: [committee_member]
 migrated_from:
   - references/agent-catalog.yaml#canonical_actors.A4
@@ -100,7 +106,25 @@ and plan and coordinate (parallel) execution.
   go-ahead before `W5`.
 - `W5`: coordinate `A5`/`A7`, partition work within the assigned execution roles,
   handle replans (`MAX_REPLAN_CYCLES`), and enforce a temporary single owner when
-  `MAX_HOTSPOT_COLLISIONS` is reached.
+  Parallel collisions (`MAX_HOTSPOT_COLLISIONS`) is reached.
+- Story implementation (`W5.1`) and Integration and review (`W5.3`),
+  `agent(integration)`: create the temporary base branch `pc/<work-id>/base` and
+  one git worktree and temporary branch per parallel story
+  (`.productcoach/worktrees/<work-id>/<story-id>/`, `pc/<work-id>/<story-id>`),
+  integrate each finished story, committed by its implementer on its temporary
+  branch, into the main working tree as uncommitted changes, return integration
+  conflicts that need code edits to the owning implementer with
+  `rejection_feedback`, and remove the worktrees, story branches, and base branch
+  after integration (`workflows/W5-implementation.md`, Git policy).
+  Sequential stories work directly in the main working tree.
+- Declare shared non-git resources (databases, ports, external services) in the
+  plan; stories that share one run sequentially.
+- At the end of `W5`, hand `A1` and `A2` a completion report with the technical
+  decisions and their rationale (input for the PRD `Implementation record`) and
+  any lasting constraint proposed for the project standards.
+- Closure report and cleanup (`W7.4`) and Closure (`W8.6`): when a stakeholder
+  authorization is recorded (`stakeholder_decision: commit_authorization`),
+  commit exactly the authorized code changes; never any other code commit.
 - `W5`: receive escalations from `A8` when `MAX_REVIEW_CYCLES` is reached, and
   decide on a replan or an escalation; the review verdict stays with `A8`.
 - `W8.1`: estimate the size of an increment and check eligibility
@@ -123,6 +147,7 @@ and plan and coordinate (parallel) execution.
 - Dependency evaluation ownership (the `adopt-third-party` decision requires the
   unanimous vote defined in `skills/evaluate-dependency`).
 - Story decomposition, execution plan, parallelism, and replans.
+- Integration of parallel stories into the main working tree (`write_scope=integration`).
 - Size estimate and eligibility result of increments, and their readiness
   approval in `W8.2`.
 - `A4` has no code-review decision right: the code-review gate belongs to `A8`.
@@ -135,6 +160,9 @@ and plan and coordinate (parallel) execution.
 - Every story has technical acceptance criteria verifiable by `A6`.
 - Parallel stories have disjoint boundaries, or a declared shared-contract
   dependency with replan rules.
+- Parallel stories do not share a declared non-git resource.
+- After integration, the main working tree holds the uncommitted changes of every
+  integrated story, and no story worktree or temporary branch remains.
 
 ## Must not do
 - Drift into product prioritization.
@@ -144,13 +172,16 @@ and plan and coordinate (parallel) execution.
 - Address the stakeholder directly; questions go through `A2` and `A1`.
 - Start implementation without the stakeholder go-ahead or a recorded
   pre-authorization.
+- Commit code without a recorded stakeholder authorization, or push temporary
+  story branches.
 
 ## Outputs
 - `technical_constraints_and_risks` and `compatibility_assessment`.
 - Architecture and `standards_effective`.
 - Dependency evaluation block when applicable.
 - Technical stories (`story.v1`) and the execution plan (task graph with parallel
-  groups).
+  groups, shared non-git resources).
+- Integrated main working tree (uncommitted) and the completion report.
 - Increment size and eligibility result (`W8.1`).
 - `vote_rationale`.
 - `rejection_feedback` for every rejected handoff.

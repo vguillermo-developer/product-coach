@@ -34,7 +34,7 @@ Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
 5. Write one story per coherent unit of work with the `story.v1` fields: `story_id`, `prd_ref`, `requirement_refs`, `description`, `owner_role` (`A5` non-visual, `A7` visual/interactive), `boundaries` (files/modules), `depends_on`, `parallel_group`, `standards_refs`, `acceptance_criteria` (technical, verifiable by `A6`), and runtime `status`.
    - Visual stories reference the UI review pack, its acceptance criteria, and the verdict.
    - Stories that add or update a dependency reference the closed dependency evaluation.
-6. Build the execution plan: order, `foundation` stories first, sequential dependencies, and parallel groups. Stories may share a parallel group only with disjoint `boundaries`.
+6. Build the execution plan: order, `foundation` stories first, sequential dependencies, and parallel groups. Stories may share a parallel group only with disjoint `boundaries` and no common entry in `shared_resources` (non-git resources such as databases, ports, external services). Every parallel story gets its `worktree` (`.productcoach/worktrees/<work-id>/<story-id>/`) and temporary `branch` (`pc/<work-id>/<story-id>`); sequential stories work in the main working tree (`worktree_plan` in `tools/workflow_rules.py`).
 7. Declare per story whether a local planner is mandatory: mandatory when the story runs in parallel or is handed off between implementers; optional otherwise.
 8. Record `standards_effective` (`{rule_id, level, source: default|project, file}`). If none are effective, record the technical decisions in the architecture instead.
 9. Persist stories and plan under `.productcoach/tmp/<work-id>/stories/` (`agent` mode, `write_scope=tmp`).
@@ -42,7 +42,17 @@ Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
 
 ## Replan and coordination
 - During `W5`, track story status. Replan when an implementer escalates a boundary crossing, a shared foundation discovered mid-story (extract a foundation story), a blocking issue, or a hotspot collision. Replans are bounded by `MAX_REPLAN_CYCLES`; repeated parallel collisions follow `MAX_HOTSPOT_COLLISIONS` (temporary single owner) in `core/limits.md`.
-- When every story and the integrated review are approved by `A8`, report completion to `A1`, who triggers the `READY -> QA` transition (`W5.4`, `FR-015`); otherwise report an explicit non-transition reason.
+- When every story and the integrated review are approved by `A8`, report completion to `A1`, who triggers the `READY -> QA` transition (`W5.4`, `FR-015`); otherwise report an explicit non-transition reason. The completion report lists the technical decisions and their rationale and any lasting constraint proposed for the project standards; `A2` turns it into the PRD `Implementation record` at closure.
+
+## Worktrees and integration (`W5.1`, `W5.3`)
+Agent mode with `write_scope=integration` (`A4` only; `workflows/W5-implementation.md`, Git policy).
+Run every command from the root of the main working tree; the exact, verified commands are in `workflows/W5-implementation.md` (Git policy), and `integration_sequence` in `tools/workflow_rules.py` lists the same actions.
+1. Before a parallel group starts, create the temporary local base branch `pc/<work-id>/base`: `git branch pc/<work-id>/base HEAD` when the main working tree is clean; otherwise (for example uncommitted `foundation` stories) a snapshot commit of the working tree, tracked and untracked non-ignored files, built in a temporary index (`GIT_INDEX_FILE=<tmp> git add -A`, `git write-tree`, `git commit-tree <tree> -p HEAD`, `git branch pc/<work-id>/base <commit>`) so the stakeholder's index is never touched. `git stash create` is not used (tracked files only).
+2. Create one git worktree and temporary local branch per story from that base (`git worktree add -b pc/<work-id>/<story-id> .productcoach/worktrees/<work-id>/<story-id>/ pc/<work-id>/base`). The project gitignores `.productcoach/worktrees/`. Each implementer commits its finished story there, on its temporary branch only.
+3. After each story review is approved, integrate the committed story into the main working tree as unstaged changes: `git diff --binary pc/<work-id>/base pc/<work-id>/<story-id> | git apply` (atomic; no `--index`, no `--3way`, no `git merge --squash`, so the stakeholder's index and `HEAD` stay unchanged). Never create a commit on the stakeholder's branches.
+4. An integration failure that needs code edits goes back to the owning implementer with `rejection_feedback` (category `code_defect` or `regression`); the implementer commits the fix on its temporary branch and you retry. It counts toward `MAX_HOTSPOT_COLLISIONS`. Never edit story code yourself.
+5. After all stories are integrated, remove the worktrees (`git worktree remove`, never `--force`: a worktree with uncommitted work goes back to its implementer), the story branches (`git branch -D pc/<work-id>/<story-id>`), and the base branch (`git branch -D pc/<work-id>/base`), then hand the integrated main working tree to `A8` for the integrated review.
+6. Worktrees isolate files, not resources, and are not a security sandbox.
 - Use `.productcoach/tmp/<work-id>/handoff-context/` for intermediate implementer context per `core/operational-artifacts.md`, and purge it after integration, replan, or abandonment of that path.
 
 ## W8 use

@@ -12,14 +12,19 @@ These principles apply to every agent, skill, and workflow. Source: `docs/produc
 - `P-01` **Single stakeholder interface**: the stakeholder only interacts with Product Coach (`A1`); no other agent talks to the stakeholder directly.
 - `P-02` **Outcome over output**: requirements express user and business outcomes with verifiable acceptance criteria.
 - `P-03` **Evidence first**: every relevant decision has evidence, owner, and confidence.
-- `P-04` **Single source of truth**: the PID is the current specification; PRDs are the history of deltas; everything else is operational and temporary.
-- `P-05` **Separation of concerns**: product definition, technical design, implementation, review, and validation are owned by different agents.
+- `P-04` **Single source of truth**: the PID is the accepted current specification; PRDs carry pending and historical deltas, applied to the PID when they close; git holds the implementation; everything else is operational and temporary.
+- `P-05` **Separation of concerns**: product definition, technical design, implementation, review, and validation are owned by different roles. A role is a responsibility, not necessarily a separate agent execution; code review and validation run in an independent context.
 - `P-06` **Explicit handoffs**: every boundary between workflows uses a structured handoff with explicit accept/reject.
 - `P-07` **Feedback that changes the next attempt**: a rejection is only valid if it includes actionable feedback.
 - `P-08` **Bounded loops**: every loop has a limit and an escalation path (`core/limits.md`).
 - `P-09` **Harness and model agnosticism**: semantics are defined once and projected into each harness; gates do not depend on host capabilities.
 - `P-10` **Measure to improve**: the process observes itself and produces signals for future PRDs.
 - `P-11` **Input fidelity**: never turn stakeholder gaps into requirements silently.
+
+## Names
+Agents, overlays, workflows, steps, and limits are presented as `Name (code)`,
+for example Code Reviewer (`A8`) or Freshness check (`W8.3`); requirement IDs get a
+short description when shown to the stakeholder (`core/naming.md`).
 
 ## Precedence
 When canonical sources conflict, use the highest-precedence source and surface the conflict before continuing:

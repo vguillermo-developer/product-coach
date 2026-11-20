@@ -20,8 +20,9 @@ The event format, storage details, and the `validate`/`report` tool are owned by
 1. Append one JSON object per event to `.productcoach/telemetry/<work-id>/events.jsonl`, following `telemetry_event.v1`. Never rewrite or delete existing lines.
 2. Record at least step start/end, every handoff result (with rejection data), escapes, mode switches, harness-blocked actions, stakeholder decisions, and limits reached.
 3. Record `model_requested` and `model_actual` (they may differ when the harness cannot honor the requested model).
-4. Record escapes when you detect a problem inherited from an earlier step, following the origin attribution rules (self-check first, evidence required).
-5. Reference stories by id only, never by content.
+4. Record, per step, `execution_mode` (`subagent` | `sequential_pack` | `shared_context`) and `independence` (`achieved` | `not_achieved` | `not_required`): `achieved` only for a step with `independence: required` run as a `subagent` in a context that did not produce the work under review (`independence_outcome` in `tools/workflow_rules.py`). Telemetry keeps codes; reports show `Name (code)`.
+5. Record escapes when you detect a problem inherited from an earlier step, following the origin attribution rules (self-check first, evidence required).
+6. Reference stories by id only, never by content.
 
 ## Token usage
 - `token_usage_source=native` only when the harness exposes usage to the agent.

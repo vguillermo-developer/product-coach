@@ -12,10 +12,12 @@ entry_criteria:
 - Or a return to W8.1 (freshness conflict, scope change)
 exit_criteria:
 - Increment PRD DONE with acceptance_basis=delegated and a closure record
-- PID changes applied, and the PID and the increment PRD committed together (code left in the working tree)
+- PID changes applied, and the PID and the increment PRD committed together (code left in the working tree unless the stakeholder authorized its commit)
+- Implementation record written and durable decision check passed
 - Stakeholder informed and temporary artifacts purged
 steps:
 - step_id: W8.1
+  name: Definition
   actor: [A1]
   skill: [clarify-and-brief]
   required_mode: ask
@@ -29,6 +31,7 @@ steps:
   - stakeholder_path_decision (increment or standard_path)
   - stakeholder asked to commit the PID when it has uncommitted changes
 - step_id: W8.1
+  name: Definition
   actor: [A2]
   skill: [write-prd]
   required_mode: agent
@@ -41,6 +44,7 @@ steps:
   outputs:
   - increment PRD DRAFT with pid_ref, scope, acceptance criteria, and PID changes
 - step_id: W8.1
+  name: Definition
   actor: [A4]
   skill: [decompose-stories]
   required_mode: plan
@@ -52,6 +56,7 @@ steps:
   - estimated_stories
   - eligibility result (blocking overlap, recommendation triggers)
 - step_id: W8.1
+  name: Definition
   actor: [A3]
   skill: [review-ui-ux]
   required_mode: plan
@@ -63,6 +68,7 @@ steps:
   outputs:
   - pre-implementation visual review and visual acceptance criteria
 - step_id: W8.2
+  name: Simplified readiness
   actor: [A2, A4]
   skill: [refine-prd]
   required_mode: plan
@@ -73,6 +79,7 @@ steps:
   outputs:
   - approve or rejection_feedback from each of A2 and A4
 - step_id: W8.2
+  name: Simplified readiness
   actor: [A4]
   overlays: [proposer_engineer, qa_security]
   skill: [evaluate-dependency]
@@ -86,6 +93,7 @@ steps:
   - dependency evaluation block
   - vote.v1 record (dependency committee)
 - step_id: W8.2
+  name: Simplified readiness
   actor: [A1]
   skill: []
   required_mode: ask
@@ -96,6 +104,7 @@ steps:
   outputs:
   - stakeholder_decision go_ahead (implementation go-ahead and closure authorization)
 - step_id: W8.2
+  name: Simplified readiness
   actor: [A2]
   skill: [write-prd]
   required_mode: agent
@@ -107,6 +116,7 @@ steps:
   - simplified readiness record
   - "PRD DRAFT -> READY"
 - step_id: W8.3
+  name: Freshness check
   actor: [A2]
   skill: [check-pid-freshness]
   required_mode: agent
@@ -118,6 +128,7 @@ steps:
   - freshness check record (fresh, rebased, or conflict)
   - pid_ref and pid_ref_history updated when rebased
 - step_id: W8.4
+  name: Implementation
   actor: [A4]
   skill: [decompose-stories]
   required_mode: plan
@@ -127,6 +138,7 @@ steps:
   outputs:
   - stories plan
 - step_id: W8.4
+  name: Implementation
   actor: [A4]
   skill: [decompose-stories]
   required_mode: agent
@@ -136,6 +148,7 @@ steps:
   outputs:
   - "story.v1 files under .productcoach/tmp/<work-id>/stories/"
 - step_id: W8.4
+  name: Implementation
   actor: [A5, A7]
   skill: [implement-story]
   required_mode: agent
@@ -147,15 +160,18 @@ steps:
   outputs:
   - implemented stories within their boundaries
 - step_id: W8.4
+  name: Implementation
   actor: [A8]
   skill: [review-code]
   required_mode: plan
   write_scope: none
+  independence: required
   inputs:
   - implemented stories and diff
   outputs:
   - review verdicts
 - step_id: W8.4
+  name: Implementation
   actor: [A2]
   skill: [write-prd]
   required_mode: agent
@@ -165,6 +181,7 @@ steps:
   outputs:
   - "PRD READY -> QA"
 - step_id: W8.5
+  name: Validation
   actor: [A3]
   skill: [review-ui-ux]
   required_mode: plan
@@ -176,10 +193,12 @@ steps:
   outputs:
   - post-implementation review verdict
 - step_id: W8.5
+  name: Validation
   actor: [A6]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
+  independence: required
   inputs:
   - increment PRD acceptance criteria
   - story.v1 acceptance criteria
@@ -187,6 +206,7 @@ steps:
   outputs:
   - one validation report covering every acceptance criterion, functional ones included
 - step_id: W8.6
+  name: Closure
   actor: [A2]
   skill: [check-pid-freshness, maintain-pid, document-change]
   required_mode: agent
@@ -196,12 +216,15 @@ steps:
   - stakeholder OK from W8.2
   - increment PRD QA
   - PID
+  - A4 completion report
   outputs:
   - closure freshness check record
-  - PID changes applied with final IDs and a closure record
+  - PID changes applied with final IDs and a closure record (apply-prd-changes)
+  - Implementation record in the increment PRD
   - "PRD QA -> DONE (acceptance_basis=delegated)"
   - one commit with only the PID and the increment PRD
 - step_id: W8.6
+  name: Closure
   actor: [A1]
   skill: []
   required_mode: ask
@@ -209,17 +232,34 @@ steps:
   inputs:
   - closure record
   - validation report
+  - durable decision checklist
+  - uncommitted code changes in the main working tree
   outputs:
-  - stakeholder informed (code left in the working tree for review and commit)
+  - stakeholder informed (code left uncommitted in the working tree for review)
+  - uncommitted code changes reported and their commit offered
+  - stakeholder_decision commit_authorization when granted
 - step_id: W8.6
+  name: Closure
+  actor: [A4]
+  skill: []
+  required_mode: agent
+  write_scope: integration
+  condition: stakeholder_decision commit_authorization recorded
+  inputs:
+  - stakeholder_decision commit_authorization (authorized changes)
+  outputs:
+  - commit with exactly the authorized code changes
+- step_id: W8.6
+  name: Closure
   actor: [A1]
   skill: []
   required_mode: agent
   write_scope: tmp
   inputs:
+  - durable decision check passed
   - work item tmp paths
   outputs:
-  - temporary artifacts purged
+  - temporary artifacts purged (progress file and stories included)
 gate: Freshness check fresh or rebased before W8.4 and at W8.6; A8 code review and A6 validation of every acceptance criterion pass
 on_accept: PID changes applied and committed with the PRD, PRD DONE (acceptance_basis=delegated), stakeholder informed, tmp purged (terminal); or the stakeholder moves the increment to the standard path (W2, increment PRD used as the brief)
 on_reject: Freshness conflict before implementation returns to W8.1 (READY -> DRAFT); freshness conflict at closure returns to W8.1 (QA -> DRAFT, code kept); validation fixes return to W8.4 (QA -> READY); any scope change returns to W8.1; the third non-critical expansion opens a new PRD or increment via W1
@@ -243,27 +283,28 @@ implemented later without silent conflicts with a PID that has changed since.
 
 ## Steps
 
-| Step | Actor | Skill | required_mode | write_scope | Outputs |
-|---|---|---|---|---|---|
-| `W8.1` | `A1` with stakeholder | `skills/clarify-and-brief` | `ask` | - | Increment definition input (intent, scope, acceptance criteria); `stakeholder_path_decision`; stakeholder asked to commit the PID first when it has uncommitted changes |
-| `W8.1` | `A2` | `skills/write-prd` | `agent` | `docs` | Increment PRD `DRAFT` with `pid_ref`, scope, acceptance criteria (visual ones included), and `PID changes` |
-| `W8.1` | `A4` | `skills/decompose-stories` | `plan` | - | Size estimate (`estimated_stories`) and eligibility result |
-| `W8.1` | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Pre-implementation visual review and visual acceptance criteria |
-| `W8.2` | `A2` + `A4` | `skills/refine-prd` | `plan` | - | Approval of the increment PRD (no weighted vote), or `rejection_feedback` |
-| `W8.2` | `A4` with `proposer_engineer` and `qa_security` (when a dependency changes) | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and `vote.v1` record, before the stakeholder OK |
-| `W8.2` | `A1` with stakeholder | - | `ask` | - | Stakeholder OK: implementation go-ahead and closure authorization |
-| `W8.2` | `A2` | `skills/write-prd` | `agent` | `docs` | Simplified readiness record; PRD `DRAFT -> READY` |
-| `W8.3` | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` |
-| `W8.4` | `A4` | `skills/decompose-stories` | `plan` | - | Stories plan (usually 1 to `MAX_SMALL_CHANGE_STORIES` stories, no parallel groups) |
-| `W8.4` | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/` |
-| `W8.4` | `A5` / `A7` | `skills/implement-story` | `agent` | `code` | Implemented stories within their boundaries |
-| `W8.4` | `A8` | `skills/review-code` | `plan` | - | Review verdicts; review-approved change |
-| `W8.4` | `A2` | `skills/write-prd` | `agent` | `docs` | PRD `READY -> QA` |
-| `W8.5` | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict, part of the `A6` report |
-| `W8.5` | `A6` | `skills/validate-technical` | `agent` | `tmp` | One validation report covering every acceptance criterion of the increment PRD, functional ones included |
-| `W8.6` | `A2` | `skills/check-pid-freshness`, `skills/maintain-pid`, `skills/document-change` | `agent` | `docs` | Closure freshness check; PID changes applied (final IDs, closure record); PRD `QA -> DONE`; one commit with only the PID and the increment PRD |
-| `W8.6` | `A1` with stakeholder | - | `ask` | - | Stakeholder informed; code left in the working tree for review and commit |
-| `W8.6` | `A1` | - | `agent` | `tmp` | Temporary artifacts purged (`core/operational-artifacts.md`) |
+| Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
+|---|---|---|---|---|---|---|
+| `W8.1` | Definition | `A1` with stakeholder | `skills/clarify-and-brief` | `ask` | - | Increment definition input (intent, scope, acceptance criteria); `stakeholder_path_decision`; stakeholder asked to commit the PID first when it has uncommitted changes |
+| `W8.1` | Definition | `A2` | `skills/write-prd` | `agent` | `docs` | Increment PRD `DRAFT` with `pid_ref`, scope, acceptance criteria (visual ones included), and `PID changes` |
+| `W8.1` | Definition | `A4` | `skills/decompose-stories` | `plan` | - | Size estimate (`estimated_stories`) and eligibility result |
+| `W8.1` | Definition | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Pre-implementation visual review and visual acceptance criteria |
+| `W8.2` | Simplified readiness | `A2` + `A4` | `skills/refine-prd` | `plan` | - | Approval of the increment PRD (no weighted vote), or `rejection_feedback` |
+| `W8.2` | Simplified readiness | `A4` with `proposer_engineer` and `qa_security` (when a dependency changes) | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and `vote.v1` record, before the stakeholder OK |
+| `W8.2` | Simplified readiness | `A1` with stakeholder | - | `ask` | - | Stakeholder OK: implementation go-ahead and closure authorization |
+| `W8.2` | Simplified readiness | `A2` | `skills/write-prd` | `agent` | `docs` | Simplified readiness record; PRD `DRAFT -> READY` |
+| `W8.3` | Freshness check | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` |
+| `W8.4` | Implementation | `A4` | `skills/decompose-stories` | `plan` | - | Stories plan (usually 1 to `MAX_SMALL_CHANGE_STORIES` stories, no parallel groups) |
+| `W8.4` | Implementation | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/` |
+| `W8.4` | Implementation | `A5` / `A7` | `skills/implement-story` | `agent` | `code` | Implemented stories within their boundaries |
+| `W8.4` | Implementation | `A8` (independent) | `skills/review-code` | `plan` | - | Review verdicts; review-approved change |
+| `W8.4` | Implementation | `A2` | `skills/write-prd` | `agent` | `docs` | PRD `READY -> QA` |
+| `W8.5` | Validation | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict, part of the `A6` report |
+| `W8.5` | Validation | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | One validation report covering every acceptance criterion of the increment PRD, functional ones included |
+| `W8.6` | Closure | `A2` | `skills/check-pid-freshness`, `skills/maintain-pid`, `skills/document-change` | `agent` | `docs` | Closure freshness check; PID changes applied (final IDs, closure record); `Implementation record`; PRD `QA -> DONE`; one commit with only the PID and the increment PRD |
+| `W8.6` | Closure | `A1` with stakeholder | - | `ask` | - | Stakeholder informed; uncommitted code changes reported and their commit offered; `stakeholder_decision: commit_authorization` when granted |
+| `W8.6` | Closure | `A4` (only with a recorded authorization) | - | `agent` | `integration` | Commit with exactly the authorized code changes |
+| `W8.6` | Closure | `A1` | - | `agent` | `tmp` | Durable decision check passed; temporary artifacts purged (`core/operational-artifacts.md`) |
 
 Sequencing:
 - `W8.1` iterates: `A1` collects intent and acceptance criteria, `A2` writes the
@@ -364,12 +405,18 @@ standard path.
   `after` is already in the PID is marked `applied` and is not applied twice
   (`python3 tools/pid_freshness.py status <prd>`).
 - Provisional IDs (`FR-NEW-1`) get the next free final IDs when applied.
-- The closure commit contains only the PID and the increment PRD. Code stays in
-  the working tree; `A1` tells the stakeholder to review and commit it.
+- The closure commit contains only the PID and the increment PRD. Code stays
+  uncommitted in the working tree; `A1` reports the uncommitted code changes and
+  offers to commit them. Only a recorded `stakeholder_decision:
+  commit_authorization` lets `A4` commit, and only the authorized changes.
+- Before the purge, `A2` writes the `Implementation record` (from the `A4`
+  completion report) and `A1` runs the durable decision check
+  (`core/operational-artifacts.md`); cleanup waits until it passes.
 - Closure without a final acceptance step: the stakeholder OK in `W8.2`
   authorizes closure when the `A8` and `A6` gates pass. `DONE` stays immutable; if
   the stakeholder later rejects the result, a new increment (or PRD) is opened
-  with `corrects: <work_id>`.
+  with `corrects: <work_id>` and the `correction_class` confirmed by the
+  stakeholder (`core/document-model.md`, Corrections of closed work).
 - Increments close with `acceptance_basis=delegated`; telemetry never mixes them
   with explicit stakeholder acceptance from `W7` without this label.
 

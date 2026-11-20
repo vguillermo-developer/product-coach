@@ -4,7 +4,7 @@ name: Workflows index and routing
 kind: workflow-index
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
-canonical_for: [workflow-index, routing, bootstrap-sequence, handoff-rules, rejection-categories, origin-attribution]
+canonical_for: [workflow-index, workflow-names, routing, bootstrap-sequence, handoff-rules, rejection-categories, origin-attribution, execution-modes, session-recovery]
 migrated_from:
 - references/orchestration-playbook.md#bootstrap-sequence
 - references/orchestration-playbook.md#routing-assessment
@@ -24,22 +24,47 @@ Declarative phase definitions for Product Coach v4. Each workflow file follows
 sequence, and the shared handoff and rejection rules. The structured `steps` in
 each workflow frontmatter are canonical; the body `Steps` table is a readable view
 that `tools/check_layout.py` keeps in sync. Agents load only the definition of the
-current step.
+current step. Workflows and steps are presented as `Name (code)`, for example
+Freshness check (`W8.3`) (`core/naming.md`, [Names](#names)).
 
 ## Index
 
-| ID | File | Owner | Entry | Exit (accepted) |
-|---|---|---|---|---|
-| `W1` | `workflows/W1-intake-discovery.md` | `A1` | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or to `W8.1` for an increment candidate) |
-| `W2` | `workflows/W2-definition-refinement.md` | `A2` | Brief from `W1`, or feedback from `W3`/`W4` | PID updated as needed + PRD `TO REFINE` handed to `W3` |
-| `W3` | `workflows/W3-readiness.md` | `A1` | PRD `TO REFINE` | PRD `READY` handed to `W4` |
-| `W4` | `workflows/W4-technical-design-planning.md` | `A4` | PRD `READY` | Architecture + stories + plan, stakeholder go-ahead, handed to `W5` |
-| `W5` | `workflows/W5-implementation.md` | `A4` | Stories + plan + go-ahead | Stories review-approved, PRD `READY -> QA`, handed to `W6` |
-| `W6` | `workflows/W6-validation.md` | `A6` | PRD in `QA` | Validation report handed to `W7` |
-| `W7` | `workflows/W7-review-acceptance.md` | `A1` | Validation report | PRD `DONE`, PID synced, temporary artifacts purged |
-| `W8` | `workflows/W8-increment.md` | `A1` | Increment candidate | Increment PRD `DONE`, PID changes applied and committed with the PRD, temporary artifacts purged |
+| ID | Name | File | Owner | Entry | Exit (accepted) |
+|---|---|---|---|---|---|
+| `W1` | Intake & Discovery | `workflows/W1-intake-discovery.md` | Product Coach (`A1`) | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or to `W8.1` for an increment candidate) |
+| `W2` | Definition & Refinement | `workflows/W2-definition-refinement.md` | Product Owner (`A2`) | Brief from `W1`, or feedback from `W3`/`W4`/`W7` | PRD `TO REFINE` with its PID changes handed to `W3`; a `READY` PID is never edited |
+| `W3` | Readiness | `workflows/W3-readiness.md` | Product Coach (`A1`) | PRD `TO REFINE` | PRD `READY` handed to `W4` |
+| `W4` | Technical Design & Planning | `workflows/W4-technical-design-planning.md` | Tech Lead (`A4`) | PRD `READY` | Architecture + stories + plan, freshness check, stakeholder go-ahead, handed to `W5` |
+| `W5` | Implementation | `workflows/W5-implementation.md` | Tech Lead (`A4`) | Stories + plan + go-ahead | Stories review-approved, parallel stories integrated, PRD `READY -> QA`, handed to `W6` |
+| `W6` | Validation | `workflows/W6-validation.md` | QA Engineer (`A6`) | PRD in `QA` | Validation report handed to `W7` |
+| `W7` | Review & Acceptance | `workflows/W7-review-acceptance.md` | Product Coach (`A1`) | Validation report | Freshness check, PID changes applied and committed with the PRD, PRD `DONE`, durable decisions recorded, temporary artifacts purged |
+| `W8` | Increment | `workflows/W8-increment.md` | Product Coach (`A1`) | Increment candidate | Increment PRD `DONE`, PID changes applied and committed with the PRD, temporary artifacts purged |
+
+Project Kick-off (`W0`) is defined by `PRD-product-coach-v4-project-kickoff-01`
+(pending); it has no workflow file yet.
+
+## Names
+Every workflow and step has a display name (`name` in the workflow frontmatter;
+entries sharing a `step_id` share it). Present them as `Name (code)`.
+
+| Workflow | Steps |
+|---|---|
+| Project Kick-off (`W0`) | Defined by `PRD-product-coach-v4-project-kickoff-01` |
+| Intake & Discovery (`W1`) | Input normalization (`W1.1`), Clarification and brief (`W1.2`), Brief gate (`W1.3`) |
+| Definition & Refinement (`W2`) | UI/UX diagnosis (`W2.1`), PID definition (`W2.2`), PRD draft (`W2.3`), Refinement review (`W2.4`), PRD consolidation (`W2.5`) |
+| Readiness (`W3`) | Committee vote (`W3.1`), Vote consolidation (`W3.2`), Readiness record (`W3.3`) |
+| Technical Design & Planning (`W4`) | Architecture design (`W4.1`), Dependency evaluation (`W4.2`), UI/UX pre-review (`W4.3`), Story plan (`W4.4`), Story files (`W4.5`), Freshness and go-ahead (`W4.6`) |
+| Implementation (`W5`) | Story implementation (`W5.1`), Story review (`W5.2`), Integration and review (`W5.3`), QA transition (`W5.4`) |
+| Validation (`W6`) | Technical validation (`W6.1`), UI/UX post-review (`W6.2`), Functional validation (`W6.3`), Validation report (`W6.4`) |
+| Review & Acceptance (`W7`) | Stakeholder acceptance (`W7.1`), Freshness and PID changes (`W7.2`), PRD closure (`W7.3`), Closure report and cleanup (`W7.4`) |
+| Increment (`W8`) | Definition (`W8.1`), Simplified readiness (`W8.2`), Freshness check (`W8.3`), Implementation (`W8.4`), Validation (`W8.5`), Closure (`W8.6`) |
+
+Agent and overlay names: `agents/INDEX.md`; limit names: `core/limits.md`.
 
 ## Bootstrap sequence
+Once per session, before the first bootstrap, `A1` lists the open work items from
+their progress files and offers to resume them (Session recovery below).
+
 Runs once per stakeholder input, before any routing. Rules live in
 `core/invariants.md` (Input normalization, Anti-hallucination); this is only the order.
 
@@ -92,7 +117,8 @@ Rules:
   (`core/invariants.md`, Implementation confirmation).
 - Stakeholder feedback after delivery enters through `W7`, where `A1` classifies
   it; it is not re-classified from scratch. A rejection of a closed increment
-  opens a new increment (or PRD) with `corrects` through `W1`.
+  opens a new increment (or PRD) with `corrects` and the `correction_class` confirmed by
+  the stakeholder through `W1`.
 - When a classification is ambiguous between `increment-candidate` and a
   standard label, `A1` presents both paths and the stakeholder decides.
 
@@ -100,8 +126,9 @@ Rules:
 
 ### Steps, modes, and write scope
 - Every step declares `required_mode` (`ask` | `plan` | `agent`) and, for `agent`,
-  a `write_scope` (`docs` | `tmp` | `code`); see `core/modes.md`. `-` means no
-  product or code write.
+  a `write_scope` (`docs` | `tmp` | `code` | `integration`); see `core/modes.md`.
+  `-` means no product or code write. `integration` belongs to the Tech Lead
+  (`A4`) only.
 - Agents switch modes autonomously; execution permissions and approvals belong to
   the harness. A step never works outside its `required_mode` and `write_scope`.
 - If the harness blocks an action, the agent stops that action, records it, does
@@ -113,6 +140,41 @@ Rules:
 - The stakeholder go-ahead before `W5` (`W4.6`) and in `W8.2` is a product decision
   collected by `A1` (`stakeholder_decision: go_ahead`) or a per-PRD
   pre-authorization recorded in the PRD. It is not an execution permission.
+- Git policy (`core/document-model.md`): the only commit to the stakeholder's
+  branches without a stakeholder authorization is the closure commit of `A2`
+  (PID and closed PRD only). Any other commit there needs
+  `stakeholder_decision: commit_authorization`; implemented code otherwise stays
+  uncommitted in the main working tree. Exception, operational and local: in
+  `W5`, each parallel story is committed by its implementer on its own temporary
+  branch `pc/<work-id>/<story-id>` inside its worktree (never pushed), and `A4`
+  creates the temporary base branch `pc/<work-id>/base`; `A4` integrates the
+  stories as uncommitted changes and removes these branches and worktrees
+  (`workflows/W5-implementation.md`, Git policy).
+
+### PID freshness
+- Every PRD is pinned to a PID commit (`pid_ref`) and carries its `PID changes`
+  (`core/document-model.md`). `skills/check-pid-freshness` runs before the
+  go-ahead for `W5` (Freshness and go-ahead (`W4.6`)), before the PID changes
+  are applied in Review & Acceptance (Freshness and PID changes (`W7.2`)), and in
+  Increment (`W8.3`, `W8.6`).
+- A conflict before implementation returns the PRD to `W2` (`READY -> TO REFINE`);
+  a conflict at closure keeps the code and returns the PRD to `W2`
+  (`QA -> TO REFINE`). Increments return to `W8.1` instead. Deterministic routing:
+  `freshness_outcome` in `tools/workflow_rules.py`.
+- No step edits a `READY` PID outside `W7.2` and `W8.6`
+  (`tools/check_layout.py`).
+
+### Session recovery
+- Each open work item has one progress file,
+  `.productcoach/tmp/<work-id>/progress.md` (`core/schemas/progress.v1.yaml`,
+  `core/operational-artifacts.md`).
+- The actor that completes a step or a handoff updates it at every step end and
+  handoff: current and last completed step (`Name (code)`), open handoffs,
+  active artifacts (stories, worktrees, pending events), pending stakeholder
+  decisions, and the next action.
+- At session start, `A1` lists the open work items and offers to resume them; a
+  resumed session starts at the recorded step and never repeats completed steps
+  (`resume_point` in `tools/workflow_rules.py`).
 
 ### UI/UX review
 - UI/UX review is a skill (`skills/review-ui-ux`), never a workflow. It runs in
@@ -128,13 +190,38 @@ Rules:
 - When a limit is reached or a failure repeats after feedback, follow
   `core/limits.md` (Escalation).
 
+### Roles and executions (all workflows)
+- A role (`A1`..`A8` and overlays) is a responsibility with decision rights, not a
+  mandatory agent instance (`RED-006`). Execution modes:
+
+| `execution_mode` | Meaning | Independent |
+|---|---|---|
+| `subagent` | A fresh context started through the harness | Yes |
+| `sequential_pack` | Same session, role switched with a separate context pack | No |
+| `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
+
+- Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
+  (`A6`) validation: steps marked `independence: required` run in a fresh context
+  that did not produce the code under review. Any other role may share a context
+  with another role; each role still produces its own attributable output (vote,
+  review, story, report).
+- `A1` chooses the simplest mode that meets these rules, and a `subagent` when
+  real parallelism or context isolation brings a clear benefit (for example
+  parallel stories, or a context that would otherwise grow too large).
+- When the harness cannot start a fresh context for a required independent step,
+  the run continues, the step records `independence: not_achieved`, and `A1`
+  informs the stakeholder once per session (`RED-007`).
+- Every step records `execution_mode` and `independence` (`achieved` |
+  `not_achieved` | `not_required`) in telemetry (`skills/record-telemetry`);
+  deterministic outcome: `independence_outcome` in `tools/workflow_rules.py`.
+- No risk classes or intensity levels: the light path is Increment (`W8`).
+
 ### Roster and parallelism (all workflows)
-- Prefer real subagents when the harness supports them and the step benefits from
-  role isolation or parallel execution.
-- Without real subagents, run the same roster sequentially with separate context
-  packs and identical outputs.
 - Multiplicity is expected mainly for `A5` and `A7`; duplicate `A2`, `A3`, `A4`,
   or `A6` only with an explicit reason.
+- Parallel stories run in their own git worktrees and temporary branches, and
+  the Tech Lead (`A4`) integrates them (`workflows/W5-implementation.md`, Git
+  policy).
 - Every parallel slice has disjoint ownership, or a declared shared-contract
   dependency with replan rules.
 - Parallel analysis is consolidated into one artifact; votes stay attributable;

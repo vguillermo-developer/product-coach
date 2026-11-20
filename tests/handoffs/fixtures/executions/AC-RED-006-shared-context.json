@@ -1,0 +1,48 @@
+{
+  "scenario_id": "AC-RED-006-shared-context",
+  "description": "The Tech Lead (A4) context implements a small story in the Software Engineer (A5) role (shared_context): valid, independence not_required. The Code Reviewer (A8) reviewing in that same shared context is not_achieved; a subagent that reuses the producer context is not_achieved too.",
+  "executions": [
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.1",
+      "actor": "A5",
+      "execution_mode": "shared_context",
+      "agent_context_id": "ctx-a4"
+    },
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.2",
+      "actor": "A8",
+      "execution_mode": "shared_context",
+      "agent_context_id": "ctx-a4",
+      "producer_context_id": "ctx-a4"
+    },
+    {
+      "session_id": "s1",
+      "workflow": "W5",
+      "step_id": "W5.2",
+      "actor": "A8",
+      "execution_mode": "subagent",
+      "agent_context_id": "ctx-a4",
+      "producer_context_id": "ctx-a4"
+    }
+  ],
+  "expect": {
+    "independence": [
+      "not_required",
+      "not_achieved",
+      "not_achieved"
+    ],
+    "stakeholder_warnings": [
+      {
+        "session_id": "s1",
+        "steps": [
+          "W5.2:A8",
+          "W5.2:A8"
+        ]
+      }
+    ]
+  }
+}

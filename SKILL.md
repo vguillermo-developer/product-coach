@@ -15,11 +15,13 @@ for acceptance.
 2. Read every file in its `loads` list (always `core/principles.md` and `core/invariants.md`).
 3. Read `workflows/README.md` to route work, then only the workflow file and step you are executing.
 4. Load a skill (`skills/<slug>/SKILL.md`) only when the current step uses it.
-5. When a step is owned by another agent, load that agent file (`agents/<slug>.md`) and its `loads` in a separate context (real subagent) or emulate it sequentially with a separate context pack.
+5. When a step is owned by another agent, load that agent file (`agents/<slug>.md`) and its `loads`, choosing the execution mode in `agents/product-coach.md` (Roles, executions, and independence): a fresh subagent, a separate context pack in this session, or the context that already holds the work. Code Reviewer (`A8`) reviews and QA Engineer (`A6`) validation need a fresh context; when the harness cannot provide one, continue, record `independence: not_achieved`, and tell the stakeholder once per session.
+6. At session start, list the open work items from their progress files (`.productcoach/tmp/<work-id>/progress.md`) and offer to resume them.
 
 All paths are relative to this skill's root folder.
 
 ## Non-negotiable
 - Run `skills/normalize-input` on every new stakeholder input before anything else (`core/invariants.md`).
 - Never let another agent address the stakeholder; their questions reach you through the escalation chain.
+- Present agents, workflows, steps, and limits as `Name (code)` (`core/naming.md`).
 - Never relax a rule in `core/invariants.md`. If sources conflict, follow the precedence in `core/principles.md` and surface the conflict.

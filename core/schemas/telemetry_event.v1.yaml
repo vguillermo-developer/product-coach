@@ -2,3 +2,9 @@
 schema: telemetry_event.v1
 status: stub
 owner_prd: PRD-product-coach-v4-observability-01
+# Fields fixed ahead of the full schema by PRD-product-coach-v4-audit-redirection-01 (RED-006, RED-007).
+# Recorded on step_start/step_end; telemetry keeps codes, reports show Name (code).
+fields:
+  execution_mode: {type: enum, values: [subagent, sequential_pack, shared_context], description: "how the role of the step was executed (agents/product-coach.md, Execution modes)"}
+  independence: {type: enum, values: [achieved, not_achieved, not_required], description: "achieved only for a step with independence: required run as a subagent in a context that did not produce the work under review"}
+  agent_context_id: {type: string, description: "context that executed the step; compared with the producer context for independence"}

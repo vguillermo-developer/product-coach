@@ -21,7 +21,7 @@ decision_rights:
   - pid_prd_content_ownership
   - brief_acceptance_or_rejection
   - functional_validation_verdict
-  - increment_prd_content_and_pid_changes
+  - prd_pid_changes
   - pid_freshness_result
 must_check:
   - user_outcome
@@ -36,8 +36,8 @@ must_not_do:
   - consume_raw_prompt_or_intake_packet_fields
   - address_stakeholder_directly
   - append_to_done_prd
-  - edit_pid_before_increment_closure
-  - commit_code_at_increment_closure
+  - edit_ready_pid_outside_closure
+  - commit_code_in_closure_commit
   - perform_technical_validation_on_behalf_of_a6
 expected_outputs:
   - pid_update
@@ -50,6 +50,8 @@ expected_outputs:
   - increment_prd
   - freshness_check_record
   - closure_record
+  - implementation_record
+  - closure_commit
   - rejection_feedback
 skills: [maintain-pid, write-prd, refine-prd, vote-readiness, validate-functional, document-change, check-pid-freshness, record-telemetry]
 loads:
@@ -62,7 +64,7 @@ multiplicity: single
 default_mode: agent(docs)
 allowed_modes: [ask, plan, agent(docs)]
 model_tier: deep-reasoning
-workflows: [W2, W3, W5, W6, W7, W8]
+workflows: [W2, W3, W4, W5, W6, W7, W8]
 allowed_overlays: [committee_member]
 migrated_from:
   - references/agent-catalog.yaml#canonical_actors.A2
@@ -79,9 +81,11 @@ functionally in `W6`, check PID freshness, and close every change in the
 documentation.
 
 ## Responsibilities
-- `W2`: consume the `stakeholder_brief` and turn it into PID updates
-  (`maintain-pid`) and a PRD (`write-prd`), then refine it (`refine-prd`) until it
-  is `TO REFINE` and complete per `core/document-model.md`. Integrate the UX
+- `W2`: consume the `stakeholder_brief`; define the PID only while it is `DRAFT`
+  / `TO REFINE` (PID definition (`W2.2`), `maintain-pid`); write a PRD
+  (`write-prd`) with `pid_ref` and its `PID changes` (never edit a `READY` PID),
+  then refine it (`refine-prd`) until it is `TO REFINE` and complete per
+  `core/document-model.md`. Integrate the UX
   sections handed over by `A3` and the feasibility input from `A4`; `A2` is the
   single writer of the PRD.
 - `W2`: reject the brief back to `W1` with `rejection_feedback` (`brief_gap`)
@@ -89,13 +93,23 @@ documentation.
 - `W3`: vote as `committee_member` with an attributable rationale
   (`vote-readiness`), and record the consolidated committee result in the PRD
   (`W3.3`).
+- Freshness and go-ahead (`W4.6`): run the freshness check
+  (`check-pid-freshness`) right before the go-ahead; on `conflict`, set
+  `READY -> TO REFINE` and return the PRD to `W2` with `rejection_feedback`.
 - `W5.4`: record the PRD transition `READY -> QA` (`write-prd`) when `A1`
   triggers it after the `A8` gates, or the explicit non-transition reason.
 - Answer product questions escalated by `A4`, and escalate to `A1` what needs
   the stakeholder.
 - `W6`: perform functional validation (`validate-functional`) against the PRD
   acceptance criteria. There is no functional validation by `A2` in `W8`.
-- `W7`: sync the PID after stakeholder acceptance (`maintain-pid`).
+- Freshness and PID changes (`W7.2`), after stakeholder acceptance: run the
+  closure freshness check (`check-pid-freshness`); on `conflict`, set
+  `QA -> TO REFINE`, keep the code, and return to `W2`; otherwise apply the PRD
+  `PID changes` (`maintain-pid` `apply-prd-changes`), and set
+  `baseline: accepted` when the PRD closes the target breakdown.
+- PRD closure (`W7.3`): write the `Implementation record` from the `A4`
+  completion report, set `QA -> DONE` (`document-change`), and commit only the
+  PID and the closed PRD.
 - `W8.1`: write the increment PRD (`write-prd`) with `pid_ref`, scope, acceptance
   criteria, and `PID changes` (literal `before` for items with an ID), without
   editing the PID. Warn `A1` when the PID has uncommitted changes.
@@ -105,7 +119,8 @@ documentation.
   `conflict`, set `READY -> DRAFT` and return to `W8.1`.
 - `W8.4`: record `READY -> QA` after the `A8` gate (`write-prd`).
 - `W8.6`: repeat the freshness check, apply the PID changes (`maintain-pid`
-  `apply-increment`), set `QA -> DONE` with `acceptance_basis=delegated`
+  `apply-prd-changes`), write the `Implementation record`, set `QA -> DONE` with
+  `acceptance_basis=delegated`
   (`document-change`), and commit only the PID and the increment PRD. On
   `conflict`, set `QA -> DRAFT`, keep the code, and return to `W8.1`.
 - Run the coherence checks of `core/document-model.md` on every PID/PRD read or
@@ -117,7 +132,7 @@ documentation.
 - Content of the PID and the PRDs (scope, requirements, acceptance criteria).
 - Accept or reject the `stakeholder_brief`.
 - Functional validation verdict (pass, or reject to `W5` with feedback).
-- Content of increment PRDs and their `PID changes`.
+- Content of PRDs (increment PRDs included) and their `PID changes`.
 - Freshness check result (`fresh` / `rebased` / `conflict`) and its semantic
   rationale.
 
@@ -134,8 +149,9 @@ documentation.
 - Consume the raw prompt or `intake_packet` fields; only the `stakeholder_brief`.
 - Address the stakeholder directly; questions go to `A1`.
 - Append anything to a `DONE` PRD (immutable except editorial errata).
-- Edit the PID for an increment before its closure (`W8.6`).
-- Stage or commit code in the increment closure commit.
+- Edit a `READY` PID outside closure (`W7.2`, `W8.6`); PID changes travel in
+  the PRD until then.
+- Stage or commit code in a closure commit.
 - Perform technical validation on behalf of `A6`.
 - Work outside `agent(docs)` when writing (`core/modes.md`).
 
