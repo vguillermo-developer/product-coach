@@ -31,8 +31,9 @@ deterministic stdlib tool `tools/telemetry.py` (`PRD-product-coach-v4-observabil
    event, assigns `event_id` and `ts` when missing, sets `write_path=record`, and appends complete lines under an
    exclusive lock, so parallel agents never interleave lines. A non-zero exit code lists the errors: fix the event
    and record it again.
-2. `work_id` is the PRD id; for increments, the increment PRD id. `trace_id` is shared by the work item and its
-   handoff records (`handoff.v1`).
+2. `work_id` is the PRD id; for increments, the increment PRD id; for Project Kick-off (`W0`), the reserved value
+   `kickoff` with one `trace_id` per kick-off run. `trace_id` is shared by the work item and its handoff records
+   (`handoff.v1`).
 3. Spans: `step_start` and `step_end` of one step execution share a `span_id`; their `parent_span_id` is the span
    that caused the step (omitted for the first step of the trace). Every other event has its own `span_id`, and its
    `parent_span_id` is the step span in which it occurs.

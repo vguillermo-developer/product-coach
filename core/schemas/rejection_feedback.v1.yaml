@@ -16,7 +16,7 @@ fields:
       fields:
         ref: {type: string, description: "file:line, artifact id, test name, or log ref"}
         observation: {type: string}
-        origin_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$', description: "set when the evidence points to the output of an earlier step"}
+        origin_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$', description: "set when the evidence points to the output of an earlier step"}
   required_change: {type: string, description: "what must change for acceptance"}
   prior_attempts:
     type: list
@@ -30,8 +30,8 @@ fields:
         outcome: {type: string}
   rejection_category: {type: enum, values: [brief_gap, requirement_gap, acceptance_criteria_gap, scope_mismatch, ux_gap, feasibility_issue, architecture_issue, standards_violation, code_defect, test_gap, regression, handoff_incomplete, evidence_missing, other]}
   category_description: {type: string, required_when: "rejection_category == other"}
-  detected_in_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$', description: "step of the rejecting agent"}
-  suspected_origin_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$'}
+  detected_in_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$', description: "step of the rejecting agent"}
+  suspected_origin_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$'}
   self_check_result:
     type: object
     required_keys: [status, notes]

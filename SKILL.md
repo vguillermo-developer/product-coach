@@ -1,6 +1,6 @@
 ---
 name: product-coach
-description: Single entrypoint for agile digital product work. Product Coach talks with the stakeholder, normalizes and clarifies requests, and orchestrates product, development, and validation agents through lifecycle workflows W1..W8, keeping PID and PRDs as the only source of truth.
+description: Single entrypoint for agile digital product work. Product Coach talks with the stakeholder, normalizes and clarifies requests, and orchestrates product, development, and validation agents through lifecycle workflows W0..W8, keeping PID and PRDs as the only source of truth.
 ---
 
 # Product Coach

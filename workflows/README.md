@@ -31,6 +31,7 @@ Freshness check (`W8.3`) (`core/naming.md`, [Names](#names)).
 
 | ID | Name | File | Owner | Entry | Exit (accepted) |
 |---|---|---|---|---|---|
+| `W0` | Project Kick-off | `workflows/W0-project-kickoff.md` | Product Coach (`A1`) | No valid project configuration at the entry of `W1` or `W8.1`, or a stakeholder request for a kick-off | Valid `.productcoach/config.yaml` and approved project standard files; the interrupted `W1` or `W8.1` resumes |
 | `W1` | Intake & Discovery | `workflows/W1-intake-discovery.md` | Product Coach (`A1`) | Stakeholder input or feedback | `stakeholder_brief` handed to `A2` (or to `W8.1` for an increment candidate) |
 | `W2` | Definition & Refinement | `workflows/W2-definition-refinement.md` | Product Owner (`A2`) | Brief from `W1`, or feedback from `W3`/`W4`/`W7` | PRD `TO REFINE` with its PID changes handed to `W3`; a `READY` PID is never edited |
 | `W3` | Readiness | `workflows/W3-readiness.md` | Product Coach (`A1`) | PRD `TO REFINE` | PRD `READY` handed to `W4` |
@@ -40,8 +41,9 @@ Freshness check (`W8.3`) (`core/naming.md`, [Names](#names)).
 | `W7` | Review & Acceptance | `workflows/W7-review-acceptance.md` | Product Coach (`A1`) | Validation report | Freshness check, PID changes applied and committed with the PRD, PRD `DONE`, durable decisions recorded, temporary artifacts purged |
 | `W8` | Increment | `workflows/W8-increment.md` | Product Coach (`A1`) | Increment candidate | Increment PRD `DONE`, PID changes applied and committed with the PRD, temporary artifacts purged |
 
-Project Kick-off (`W0`) is defined by `PRD-product-coach-v4-project-kickoff-01`
-(pending); it has no workflow file yet.
+The project configuration is mandatory: `W1` and `W8.1` start only with a valid
+`.productcoach/config.yaml` (`tools/project_config.py entry`); otherwise `A1`
+routes to `W0` (`create` mode when missing, `edit` mode when invalid).
 
 ## Names
 Every workflow and step has a display name (`name` in the workflow frontmatter;
@@ -49,7 +51,7 @@ entries sharing a `step_id` share it). Present them as `Name (code)`.
 
 | Workflow | Steps |
 |---|---|
-| Project Kick-off (`W0`) | Defined by `PRD-product-coach-v4-project-kickoff-01` |
+| Project Kick-off (`W0`) | Configuration check (`W0.1`), Path choice (`W0.2`), Models (`W0.3`), Technology and standards (`W0.4`), Review and approval (`W0.5`), Write and validate (`W0.6`) |
 | Intake & Discovery (`W1`) | Input normalization (`W1.1`), Clarification and brief (`W1.2`), Brief gate (`W1.3`) |
 | Definition & Refinement (`W2`) | UI/UX diagnosis (`W2.1`), PID definition (`W2.2`), PRD draft (`W2.3`), Refinement review (`W2.4`), PRD consolidation (`W2.5`) |
 | Readiness (`W3`) | Committee vote (`W3.1`), Vote consolidation (`W3.2`), Readiness record (`W3.3`) |
@@ -64,6 +66,10 @@ Agent and overlay names: `agents/INDEX.md`; limit names: `core/limits.md`.
 ## Bootstrap sequence
 Once per session, before the first bootstrap, `A1` lists the open work items from
 their progress files and offers to resume them (Session recovery below).
+
+Before `W1` starts, `A1` checks the project configuration
+(`tools/project_config.py entry W1`); without a valid configuration, `A1` routes
+to Project Kick-off (`W0`) and the input waits until `W0` ends.
 
 Runs once per stakeholder input, before any routing. Rules live in
 `core/invariants.md` (Input normalization, Anti-hallucination); this is only the order.
@@ -108,6 +114,7 @@ document state.
 | `ready-for-implementation` | PRD `READY` and an explicit, unambiguous request to implement | `W4` · `W4.1` | `W5` starts only after the go-ahead in `W4.6` |
 | `in-qa-fix` | PRD in `QA` with validation pending or in-scope findings | `W6` · `W6.1` | Fixes loop through `W5`; new scope stops and opens a new PRD via `W1` |
 | `ready-to-close` | PRD in `QA` with a passed validation report | `W7` · `W7.1` | Closure needs explicit stakeholder acceptance |
+| `kickoff-request` | The stakeholder asks for a kick-off or a change of the project configuration (models, engineering standards, project technology, decisions, or notes) | `W0` · `W0.1` | `edit` mode when a configuration exists; `A1` shows the effective configuration with sources and asks only about changes |
 | `increment-candidate` | One bounded functional increment or adjustment that may fit the Increment path | `W8` · `W8.1` | `W1` only detects the candidate; in `W8.1`, `A4` checks eligibility, `A1` recommends, and the stakeholder decides the path |
 
 Rules:
@@ -126,9 +133,10 @@ Rules:
 
 ### Steps, modes, and write scope
 - Every step declares `required_mode` (`ask` | `plan` | `agent`) and, for `agent`,
-  a `write_scope` (`docs` | `tmp` | `code` | `integration`); see `core/modes.md`.
-  `-` means no product or code write. `integration` belongs to the Tech Lead
-  (`A4`) only.
+  a `write_scope` (`docs` | `tmp` | `code` | `integration` | `config`); see
+  `core/modes.md`. `-` means no product or code write. `integration` belongs to
+  the Tech Lead (`A4`) only; `config` covers the project configuration and is
+  the scope of every `agent` step of `W0`.
 - Agents switch modes autonomously; execution permissions and approvals belong to
   the harness. A step never works outside its `required_mode` and `write_scope`.
 - If the harness blocks an action, the agent stops that action, records it, does

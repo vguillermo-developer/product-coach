@@ -4,15 +4,16 @@
 - id: `PRD-product-coach-v4-project-kickoff-01`
 - slug: `product-coach-v4-project-kickoff`
 - sequence: `01`
-- state: `READY`
+- state: `DONE` (`READY -> QA -> DONE` on 2026-11-20; `acceptance_basis=delegated`)
 - owner: `product-coach`
 - date: `2026-11-19`
-- pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
-- pid_baseline_to: `docs/product/v4/PID.md@2026-11-19-ready` with `W0` added during definition (see [PID requirement changes](#pid-requirement-changes)); no closure sync expected
+- pid_ref: `docs/product/v4/PID.md@411ea377dc03bc863e7c067281f5fd446a3b0f5a` (replaces `pid_baseline_from`/`pid_baseline_to`)
+- pid_baseline_from (historical): `docs/product/v4/PID.md@2026-11-19-ready`
+- pid_baseline_to (historical): `docs/product/v4/PID.md@2026-11-19-ready` with `W0` added during definition (see [PID requirement changes](#pid-requirement-changes)); no closure sync expected
 - coverage_delta: `partial` (`FR-007`, `FR-046`..`FR-052`, `UC-014`..`UC-016`, `DD-014`, `Q-011`, Project kick-off section)
-- depends_on: `PRD-product-coach-v4-workflows-handoffs-01`, `PRD-product-coach-v4-interaction-modes-01`, `PRD-product-coach-v4-engineering-standards-01`, `PRD-product-coach-v4-observability-01`, `PRD-product-coach-v4-harness-adapters-01`
+- depends_on: `PRD-product-coach-v4-workflows-handoffs-01`, `PRD-product-coach-v4-interaction-modes-01`, `PRD-product-coach-v4-engineering-standards-01`, `PRD-product-coach-v4-observability-01`, `PRD-product-coach-v4-harness-adapters-01` (deferred; tiers only until it is `DONE`: `W0.3` offers tiers, and concrete model IDs only for a harness whose `adapters/<harness>/models.yaml` exists; see `SD-KO-016`)
 - visual_slice: `false` (conversational only; no user-visible UI surface)
-- implementation pre-authorization: not granted
+- implementation pre-authorization: not granted; implementation started on an explicit stakeholder request (2026-11-20)
 
 ## Summary
 Add the project kick-off workflow `W0`. `A1` guides the stakeholder through
@@ -46,7 +47,7 @@ existing configuration instead of starting from scratch.
 - `SD-KO-010` The kick-off is a workflow, `W0`. `W1` and `W8` check the
   configuration on entry.
 - `SD-KO-011` This PRD comes last in the v4 breakdown, because model selection
-  needs the per-harness models from the adapters PRD.
+  needs the per-harness models from the adapters PRD. Superseded by `SD-KO-017`.
 - `SD-KO-012` The default configuration is minimal (`profile: default`) and
   inherits every omitted value.
 - `SD-KO-013` The configuration has a versioned schema and a `validate`
@@ -55,6 +56,19 @@ existing configuration instead of starting from scratch.
   `project_config.v1`, which is reused.
 - `SD-KO-014` Draft standards are written only after stakeholder approval.
 - `SD-KO-015` Kick-off telemetry uses `work_id=kickoff`.
+
+## Stakeholder decisions (2026-11-20)
+- `SD-KO-016` `PRD-product-coach-v4-harness-adapters-01` is deferred (`READY`,
+  not implemented), so no `adapters/<harness>/models.yaml` exists yet. The
+  kick-off proceeds anyway: `W0.3` offers tiers (and tier remaps and overrides by
+  tier) only; concrete model IDs are offered only for harnesses whose
+  `adapters/<harness>/models.yaml` exists; `validate` rejects a concrete model
+  for a harness without a mapping, and the error names the missing mapping, so
+  `AC-KO-005` ("model not in the adapter mapping") holds. When the adapters PRD
+  lands, its mappings are picked up with no change to the kick-off. The
+  dependency stays in `depends_on`, marked deferred.
+- `SD-KO-017` Reordering: this PRD is implemented before
+  `PRD-product-coach-v4-harness-adapters-01`. Supersedes `SD-KO-011`.
 
 ## Decision supersedes
 - `decision-supersedes`:
@@ -333,6 +347,157 @@ interaction modes and model assignment:
 - note: committee emulated sequentially by a single model (bootstrap);
   implementation starts only after the `depends_on` PRDs are `DONE` and an
   explicit stakeholder request (`phase_lock=definition` stays active)
+
+## PID changes
+none
+
+## Freshness check record
+- `2026-11-20` before the `QA` transition (`python3 tools/pid_freshness.py check`):
+  `pid_ref` `411ea377dc03bc863e7c067281f5fd446a3b0f5a`; current PID commit
+  `411ea377dc03bc863e7c067281f5fd446a3b0f5a`; `pid_changed: false`,
+  `pid_worktree_dirty: false`; result `fresh`; no operations (`PID changes:
+  none`, the PID was updated during definition); semantic check not required.
+
+## Implementation record
+Implemented on `2026-11-20` on an explicit stakeholder request, by a single
+agent that emulated the roster sequentially (`sequential_pack`, bootstrap):
+independence of the Code Reviewer (`A8`) review and the QA Engineer (`A6`)
+validation was `not_achieved` for this run and is left to the coordinator. No
+code was committed. `W0` was not run on this repository (`Q-KO-005`).
+
+### Summary
+- `KO-001`: `workflows/W0-project-kickoff.md` (Project Kick-off): steps
+  Configuration check (`W0.1`), Path choice (`W0.2`, `condition:
+  config_state=missing`), Models (`W0.3`), Technology and standards (`W0.4`,
+  `A4`, `plan`), Review and approval (`W0.5`), Write and validate (`W0.6`, `A1`
+  and `A4`, `agent(config)`); `create`/`edit` modes, `A1`<->`A4` handoffs with
+  `rejection_feedback`, `MAX_QUESTION_ROUNDS`, gate, and telemetry events.
+- New skill `skills/configure-project` (`A1`, `A4`): the procedure of every
+  `W0` step over `tools/project_config.py`, the draft standard files `stack.md`
+  (`STD-STK`) and `project.md` (`STD-PRJ`) (`Q-KO-002`), and the
+  work-in-progress warning (`Q-KO-003`).
+- `KO-002`: `W1` and `W8` declare the entry criterion "Valid project
+  configuration" (`tools/project_config.py entry W1|W8`) and route to `W0`
+  (`create` when missing, `edit` when invalid); `W0` added to their
+  `accept_targets`; `workflows/README.md`: `W0` in the index and Names, bootstrap
+  note, routing label `kickoff-request` -> `W0` · `W0.1` (`edit` mode).
+- `KO-003`, `KO-004`, `KO-005`, `KO-010`: `tools/project_config.py` (stdlib;
+  reuses `yaml_subset.py`, the roster and overlays via `resolve_models.py`,
+  `standards.py`, and `adapters/<harness>/models.yaml` when present):
+  `validate` (every check of the Validation section; unknown keys rejected at
+  every level; errors start with the key path; exit `0`/`1`), `effective`
+  (values with source `project` | `default`, and `offered_models` per
+  harness), `write-default` (exactly the minimal configuration; refuses an
+  existing file without `--force`), `set` (edit mode: applies only the given
+  keys and `--unset`, validates, writes only when valid, reports the changed
+  keys), `entry`, and `detect` (read-only; manifests and lock files, build,
+  lint, format, test, container and CI configuration, top-level layout; every
+  fact lists its evidence files).
+- `KO-009`: `write_scope` `config` in `core/modes.md` (frontmatter list and
+  table) and `core/schemas/workflow.v1.yaml`; `A1` and `A4` gain
+  `agent(config)` and the skill `configure-project` (default modes unchanged);
+  `agents/INDEX.md` regenerated; `tools/check_layout.py` accepts `W0`, requires
+  `write_scope: config` for every `agent` step of `W0` (`AC-KO-006`), and checks
+  that the `W0` workflow, skill, and tool exist.
+- `KO-011`: `core/schemas/project_config.v1.yaml`: mandatory file, missing keys
+  mean defaults, unknown keys rejected, `minimal` block, model-mapping and
+  `standards.path` rules (see [Decision supersedes](#decision-supersedes)).
+- `KO-012`: reserved `work_id` `kickoff` in `telemetry_event.v1` (pattern and
+  `work_id_rule`), accepted by `tools/telemetry.py record|validate` (the
+  pattern is read from the schema); workflow and step patterns of
+  `telemetry_event.v1`, `handoff.v1`, and `rejection_feedback.v1` accept `W0`;
+  documented in `skills/record-telemetry` and `core/operational-artifacts.md`.
+- `A1` (`agents/product-coach.md`): responsibility for the mandatory
+  configuration and `W0`, and a configuration check at session start; `A4`
+  (`agents/tech-lead.md`): `W0.4`/`W0.6` responsibilities.
+
+### Files
+- New: `workflows/W0-project-kickoff.md`, `skills/configure-project/SKILL.md`,
+  `tools/project_config.py`, `tests/kickoff/` (`test_kickoff.py`, fixtures
+  `stack-repo/` and `drafts/`).
+- Changed: `core/modes.md`, `core/operational-artifacts.md`,
+  `core/schemas/project_config.v1.yaml`, `core/schemas/workflow.v1.yaml`,
+  `core/schemas/telemetry_event.v1.yaml`, `core/schemas/handoff.v1.yaml`,
+  `core/schemas/rejection_feedback.v1.yaml`, `agents/product-coach.md`,
+  `agents/tech-lead.md`, `agents/INDEX.md` (generated),
+  `workflows/README.md`, `workflows/W1-intake-discovery.md`,
+  `workflows/W8-increment.md`, `skills/record-telemetry/SKILL.md`,
+  `tools/check_layout.py`, `tools/telemetry.py` (usage text), `SKILL.md`
+  (`W0..W8`), `MANIFEST.md` (layout and tools lines),
+  `tests/modes/test_modes.py` and `tests/roster/test_roster.py` (expected mode
+  vocabulary now includes `config`).
+
+### Decisions
+- `D-KO-01` (`SD-KO-016`): models offered and validated against
+  `adapters/<harness>/models.yaml` only when it exists; the values of its `tiers`
+  map are the models the adapter lists. Without a mapping only tiers are valid,
+  and `validate` names the missing mapping. Today no mapping exists, so `W0.3`
+  offers tiers only.
+- `D-KO-02` (`SD-KO-017`): `SD-KO-011` superseded; this PRD is implemented
+  before the adapters PRD.
+- `D-KO-03`: one new skill, `configure-project`, shared by `A1` and `A4`,
+  instead of separate skills per step; it is added to both roster entries.
+- `D-KO-04`: stakeholder decisions of `W0` use the existing
+  `stakeholder_decision` values (`accept` | `reject`, `ref` naming the defaults
+  path or the proposal); no new telemetry enum value.
+- `D-KO-05`: `set` re-serializes the configuration deterministically (key order
+  kept, comments not preserved); semantic equality of every unchanged key and
+  source is the tested guarantee (`AC-KO-003`).
+- `D-KO-06`: the entry check is a deterministic command
+  (`tools/project_config.py entry W1|W8`) used by `A1` before `W1.1` and
+  `W8.1`.
+- `D-KO-07`: `detect` reads only the project root, `.github/workflows/`,
+  `.circleci/`, and the content of `package.json`, `pyproject.toml`,
+  `requirements*.txt`, `Pipfile`, `setup.py`, `setup.cfg`, and `go.mod`; it
+  never writes.
+
+### Tests
+- `tests/kickoff/test_kickoff.py` (26 tests): `AC-KO-001` (no config -> `W1`
+  and `W8` do not start, route `W0` `create`), `AC-KO-002` (defaults path
+  byte-identical, `validate` passes), `AC-KO-003` (edit changes one agent tier,
+  every other key keeps value and source; invalid edits not written),
+  `AC-KO-004` (fixture repository: expected facts, each with existing evidence
+  files; repository bytes and mtimes unchanged; empty and Python repositories),
+  `AC-KO-005` (unknown key, unknown agent, unknown tier, unmapped model, model
+  not in a mapping, missing `schema`, each with its key path), `AC-KO-006`
+  (`check_layout.py` on a copy passes, then fails when a `W0` agent step uses
+  `tmp`), `AC-KO-007` (15 kick-off events recorded with `work_id=kickoff` and
+  one trace pass `validate`; other work ids rejected), `AC-KO-008` (invalid
+  config proposes `edit`, `write-default` refuses without `--force`, file
+  unchanged), and `KO-001`, `KO-002`, `KO-007`, `KO-008`, `KO-009`, `KO-011`,
+  `KO-013`, `KO-014` definition checks. Scratch projects live under
+  `.productcoach/tmp/` and are removed after each test.
+- Validation: `python3 tools/check_layout.py` (OK, 2893 checks);
+  `python3 tools/build_adapters.py --check` (up to date);
+  `python3 -m unittest discover -s tests -t .` (222 tests, OK).
+
+### Follow-ups
+- Run `W0` on this repository after this PRD is `DONE` (`Q-KO-005`).
+- When `PRD-product-coach-v4-harness-adapters-01` adds
+  `adapters/<harness>/models.yaml`, `W0.3` and `validate` use it without change.
+
+## Closure record (2026-11-20)
+- Code Reviewer (`A8`), independent subagent: 5 findings, fixed by the
+  coordinator: a non-string `tier` crashed `validate` and `entry` (now reported
+  with its key path); `set` silently replaced a non-map configuration (now
+  refused without explicit confirmation); the Write and validate (`W0.6`) order
+  made a new `standards.path` impossible to write (now Tech Lead (`A4`) writes
+  the approved standard files first, then Product Coach (`A1`) runs `set` and
+  `validate`); a `KO-011` assertion could never fail; the minimal configuration
+  was not byte-identical on Windows (bytes are written now). Regression tests
+  added.
+- QA Engineer (`A6`): `check_layout.py` OK (2893 checks), `build_adapters.py
+  --check` OK, full unit suite OK.
+- Moved to `PRD-product-coach-v4-harness-adapters-01` (stakeholder, 2026-11-20):
+  the part of `KO-008` and Models (`W0.3`) that needs real
+  `adapters/<harness>/models.yaml` (showing the current harness mapping,
+  offering its concrete models, and validating them against real mappings).
+  The mechanism is implemented and tested with fixture mappings.
+- Follow-up for the stakeholder: run Project Kick-off (`W0`) on this
+  repository (`Q-KO-005`).
+- Review & Acceptance (`W7.1`): delegated by the stakeholder ("continue with
+  project kick-off", 2026-11-20). Freshness `fresh`; `PID changes: none`.
+  `QA -> DONE`.
 
 ## Token cost table
 - `status`: `pending-finalize`

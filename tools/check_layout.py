@@ -21,7 +21,9 @@ permission for a mode change), and
 PRD-product-coach-v4-engineering-standards-01 (the 11 default standard files under
 standards/ validate against the standard file format, via tools/standards.py), and
 PRD-product-coach-v4-observability-01 (telemetry tool and schema present, event types equal to
-the workflow vocabulary, telemetry gitignored, no v3 token meter or metric templates, AC-OBS-004).
+the workflow vocabulary, telemetry gitignored, no v3 token meter or metric templates, AC-OBS-004), and
+PRD-product-coach-v4-project-kickoff-01 (workflow W0, its skill and tool present, write_scope=config for
+every agent step of W0, AC-KO-006).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -75,20 +77,21 @@ REQUIRED_SCHEMAS = [
 REMOVED_V3_PATHS = ["internal-skills", "references", "agents/openai.yaml"]
 
 EXPECTED_AGENTS = {f"A{i}" for i in range(1, 9)}
-EXPECTED_WORKFLOWS = {f"W{i}" for i in range(1, 9)}
+EXPECTED_WORKFLOWS = {f"W{i}" for i in range(0, 9)}
 
 # Roster table of PRD-product-coach-v4-agent-roster-01:
 # id -> (slug, team, role skills, default_mode, allowed_modes, escalation_target, model_tier)
 ROSTER = {
-    "A1": ("product-coach", "stakeholder_interface", ["normalize-input", "clarify-and-brief", "record-telemetry"],
-           "ask", ["ask", "plan", "agent(tmp)"], "stakeholder", "balanced"),
+    "A1": ("product-coach", "stakeholder_interface", ["normalize-input", "clarify-and-brief", "configure-project",
+           "record-telemetry"], "ask", ["ask", "plan", "agent(tmp)", "agent(config)"], "stakeholder", "balanced"),
     "A2": ("product-owner", "product", ["maintain-pid", "write-prd", "refine-prd", "vote-readiness",
            "validate-functional", "document-change", "check-pid-freshness"], "agent(docs)", ["ask", "plan", "agent(docs)"],
            "A1", "deep-reasoning"),
     "A3": ("ux", "product", ["review-ui-ux", "refine-prd", "vote-readiness"],
            "plan", ["plan", "agent(tmp)"], "A1", "balanced"),
     "A4": ("tech-lead", "development", ["design-architecture", "evaluate-dependency", "decompose-stories",
-           "refine-prd", "vote-readiness"], "plan", ["plan", "agent(tmp)", "agent(integration)"], "A2", "deep-reasoning"),
+           "refine-prd", "vote-readiness", "configure-project"], "plan",
+           ["plan", "agent(tmp)", "agent(integration)", "agent(config)"], "A2", "deep-reasoning"),
     "A5": ("software-engineer", "development", ["implement-story"],
            "agent(code)", ["plan", "agent(code)"], "A4", "balanced"),
     "A6": ("qa-engineer", "validation", ["validate-technical"],
@@ -137,7 +140,7 @@ FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # PRD-product-coach-v4-workflows-handoffs-01
 WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress"]
 WORKFLOW_TARGETS = EXPECTED_WORKFLOWS | {"terminal"}
-STEP_ID_RE = re.compile(r"^(W[1-8])\.\d+$")
+STEP_ID_RE = re.compile(r"^(W[0-8])\.\d+$")
 ACTOR_TOKEN_RE = re.compile(r"`(A[1-8]|committee_member|proposer_engineer|qa_security)`")
 WORKFLOW_FORBIDDEN_RE = re.compile(r"\blite\b|\bfull\b|change[ -_]?contract|flow[-_ ]selection", re.I)
 PRD_DIR = "docs/product/v4/PRDs"
@@ -180,6 +183,10 @@ TELEMETRY_PATHS = ["tools/telemetry.py", "skills/record-telemetry/SKILL.md", "co
 REMOVED_V3_METRICS = [".productcoach/tools/token_meter.py", ".productcoach/metrics/*.template.*"]
 TELEMETRY_GITIGNORE = ".productcoach/telemetry/"
 LIMIT_ROW_RE = re.compile(r"^\| `(MAX_[A-Z_]+)` \| (\d+) \|([^|]*)\|", re.M)
+# PRD-product-coach-v4-project-kickoff-01: Project Kick-off (W0) writes only with write_scope=config (AC-KO-006).
+KICKOFF_PATHS = ["workflows/W0-project-kickoff.md", "skills/configure-project/SKILL.md", "tools/project_config.py"]
+KICKOFF_WORKFLOW = "W0"
+CONFIG_SCOPE = "config"
 
 # PRD-product-coach-v4-interaction-modes-01: core/modes.md frontmatter lists are the single source (MODE-002).
 MODES_REL = "core/modes.md"
@@ -596,6 +603,10 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
                 if scope == "integration":
                     rep.check(set(actors) <= INTEGRATION_ACTORS and not overlays,
                               f"{where} ({sid}): write_scope integration is reserved to {sorted(INTEGRATION_ACTORS)}")
+                if wid == KICKOFF_WORKFLOW:
+                    rep.check(scope == CONFIG_SCOPE,
+                              f"{where} ({sid}): agent steps of {KICKOFF_WORKFLOW} must declare write_scope "
+                              f"{CONFIG_SCOPE}, got {scope} (AC-KO-006)")
             else:
                 rep.check(scope == NO_WRITE_SCOPE, f"{where} ({sid}): write_scope must be {NO_WRITE_SCOPE} for {mode}")
                 effective = mode
@@ -882,6 +893,8 @@ def main() -> int:
         check_contracts(root, rep)
     check_forbidden_terms(root, rep)
     check_increment(root, rep)
+    for rel in KICKOFF_PATHS:
+        rep.check((root / rel).is_file(), f"missing {rel} (PRD-product-coach-v4-project-kickoff-01)")
     check_commit_policy(root, rep)
     check_modes(root, rep)
     check_standards(root, rep)

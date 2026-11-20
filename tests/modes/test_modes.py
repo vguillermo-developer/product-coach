@@ -39,9 +39,10 @@ class ModesDefinitionTest(unittest.TestCase):
         self.assertEqual(fm["status"], "ready")
         self.assertEqual(fm["owner_prd"], "PRD-product-coach-v4-interaction-modes-01")
         self.assertEqual(fm["modes"], ["ask", "plan", "agent"])
-        self.assertEqual(fm["write_scopes"], ["none", "docs", "tmp", "code", "integration"])
+        self.assertEqual(fm["write_scopes"], ["none", "docs", "tmp", "code", "integration", "config"])
         self.assertEqual(wr.valid_modes(REPO),
-                         ["ask", "plan", "agent(docs)", "agent(tmp)", "agent(code)", "agent(integration)"])
+                         ["ask", "plan", "agent(docs)", "agent(tmp)", "agent(code)", "agent(integration)",
+                          "agent(config)"])
 
     def test_every_agent_and_step_uses_a_canonical_mode(self) -> None:
         valid = wr.valid_modes(REPO)
@@ -325,9 +326,10 @@ class ModesCheckerTest(unittest.TestCase):
         self.assertTrue(mode_permission_violation(wrapped[0][1]))
 
     def test_mode_values_come_from_core_modes(self) -> None:
-        self.edit("core/modes.md", "write_scopes: [none, docs, tmp, code, integration]", "write_scopes: [none, docs, tmp, code]")
-        self.assertFails("agents/tech-lead.md: mode 'agent(integration)' must be ask, plan, or agent(docs|tmp|code)",
-                         "agent mode needs write_scope docs|tmp|code (core/modes.md)")
+        self.edit("core/modes.md", "write_scopes: [none, docs, tmp, code, integration, config]",
+                  "write_scopes: [none, docs, tmp, code, config]")
+        self.assertFails("agents/tech-lead.md: mode 'agent(integration)' must be ask, plan, or agent(docs|tmp|code|config)",
+                         "agent mode needs write_scope docs|tmp|code|config (core/modes.md)")
 
     def test_unknown_required_mode(self) -> None:
         self.edit("workflows/W5-implementation.md", "required_mode: plan", "required_mode: review")

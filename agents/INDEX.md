@@ -14,10 +14,10 @@ edit by hand: change `agents/<slug>.md` or `agents/overlays.md` and regenerate.
 
 | ID | Agent | Team | Skills | Default mode | Allowed modes | Model tier | Escalates to | Multiplicity | Workflows | Overlays |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `A1` | [Product Coach](product-coach.md) | `stakeholder_interface` | `normalize-input`, `clarify-and-brief`, `record-telemetry` | `ask` | `ask`, `plan`, `agent(tmp)` | `balanced` | `stakeholder` | `single` | `W1`, `W2`, `W3`, `W4`, `W5`, `W6`, `W7`, `W8` | - |
+| `A1` | [Product Coach](product-coach.md) | `stakeholder_interface` | `normalize-input`, `clarify-and-brief`, `configure-project`, `record-telemetry` | `ask` | `ask`, `plan`, `agent(tmp)`, `agent(config)` | `balanced` | `stakeholder` | `single` | `W0`, `W1`, `W2`, `W3`, `W4`, `W5`, `W6`, `W7`, `W8` | - |
 | `A2` | [Product Owner](product-owner.md) | `product` | `maintain-pid`, `write-prd`, `refine-prd`, `vote-readiness`, `validate-functional`, `document-change`, `check-pid-freshness`, `record-telemetry` | `agent(docs)` | `ask`, `plan`, `agent(docs)` | `deep-reasoning` | `A1` | `single` | `W2`, `W3`, `W4`, `W5`, `W6`, `W7`, `W8` | `committee_member` |
 | `A3` | [UX](ux.md) | `product` | `review-ui-ux`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W2`, `W3`, `W4`, `W6`, `W8` | `committee_member` |
-| `A4` | [Tech Lead](tech-lead.md) | `development` | `design-architecture`, `evaluate-dependency`, `decompose-stories`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)`, `agent(integration)` | `deep-reasoning` | `A2` | `single` | `W2`, `W3`, `W4`, `W5`, `W7`, `W8` | `committee_member` |
+| `A4` | [Tech Lead](tech-lead.md) | `development` | `design-architecture`, `evaluate-dependency`, `decompose-stories`, `refine-prd`, `vote-readiness`, `configure-project`, `record-telemetry` | `plan` | `plan`, `agent(tmp)`, `agent(integration)`, `agent(config)` | `deep-reasoning` | `A2` | `single` | `W0`, `W2`, `W3`, `W4`, `W5`, `W7`, `W8` | `committee_member` |
 | `A5` | [Software Engineer](software-engineer.md) | `development` | `implement-story`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W4`, `W5`, `W8` | `proposer_engineer` |
 | `A6` | [QA Engineer](qa-engineer.md) | `validation` | `validate-technical`, `record-telemetry` | `agent(tmp)` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W4`, `W6`, `W8` | `qa_security` |
 | `A7` | [Frontend Engineer](frontend-engineer.md) | `development` | `implement-story`, `review-ui-ux`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W2`, `W4`, `W5`, `W6`, `W8` | `proposer_engineer` |
@@ -39,6 +39,7 @@ Defined in [overlays.md](overlays.md).
 |---|---|
 | [`check-pid-freshness`](../skills/check-pid-freshness/SKILL.md) | `A2` |
 | [`clarify-and-brief`](../skills/clarify-and-brief/SKILL.md) | `A1` |
+| [`configure-project`](../skills/configure-project/SKILL.md) | `A1`, `A4` |
 | [`decompose-stories`](../skills/decompose-stories/SKILL.md) | `A4` |
 | [`design-architecture`](../skills/design-architecture/SKILL.md) | `A4` |
 | [`document-change`](../skills/document-change/SKILL.md) | `A2` |

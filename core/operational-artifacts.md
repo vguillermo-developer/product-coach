@@ -18,7 +18,7 @@ Operational artifacts support the process. They are never a source of truth; PID
   - `stories/`: technical stories (`story.v1`) from `W4`/`W8.4`.
   - `progress.md`: progress file of the work item (see [Session recovery](#session-recovery)).
 - `.productcoach/worktrees/<work-id>/<story-id>/`: git worktrees of parallel stories, on temporary branches `pc/<work-id>/<story-id>` (see [Story worktrees](#story-worktrees)). The target project gitignores `.productcoach/worktrees/` (or `A4` places the worktrees outside the main working tree).
-- `.productcoach/telemetry/<work-id>/events.jsonl`: telemetry (`core/schemas/telemetry_event.v1.yaml`, `skills/record-telemetry`); `<work-id>` is the PRD id, the increment PRD id in `W8`. Recorded, validated, and reported with `tools/telemetry.py`; gitignored by default (`.productcoach/telemetry/`) and never purged.
+- `.productcoach/telemetry/<work-id>/events.jsonl`: telemetry (`core/schemas/telemetry_event.v1.yaml`, `skills/record-telemetry`); `<work-id>` is the PRD id, the increment PRD id in `W8`, or the reserved value `kickoff` for Project Kick-off (`W0`). Recorded, validated, and reported with `tools/telemetry.py`; gitignored by default (`.productcoach/telemetry/`) and never purged.
 
 ## Temporary context
 - Temporary context files are transport aids, not durable decision records.

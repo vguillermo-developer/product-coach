@@ -7,6 +7,7 @@ owner_prd: PRD-product-coach-increment-01
 owner: A1
 participants: [A1, A2, A3, A4, A5, A7, A8, A6, proposer_engineer, qa_security]
 entry_criteria:
+- Valid project configuration (tools/project_config.py entry W8); missing or invalid routes to W0 (W8.1 does not start)
 - increment-candidate classified by A1 in W1.3
 - Stakeholder request for an increment in conversation with A1
 - Or a return to W8.1 (freshness conflict, scope change)
@@ -23,6 +24,7 @@ steps:
   required_mode: ask
   write_scope: none
   inputs:
+  - valid project configuration (tools/project_config.py entry W8)
   - stakeholder_brief or intake_packet
   - stakeholder conversation
   - A4 size estimate and eligibility result
@@ -264,7 +266,7 @@ gate: Freshness check fresh or rebased before W8.4 and at W8.6; A8 code review a
 on_accept: PID changes applied and committed with the PRD, PRD DONE (acceptance_basis=delegated), stakeholder informed, tmp purged (terminal); or the stakeholder moves the increment to the standard path (W2, increment PRD used as the brief)
 on_reject: Freshness conflict before implementation returns to W8.1 (READY -> DRAFT); freshness conflict at closure returns to W8.1 (QA -> DRAFT, code kept); validation fixes return to W8.4 (QA -> READY); any scope change returns to W8.1; the third non-critical expansion opens a new PRD or increment via W1
 limits: [MAX_SMALL_CHANGE_STORIES, MAX_SCOPE_EXPANSIONS, MAX_REVIEW_CYCLES, MAX_QA_FIX_CYCLES, MAX_ACK_REJECTIONS, MAX_QUESTION_ROUNDS]
-accept_targets: [terminal, W2]
+accept_targets: [terminal, W0, W2]
 reject_targets: [W8, W1]
 telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified, stakeholder_decision, correction, freshness_check, pid_sync, closure]
 migrated_from:
@@ -307,6 +309,11 @@ implemented later without silent conflicts with a PID that has changed since.
 | `W8.6` | Closure | `A1` | - | `agent` | `tmp` | Durable decision check passed; temporary artifacts purged (`core/operational-artifacts.md`) |
 
 Sequencing:
+- Entry check: `W8.1` starts only with a valid project configuration. `A1` runs
+  `tools/project_config.py entry W8`; when the configuration is missing or
+  invalid, `W8.1` does not start and `A1` routes to Project Kick-off (`W0`)
+  (`create` mode when missing, `edit` mode citing the `validate` errors when
+  invalid), then resumes `W8.1`.
 - `W8.1` iterates: `A1` collects intent and acceptance criteria, `A2` writes the
   increment PRD, `A4` estimates size and checks eligibility, and `A3` reviews
   visual slices. `A1` records the path decision before the PRD leaves `W8.1`.

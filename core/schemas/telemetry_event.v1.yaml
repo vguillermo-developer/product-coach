@@ -9,7 +9,7 @@ status: ready
 owner_prd: PRD-product-coach-v4-observability-01
 purpose: Harness-agnostic trace of every workflow step, handoff, escape, decision, and closure, so process quality and efficacy are measurable locally.
 storage: ".productcoach/telemetry/<work-id>/events.jsonl; gitignored by default, never purged (core/operational-artifacts.md)"
-work_id_rule: "work_id is the PRD id; for increments, the increment PRD id. It names the storage directory and must match the directory of the file."
+work_id_rule: "work_id is the PRD id; for increments, the increment PRD id; for Project Kick-off (W0) runs, the reserved value kickoff (one trace_id per run; PRD-product-coach-v4-project-kickoff-01, KO-012). It names the storage directory and must match the directory of the file."
 required_keys: [schema, event_type, ts, event_id, write_path, trace_id, span_id, work_id, workflow_id, step_id, actor_id]
 fields:
   schema: {type: enum, values: [telemetry_event.v1]}
@@ -20,9 +20,9 @@ fields:
   trace_id: {type: string, description: "trace of the work item (one per work item), shared with handoff.v1"}
   span_id: {type: string, description: "step_start and step_end of one step execution share the step span; every other event has its own span"}
   parent_span_id: {type: string, description: "step span: the span that caused it (optional; absent for the root of the trace); other events: the step span in which they occur (required)"}
-  work_id: {type: string, pattern: '^PRD-[A-Za-z0-9][A-Za-z0-9._-]*$', description: "see work_id_rule"}
-  workflow_id: {type: string, pattern: '^W[1-8]$'}
-  step_id: {type: string, pattern: '^W[1-8][.][0-9]+$', description: "starts with workflow_id"}
+  work_id: {type: string, pattern: '^(PRD-[A-Za-z0-9][A-Za-z0-9._-]*|kickoff)$', description: "see work_id_rule; kickoff is reserved for W0"}
+  workflow_id: {type: string, pattern: '^W[0-8]$'}
+  step_id: {type: string, pattern: '^W[0-8][.][0-9]+$', description: "starts with workflow_id"}
   actor_id: {type: enum, values: [A1, A2, A3, A4, A5, A6, A7, A8]}
   overlay: {type: enum, values: [committee_member, proposer_engineer, qa_security]}
   harness: {type: string, description: "harness name as reported by the adapter; no harness-specific field or path (OBS-008)"}
@@ -62,13 +62,13 @@ event_types:
     required_keys: [handoff_id, from_workflow, to_workflow, attempt, result, sender_span_id]
     fields:
       handoff_id: {type: string, description: "handoff_id of the handoff.v1 record"}
-      from_workflow: {type: string, pattern: '^W[1-8]$'}
-      to_workflow: {type: string, pattern: '^W[1-8]$'}
+      from_workflow: {type: string, pattern: '^W[0-8]$'}
+      to_workflow: {type: string, pattern: '^W[0-8]$'}
       attempt: {type: integer, min: 1}
       result: {type: enum, values: [accepted, rejected]}
       sender_span_id: {type: string, description: "step span of the sender; the receiver span is parent_span_id (the receiver records the event when it states the result)"}
       rejection_category: {type: enum, values_from: "core/schemas/rejection_feedback.v1.yaml#rejection_category", description: "required when result=rejected, forbidden when accepted"}
-      suspected_origin_step: {type: string, pattern: '^W[1-8][.][0-9]+$', description: "required when result=rejected"}
+      suspected_origin_step: {type: string, pattern: '^W[0-8][.][0-9]+$', description: "required when result=rejected"}
       self_check_result: {type: enum, values: [own_step_ruled_out, own_step_at_fault, inconclusive], description: "status of rejection_feedback.self_check_result; required when result=rejected"}
       repeated_failure: {type: boolean}
       feedback_complete: {type: boolean, description: "true when the rejection carries a valid rejection_feedback.v1; required true when result=rejected"}
@@ -76,8 +76,8 @@ event_types:
   escape:
     required_keys: [detected_in_step, origin_step, rejection_category, evidence_ref]
     fields:
-      detected_in_step: {type: string, pattern: '^W[1-8][.][0-9]+$'}
-      origin_step: {type: string, pattern: '^W[1-8][.][0-9]+$', description: "step that let the problem through (origin attribution rules)"}
+      detected_in_step: {type: string, pattern: '^W[0-8][.][0-9]+$'}
+      origin_step: {type: string, pattern: '^W[0-8][.][0-9]+$', description: "step that let the problem through (origin attribution rules)"}
       origin_span_id: {type: string, description: "step span of the origin execution, when known"}
       origin_work_id: {type: string, pattern: '^PRD-[A-Za-z0-9][A-Za-z0-9._-]*$', description: "work item of the origin step when it is not this work item (escapes from closed work); default work_id"}
       rejection_category: {type: enum, values_from: "core/schemas/rejection_feedback.v1.yaml#rejection_category"}
@@ -87,8 +87,8 @@ event_types:
     fields:
       handoff_id: {type: string, description: "exactly one of handoff_id or escape_span_id"}
       escape_span_id: {type: string}
-      from_step: {type: string, pattern: '^W[1-8][.][0-9]+$'}
-      to_step: {type: string, pattern: '^W[1-8][.][0-9]+$'}
+      from_step: {type: string, pattern: '^W[0-8][.][0-9]+$'}
+      to_step: {type: string, pattern: '^W[0-8][.][0-9]+$'}
       reason: {type: string}
   mode_switch:
     required_keys: [from_mode, to_mode]

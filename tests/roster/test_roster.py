@@ -77,7 +77,7 @@ class CheckerTest(unittest.TestCase):
 
     def test_ros_006_mode_without_write_scope(self) -> None:
         self.edit("agents/ux.md", "allowed_modes: [plan, agent(tmp)]", "allowed_modes: [plan, agent]")
-        self.assertFails("mode 'agent' must be ask, plan, or agent(docs|tmp|code|integration)")
+        self.assertFails("mode 'agent' must be ask, plan, or agent(docs|tmp|code|integration|config)")
 
     def test_ros_007_escalation_target(self) -> None:
         self.edit("agents/code-reviewer.md", "escalation_target: A4", "escalation_target: stakeholder")

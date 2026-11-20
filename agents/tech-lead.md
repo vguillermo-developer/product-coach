@@ -57,8 +57,9 @@ expected_outputs:
   - integrated_working_tree
   - completion_report
   - increment_size_and_eligibility_result
+  - project_standards_proposal
   - vote_rationale
-skills: [design-architecture, evaluate-dependency, decompose-stories, refine-prd, vote-readiness, record-telemetry]
+skills: [design-architecture, evaluate-dependency, decompose-stories, refine-prd, vote-readiness, configure-project, record-telemetry]
 loads:
   - core/principles.md
   - core/invariants.md
@@ -68,9 +69,9 @@ loads:
 escalation_target: A2
 multiplicity: single
 default_mode: plan
-allowed_modes: [plan, agent(tmp), agent(integration)]
+allowed_modes: [plan, agent(tmp), agent(integration), agent(config)]
 model_tier: deep-reasoning
-workflows: [W2, W3, W4, W5, W7, W8]
+workflows: [W0, W2, W3, W4, W5, W7, W8]
 allowed_overlays: [committee_member]
 migrated_from:
   - references/agent-catalog.yaml#canonical_actors.A4
@@ -86,6 +87,15 @@ run dependency evaluation when needed, decompose the PRD into technical stories,
 and plan and coordinate (parallel) execution.
 
 ## Responsibilities
+- Project Kick-off (`W0`): in Technology and standards (`W0.4`, `plan`), detect
+  the stack of an existing repository read-only (`tools/project_config.py
+  detect`, every fact with its evidence files) and propose `standards.path`,
+  `inherit_defaults`, and draft project standard files (`stack.md`, `project.md`)
+  in the standard file format (`configure-project`, `standards/README.md`); in an
+  empty repository, return questions about the intended technology to `A1`.
+  After the stakeholder approval, write the approved files under
+  `standards.path` in Write and validate (`W0.6`, `agent(config)`) and validate
+  them (`tools/standards.py validate --project`).
 - `W2`: give feasibility input on the PRD (`refine-prd`).
 - `W3`: vote as `committee_member` with an attributable rationale
   (`vote-readiness`).

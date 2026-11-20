@@ -22,6 +22,7 @@ Usage:
   python3 tools/telemetry.py validate [--work-id ID | --all] [--root DIR]
   python3 tools/telemetry.py report [--work-id ID | --all] [--by step|actor|workflow|harness|model|profile]
                                     [--format md|json] [--root DIR]
+`--work-id` is a PRD id or the reserved value `kickoff` (Project Kick-off, W0; PRD-product-coach-v4-project-kickoff-01).
 `--root` is the target project root (default: the current directory); the schema
 and display names are read from the Product Coach skill root (the parent of this
 `tools/` directory). `--event -` reads the JSON from stdin. Exit code: 0 on

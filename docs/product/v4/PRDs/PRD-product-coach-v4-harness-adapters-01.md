@@ -109,6 +109,25 @@ No value is assumed; unknown cells are `unverified` and block readiness.
   explained by an entry of the limitations register.
 - Results are recorded per harness and model in the conformance report.
 
+### Carried over from `PRD-product-coach-v4-project-kickoff-01` (stakeholder, 2026-11-20)
+Project Kick-off (`W0`) was implemented before this PRD. Its model step works
+with tiers only until the adapter mappings exist (`SD-KO-016`). This PRD
+completes it:
+- `adapters/<harness>/models.yaml` for `copilot`, `opencode`, and `codex`
+  (`ADP-009`) is the data that Models (`W0.3`) and `tools/project_config.py
+  validate` already read; no change to the kick-off tool is expected.
+- Models (`W0.3`): Product Coach (`A1`) shows the tier-to-model mapping of the
+  current harness and offers its concrete models (`KO-008`).
+- `validate` checks concrete models against the real mappings (`AC-KO-005`,
+  "model not in the adapter mapping", is today tested with fixture mappings
+  only).
+- `ADP-012` Each harness adapter lists its models in
+  `adapters/<harness>/models.yaml`, and Models (`W0.3`) offers exactly those
+  models for that harness.
+- `AC-ADP-006` With the generated mappings, a kick-off in edit mode can set a
+  concrete model for one agent on each harness, `tools/project_config.py
+  validate` passes, and an unlisted model is rejected with its key path.
+
 ## Scope excluded
 - Harnesses other than Copilot CLI, OpenCode, and Codex.
 - Publishing to marketplaces or registries.

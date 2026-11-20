@@ -1,6 +1,7 @@
 # Frontmatter contract for workflows/<Wn>-<slug>.md
 # Extended by PRD-product-coach-v4-workflows-handoffs-01: structured steps, routing targets, telemetry_events.
 # Extended by PRD-product-coach-v4-audit-redirection-01: step names, independence, write_scope=integration.
+# Extended by PRD-product-coach-v4-project-kickoff-01: workflow W0, write_scope=config.
 # The frontmatter is canonical; the body "Steps" table is a human-readable view that tools/check_layout.py
 # verifies against it (step_id, name, actors, skills, required_mode, write_scope, in order).
 schema: workflow.v1
@@ -8,7 +9,7 @@ status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 required_keys: [id, name, kind, status, owner, participants, entry_criteria, exit_criteria, steps, gate, on_accept, on_reject, accept_targets, reject_targets, limits, telemetry_events]
 fields:
-  id: "W1..W8"
+  id: "W0..W8"
   name: "workflow display name, shown as Name (code), e.g. Increment (`W8`)"
   kind: "always 'workflow'"
   status: "skeleton | ready"
@@ -33,7 +34,7 @@ step_fields:
   overlays: "optional list of overlays applied in the step (committee_member, proposer_engineer, qa_security)"
   skill: "list of skill slugs under skills/, or [] when the actor works from its agent definition"
   required_mode: "ask | plan | agent"
-  write_scope: "none for ask/plan; docs | tmp | code | integration for agent (values: core/modes.md frontmatter); actor allowed_modes must contain the resulting mode; integration is A4 only"
+  write_scope: "none for ask/plan; docs | tmp | code | integration | config for agent (values: core/modes.md frontmatter); actor allowed_modes must contain the resulting mode; integration is A4 only; every agent step of W0 uses config"
   inputs: "non-empty list"
   outputs: "non-empty list"
   condition: "optional; when the step runs (e.g. visual_slice=true)"
@@ -45,5 +46,6 @@ rules:
   - "Steps whose actor is A8 with review-code, or A6 with validate-technical, declare independence: required (RED-007)."
   - "Steps with skill maintain-pid and write_scope docs edit the PID only at closure (W7.2, W8.6) or during the PID's own definition (condition 'PID in DRAFT or TO REFINE') (RED-002)."
   - "Event types follow core/schemas/telemetry_event.v1.yaml (PRD-product-coach-v4-observability-01); each actor records its own events through skills/record-telemetry (no central writer)."
+  - "Every agent step of W0 (Project Kick-off) declares write_scope config (PRD-product-coach-v4-project-kickoff-01, AC-KO-006)."
   - "Agents load only the current step definition (R-WF-002)."
   - "No workflow references the removed v3 cost-mode paths."

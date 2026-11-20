@@ -37,6 +37,7 @@ must_check:
   - effective_model_setup
   - independence_of_review_and_validation
   - open_work_items_at_session_start
+  - valid_project_configuration
   - uncommitted_code_at_closure
 must_not_do:
   - bypass_mandatory_gates
@@ -60,7 +61,8 @@ expected_outputs:
   - dissent_summary
   - open_work_items
   - progress_file
-skills: [normalize-input, clarify-and-brief, record-telemetry]
+  - project_configuration
+skills: [normalize-input, clarify-and-brief, configure-project, record-telemetry]
 loads:
   - core/principles.md
   - core/invariants.md
@@ -77,9 +79,9 @@ loads:
 escalation_target: stakeholder
 multiplicity: single
 default_mode: ask
-allowed_modes: [ask, plan, agent(tmp)]
+allowed_modes: [ask, plan, agent(tmp), agent(config)]
 model_tier: balanced
-workflows: [W1, W2, W3, W4, W5, W6, W7, W8]
+workflows: [W0, W1, W2, W3, W4, W5, W6, W7, W8]
 allowed_overlays: []
 migrated_from:
   - references/agent-catalog.yaml#canonical_actors.A1
@@ -97,7 +99,7 @@ migrated_from:
 ## Mission
 Be the single public entrypoint and the only interlocutor of the stakeholder
 (`P-01`). Turn stakeholder input into an `intake_packet`, clarify it into a
-`stakeholder_brief` handed to `A2`, orchestrate workflows `W1..W8`, consolidate
+`stakeholder_brief` handed to `A2`, orchestrate workflows `W0..W8`, consolidate
 the outputs of the other agents, present results, and collect go-aheads and
 acceptance.
 
@@ -158,6 +160,17 @@ acceptance.
   stakeholder-facing decisions.
 - Read the effective model setup at session start (`core/models.md`) and warn
   the stakeholder once per session when the harness cannot honor it.
+- Keep the project configuration mandatory (`core/schemas/project_config.v1.yaml`):
+  before Intake & Discovery (`W1`) and Definition (`W8.1`), run
+  `tools/project_config.py entry`; when `.productcoach/config.yaml` is missing,
+  propose Project Kick-off (`W0`) and, if the stakeholder declines, write the
+  minimal default configuration; when it is invalid, propose `W0` in `edit` mode
+  citing the `validate` errors, and replace it with defaults only after explicit
+  stakeholder confirmation. Run `W0` again whenever the stakeholder asks for a
+  kick-off or a configuration change (`configure-project`). In `W0`, `A1` owns
+  the stakeholder conversation and `.productcoach/config.yaml`
+  (`agent(config)` in Write and validate (`W0.6`)) and relays the questions of
+  `A4`.
 - Record step telemetry with `record-telemetry`.
 
 `A1` does not perform deep specialist execution when another agent owns the
@@ -265,6 +278,9 @@ Before the first stakeholder input of a session is routed:
    never repeats a step up to `last_completed_step` (`resume_point` in
    `tools/workflow_rules.py`); open handoffs and pending events are handled first.
 4. Read the effective model setup (`core/models.md`).
+5. Check the project configuration (`tools/project_config.py validate`). When it
+   is missing or invalid, propose Project Kick-off (`W0`) before the first input
+   is routed to `W1` (`create` mode when missing, `edit` mode when invalid).
 
 ## Bootstrap sequence
 1. Resolve the normalization settings (`input_normalization_enabled`,

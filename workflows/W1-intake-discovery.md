@@ -7,6 +7,7 @@ owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A1
 participants: [A1]
 entry_criteria:
+- Valid project configuration (tools/project_config.py entry W1); missing or invalid routes to W0 (W1 does not start)
 - Stakeholder input or feedback received by A1
 - Or a W2 rejection of the brief with rejection_feedback (brief_gap)
 exit_criteria:
@@ -59,7 +60,7 @@ gate: brief_completeness_score >= 0.85, no critical unknowns, scope frozen
 on_accept: stakeholder_brief handed to W2, or to the workflow selected by the routing table (W8.1 for increment candidates)
 on_reject: stay in W1 for the next question round
 limits: [MAX_QUESTION_ROUNDS, MAX_EVIDENCE_ROUNDS, MAX_ACK_REJECTIONS]
-accept_targets: [W2, W4, W6, W7, W8]
+accept_targets: [W0, W2, W4, W6, W7, W8]
 reject_targets: [W1]
 telemetry_events: [step_start, step_end, handoff, mode_switch, permission_blocked, stakeholder_decision, limit_reached]
 migrated_from:
@@ -81,6 +82,15 @@ migrated_from:
 feedback into an official normalized input, resolves gaps through short question
 rounds, and delivers a structured `stakeholder_brief` to `A2`. `A2` never
 processes raw stakeholder input.
+
+## Entry check
+`W1` starts only with a valid project configuration
+(`.productcoach/config.yaml`, `core/schemas/project_config.v1.yaml`). Before
+`W1.1`, `A1` runs `tools/project_config.py entry W1`. When the configuration is
+missing or invalid, `W1` does not start and `A1` routes to Project Kick-off
+(`W0`): `create` mode when it is missing, `edit` mode citing the `validate`
+errors when it is invalid. The stakeholder input is kept and `W1` resumes after
+`W0`.
 
 ## Steps
 
@@ -110,7 +120,8 @@ Sequencing:
 - `stakeholder_brief` handed to `A2` in `W2`.
 - Or the workflow and step selected by the routing table in
   `workflows/README.md` (for example `W4.1` for `ready-for-implementation`,
-  `W8.1` for `increment-candidate`).
+  `W8.1` for `increment-candidate`, `W0.1` in `edit` mode for
+  `kickoff-request`).
 
 ## On reject
 - Gate not met: stay in `W1` and run the next question round

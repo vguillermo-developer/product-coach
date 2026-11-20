@@ -6,7 +6,7 @@ status: ready
 owner_prd: PRD-product-coach-v4-interaction-modes-01
 canonical_for: [modes, write-scopes, mode-switching, harness-permissions, stakeholder-channel, operational-writes]
 modes: [ask, plan, agent]
-write_scopes: [none, docs, tmp, code, integration]
+write_scopes: [none, docs, tmp, code, integration, config]
 mode_switch_values: [none, switched]
 permission_outcomes: [allowed, blocked_by_harness]
 interaction_channels: [native_ui, ask, text]
@@ -44,6 +44,7 @@ An agent mode is written with its scope, `agent(<write_scope>)`, for example
 | `tmp` | `.productcoach/tmp/**` and other operational artifacts; running tests and checks without editing code | Product Coach (`A1`), UX (`A3`), Tech Lead (`A4`), QA Engineer (`A6`) |
 | `code` | The `boundaries` of the current story only (in a story worktree for parallel stories) | Software Engineer (`A5`), Frontend Engineer (`A7`) |
 | `integration` | Merging parallel story branches into the main working tree | Tech Lead (`A4`) only |
+| `config` | `.productcoach/config.yaml` and `<standards.path>/**` (the project standard files) | Product Coach (`A1`) and Tech Lead (`A4`), in Write and validate (`W0.6`) only |
 
 - `integration`: the same integration activity of the Tech Lead (`A4`) includes
   managing the temporary worktrees and branches of parallel stories (creating
@@ -51,9 +52,13 @@ An agent mode is written with its scope, `agent(<write_scope>)`, for example
   after integration) and a code commit only with a recorded
   `commit_authorization` (`PRD-product-coach-v4-audit-redirection-01`,
   `workflows/W5-implementation.md`, Git policy).
-- `config` (`.productcoach/config.yaml` and the project standard files) is added
-  by `PRD-product-coach-v4-project-kickoff-01`. Until it is implemented, no
-  `write_scope` covers configuration files.
+- `config` (`PRD-product-coach-v4-project-kickoff-01`): the project
+  configuration, written only in Project Kick-off (`W0`) after the stakeholder
+  approval in Review and approval (`W0.5`), or on the `defaults` path chosen in
+  Path choice (`W0.2`). `A1` writes `.productcoach/config.yaml`; `A4` writes the
+  project standard files under `standards.path` (default
+  `docs/engineering/standards/`). Every `agent` step of `W0` uses `config`
+  (`tools/check_layout.py`). No other `write_scope` covers configuration files.
 
 No `write_scope` allows committing code to the stakeholder's branches without a
 recorded stakeholder authorization (`stakeholder_decision: commit_authorization`).

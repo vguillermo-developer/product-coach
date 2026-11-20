@@ -11,10 +11,10 @@ fields:
   handoff_id: {type: string, description: "unique id, e.g. ho-<work-id>-<from>-<to>-<attempt>"}
   trace_id: {type: string, description: "trace of the work item (PRD id, the increment PRD id in W8), shared with telemetry"}
   work_id: {type: string, description: "optional; PRD id"}
-  from_workflow: {type: string, pattern: "^W[1-8]$"}
-  to_workflow: {type: string, pattern: "^W[1-8]$", description: "equal to from_workflow for in-workflow boundaries (e.g. W5 implementer -> A8)"}
-  from_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$'}
-  to_step: {type: string, pattern: '^W[1-8](\.[0-9]+)?$'}
+  from_workflow: {type: string, pattern: "^W[0-8]$"}
+  to_workflow: {type: string, pattern: "^W[0-8]$", description: "equal to from_workflow for in-workflow boundaries (e.g. W5 implementer -> A8)"}
+  from_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$'}
+  to_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$'}
   sender: {type: enum, values: [A1, A2, A3, A4, A5, A6, A7, A8, committee_member, proposer_engineer, qa_security]}
   receiver: {type: enum, values: [A1, A2, A3, A4, A5, A6, A7, A8, committee_member, proposer_engineer, qa_security]}
   payload_refs: {type: list, items: string, min_items: 1, description: "repo-relative paths or artifact ids; never raw stakeholder text"}
