@@ -14,7 +14,10 @@ references to the removed Small Change artifacts), and
 PRD-product-coach-v4-audit-redirection-01 (display names of agents, overlays, workflows,
 steps, and limits; independence of A8 reviews and A6 validation; PID edits only at
 closure or during the PID's own definition; write_scope=integration for A4 only; no
-runtime instruction to commit code without stakeholder authorization).
+runtime instruction to commit code without stakeholder authorization), and
+PRD-product-coach-v4-interaction-modes-01 (modes, write scopes, and telemetry values taken
+from core/modes.md; no runtime instruction to request
+permission for a mode change).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -97,8 +100,6 @@ EXPECTED_OVERLAYS = {
     "proposer_engineer": ["A5", "A7"],
     "qa_security": ["A6"],
 }
-MODE_RE = re.compile(r"^(ask|plan|agent\((docs|tmp|code|integration)\))$")
-WRITE_SCOPES = {"docs", "tmp", "code", "integration"}
 INTEGRATION_ACTORS = {"A4"}
 STAKEHOLDER_ADDRESS_RE = re.compile(
     r"^\s*-\s*(ask|tell|inform|notify|present|question|address|confirm with|report to)\b[^.]*\bstakeholder\b", re.I)
@@ -171,6 +172,74 @@ COMMIT_ALLOWED_RE = re.compile(
     r"authoriz|\bnever\b|\bnot\b|\bno\b|\bpc/<work-id>/<story-id>|\btemporary\s+(?:story\s+)?branch", re.I)
 LIMIT_ROW_RE = re.compile(r"^\| `(MAX_[A-Z_]+)` \| (\d+) \|([^|]*)\|", re.M)
 
+# PRD-product-coach-v4-interaction-modes-01: core/modes.md frontmatter lists are the single source (MODE-002).
+MODES_REL = "core/modes.md"
+NO_WRITE_SCOPE = "none"
+MODE_LISTS = ("modes", "write_scopes", "mode_switch_values", "permission_outcomes", "interaction_channels")
+# Telemetry enum field -> core/modes.md list (MODE-009).
+TELEMETRY_MODE_ENUMS = {"mode_switch": "mode_switch_values", "permission_outcome": "permission_outcomes",
+                        "interaction_channel": "interaction_channels"}
+MODE_CHECK_DIRS = ["core", "skills", "agents", "workflows"]
+# AC-MODE-003: instructions to request permission for (or ask the stakeholder for) a mode change.
+# `mode` followed by `-` is a requirement id (MODE-003), not a mode.
+MODE_PERMISSION_RES = [
+    re.compile(r"\b(?:ask|request|seek|obtain|get|need)\w*\b[^.]{0,60}?"
+               r"\b(?:permission|approval|consent|confirmation|authori[sz]ation)\b[^.]{0,60}?\bmodes?\b(?!-)", re.I),
+    re.compile(r"\b(?:ask|request|tell|prompt)\w*\s+(?:the\s+)?(?:stakeholder|user|them)\b[^.]{0,40}?"
+               r"\b(?:switch|change|enable|turn\s+on)\w*\b[^.]{0,30}?\bmodes?\b(?!-)", re.I),
+    re.compile(r"\bmodes?\s+(?:change|switch)\w*\b[^.]{0,40}?\b(?:requires?|needs?)\b[^.]{0,40}?"
+               r"\b(?:permission|approval|consent|confirmation)\b", re.I),
+    re.compile(r"\b(?:switch|chang)\w*\s+(?:to\s+)?(?:the\s+)?(?:`?\w+(?:\(\w+\))?`?\s+)?modes?\b(?!-)[^.]{0,40}?"
+               r"\b(?:ask|request|seek)\w*\b[^.]{0,40}?\b(?:permission|approval|consent|confirmation|stakeholder|user)\b", re.I),
+    re.compile(r"\bconfirm\w*\s+(?:the\s+)?modes?\s+(?:change|switch)", re.I),
+]
+MODE_PERMISSION_RES.append(
+    re.compile(r"\b(?:enter|switch|chang|mov)\w*\s+(?:to\s+|into\s+)?(?:the\s+)?`?[\w()]+`?\s+modes?\b(?!-)[^.;]{0,40}?"
+               r"\b(?:ask|request|seek|obtain|get)\w*\b[^.;]{0,40}?\b(?:permission|approval|consent|confirmation)\b", re.I))
+# Context phrases such as "in `ask` mode" name where a step runs, not what is requested. They are removed before
+# matching only when no permission word precedes them in the same clause.
+MODE_CONTEXT_RE = re.compile(r"\b(?:in|using|via|over|through)\s+(?:the\s+)?`?[\w()]+`?\s+modes?\b", re.I)
+MODE_PERMISSION_WORD_RE = re.compile(r"\b(?:permission|approval|consent|confirmation|authori[sz]ation)\b", re.I)
+MODE_PERMISSION_ALLOWED_RE = re.compile(r"\bnever\b|\bnot\b|\bno\b|n't\b|\bwithout\b", re.I)
+BLOCK_START_RE = re.compile(r"^\s*(?:[-*+]\s|\d+\.\s|#|\||```|---)")
+
+
+def text_blocks(text: str) -> list[tuple[int, str]]:
+    """Join wrapped lines into paragraphs or list items; returns (first line number, joined text)."""
+    blocks: list[tuple[int, list[str]]] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            blocks.append((lineno, []))
+        elif BLOCK_START_RE.match(line) or not blocks or not blocks[-1][1]:
+            blocks.append((lineno, [line.strip()]))
+        else:
+            blocks[-1][1].append(line.strip())
+    return [(n, " ".join(parts)) for n, parts in blocks if parts]
+
+
+MODE_ACTION_RE = re.compile(r"\b(?:work|run|operat|enter|switch|chang|act|us|mov|go|proceed|continu)\w*\b", re.I)
+
+
+def _strip_mode_context(clause: str) -> str:
+    """Keep "in X mode" when it is what a preceding permission request asks for ("approval to run in X mode")."""
+    def repl(match: re.Match) -> str:
+        words = list(MODE_PERMISSION_WORD_RE.finditer(clause[:match.start()]))
+        if words and MODE_ACTION_RE.search(clause[words[-1].end():match.start()]):
+            return match.group(0)
+        return " "
+    return MODE_CONTEXT_RE.sub(repl, clause)
+
+
+def mode_permission_violation(text: str) -> bool:
+    """True when a clause asks for permission or approval for a mode change (AC-MODE-003)."""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        for clause in sentence.split(";"):
+            if MODE_PERMISSION_ALLOWED_RE.search(clause):
+                continue
+            if any(rx.search(_strip_mode_context(clause)) for rx in MODE_PERMISSION_RES):
+                return True
+    return False
+
 
 def parse_frontmatter(text: str) -> dict | None:
     """Parse the restricted YAML subset used in frontmatter.
@@ -229,6 +298,18 @@ def required_keys(root: Path, schema: str) -> list[str]:
     if not isinstance(keys, list) or not keys:
         raise SystemExit(f"cannot read required_keys from core/schemas/{schema}")
     return keys
+
+
+def mode_vocabulary(root: Path) -> dict:
+    """Mode values from the core/modes.md frontmatter: modes, write scopes, and every valid agent mode."""
+    path = root / MODES_REL
+    fm = (parse_frontmatter(path.read_text()) if path.is_file() else None) or {}
+    lists = {key: fm.get(key) if isinstance(fm.get(key), list) else [] for key in MODE_LISTS}
+    agent_scopes = [s for s in lists["write_scopes"] if s != NO_WRITE_SCOPE]
+    plain = [m for m in lists["modes"] if m != "agent"]
+    valid = plain + ([f"agent({s})" for s in agent_scopes] if "agent" in lists["modes"] else [])
+    return {**lists, "agent_scopes": agent_scopes, "valid": valid,
+            "text": f"{', '.join(plain)}, or agent({'|'.join(agent_scopes)})"}
 
 
 class Report:
@@ -311,6 +392,7 @@ def check_agents(root: Path, skills: dict[str, list[str]], rep: Report) -> None:
 
 def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str]], rep: Report) -> None:
     """PRD-product-coach-v4-agent-roster-01: AC-ROS-001..005, ROS-002..007, ROS-010."""
+    vocab = mode_vocabulary(root)
     for agent_id, (slug, team, role_skills, default_mode, allowed_modes, escalation, tier) in ROSTER.items():
         fm = agents.get(agent_id)
         if fm is None:
@@ -329,7 +411,7 @@ def check_roster(root: Path, agents: dict[str, dict], skills: dict[str, list[str
         rep.check(sorted(modes) == sorted(allowed_modes), f"{rel}: allowed_modes {modes} != roster {allowed_modes}")
         rep.check(fm.get("default_mode") in modes, f"{rel}: default_mode not in allowed_modes")
         for mode in modes:
-            rep.check(MODE_RE.match(mode) is not None, f"{rel}: mode '{mode}' must be ask, plan, or agent(docs|tmp|code|integration)")
+            rep.check(mode in vocab["valid"], f"{rel}: mode '{mode}' must be {vocab['text']} ({MODES_REL})")
             if mode == "agent(integration)":
                 rep.check(agent_id in INTEGRATION_ACTORS, f"{rel}: only {sorted(INTEGRATION_ACTORS)} may run agent(integration)")
         rep.check(fm.get("escalation_target") == escalation, f"{rel}: escalation_target '{fm.get('escalation_target')}' != roster '{escalation}'")
@@ -415,6 +497,7 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
     from yaml_subset import YamlSubsetError, load_frontmatter, loads
 
     schema = loads((root / "core/schemas/workflow.v1.yaml").read_text())
+    vocab = mode_vocabulary(root)
     keys, step_keys = schema["required_keys"], schema["step_required_keys"]
     vocabulary = set(schema["telemetry_event_types"])
     limits_text = (root / "core/limits.md").read_text() if (root / "core/limits.md").is_file() else ""
@@ -496,15 +579,16 @@ def check_workflows(root: Path, rep: Report, skills: dict[str, list[str]] | None
             step_skills = _as_list(step.get("skill"))
             mode, scope = step.get("required_mode"), step.get("write_scope")
             rep.check(bool(actors), f"{where} ({sid}): actor is empty")
-            rep.check(mode in {"ask", "plan", "agent"}, f"{where} ({sid}): required_mode '{mode}'")
+            rep.check(mode in vocab["modes"], f"{where} ({sid}): required_mode '{mode}' not in {vocab['modes']} ({MODES_REL})")
             if mode == "agent":
-                rep.check(scope in WRITE_SCOPES, f"{where} ({sid}): agent mode needs write_scope docs|tmp|code|integration")
+                rep.check(scope in vocab["agent_scopes"],
+                          f"{where} ({sid}): agent mode needs write_scope {'|'.join(vocab['agent_scopes'])} ({MODES_REL})")
                 effective = f"agent({scope})"
                 if scope == "integration":
                     rep.check(set(actors) <= INTEGRATION_ACTORS and not overlays,
                               f"{where} ({sid}): write_scope integration is reserved to {sorted(INTEGRATION_ACTORS)}")
             else:
-                rep.check(scope == "none", f"{where} ({sid}): write_scope must be none for {mode}")
+                rep.check(scope == NO_WRITE_SCOPE, f"{where} ({sid}): write_scope must be {NO_WRITE_SCOPE} for {mode}")
                 effective = mode
             for key in ("inputs", "outputs"):
                 rep.check(bool(_as_list(step.get(key))), f"{where} ({sid}): {key} is empty")
@@ -694,6 +778,41 @@ def check_commit_policy(root: Path, rep: Report) -> None:
                                   f"(AC-RED-007): {line.strip()[:100]}")
 
 
+def check_modes(root: Path, rep: Report) -> None:
+    """PRD-product-coach-v4-interaction-modes-01: MODE-001, MODE-002, MODE-009, AC-MODE-003."""
+    from yaml_subset import YamlSubsetError, loads
+
+    vocab = mode_vocabulary(root)
+    path = root / MODES_REL
+    text = path.read_text() if path.is_file() else ""
+    body = FRONTMATTER_RE.sub("", text, count=1)
+    for key in MODE_LISTS:
+        rep.check(bool(vocab[key]), f"{MODES_REL}: frontmatter list '{key}' is missing or empty")
+    for value in vocab["modes"] + vocab["write_scopes"] + vocab["interaction_channels"]:
+        rep.check(f"| `{value}` |" in body, f"{MODES_REL}: '{value}' is listed in the frontmatter but has no table row")
+    try:
+        fields = loads((root / "core/schemas/telemetry_event.v1.yaml").read_text()).get("fields") or {}
+    except (OSError, YamlSubsetError) as exc:
+        rep.check(False, f"core/schemas/telemetry_event.v1.yaml: does not parse: {exc}")
+        fields = {}
+    for field, key in TELEMETRY_MODE_ENUMS.items():
+        values = (fields.get(field) or {}).get("values") if isinstance(fields.get(field), dict) else None
+        rep.check(values == vocab[key], f"telemetry_event.v1: {field} values {values} != {MODES_REL} {key} {vocab[key]}")
+    for field in ("mode", "required_mode"):
+        rep.check(field in fields, f"telemetry_event.v1: missing field '{field}' (MODE-009)")
+    files = [root / "SKILL.md"] + [p for d in MODE_CHECK_DIRS if (root / d).exists()
+                                   for p in sorted((root / d).rglob("*")) if p.is_file() and p.suffix in {".md", ".yaml"}]
+    for path in files:
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        rep.checks += 1
+        for lineno, block in text_blocks(path.read_text()):
+            if mode_permission_violation(block):
+                rep.errors.append(f"{rel}:{lineno}: instruction to request permission for a mode change "
+                                  f"(AC-MODE-003): {block[:100]}")
+
+
 def check_manifest(root: Path, rep: Report) -> None:
     text = (root / "MANIFEST.md").read_text() if (root / "MANIFEST.md").is_file() else ""
     rep.check("4.0.0" in text, "MANIFEST.md does not declare version 4.0.0")
@@ -716,6 +835,7 @@ def main() -> int:
     check_forbidden_terms(root, rep)
     check_increment(root, rep)
     check_commit_policy(root, rep)
+    check_modes(root, rep)
     check_manifest(root, rep)
     if rep.errors:
         print(f"FAIL: {len(rep.errors)} problem(s)")

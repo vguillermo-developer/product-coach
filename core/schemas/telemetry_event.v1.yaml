@@ -8,3 +8,9 @@ fields:
   execution_mode: {type: enum, values: [subagent, sequential_pack, shared_context], description: "how the role of the step was executed (agents/product-coach.md, Execution modes)"}
   independence: {type: enum, values: [achieved, not_achieved, not_required], description: "achieved only for a step with independence: required run as a subagent in a context that did not produce the work under review"}
   agent_context_id: {type: string, description: "context that executed the step; compared with the producer context for independence"}
+# Fields fixed ahead of the full schema by PRD-product-coach-v4-interaction-modes-01 (MODE-009); values from core/modes.md.
+  mode: {type: string, description: "mode the step ran in (ask | plan | agent(<write_scope>)); without a programmatic switch, the detected harness mode; omitted when it cannot be detected"}
+  required_mode: {type: string, description: "required mode of the step (ask | plan | agent(<write_scope>))"}
+  mode_switch: {type: enum, values: [none, switched], description: "whether the agent switched mode on entering the step; a switch also emits a mode_switch event"}
+  permission_outcome: {type: enum, values: [allowed, blocked_by_harness], description: "harness outcome for the step's actions; a block also emits a permission_blocked event"}
+  interaction_channel: {type: enum, values: [native_ui, ask, text], description: "channel of a stakeholder interaction (A1 only)"}

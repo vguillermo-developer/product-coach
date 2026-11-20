@@ -741,8 +741,8 @@ harness adapter maps them to its native mechanisms.
 - Telemetry events and temporary artifacts are written whenever a step needs to,
   switching mode if required.
 - If the harness blocks the write, the step returns the pending items in its
-  handoff (`pending_events`), and the next step that can write persists them. No
-  event may be lost.
+  handoff (`pending_events`), and the next step that can write persists them.
+  Events that are never persisted are reported by `validate`.
 
 ## Model assignment
 Each agent can run on a different model, so the stakeholder can tune quality and
@@ -930,9 +930,10 @@ models:
   escalates to `A1`.
 - `FR-039` `A1` uses native question UI when harness and model support it, `ask`
   mode for longer conversations, and plain text as the fallback.
-- `FR-040` Operational writes (telemetry, temporary artifacts) are never lost: if
-  the harness blocks them, they travel in the handoff and the next step that can
-  write persists them.
+- `FR-040` Operational writes (telemetry, temporary artifacts) blocked by the
+  harness travel in the handoff as `pending_events` until a later step persists
+  them. Losses, such as an interruption before persistence, are detectable by
+  `validate`.
 - `FR-041` Each agent (and optionally each overlay) declares a default
   `model_tier`. Product Coach ships the default assignment table.
 - `FR-042` Each harness adapter maps every tier to a concrete model ID available

@@ -134,8 +134,9 @@ Rules:
 - If the harness blocks an action, the agent stops that action, records it, does
   not retry it through another tool, and escalates through the chain to `A1`.
 - Operational writes (telemetry events, handoff records, temporary context) are
-  allowed in any step. If blocked, they travel as `pending_events` in the handoff
-  and the next step that can write persists them.
+  allowed in any step and mode. If blocked, they travel as `pending_events` in the
+  handoff and the next step that can write persists them; a handoff with
+  `pending_events` is not complete until they are persisted (`HO-006`).
 - Every step execution emits telemetry through `skills/record-telemetry`.
 - The stakeholder go-ahead before `W5` (`W4.6`) and in `W8.2` is a product decision
   collected by `A1` (`stakeholder_decision: go_ahead`) or a per-PRD

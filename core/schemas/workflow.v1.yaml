@@ -33,7 +33,7 @@ step_fields:
   overlays: "optional list of overlays applied in the step (committee_member, proposer_engineer, qa_security)"
   skill: "list of skill slugs under skills/, or [] when the actor works from its agent definition"
   required_mode: "ask | plan | agent"
-  write_scope: "none for ask/plan; docs | tmp | code | integration for agent; actor allowed_modes must contain the resulting mode; integration is A4 only"
+  write_scope: "none for ask/plan; docs | tmp | code | integration for agent (values: core/modes.md frontmatter); actor allowed_modes must contain the resulting mode; integration is A4 only"
   inputs: "non-empty list"
   outputs: "non-empty list"
   condition: "optional; when the step runs (e.g. visual_slice=true)"

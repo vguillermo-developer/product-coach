@@ -1,4 +1,5 @@
 # Structured handoff record used at every workflow boundary (PID "Handoff contract", FR-018..FR-020).
+# Extended by PRD-product-coach-v4-interaction-modes-01: pending_events persistence (HO-006).
 # Validated by tools/workflow_rules.py (generic field rules below + the rule ids listed in `rules`).
 schema: handoff.v1
 kind: data_schema
@@ -23,7 +24,9 @@ fields:
   temporary_context_refs: {type: list, items: string, description: "optional; .productcoach/tmp/<work-id>/... bundles the receiver must accept or reject"}
   cleanup_condition: {type: string, required_when: "temporary_context_refs is_non_empty"}
   sender_context_id: {type: string, description: "optional; agent_context_id of the execution that produced the payload; a receiver step with independence: required runs in a different context (RED-007)"}
-  pending_events: {type: list, items: object, description: "telemetry or temporary writes blocked by the harness; persisted by the next step that can write (PRD-product-coach-v4-interaction-modes-01)"}
+  pending_events: {type: list, items: object, description: "telemetry event objects (or temporary writes) blocked by the harness; persisted by the next step that can write (core/modes.md, Operational writes)"}
+  pending_events_persisted: {type: list, items: string, description: "handoff_ids of earlier handoffs whose pending_events this step persisted"}
+  pending_events_carried: {type: list, items: string, description: "handoff_ids of earlier handoffs whose pending_events this step could not persist either and carries in its own pending_events"}
   result: {type: enum, values: [accepted, rejected]}
   rejection_feedback: {type: object, schema: rejection_feedback.v1, required_when: "result == rejected", forbidden_when: "result == accepted"}
 rules:
@@ -37,6 +40,8 @@ rules:
   text: "A rejection with the same rejection_category and overlapping failed_criteria as an earlier rejection in the same loop sets repeated_failure=true and escalates immediately (core/limits.md, Escalation)."
 - id: HO-005
   text: "Accepted handoffs go to a workflow in the sender workflow's accept_targets; rejected work returns to a workflow in the receiver workflow's reject_targets (workflow.v1)."
+- id: HO-006
+  text: "A handoff with non-empty pending_events is not complete until a later handoff lists its handoff_id in pending_events_persisted (or in pending_events_carried, which moves the obligation to the carrying handoff). A handoff never lists itself, nor the same handoff in both lists. Outstanding pending_events are reported, never dropped (pending_events_outstanding in tools/workflow_rules.py)."
 example: |
   handoff_id: ho-PRD-x-01-W2-W3-2
   trace_id: PRD-x-01

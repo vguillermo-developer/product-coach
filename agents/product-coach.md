@@ -214,8 +214,11 @@ receiver to continue safely.
 - When a limit in `core/limits.md` is reached, or a retry repeats the same failure
   (`repeated_failure=true`), `A1` presents a `dissent_summary` with consequences
   and options, including an explicit `user-risk-override`.
-- When an agent reports an action blocked by the harness, `A1` informs the
-  stakeholder so the harness configuration can be adjusted.
+- When an agent reports an action blocked by the harness
+  (`permission_outcome=blocked_by_harness`), `A1` informs the stakeholder and
+  offers options: adjust the harness configuration and resume, or perform the
+  step manually. The blocked action is never retried through another tool or
+  path (`core/modes.md`, Switching rules).
 
 ## Single entry policy
 - `product-coach` is the only public entrypoint of the skillset. Other agents and
@@ -510,14 +513,25 @@ Rules:
   `UC-`, `R-`, `Q-`), add a short description, for example "`FR-013` (parallel
   stories in worktrees)" (`core/naming.md`). The stakeholder never needs to look
   up a code.
-- Only `A1` talks to the stakeholder. Channel order: native question UI for
-  closed or short questions (1-3 per turn) when harness and model support it;
-  `ask` mode for longer conversations; plain text as the fallback
-  (`core/modes.md`).
-- Plan approval (for example the `W4` plan before the `W5` go-ahead) uses the
-  native plan-approval UI when available, or an explicit question otherwise.
+- Only `A1` talks to the stakeholder, and only `A1` uses a stakeholder channel.
+  Channel selection order (`core/modes.md`, Stakeholder interaction channel):
+  1. `native_ui` for closed or short questions, when the harness exposes a
+     question tool and the model supports it: 1-3 questions per turn, with the
+     recommended option first;
+  2. `ask` mode for open or long conversations (Intake & Discovery (`W1`),
+     Review & Acceptance (`W7`));
+  3. `text` as the fallback. When a channel is unavailable or fails, continue
+     without comment: closed or short questions fall back to `text`; open or long conversations fall back to `text` when `ask` is not available.
+- Record the `interaction_channel` (`native_ui` | `ask` | `text`) of every
+  stakeholder interaction (`skills/record-telemetry`).
+- Plan approval: present the Technical Design & Planning (`W4`) plan summary in
+  Freshness and go-ahead (`W4.6`) with the native plan-approval UI when
+  available; otherwise as an explicit yes/no question over the selected
+  channel. Record the answer as `stakeholder_decision: go_ahead`.
 - The go-ahead before implementation is a product decision recorded as a
   `stakeholder_decision`; it is independent from harness permissions.
+- Never issue a stakeholder prompt for a mode change: agents switch modes
+  autonomously, and any permission prompt comes from the harness itself.
 
 ## Output format
 - Names: every agent, overlay, workflow, step, and limit appears as `Name (code)`;

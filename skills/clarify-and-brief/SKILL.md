@@ -65,9 +65,9 @@ This skill is also the only path by which questions escalated by other agents (`
 - Never expose raw prompt text in this summary.
 
 ## Question channel
-- Use the channel preference in the PID "Stakeholder interaction channel" section (owned by `PRD-product-coach-v4-interaction-modes-01`): native question UI for closed or short questions when harness and model support it, `ask` mode for longer conversations, plain text as the fallback.
-- If the native channel is unavailable or fails, continue in plain text without comment.
-- If the stakeholder demands a native-only channel the harness cannot offer, stop and ask them to switch harness or mode.
+- Use the channel selection order of `core/modes.md` (Stakeholder interaction channel): `native_ui` for closed or short questions (1-3 per turn, recommended option first) when harness and model support it, `ask` mode for open or long conversations, `text` as the fallback. Record the `interaction_channel`.
+- If a channel is unavailable or fails, continue without comment: closed or short questions fall back to `text`; open or long conversations fall back to `text` when `ask` is not available.
+- If the stakeholder demands a native-only channel the harness cannot offer, say so and continue on the best available channel.
 
 ## Outputs
 - `stakeholder_brief` (`brief_id`, `intake_packet_id`, `problem`, `desired_outcome`, `actors`, `scope_in`, `scope_out`, `acceptance_hints`, `constraints`, `visual_slice`, `open_risks`, `assumptions_accepted_by_stakeholder`, `brief_completeness_score`, `scope_freeze_status`).

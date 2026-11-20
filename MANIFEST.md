@@ -14,12 +14,12 @@
 
 ## Layout
 - `SKILL.md`: thin, harness-neutral public entrypoint.
-- `core/`: principles, invariants, document model, display names (`naming.md`), limits, modes, models, operational artifacts (progress files, story worktrees, durable decisions before cleanup), `schemas/` (including `progress.v1`).
+- `core/`: principles, invariants, document model, display names (`naming.md`), limits, interaction modes (`modes.md`: profiles, write scopes, switching, stakeholder channel, operational writes), models, operational artifacts (progress files, story worktrees, durable decisions before cleanup), `schemas/` (including `progress.v1`).
 - `skills/<slug>/SKILL.md`: reusable capabilities used by agents.
 - `agents/<slug>.md`: roles `A1..A8` and `overlays.md`; `agents/INDEX.md` is generated.
 - `workflows/W1..W8-*.md`: lifecycle workflows and routing index.
 - `standards/`: default engineering standards (Tech Lead).
-- `tools/`: `check_layout.py` (layout, roster, workflow, display-name, independence, PID-edit, and commit-policy validator), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness), `workflow_rules.py` (handoff/feedback/story/brief/vote/progress validation, loops, escalation, W8 Increment rules, freshness routing on both paths, execution independence, worktree and integration plan, session resume point, durable decision check before cleanup, walkthroughs), `pid_freshness.py` (PID freshness check and closure status of every PRD pinned with `pid_ref`, standard or increment), `yaml_subset.py` (stdlib YAML-subset parser); telemetry tools pending.
+- `tools/`: `check_layout.py` (layout, roster, workflow, display-name, independence, PID-edit, commit-policy, and mode validator: mode values from `core/modes.md`, no instruction to request permission for a mode change), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness), `workflow_rules.py` (handoff/feedback/story/brief/vote/progress validation, loops, escalation, W8 Increment rules, freshness routing on both paths, execution independence, worktree and integration plan, session resume point, durable decision check before cleanup, interaction modes: mode transitions, harness-blocked actions, stakeholder channel and plan approval, outstanding `pending_events`, mode walkthroughs; walkthroughs), `pid_freshness.py` (PID freshness check and closure status of every PRD pinned with `pid_ref`, standard or increment), `yaml_subset.py` (stdlib YAML-subset parser); telemetry tools pending.
 - `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
 - Run `python3 tools/check_layout.py` to validate the canonical source, `python3 tools/build_adapters.py` after editing agent files, and `python3 -m unittest discover -s tests -t .` for tool tests.
 
@@ -30,9 +30,10 @@
 - `PRD-product-coach-v4-workflows-handoffs-01` (`DONE`): workflows `W1..W8` with structured steps (actor, skill, `required_mode`, `write_scope`, inputs, outputs), routing targets, and telemetry events; shared contracts `handoff`, `rejection_feedback`, `story`, `stakeholder_brief`, `vote` (its W8 brief contract was later replaced by the increment PRD); repeated-failure and limit escalation; skills `design-architecture` and `validate-functional`.
 - `PRD-product-coach-increment-01` (`DONE`, 2026-11-20): replaces the previous `W8` workflow, which documented after delivery, with the Increment workflow (`workflows/W8-increment.md`): increment PRDs written before implementation and pinned to a PID commit (`pid_ref`), simplified states `DRAFT -> READY -> QA -> DONE`, freshness checks (`skills/check-pid-freshness`, `tools/pid_freshness.py`), `A8` + `A6` gates, and PID changes applied atomically at closure with delegated acceptance.
 - `PRD-product-coach-v4-audit-redirection-01` (`DONE`, 2026-11-20): applies the v4 audit: `Name (code)` naming (`core/naming.md`, step/overlay/limit names checked), the PID as accepted baseline (`baseline: target | accepted`) with `pid_ref` and `PID changes` on every PRD and freshness checks on the standard path (`W4.6`, `W7.2`), roles vs executions (`execution_mode`, independence required for `A8`/`A6`), git policy (`write_scope=integration`, parallel stories in temporary worktrees), session recovery (`progress.v1`), durable decisions before cleanup, and corrections (`corrects`, `correction_class`).
+- `PRD-product-coach-v4-interaction-modes-01` (`DONE`, 2026-11-20): full `core/modes.md` (single source of mode and `write_scope` values), autonomous switching with harness-owned permissions, stakeholder channel selection and plan approval, `pending_events` with detectable losses, and the AC-MODE-003 check against permission requests for mode changes.
 
 ### Pending (defined, `READY`)
-- Interaction modes (refined 2026-11-20), engineering standards, project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
+- Engineering standards, project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
 
 ### In refinement (`TO REFINE`, after the v4 audit of 2026-11-19)
 - `PRD-product-coach-v4-observability-01`: `record` command, efficacy metrics, execution and independence fields.

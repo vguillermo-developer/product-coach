@@ -2,8 +2,9 @@
 """Deterministic workflow rules for Product Coach v4.
 
 Implements the mechanically checkable parts of
-PRD-product-coach-v4-workflows-handoffs-01, PRD-product-coach-increment-01, and
-PRD-product-coach-v4-audit-redirection-01:
+PRD-product-coach-v4-workflows-handoffs-01, PRD-product-coach-increment-01,
+PRD-product-coach-v4-audit-redirection-01, and
+PRD-product-coach-v4-interaction-modes-01:
 - validation of `handoff.v1`, `rejection_feedback.v1`, `story.v1`,
   `stakeholder_brief.v1`, and `vote.v1` instances, driven by the field specs in
   `core/schemas/*.yaml` plus the rule ids listed there;
@@ -18,6 +19,9 @@ PRD-product-coach-v4-audit-redirection-01:
 - parallel stories: worktree plan and integration sequence (git policy);
 - session recovery from a progress file (`resume_point`) and the durable decision
   check before cleanup (`cleanup_allowed`);
+- interaction modes (`core/modes.md`): mode transitions, harness-blocked actions,
+  stakeholder channel selection, plan approval, outstanding `pending_events`, and
+  mode walkthroughs over workflow steps (`mode_walkthrough`);
 - scripted walkthroughs over workflow boundaries (`walkthrough`).
 
 Python standard library only.
@@ -62,6 +66,7 @@ class Repo:
         self._limits: dict[str, int] | None = None
         self._agents: dict[str, dict] | None = None
         self._workflows: dict[str, dict] | None = None
+        self._modes: dict | None = None
 
     def schema(self, name: str) -> dict:
         name = name[:-3] if name.endswith(".v1") else name
@@ -94,6 +99,13 @@ class Repo:
         for name in overlays.get("overlays", []) or []:
             targets[name] = overlays[f"{name}_escalation_target"]
         return targets
+
+    @property
+    def modes(self) -> dict:
+        """Frontmatter of core/modes.md: the canonical mode, write_scope, and telemetry value lists."""
+        if self._modes is None:
+            self._modes = load_frontmatter((self.root / "core/modes.md").read_text()) or {}
+        return self._modes
 
     @property
     def workflows(self) -> dict[str, dict]:
@@ -260,6 +272,13 @@ def _rules_handoff(ho: dict, repo: Repo, path: str) -> list[str]:
     fb = ho.get("rejection_feedback")
     if fb and len(fb["prior_attempts"]) != ho["attempt"] - 1:
         errors.append(f"{path}: HO-003 prior_attempts must list the {ho['attempt'] - 1} earlier attempt(s)")
+    persisted, carried = set(ho.get("pending_events_persisted", [])), set(ho.get("pending_events_carried", []))
+    if ho["handoff_id"] in persisted | carried:
+        errors.append(f"{path}: HO-006 a handoff cannot persist or carry its own pending_events")
+    if persisted & carried:
+        errors.append(f"{path}: HO-006 {sorted(persisted & carried)} both persisted and carried")
+    if carried and not ho.get("pending_events"):
+        errors.append(f"{path}: HO-006 pending_events_carried without pending_events")
     return errors
 
 
@@ -811,6 +830,177 @@ def cleanup_allowed(record: dict) -> tuple[bool, list[str]]:
     return not missing, missing
 
 
+# ---------------------------------------------------------------- interaction modes
+
+QUESTION_KINDS = {"closed": "short", "short": "short", "open": "long", "long": "long"}
+MAX_NATIVE_UI_QUESTIONS = 3
+BLOCKED_ACTION_OPTIONS = ("adjust_harness_configuration", "perform_step_manually")
+HARNESS_DECISIONS = ("allow", "prompt", "block")
+
+
+def valid_modes(repo: Repo | None = None) -> list[str]:
+    """Every mode value accepted by core/modes.md: ask, plan, and agent(<write_scope>)."""
+    repo = repo or Repo()
+    modes, scopes = repo.modes.get("modes") or [], repo.modes.get("write_scopes") or []
+    agent = [f"agent({s})" for s in scopes if s != "none"] if "agent" in modes else []
+    return [m for m in modes if m != "agent"] + agent
+
+
+def effective_mode(required_mode: str, write_scope: str = "none") -> str:
+    """Workflow step mode as written for agents and telemetry: `agent(<write_scope>)` for agent steps."""
+    return f"agent({write_scope})" if required_mode == "agent" else required_mode
+
+
+def mode_transition(current_mode: str, required_mode: str, repo: Repo | None = None) -> str:
+    """MODE-003: `switched` when the step's required mode (with its write_scope) differs from the current one,
+    otherwise `none`. The switch is autonomous; it never produces a stakeholder prompt."""
+    allowed = valid_modes(repo)
+    for value in (current_mode, required_mode):
+        if value not in allowed:
+            raise ValueError(f"mode '{value}' not in {allowed} (core/modes.md)")
+    return "none" if current_mode == required_mode else "switched"
+
+
+def on_permission_blocked(actor: str, repo: Repo | None = None) -> dict:
+    """MODE-005: a harness-blocked action stops, is recorded, is never retried through another tool or path,
+    and escalates through the normal chain to A1, who informs the stakeholder and offers options."""
+    repo = repo or Repo()
+    path = escalation_path(actor, repo)
+    if actor != "A1" and "A1" not in path:
+        raise ValueError(f"escalation path of {actor} does not reach A1: {path}")
+    return {"action": "stop", "permission_outcome": "blocked_by_harness", "telemetry_event": "permission_blocked",
+            "retry_via_other_tool": False, "escalation_path": path, "informs_stakeholder": "A1",
+            "stakeholder_options": list(BLOCKED_ACTION_OPTIONS)}
+
+
+def select_channel(question_kind: str, harness_native_ui: bool, model_supports_ui: bool,
+                   ask_mode_available: bool = True) -> str:
+    """MODE-006: `native_ui` for closed or short questions when harness and model support it, `ask` for open or
+    long conversations, `text` as the fallback."""
+    if question_kind not in QUESTION_KINDS:
+        raise ValueError(f"question_kind '{question_kind}' not in {sorted(QUESTION_KINDS)}")
+    if QUESTION_KINDS[question_kind] == "short":
+        return "native_ui" if harness_native_ui and model_supports_ui else "text"
+    return "ask" if ask_mode_available else "text"
+
+
+def native_ui_turns(questions: list[dict]) -> list[list[dict]]:
+    """Group native UI questions into turns of at most MAX_NATIVE_UI_QUESTIONS, each with its recommended
+    option first. A question is {"id", "options": [...], "recommended": <option>}."""
+    ordered = []
+    for q in questions:
+        options = list(q["options"])
+        if q.get("recommended") not in options:
+            raise ValueError(f"question {q.get('id')}: recommended option missing from options")
+        options.remove(q["recommended"])
+        ordered.append({**q, "options": [q["recommended"], *options]})
+    return [ordered[i:i + MAX_NATIVE_UI_QUESTIONS] for i in range(0, len(ordered), MAX_NATIVE_UI_QUESTIONS)]
+
+
+def plan_approval_channel(plan_approval_ui: bool, harness_native_ui: bool, model_supports_ui: bool) -> dict:
+    """MODE-007: the W4 plan summary uses the native plan-approval UI when available; otherwise an explicit
+    yes/no question over the selected channel."""
+    if plan_approval_ui:
+        return {"interaction_channel": "native_ui", "form": "plan_approval_ui"}
+    return {"interaction_channel": select_channel("closed", harness_native_ui, model_supports_ui),
+            "form": "yes_no_question"}
+
+
+def pending_events_outstanding(handoffs: list[dict]) -> list[str]:
+    """HO-006 / MODE-008: handoff_ids (in order) whose pending_events no later handoff persisted or carried.
+    A non-empty result in an interrupted run is the detectable loss; a work item never closes with one."""
+    open_ids: dict[str, None] = {}
+    for ho in handoffs:
+        for hid in [*ho.get("pending_events_persisted", []), *ho.get("pending_events_carried", [])]:
+            open_ids.pop(hid, None)
+        if ho.get("pending_events"):
+            open_ids[ho["handoff_id"]] = None
+    return list(open_ids)
+
+
+def _harness_decision(harness: dict, mode: str) -> str:
+    if harness.get("permissions", "allow_all") == "allow_all":
+        return "allow"
+    decision = (harness.get("rules") or {}).get(mode, harness.get("default", "allow"))
+    if decision not in HARNESS_DECISIONS:
+        raise ValueError(f"harness decision '{decision}' not in {HARNESS_DECISIONS}")
+    return decision
+
+
+def _step_mode(workflow: str, step_id: str, actor: str, repo: Repo, required_mode: str | None = None,
+               write_scope: str | None = None) -> str:
+    """Effective mode of `actor` in a step; an actor with several entries needs `required_mode`/`write_scope`."""
+    entries = [step for step in (repo.workflows.get(workflow) or {}).get("steps") or []
+               if step["step_id"] == step_id and actor in (step.get("actor") or [])]
+    if required_mode is not None:
+        entries = [s for s in entries if s["required_mode"] == required_mode]
+    if write_scope is not None:
+        entries = [s for s in entries if s["write_scope"] == write_scope]
+    modes = sorted({effective_mode(s["required_mode"], s["write_scope"]) for s in entries})
+    if not modes:
+        raise ValueError(f"{actor} has no matching entry in {step_id} of {workflow}")
+    if len(modes) > 1:
+        raise ValueError(f"{actor} has several entries in {step_id} of {workflow} ({', '.join(modes)}); "
+                         "the scenario step must set required_mode or write_scope")
+    return modes[0]
+
+
+def mode_walkthrough(scenario: dict, repo: Repo | None = None) -> dict:
+    """Replay workflow steps under a harness configuration (AC-MODE-001, AC-MODE-002).
+
+    `scenario`: {"harness": {"permissions": "allow_all" | "restricted", "rules": {<mode>: allow|prompt|block},
+    "default": ..., "programmatic_switch": bool, "detected_mode": <mode or null>, "denied": [<step_id>, ...]},
+    "steps": [{"workflow", "step_id", "actor", "required_mode"?, "write_scope"?, "stakeholder_decision"?: "go_ahead"}]}.
+    `required_mode`/`write_scope` select the entry when the actor has several entries in the step.
+    Every agent starts in its default_mode and switches autonomously. Product Coach prompts the stakeholder only
+    for product gates; prompts and blocks of a restricted harness come from the harness."""
+    repo = repo or Repo()
+    harness = scenario.get("harness", {})
+    can_switch = harness.get("programmatic_switch", True)
+    current = {aid: fm["default_mode"] for aid, fm in repo.agents.items()}
+    records, prompts, events, problems = [], [], [], []
+    escalation, go_ahead, outcome = None, False, "completed"
+    for step in scenario["steps"]:
+        actor, required = step["actor"], _step_mode(step["workflow"], step["step_id"], step["actor"], repo,
+                                                step.get("required_mode"), step.get("write_scope"))
+        if required not in (repo.agents[actor].get("allowed_modes") or []):
+            problems.append(f"{step['step_id']}: {actor} cannot run {required}")
+        if can_switch:
+            switch, mode = mode_transition(current[actor], required, repo), required
+        else:
+            switch, mode = "none", harness.get("detected_mode")
+        if switch == "switched":
+            events.append({"event": "mode_switch", "step_id": step["step_id"], "actor": actor,
+                           "from": current[actor], "to": required})
+        if required == "agent(code)" and not go_ahead:
+            problems.append(f"{step['step_id']}: implementation without the stakeholder go-ahead (product gate)")
+        decision = _harness_decision(harness, required)
+        if decision == "prompt":
+            prompts.append({"source": "harness", "step_id": step["step_id"], "actor": actor, "mode": required})
+            if step["step_id"] in (harness.get("denied") or []):
+                decision = "block"
+        record = {"step_id": step["step_id"], "actor": actor, "mode": mode, "required_mode": required,
+                  "mode_switch": switch, "permission_outcome": "blocked_by_harness" if decision == "block" else "allowed"}
+        if step.get("stakeholder_decision"):
+            if actor != "A1":
+                problems.append(f"{step['step_id']}: only A1 uses a stakeholder channel, not {actor}")
+            channel = plan_approval_channel(harness.get("plan_approval_ui", False), harness.get("native_ui", False),
+                                            harness.get("model_supports_ui", False))
+            record["interaction_channel"] = channel["interaction_channel"]
+            prompts.append({"source": "product_coach", "kind": "product_gate", "step_id": step["step_id"],
+                            "decision": step["stakeholder_decision"], **channel})
+            go_ahead = go_ahead or step["stakeholder_decision"] == "go_ahead"
+        records.append(record)
+        if decision == "block":
+            escalation = on_permission_blocked(actor, repo)
+            events.append({"event": "permission_blocked", "step_id": step["step_id"], "actor": actor, "mode": required})
+            outcome = "escalated"
+            break
+        current[actor] = required if can_switch else current[actor]
+    return {"scenario_id": scenario.get("scenario_id"), "outcome": outcome, "records": records, "events": events,
+            "stakeholder_prompts": prompts, "escalation": escalation, "problems": problems}
+
+
 # ---------------------------------------------------------------- walkthroughs
 
 def walkthrough(scenario: dict, repo: Repo | None = None) -> dict:
@@ -867,10 +1057,13 @@ def walkthrough(scenario: dict, repo: Repo | None = None) -> dict:
         log.append(entry)
     if outcome != "escalated" and scenario.get("terminal") and current in scenario["terminal"]:
         outcome = "completed"
+    outstanding = pending_events_outstanding([e["handoff"] for e in scenario["events"]])
+    if outcome == "completed" and outstanding:
+        problems.append(f"HO-006 completed with outstanding pending_events from {outstanding}")
     result = {"scenario_id": scenario["scenario_id"], "outcome": outcome, "final_workflow": current,
-              "events": log, "problems": problems}
+              "events": log, "pending_events_outstanding": outstanding, "problems": problems}
     expect = scenario.get("expect", {})
-    for key in ("outcome", "final_workflow"):
+    for key in ("outcome", "final_workflow", "pending_events_outstanding"):
         if key in expect and expect[key] != result[key]:
             problems.append(f"expected {key}={expect[key]}, got {result[key]}")
     if "escalation" in expect and outcome == "escalated":

@@ -22,7 +22,7 @@ fields:
   escalation_target: "agent id or 'stakeholder'; only A1 escalates to 'stakeholder'"
   multiplicity: "single | multiple_allowed"
   default_mode: "ask | plan | agent(<write_scope>); must be one of allowed_modes"
-  allowed_modes: "list of modes; every agent mode declares its write_scope as agent(docs|tmp|code|integration); agent(integration) is A4 only"
+  allowed_modes: "list of modes; every agent mode declares its write_scope as agent(docs|tmp|code|integration) (values: core/modes.md frontmatter); agent(integration) is A4 only"
   model_tier: "deep-reasoning | balanced | fast"
   workflows: "list of workflow ids"
   allowed_overlays: "list of overlay names (may be empty: [])"

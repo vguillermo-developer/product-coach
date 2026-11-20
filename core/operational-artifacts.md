@@ -71,7 +71,7 @@ Before purging the temporary artifacts of a work item at closure (`W7.4`,
    Lead (`A4`) completion report.
 2. Lasting technical constraints for the project are either none, or written to
    the project standards after stakeholder approval (proposed by `A4`,
-   `write_scope=config` of `PRD-product-coach-v4-interaction-modes-01`). A
+   `write_scope=config` of `PRD-product-coach-v4-project-kickoff-01`). A
    proposal still waiting for approval blocks the cleanup until the stakeholder
    decides; a rejected proposal stays in the implementation record only.
 3. Verified behavior is referenced: the tests that cover the acceptance criteria
