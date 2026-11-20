@@ -156,6 +156,11 @@ Sequencing:
 - `W4` starts right after `W3` sets the PRD to `READY`, or later on an explicit
   implementation request (`ready-for-implementation`).
 - Architecture goes straight to story decomposition; there is no extra gate.
+- `standards_effective` is resolved in `W4.1` (`tools/standards.py effective`,
+  `standards/README.md`) and recorded in every run, stored with the persisted
+  plan in `W4.5`; stories cite applicable rule IDs in `standards_refs`. With no
+  effective standards, `W4` still completes: `A4` records its technical
+  decisions, and `A8` reviews against them in `W5` (`STD-REQ-006`).
 - `W4.2` closes before any implementation handoff (`core/invariants.md`,
   Dependencies). `W4.3` runs before implementation for every `visual_slice`.
 - The global plan by `A4` is mandatory for every implementation; implementation

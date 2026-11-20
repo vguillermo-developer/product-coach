@@ -13,10 +13,9 @@ loads: [core/schemas/rejection_feedback.v1.yaml, core/limits.md]
 ## Purpose
 First step of `W4` (`W4.1`), owned by `A4` in `plan` mode. It turns a `READY`
 PRD into an architecture that `skills/decompose-stories` can split into stories
-(`FR-009`). It produces no code and no story files. The content and precedence
-of engineering standards are owned by
-`PRD-product-coach-v4-engineering-standards-01`; this skill only records the
-result as `standards_effective`.
+(`FR-009`). It produces no code and no story files. The content, file format,
+and precedence of engineering standards are defined in `standards/README.md`;
+this skill resolves and records the result as `standards_effective`.
 
 ## Inputs
 - PRD in `READY` and the canonical PID (`core/document-model.md`).
@@ -37,15 +36,23 @@ result as `standards_effective`.
    that cannot be built as specified) or `requirement_gap` /
    `acceptance_criteria_gap` (PRD incomplete). Record the self-check before
    attributing the problem to `W2`. The PRD goes `READY -> TO REFINE`.
-4. Resolve `standards_effective`: list each applied standard as
-   `{rule_id, level, source: default|project, file}`. If none are effective,
-   record that explicitly and decide technical choices yourself.
+4. Resolve `standards_effective` with
+   `python3 tools/standards.py effective --project <project-root>`: each
+   effective rule as `{rule_id, level, source: default|project, file}`, from the
+   default standards and the project standards of `.productcoach/config.yaml`
+   (`standards.path`, `standards.inherit_defaults`). Record the result in every
+   `W4` run (`STD-REQ-004`), including the disabled rules it reports. Invalid
+   project standards (`valid: false`) are reported to `A2` and never silently
+   ignored. If none are effective (`none_effective: true`), record that
+   explicitly and decide technical choices yourself (step 6, `STD-REQ-006`).
 5. Propose the architecture: affected modules and files, interfaces and shared
    contracts, data flow, error handling, test strategy, and compatibility or
    transition needs. Prefer the smallest design that meets the PRD.
-6. Record each technical decision with evidence, owner (`A4`), and confidence. A
-   decision that reverses an earlier one requires `decision-supersedes` metadata
-   (`core/invariants.md`).
+6. Record each technical decision with a `decision_id` (for example `TD-1`),
+   alternatives considered, evidence, owner (`A4`), and confidence. With no
+   effective standards these decisions are the review baseline of `A8`, cited as
+   `A4-decision:<decision_id>`. A decision that reverses an earlier one requires
+   `decision-supersedes` metadata (`core/invariants.md`).
 7. Flag dependency evaluation (`W4.2`, `skills/evaluate-dependency`) when the
    design may introduce or update a third-party code dependency. Domain-specific
    or differentiating capabilities may skip it with a recorded justification.
@@ -60,8 +67,9 @@ result as `standards_effective`.
 ## Outputs
 - `architecture`: components, affected files/modules, interfaces, data flow,
   test strategy, compatibility/transition notes.
-- `technical_decisions`: `{decision_id, decision, evidence, owner, confidence}`.
-- `standards_effective` (possibly empty, explicitly recorded).
+- `technical_decisions`: `{decision_id, decision, alternatives, evidence, owner, confidence}`.
+- `standards_effective` (possibly empty, explicitly recorded), stored with the
+  plan by `skills/decompose-stories`.
 - `dependency_evaluation_trigger`: `required` with candidate and reason, or
   `not-applicable`.
 - `visual_review_request` when `visual_slice=true`.

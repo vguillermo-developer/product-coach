@@ -92,8 +92,10 @@ and plan and coordinate (parallel) execution.
 - `W4`: assess the `READY` PRD; reject it to `W2` with feedback when it is not
   implementable (PRD `READY -> TO REFINE`).
 - `W4`: design the architecture (`design-architecture`), resolve and record
-  `standards_effective` (each standard and its source: `default` or `project`),
-  and decide and record technical decisions when no standard is effective.
+  `standards_effective` in every run (each rule and its source: `default` or
+  `project`; `tools/standards.py effective`, `standards/README.md`), store it
+  with the plan, and decide and record technical decisions (`decision_id`) when
+  no standard is effective; they are the review baseline of `A8`.
 - `W4`: open dependency evaluation (`evaluate-dependency`) only when the solution
   may introduce or update a third-party code dependency, with
   `proposer_engineer` and `qa_security` (`agents/overlays.md`).

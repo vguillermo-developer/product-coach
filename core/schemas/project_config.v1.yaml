@@ -16,12 +16,12 @@ example: |
       A5: { model: { copilot: <model-id> } }
 fields:
   schema: "project_config.v1"
-  standards.path: "string; default docs/engineering/standards/"
-  standards.inherit_defaults: "boolean; default true"
+  standards.path: "string; relative to the project root, inside it; default docs/engineering/standards/"
+  standards.inherit_defaults: "boolean; default true; false disables all default standards (standards/)"
   models.profile: "string; default 'default'"
   models.tiers: "map tier -> map harness -> model id (optional)"
   models.agents: "map agent id or overlay -> {tier} or {model: map harness -> model id} (optional)"
 rules:
   - "Missing file or missing keys mean defaults."
-  - "Standards precedence is defined in PRD-product-coach-v4-engineering-standards-01."
+  - "Standards precedence (standards/README.md, Project override): a same-name project file replaces the default file; a new file extends the set; a project rule with a default rule ID replaces it; level off with a rationale disables a rule. Missing config or project directory: defaults only. Resolved by tools/standards.py effective."
   - "Model resolution order is defined in core/models.md."

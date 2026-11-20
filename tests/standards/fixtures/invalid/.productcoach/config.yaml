@@ -1,0 +1,4 @@
+# Seeded format errors for tools/standards.py validate --project.
+schema: project_config.v1
+standards:
+  path: standards/

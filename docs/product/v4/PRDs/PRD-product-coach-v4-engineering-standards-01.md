@@ -4,11 +4,12 @@
 - id: `PRD-product-coach-v4-engineering-standards-01`
 - slug: `product-coach-v4-engineering-standards`
 - sequence: `01`
-- state: `READY`
+- state: `DONE` (`READY -> QA -> DONE` on 2026-11-20; `acceptance_basis=delegated`)
+- implementation go-ahead: granted by the stakeholder (`2026-11-20`)
 - owner: `product-coach`
 - date: `2026-11-19`
-- pid_baseline_from: `docs/product/v4/PID.md@2026-11-19-ready`
-- pid_baseline_to: `docs/product/v4/PID.md@2026-11-19-ready` (no PID change expected)
+- pid_ref: `docs/product/v4/PID.md@ffdc64fb78e1db0d4cf295559c55f1c5e5b01edd` (replaces `pid_baseline_from`/`pid_baseline_to`)
+- historical (pre-`pid_ref` metadata, kept for reference): pid_baseline_from `docs/product/v4/PID.md@2026-11-19-ready`; pid_baseline_to `docs/product/v4/PID.md@2026-11-19-ready` (no PID change expected)
 - coverage_delta: `partial` (`FR-010`, `FR-011`, `FR-014`, `UC-010`, Engineering standards section)
 - depends_on: `PRD-product-coach-v4-architecture-split-01`
 
@@ -116,6 +117,122 @@ standards:
 ## Resolved questions (stakeholder accepted proposals on 2026-11-19)
 - `Q-STD-001` Ship optional stack packs later in a separate PRD? Resolved: yes,
   after v4.
+
+## PID changes
+none
+
+## Freshness check record
+- `2026-11-20` Technical Design & Planning (`W4.6`), before implementation
+  (`python3 tools/pid_freshness.py check`): `pid_ref`
+  `ffdc64fb78e1db0d4cf295559c55f1c5e5b01edd`; current PID commit
+  `ffdc64fb78e1db0d4cf295559c55f1c5e5b01edd`; `pid_changed: false`,
+  `pid_worktree_dirty: false`; result `fresh` (PID changes `none`, 0
+  operations); semantic check not required.
+
+## Implementation record
+Implemented on `2026-11-20` (Implementation (`W5`)) by a single agent that
+emulated the roster sequentially (`sequential_pack`, bootstrap): independence of
+the Code Reviewer (`A8`) review and the QA Engineer (`A6`) validation was
+`not_achieved` for this run and is left to the coordinator. No code was
+committed.
+
+### Summary
+- `STD-REQ-001`/`STD-REQ-002`: 11 default stack-agnostic standard files under
+  `standards/` (56 rules, 4 to 6 per file), each with frontmatter `id`
+  (`STD-<AREA>`), `title`, `version`, `applies_to`, `stack: any`, and rules
+  `STD-<AREA>-NNN` with `level`, `rule`, `rationale`, and `check`.
+  `standards/README.md` documents the format, the project override, the
+  effective standards, and rule citation in reviews.
+- `STD-REQ-003`: `tools/standards.py` (stdlib, reuses `tools/yaml_subset.py`,
+  JSON output): `validate [--root] [--project]` checks the default set and the
+  project standards; `effective [--root] [--project]` resolves
+  `standards_effective` (`{rule_id, level, source, file}`) from
+  `.productcoach/config.yaml` (`standards.path`, `standards.inherit_defaults`)
+  and reports disabled rules, replaced files, and overridden rules.
+- `STD-REQ-004`: Tech Lead (`A4`) resolves `standards_effective` with
+  `tools/standards.py effective` in Architecture design (`W4.1`) in every run
+  and stores it with the plan (`W4.5`); stories cite rule IDs in
+  `standards_refs` (`story.v1` pattern and rule `ST-006`, `check_plan(...,
+  standards_effective=...)`).
+- `STD-REQ-005`: rule `RF-005` in `rejection_feedback.v1` and
+  `tools/workflow_rules.py`: a `standards_violation` needs at least one
+  `failed_criteria` item `STD-<AREA>-NNN` or `A4-decision:<decision_id>`;
+  otherwise the rejection is invalid (`handoff_incomplete` in walkthroughs).
+- `STD-REQ-006`: with no effective standards, `A4` records technical decisions
+  with a `decision_id` and Code Reviewer (`A8`) cites them as
+  `A4-decision:<decision_id>`; `W4`/`W5` complete unchanged.
+- `tools/check_layout.py` validates the 11 default files (AC-STD-001).
+
+### Files
+- Standards: `standards/README.md` and the 11 files `standards/*.md`.
+- Tools: `tools/standards.py` (new), `tools/check_layout.py`
+  (`check_standards`), `tools/workflow_rules.py` (`RF-005`, `ST-006`).
+- Core: `core/schemas/rejection_feedback.v1.yaml` (`RF-005`, example IDs),
+  `core/schemas/story.v1.yaml` (`standards_refs` pattern, `ST-006`),
+  `core/schemas/project_config.v1.yaml` (field descriptions and precedence
+  rule).
+- Agents, skills, workflows: `agents/tech-lead.md`, `agents/code-reviewer.md`
+  (bodies only, no frontmatter change), `skills/design-architecture/SKILL.md`,
+  `skills/decompose-stories/SKILL.md`, `skills/review-code/SKILL.md`,
+  `workflows/W4-technical-design-planning.md` (Sequencing).
+- Tests: `tests/standards/` (`test_standards.py`, fixtures `override`,
+  `no-inherit`, `no-standards`, `no-config`, `invalid`); walkthrough fixtures
+  `W8-review-loop.json` and `limit-reached-without-repetition.json` now cite
+  `STD-STY-002`/`STD-ERR-002` instead of the old `std:` placeholders.
+- `MANIFEST.md` (layout and tool descriptions).
+
+### Decisions
+- `D-1` Rule format: one `### STD-<AREA>-NNN <title>` heading per rule followed
+  by `- level:`, `- rule:`, `- rationale:`, `- check:` bullets (continuation
+  lines indented). `rule` is required for `must`/`should` in addition to the
+  rationale and check, so every rule states what is verified.
+- `D-2` `level: off` is accepted only in project files and needs only a
+  rationale; default files use `must`/`should`. Disabled rules are excluded from
+  `standards_effective` and reported in `disabled`.
+- `D-3` Rule IDs must match the area of their file. A rule-level override
+  therefore lives in a new-name project file with the same area (for example
+  `security-overrides.md` with `id: STD-SEC`). A same-name project file
+  replaces the whole default file and must keep its area. A rule ID defined
+  twice in the project standards is an error. New project rules in a default
+  area are recommended to start at `100`.
+- `D-4` `standards.path` must be relative and inside the project; a missing
+  config, missing keys, or a missing project directory mean defaults only;
+  `inherit_defaults: false` without a project directory gives
+  `none_effective: true`. `effective` without `--project` returns the defaults.
+- `D-5` `RF-005` requires at least one rule ID (or `A4-decision:` reference)
+  in `failed_criteria`, not every item, so acceptance criteria may be cited
+  together with the rule. The A4 decision reference format is
+  `A4-decision:<decision_id>` (for example `A4-decision:TD-1`).
+- `D-6` `version-control.md` states properties of the changes (scoped per
+  story, descriptive messages for commits the stakeholder authorizes, no
+  generated artifacts, no history rewriting, separate mechanical changes); it
+  never tells an agent to commit, consistent with the `W5` Git policy and
+  `core/modes.md`.
+- `D-7` `applies_to` values are limited to `A4`, `A5`, `A7`, `A8` as in the PRD
+  format.
+
+### Test results
+- `python3 tools/check_layout.py`: OK (2656 checks).
+- `python3 tools/build_adapters.py --check`: OK.
+- `python3 -m unittest discover -s tests -t .`: 162 tests OK (19 new in
+  `tests/standards/test_standards.py`): `AC-STD-001`
+  (`DefaultStandardsTest`), `AC-STD-002` (`EffectiveStandardsTest`: same-name
+  replacement, new file, rule-level override, `level: off`,
+  `inherit_defaults: false`, missing config), `AC-STD-003`
+  (`ReviewCitationTest`: feedback and walkthrough with and without the rule
+  ID), `AC-STD-004` (`NoStandardsTest`: `none_effective`, plan with empty
+  `standards_refs`, review against `A4-decision:TD-1`, W4 -> W5 -> W6
+  walkthrough completes).
+
+## Closure record (2026-11-20)
+- Code Reviewer (`A8`), independent subagent: 1 finding, fixed by the
+  coordinator: `STD-ARC-002` required decision alternatives, but the
+  `design-architecture` output contract had no `alternatives` field (added).
+- QA Engineer (`A6`): `check_layout.py` OK, `build_adapters.py --check` OK,
+  162 unit tests OK; AC-STD-001..004 covered by `tests/standards/`.
+- Review & Acceptance (`W7.1`): delegated by the stakeholder ("continue
+  implementing", 2026-11-20). `W7.2` freshness `fresh`; `PID changes: none`.
+  `QA -> DONE`.
 
 ## Token cost table
 - `status`: `pending-finalize`

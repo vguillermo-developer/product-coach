@@ -6,7 +6,7 @@ owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 purpose: Make every rejection actionable so the next attempt changes.
 required_keys: [failed_criteria, evidence, required_change, prior_attempts, rejection_category, detected_in_step, suspected_origin_step, self_check_result]
 fields:
-  failed_criteria: {type: list, items: string, min_items: 1, description: "ids of acceptance criteria, rules, or standards that are not met (e.g. AC-WF-003, HO-002, std:testing-01)"}
+  failed_criteria: {type: list, items: string, min_items: 1, description: "ids of acceptance criteria, rules, or standards that are not met (e.g. AC-WF-003, HO-002, STD-TST-001, A4-decision:TD-1)"}
   evidence:
     type: list
     min_items: 1
@@ -63,3 +63,5 @@ rules:
   text: "Attribution to an earlier step (suspected_origin_step before detected_in_step) requires self_check_result.status=own_step_ruled_out and at least one evidence item whose origin_step equals suspected_origin_step. Otherwise the effective origin is detected_in_step (FR-031)."
 - id: RF-004
   text: "repeated_failure is computed by the orchestrator: same rejection_category and overlapping failed_criteria as an earlier rejection in the same loop."
+- id: RF-005
+  text: "rejection_category=standards_violation requires at least one failed_criteria item that is a standard rule ID (STD-<AREA>-NNN) or, when no standards are effective, a technical decision recorded by A4 in W4 (A4-decision:<decision_id>) (STD-REQ-005, STD-REQ-006)."

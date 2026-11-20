@@ -1,0 +1,5 @@
+# AC-STD-002 fixture: defaults disabled, custom path.
+schema: project_config.v1
+standards:
+  path: eng/standards/
+  inherit_defaults: false

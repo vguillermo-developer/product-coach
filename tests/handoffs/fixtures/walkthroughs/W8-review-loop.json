@@ -46,15 +46,15 @@
         "to_step": "W8.4",
         "rejection_feedback": {
           "failed_criteria": [
-            "std:naming-01"
+            "STD-STY-002"
           ],
           "evidence": [
             {
               "ref": "src/label.py:3",
-              "observation": "std:naming-01 not met"
+              "observation": "STD-STY-002 not met"
             }
           ],
-          "required_change": "satisfy std:naming-01",
+          "required_change": "satisfy STD-STY-002",
           "prior_attempts": [],
           "rejection_category": "standards_violation",
           "detected_in_step": "W8.4",
@@ -87,7 +87,7 @@
         "result": "accepted",
         "from_step": "W8.4",
         "to_step": "W8.4",
-        "change_rationale": "renamed per std:naming-01"
+        "change_rationale": "renamed per STD-STY-002"
       },
       "loop": "S1-review"
     },

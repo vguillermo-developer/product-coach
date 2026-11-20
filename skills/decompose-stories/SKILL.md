@@ -36,7 +36,7 @@ Stories are temporary workflow artifacts; PID and PRD remain canonical (`P-04`).
    - Stories that add or update a dependency reference the closed dependency evaluation.
 6. Build the execution plan: order, `foundation` stories first, sequential dependencies, and parallel groups. Stories may share a parallel group only with disjoint `boundaries` and no common entry in `shared_resources` (non-git resources such as databases, ports, external services). Every parallel story gets its `worktree` (`.productcoach/worktrees/<work-id>/<story-id>/`) and temporary `branch` (`pc/<work-id>/<story-id>`); sequential stories work in the main working tree (`worktree_plan` in `tools/workflow_rules.py`).
 7. Declare per story whether a local planner is mandatory: mandatory when the story runs in parallel or is handed off between implementers; optional otherwise.
-8. Record `standards_effective` (`{rule_id, level, source: default|project, file}`). If none are effective, record the technical decisions in the architecture instead.
+8. Record `standards_effective` (`{rule_id, level, source: default|project, file}`, from `skills/design-architecture`) with the plan. Each story lists in `standards_refs` the rule IDs of `standards_effective` that apply to it (`ST-006`, `check_plan` in `tools/workflow_rules.py`). If none are effective, `standards_refs` is empty and the technical decisions recorded in the architecture are the review baseline.
 9. Persist stories and plan under `.productcoach/tmp/<work-id>/stories/` (`agent` mode, `write_scope=tmp`).
 10. Produce a plan summary for `A1`, who presents it with the architecture to collect the stakeholder go-ahead before `W5` (`core/invariants.md` "Implementation confirmation").
 

@@ -17,7 +17,9 @@ closure or during the PID's own definition; write_scope=integration for A4 only;
 runtime instruction to commit code without stakeholder authorization), and
 PRD-product-coach-v4-interaction-modes-01 (modes, write scopes, and telemetry values taken
 from core/modes.md; no runtime instruction to request
-permission for a mode change).
+permission for a mode change), and
+PRD-product-coach-v4-engineering-standards-01 (the 11 default standard files under
+standards/ validate against the standard file format, via tools/standards.py).
 Python standard library only.
 
 Usage: python3 tools/check_layout.py [--root PATH]
@@ -813,6 +815,18 @@ def check_modes(root: Path, rep: Report) -> None:
                                   f"(AC-MODE-003): {block[:100]}")
 
 
+def check_standards(root: Path, rep: Report) -> None:
+    """PRD-product-coach-v4-engineering-standards-01: AC-STD-001 (default standards valid, STD-REQ-001/002)."""
+    from standards import DEFAULT_FILES, validate
+
+    rep.check((root / "standards/README.md").is_file(), "missing standards/README.md")
+    result = validate(root)
+    for name in DEFAULT_FILES:
+        rep.check(name in result["defaults"], f"missing default standard: standards/{name}.md (AC-STD-001)")
+    for err in result["errors"]:
+        rep.check(False, f"{err} (AC-STD-001)")
+
+
 def check_manifest(root: Path, rep: Report) -> None:
     text = (root / "MANIFEST.md").read_text() if (root / "MANIFEST.md").is_file() else ""
     rep.check("4.0.0" in text, "MANIFEST.md does not declare version 4.0.0")
@@ -836,6 +850,7 @@ def main() -> int:
     check_increment(root, rep)
     check_commit_policy(root, rep)
     check_modes(root, rep)
+    check_standards(root, rep)
     check_manifest(root, rep)
     if rep.errors:
         print(f"FAIL: {len(rep.errors)} problem(s)")

@@ -71,7 +71,8 @@ decision rights independent from `A4` (`DD-005`).
   independence). When the harness cannot provide one, the review still runs and
   records `independence: not_achieved`; `A1` informs the stakeholder.
 - When no standard is effective, review consistency against the technical
-  decisions recorded by `A4` only; never invent rules.
+  decisions recorded by `A4` only, cited as `A4-decision:<decision_id>`; never
+  invent rules.
 - Report every finding with evidence (file, location, rule ID or architecture
   decision). Findings are reported, never fixed by `A8`.
 - Several instances may review stories in parallel (`multiplicity:
@@ -88,7 +89,8 @@ decision rights independent from `A4` (`DD-005`).
 ## Must check
 - Consistency with the architecture and the technical decisions of `W4`.
 - Story boundaries respected (no changes outside the story scope).
-- Standards rules, cited by rule ID in `failed_criteria`.
+- Standards rules, cited by rule ID (`STD-<AREA>-NNN`) in `failed_criteria`
+  for every `standards_violation` (`RF-005`).
 - Tests present for the changed behavior.
 - Cross-story coherence in the integrated review.
 

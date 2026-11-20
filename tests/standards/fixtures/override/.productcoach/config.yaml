@@ -1,0 +1,4 @@
+# AC-STD-002 fixture: defaults inherited (default path), with overrides.
+schema: project_config.v1
+standards:
+  inherit_defaults: true

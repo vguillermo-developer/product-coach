@@ -19,7 +19,8 @@ runs and records `independence: not_achieved`; `A1` informs the stakeholder once
 per session. The integrated review (`W5.3`) runs after `A4` has integrated the
 parallel stories into the main working tree. Rule catalogs and precedence of `standards_effective` are owned by
 `PRD-product-coach-v4-engineering-standards-01`; this skill owns the review
-procedure and verdicts.
+procedure and verdicts. The rule format and the citable rule IDs are defined in
+`standards/README.md`.
 
 ## Inputs
 - The implemented story (`story.v1`) and its diff or changed files.
@@ -35,9 +36,12 @@ procedure and verdicts.
 2. Check consistency with the architecture and the `W4` technical decisions.
    A disagreement with the architecture itself is reported as
    `architecture_issue` and escalated to `A4`; `A8` does not redesign.
-3. Check every applicable rule of `standards_effective` and cite violations by
-   `rule_id`. With no effective standards, review consistency only and never
-   invent rules.
+3. Check every applicable rule of `standards_effective` (at least the story
+   `standards_refs`) and cite each violation by `rule_id` (`STD-<AREA>-NNN`).
+   With no effective standards, review consistency against the technical
+   decisions recorded by `A4` and cite them as `A4-decision:<decision_id>`;
+   never invent rules. A decision that is itself wrong is an
+   `architecture_issue` for `A4`.
 4. Check that tests exist for the changed behavior (`test_gap` otherwise).
 5. Look for code inconsistencies and defects (`code_defect`).
 6. On a retry, verify that `change_rationale` addresses every prior
@@ -61,6 +65,9 @@ procedure and verdicts.
   (`standards_violation`, `code_defect`, `test_gap`, `scope_mismatch`,
   `architecture_issue`, or another value of the closed vocabulary), and
   `suspected_origin_step`.
+- A `standards_violation` cites at least one rule ID (`STD-<AREA>-NNN`) or, with
+  no effective standards, `A4-decision:<decision_id>` in `failed_criteria`
+  (`STD-REQ-005`, `RF-005`); `tools/workflow_rules.py` rejects it otherwise.
 - Self-check first: attribute a problem to an earlier step only with evidence.
 - Rejections are bounded by `MAX_REVIEW_CYCLES`, counted per story review and for
   the integrated review; then, or on `repeated_failure=true`, escalate to `A4`

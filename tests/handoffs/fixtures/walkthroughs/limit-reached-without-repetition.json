@@ -75,12 +75,12 @@
         "change_rationale": "tests added",
         "rejection_feedback": {
           "failed_criteria": [
-            "std:errors-02"
+            "STD-ERR-002"
           ],
           "evidence": [
             {
-              "ref": "PRD-example-feature-01:std:errors-02",
-              "observation": "std:errors-02 not met"
+              "ref": "PRD-example-feature-01:STD-ERR-002",
+              "observation": "STD-ERR-002 not met"
             },
             {
               "ref": "docs/product/PRDs/PRD-example-feature-01.md#acceptance-criteria",
@@ -88,7 +88,7 @@
               "origin_step": "W5.1"
             }
           ],
-          "required_change": "satisfy std:errors-02",
+          "required_change": "satisfy STD-ERR-002",
           "prior_attempts": [
             {
               "attempt": 1,
@@ -127,7 +127,7 @@
         "result": "rejected",
         "from_step": "W5.1",
         "to_step": "W5.2",
-        "change_rationale": "error handling aligned with std:errors-02",
+        "change_rationale": "error handling aligned with STD-ERR-002",
         "rejection_feedback": {
           "failed_criteria": [
             "AC-S2-2"

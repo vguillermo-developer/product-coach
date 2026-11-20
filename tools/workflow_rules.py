@@ -22,7 +22,10 @@ PRD-product-coach-v4-interaction-modes-01:
 - interaction modes (`core/modes.md`): mode transitions, harness-blocked actions,
   stakeholder channel selection, plan approval, outstanding `pending_events`, and
   mode walkthroughs over workflow steps (`mode_walkthrough`);
-- scripted walkthroughs over workflow boundaries (`walkthrough`).
+- scripted walkthroughs over workflow boundaries (`walkthrough`);
+- engineering standards (PRD-product-coach-v4-engineering-standards-01): a
+  `standards_violation` cites a rule ID or an A4 decision (`RF-005`), and story
+  `standards_refs` belong to `standards_effective` (`ST-006`, `check_plan`).
 
 Python standard library only.
 
@@ -55,6 +58,10 @@ VOTE_ROLE_ACTORS = {"PO": {"A2"}, "UX": {"A3"}, "TL": {"A4"}, "proposer_engineer
 # Limits that count iterations (attempts) instead of retries: the rejection of iteration N escalates
 # (core/limits.md, Counting and "Readiness committee specifics").
 ITERATION_LIMITS = {"MAX_VOTE_ITERATIONS"}
+# RF-005 (STD-REQ-005): a standards_violation cites a standard rule ID, or a recorded A4 technical decision when no
+# standards are effective (STD-REQ-006).
+STANDARD_RULE_RE = re.compile(r"^STD-[A-Z]+-\d{3}$")
+A4_DECISION_RE = re.compile(r"^A4-decision:[A-Za-z0-9._-]+$")
 
 
 class Repo:
@@ -259,6 +266,10 @@ def _rules_rejection_feedback(fb: dict, repo: Repo, path: str) -> list[str]:
     attempts = [p["attempt"] for p in fb["prior_attempts"]]
     if len(attempts) != len(set(attempts)):
         errors.append(f"{path}.prior_attempts: duplicated attempt numbers")
+    if fb["rejection_category"] == "standards_violation" and not any(
+            STANDARD_RULE_RE.match(c) or A4_DECISION_RE.match(c) for c in fb["failed_criteria"]):
+        errors.append(f"{path}.failed_criteria: RF-005 a standards_violation must cite a rule ID (STD-<AREA>-NNN) "
+                      f"or an A4 technical decision (A4-decision:<decision_id>)")
     return errors
 
 
@@ -387,14 +398,22 @@ def boundaries_overlap(first: list[str], second: list[str]) -> list[str]:
     return sorted(overlaps)
 
 
-def check_plan(stories: list[dict], repo: Repo | None = None) -> list[str]:
-    """ST-001..ST-003 over a whole execution plan (WF-007, WF-009)."""
+def check_plan(stories: list[dict], repo: Repo | None = None,
+               standards_effective: list[dict] | None = None) -> list[str]:
+    """ST-001..ST-003 and ST-005 over a whole execution plan (WF-007, WF-009); ST-006 when
+    `standards_effective` (tools/standards.py effective) is given."""
     repo = repo or Repo()
     errors = []
     for story in stories:
         errors.extend(validate("story", story, repo, prefix=f"story {story.get('story_id')}"))
     if errors:
         return errors
+    if standards_effective is not None:
+        effective_ids = {entry["rule_id"] for entry in standards_effective}
+        for story in stories:
+            unknown = sorted(set(story["standards_refs"]) - effective_ids)
+            if unknown:
+                errors.append(f"ST-006 {story['story_id']} standards_refs {unknown} are not in standards_effective")
     by_id = {s["story_id"]: s for s in stories}
     if len(by_id) != len(stories):
         errors.append("ST-002 duplicated story ids")

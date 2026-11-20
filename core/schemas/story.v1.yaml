@@ -14,7 +14,7 @@ fields:
   boundaries: {type: list, items: string, min_items: 1, description: "files or modules the story may change"}
   depends_on: {type: list, items: string}
   parallel_group: {type: string, description: "'foundation' runs first; stories sharing any other group may run in parallel"}
-  standards_refs: {type: list, items: string, description: "entries of standards_effective; empty when no standards are effective"}
+  standards_refs: {type: list, items: {type: string, pattern: '^STD-[A-Z]+-[0-9]{3}$'}, description: "rule IDs of standards_effective entries (tools/standards.py effective) that apply to the story; empty when no standards are effective"}
   acceptance_criteria:
     type: list
     min_items: 1
@@ -41,3 +41,5 @@ rules:
   text: "Stories are purged at closure (W7.4 or W8.6) after the durable decision check passes (WF-014, RED-011); telemetry keeps story ids only."
 - id: ST-005
   text: "Stories that declare the same shared_resources entry never share a parallel_group (RED-009); parallel stories run in their own worktree and branch (worktree_plan in tools/workflow_rules.py)."
+- id: ST-006
+  text: "standards_refs lists only rule IDs present in the standards_effective recorded by A4 in W4 (check_plan in tools/workflow_rules.py)."

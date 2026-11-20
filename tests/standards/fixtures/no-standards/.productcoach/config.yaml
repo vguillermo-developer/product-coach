@@ -1,0 +1,4 @@
+# AC-STD-004 fixture: no effective standards (defaults disabled, no project directory).
+schema: project_config.v1
+standards:
+  inherit_defaults: false
