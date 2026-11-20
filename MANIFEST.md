@@ -36,9 +36,7 @@
 
 ### Pending (defined, `READY`)
 - Project kick-off (`W0`: guided, mandatory per-project configuration of models and standards).
-
-### In refinement (`TO REFINE`, after the v4 audit of 2026-11-19)
-- `PRD-product-coach-v4-harness-adapters-01`: equivalence of invariants and gate outcomes, limitations register.
+- `PRD-product-coach-v4-harness-adapters-01` (refined 2026-11-20 after the audit: equivalence of invariants and gate outcomes, limitations register): implementation deferred.
 
 ### Draft
 - `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.

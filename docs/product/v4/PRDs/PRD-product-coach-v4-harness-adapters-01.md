@@ -4,7 +4,8 @@
 - id: `PRD-product-coach-v4-harness-adapters-01`
 - slug: `product-coach-v4-harness-adapters`
 - sequence: `01`
-- state: `TO REFINE` (was `READY`; refined on 2026-11-20, see [Refinement record](#refinement-record-2026-11-20))
+- state: `READY` (`READY -> TO REFINE -> READY` on 2026-11-20; see [Refinement record](#refinement-record-2026-11-20))
+- implementation: deferred by the stakeholder on 2026-11-20 (cost); no pre-authorization
 - owner: `product-coach`
 - date: `2026-11-19` (refined `2026-11-20`)
 - pid_ref: `docs/product/v4/PID.md@18b83e94868a02698218507cdcbf780ef8afc7a7` (replaces `pid_baseline_from`/`pid_baseline_to`: `@2026-11-19-ready`)
@@ -159,6 +160,7 @@ No value is assumed; unknown cells are `unverified` and block readiness.
 - weighted_result: `3/3` of eligible votes
 - unanimity_result: `pass`
 - readiness_decision: `READY` (2026-11-19)
+- iteration 2 (2026-11-20): the stakeholder accepted the refinement and set the PRD back to `READY` directly; implementation is deferred to a later session
 - note: committee emulated sequentially by a single model under the v3 process (bootstrap); stakeholder go-ahead is still required before implementation
 
 ## Risks
