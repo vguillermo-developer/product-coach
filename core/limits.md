@@ -31,5 +31,9 @@ Single source for every loop limit. Workflows reference these codes; they never 
 
 ## Escalation
 - When a limit is reached, or a retry repeats the same failure after feedback (`repeated_failure=true`), escalate immediately along the chain: implementer -> `A4` -> `A2` -> `A1` -> stakeholder.
+- Include the unresolved defect family, why the previous fix did not close the
+  obligation and a bounded verification strategy (`core/delivery.md`). Context
+  replacement, finding renaming or reslicing never resets the original loop.
+  No research budget by tokens, time, messages, probes or tool calls is added.
 - `A1` presents a `dissent_summary` with consequences and options. The stakeholder may continue with an explicit `user-risk-override`, which is recorded with the accepted risk.
 - Readiness committee specifics: iterations 1-2 without unanimity keep the PRD in `TO REFINE` and return consolidated feedback to `W2`; iteration 3 without unanimity escalates the dissent summary to the stakeholder.

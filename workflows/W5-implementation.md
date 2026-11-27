@@ -103,15 +103,16 @@ steps:
   inputs:
   - A8 approvals
   - A4 completion report (technical decisions and rationale, lasting constraints proposed)
+  - derived durable pending/debt summary and grouped future increment proposals
   outputs:
   - "PRD READY -> QA or non-transition reason"
   - handoff to W6
 gate: All stories approved by A8 in per-story review, parallel stories integrated, plus the final integrated review after integration
 on_accept: PRD READY -> QA and handoff to W6
-on_reject: story back to its implementer with rejection_feedback (integration conflicts included); blocking issues back to W4 for replan
+on_reject: in-scope fixes return to implementer; bounded authorized blocking amendments replan the affected delta in W4; substantial or unrelated scope goes to W2 or W1
 limits: [MAX_REVIEW_CYCLES, MAX_REPLAN_CYCLES, MAX_HOTSPOT_COLLISIONS, MAX_SCOPE_EXPANSIONS, MAX_ACK_REJECTIONS]
 accept_targets: [W6]
-reject_targets: [W5, W4]
+reject_targets: [W5, W4, W2, W1]
 telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
@@ -130,7 +131,9 @@ migrated_from:
 allows. Sequential stories work in the main working tree; parallel stories work in
 their own git worktrees, and the Tech Lead (`A4`) integrates them into the main
 working tree as uncommitted changes. Code Reviewer (`A8`) reviews every story and
-then the integrated change, each time in a fresh context. When the code-review
+then the integrated change, retaining a review context separate from all producers.
+Real parallel families may have persistent review owners sharing one index.
+When the code-review
 gate passes, the PRD moves `READY -> QA`. No code is committed to the
 stakeholder's branches; the only commits are the operational, local commits of
 parallel stories on their temporary branches (Git policy).
@@ -154,14 +157,24 @@ Sequencing:
 - Each story goes `W5.1 -> W5.2`; `W5.3` runs once all stories are approved:
   `A4` integrates the parallel stories first, then `A8` runs the integrated
   review on the main working tree.
-- `A8` reviews run in a fresh context that did not produce the code
-  (`independence: required`, `workflows/README.md`, Roles and executions).
+- `A8` starts separate from all producers and resumes its assigned review context
+  across stories/corrections (`independence: required`; `core/delivery.md`).
+  Replacements preserve shared findings, dispositions and loop histories.
 - `W5.4` runs only when all stories are implemented, every story review is
   approved, and the integrated review is approved.
 - Development-team questions escalate `A5`/`A7` -> `A4` -> `A2` -> `A1`; no
   development agent addresses the stakeholder.
 - If a third-party code dependency appears that was not evaluated, stop and
   return to `W4.2`.
+- A scope finding is classified before fixing. PO/TL recommend, A1 obtains each
+  stakeholder extension/risk decision; ordinary in-scope fixes do not add a
+  question. A bounded authorized blocking addition uses W4.4..W4.6 for its exact
+  delta and a linked unblocking story, not an opportunistic edit of the original.
+  Substantial changes return to W2; unrelated work goes through W1.
+- Deferred nonblocking work remains known/open in durable decision records.
+  At QA transition (`W5.4`), A2/A4 include one derived pending/debt summary with
+  grouped future increment proposals, even zero. It does not authorize those
+  proposals or final acceptance. Use delta handoffs and impact-based tests.
 
 ## Git policy
 `RED-008`, `RED-009` (`core/document-model.md`, Git policy;

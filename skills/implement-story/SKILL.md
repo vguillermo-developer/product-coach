@@ -4,7 +4,7 @@ description: Implement one technical story within its declared boundaries, with 
 kind: skill
 status: migrated
 used_by: [A5, A7]
-loads: [core/limits.md, core/schemas/story.v1.yaml]
+loads: [core/limits.md, core/schemas/story.v1.yaml, core/delivery.md]
 migrated_from:
   - internal-skills/implementar-prd/SKILL.md
   - internal-skills/implementar-prd/references/memory-protocol.md
@@ -39,7 +39,8 @@ Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness
 9. Run post-story reconciliation and emit the status block. Parallel story: commit the finished story in its worktree on its temporary branch `pc/<work-id>/<story-id>` (`git add -A && git commit`), and again after every fix; `A4` integrates only committed work and cannot remove a worktree with uncommitted work. This commit on the temporary branch is operational and local: never push that branch, never merge it yourself, and never touch the main working tree or its index.
 10. Hand off to `A8` for review (`handoff.v1`). For a visual story, also provide screenshot or equivalent evidence for the post-implementation review (`skills/review-ui-ux`).
 11. On rejection, address the `rejection_feedback` and declare `change_rationale` on the retry. Retries follow `MAX_REVIEW_CYCLES` / `MAX_QA_FIX_CYCLES` and the repeated-failure rule in `core/limits.md`.
-12. Fixes after validation stay within the PRD scope and preserve its intent. If a fix reveals new scope or changed intent, stop and escalate to `A4` (toward a new PRD).
+    Return to the assigned persistent reviewer with the fix delta and evidence refs, not another full context packet. Run selected checks by impact, reusing only complete evidence bound to current source/requirements/environment. Do not repeat completed suites merely after interruption.
+12. Fixes after validation stay within PRD scope and preserve its intent. If a fix reveals new scope or changed intent, stop and escalate to `A4` for PO/TL disposition through A1; only an exact authorized bounded standard amendment may use the exception in `core/delivery.md`.
 
 ## Outputs
 - Code changes inside the story boundaries.
@@ -51,6 +52,7 @@ Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness
 
 ## Guardrails
 - Questions escalate to `A4` (then `A2 -> A1`); never to the stakeholder directly (`FR-028`).
+- Follow the resolved joint plan. Local code conventions can be adapted; undecided product behavior, essential interfaces or architecture must be escalated, not invented. A correction cannot silently extend story/PRD scope; use the dispositions of `core/delivery.md`. Preserve blocked-story and original-loop links when implementing distinct unblocking work.
 - If the harness blocks an action, stop it, record it, and escalate; never retry through another tool to bypass the block.
 - Decision reversals require `decision-supersedes` metadata; without it, keep the prior decision and escalate (`core/invariants.md`).
 - Do not launch automated browser/E2E validation (`core/invariants.md`).

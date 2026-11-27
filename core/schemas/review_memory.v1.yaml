@@ -1,0 +1,21 @@
+schema: review_memory.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-story-planning-review-efficiency-01
+purpose: Durable, revisioned review index; artifact references, not producer conversations or canonical requirements.
+required_keys: [work_id, revision, assignments, findings, decisions, deferred, loops]
+fields:
+  work_id: {type: string, pattern: '^PRD-[A-Za-z0-9][A-Za-z0-9._-]*$'}
+  revision: {type: integer, min: 0}
+  assignments: {type: list, items: object}
+  findings: {type: list, items: object}
+  decisions: {type: list, items: object}
+  deferred: {type: list, items: object}
+  loops: {type: list, items: object}
+rules:
+- id: RM-001
+  text: "Mutations use an exclusive lock, expected revision and atomic replacement. Conflicting decisions must not be overwritten."
+- id: RM-002
+  text: "Reviewers retain assignments across corrections; all producer identities are checked. Replacement preserves history and requires a reason."
+- id: RM-003
+  text: "Findings have one owner, stable identity, family and evidence; resolved work needs new evidence to reopen. Related families reference, not duplicate, it."

@@ -26,7 +26,7 @@ Each role refines through its own lens: `A2` scope and value, `A3` user experien
 - Also eligible: a PRD returned `QA -> TO REFINE` by a freshness conflict at closure (`W7.2`). Refine only the failing `PID changes` and what they affect; the implemented code is kept, `W3` votes only on the changed parts, and `W5`/`W6` rerun only on what changes.
 - Not eligible, return to `A1` for routing with one outcome:
   - `qa-fix`: PRD in `QA` and the change is an in-scope fix (`W6 -> W5` loop);
-  - `new-prd`: the change adds or modifies scope beyond the PRD, or the PRD is `DONE` (editorial errata excepted);
+  - `new-prd`: substantial/new work beyond the PRD, or a `DONE` PRD (editorial errata excepted). Exception: an active standard PRD may use the explicitly approved bounded blocking-delta path in `core/delivery.md`; never apply it to W8 or call it an ordinary fix.
   - `close`: PRD in `QA` and evidence says it should go to acceptance (`W7`).
 - Any change over implemented behavior that needs code changes or a compatibility transition is not refinement.
 - Mixed request: split the eligible part from the rest after confirmation through `A1`.

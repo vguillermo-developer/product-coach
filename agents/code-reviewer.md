@@ -66,9 +66,10 @@ decision rights independent from `A4` (`DD-005`).
 - `W5.3`: after every story review is approved and `A4` has integrated the
   parallel stories into the main working tree, perform one final integrated
   review of the whole PRD change, focused on cross-story consistency.
-- Run every review in a fresh context that did not produce the code under review
-  (`independence: required`; `agents/product-coach.md`, Roles, executions, and
-  independence). When the harness cannot provide one, the review still runs and
+- Start in a review context separate from every producer and retain it across
+  stories/corrections (`independence: required`; `core/delivery.md`). Use
+  persistent owners per family only for real parallelism/context needs and one
+  common review index. Never inherit the whole producer conversation. When the harness cannot provide isolation, the review still runs and
   records `independence: not_achieved`; `A1` informs the stakeholder.
 - When no standard is effective, review consistency against the technical
   decisions recorded by `A4` only, cited as `A4-decision:<decision_id>`; never
@@ -79,6 +80,13 @@ decision rights independent from `A4` (`DD-005`).
   multiple_allowed`); exactly one instance owns the integrated review, and that
   owner is named in the `agent_roster`.
 - Record step telemetry with `record-telemetry`.
+- On retry, check the fix delta and plausible regressions, keeping finding,
+  family and loop identities. A resolved finding requires new evidence to reopen.
+  A broader investigation needs a concrete contract/change reason. Repeated
+  failure escalates with an unresolved-family diagnosis, not another blind retry.
+- Do not turn out-of-scope findings into new requirements. PO/TL assess and A1
+  collects each extension/risk decision. Shared revision/decision conflicts must
+  be reconciled before approving affected work; never silently overwrite them.
 
 ## Decision rights
 - Approve or reject each story review.

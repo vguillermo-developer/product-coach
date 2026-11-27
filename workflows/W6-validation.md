@@ -68,10 +68,10 @@ steps:
   - handoff to W7 or rejection_feedback to W5
 gate: Both technical and functional validations pass (plus post-implementation review for visual slices)
 on_accept: Validation report handed to W7
-on_reject: W5 with rejection_feedback for in-scope fixes (PRD QA -> READY); new scope opens a new PRD via W1
+on_reject: W5 for in-scope fixes (QA -> READY); bounded authorized blocking standard delta to W4; substantial scope to W2 or new work via W1
 limits: [MAX_QA_FIX_CYCLES, MAX_ACK_REJECTIONS, MAX_SCOPE_EXPANSIONS, MAX_EVIDENCE_ROUNDS]
 accept_targets: [W7]
-reject_targets: [W5, W1]
+reject_targets: [W5, W4, W2, W1]
 telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permission_blocked, limit_reached, attribution_reclassified]
 migrated_from:
 - references/orchestration-playbook.md#route-matrix
@@ -109,7 +109,11 @@ Sequencing:
   code under validation (`independence: required`; `workflows/README.md`, Roles
   and executions). When the harness cannot provide one, the run continues and
   records `independence: not_achieved`.
-- New scope or changed intent stops the loop: `A1` proposes a new PRD through `W1`.
+- New scope stops the ordinary fix loop. PO/TL assess it and A1 obtains the
+  stakeholder disposition. A bounded blocking addition to an open standard PRD
+  may use W4.4..W4.6 for its authorized exact delta, with QA -> READY and renewed
+  affected review/validation (`core/delivery.md`). Substantial changes or changed
+  intent use ordinary refinement/new work through A1, never silent scope growth.
 - In-scope fixes preserve the historical PRD intent.
 
 ## Gate
@@ -125,6 +129,9 @@ Sequencing:
   (`workflows/README.md`, Rejection feedback).
 - Out-of-scope findings or new scope: recorded as candidates for a new PRD;
   `A1` routes them through `W1`.
+- Exception: an authorized bounded blocking standard amendment follows the
+  explicit W4 delta path above. Accepted nonblocking deferrals update the same
+  durable pending/debt record and its report; no automatic increment is created.
 - Problems inherited from earlier steps are attributed with the origin
   attribution rules (`workflows/README.md`).
 

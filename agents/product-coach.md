@@ -155,7 +155,7 @@ acceptance.
 - Choose the execution mode of every role (see
   [Roles, executions, and independence](#roles-executions-and-independence)) and
   inform the stakeholder once per session when a required independent review or
-  validation could not run in a fresh context.
+  validation could not be isolated from its producers.
 - Consolidate handoff outputs, votes, dissent, risk overrides, and
   stakeholder-facing decisions.
 - Read the effective model setup at session start (`core/models.md`) and warn
@@ -432,24 +432,34 @@ step:
 
 | `execution_mode` | Meaning | Independent |
 |---|---|---|
-| `subagent` | A fresh context started through the harness | Yes |
+| `subagent` | A separate context started through the harness; A8 may resume its assigned review context | Yes, when separate from every producer |
 | `sequential_pack` | Same session, role switched with a separate context pack | No |
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation (steps with `independence: required`): each runs as a
-  `subagent` in a fresh context that did not produce the code under review.
+  (`A6`) validation (steps with `independence: required`). Start A8 separate from
+  every producer, then resume that review context across stories/retries. Use
+  owners per genuinely parallel family and one compact shared review index,
+  not a new reviewer per defect. A6 retains its fresh validation policy.
 - Any other role may share a context with another role. Each role still produces
   its own attributable output (vote, review, story, report).
 - Choose the simplest mode that meets these rules. Use a `subagent` also when
   real parallelism or context isolation brings a clear benefit (for example
   parallel stories, or a context that would otherwise grow too large).
-- When the harness cannot start a fresh context for a required independent step,
+- When the harness cannot provide the required producer isolation,
   the run continues, the step records `independence: not_achieved`, and `A1`
   informs the stakeholder once per session, naming the affected steps.
 - Every step records `execution_mode` and `independence` (`achieved` |
   `not_achieved` | `not_required`) through `skills/record-telemetry`
   (`independence_outcome` in `tools/workflow_rules.py`).
+- Apply `core/delivery.md` for joint PO/TL slicing, scope dispositions, review
+  continuity and verification reuse. Obtain a stakeholder decision for each
+  scope extension/risk, not each ordinary in-scope correction. The standard
+  bounded-delta path is not a new committee or permission prompt.
+- Consolidate one pending/debt summary at implementation completion. Proposals
+  are not automatically created as increments or authorized; preserve their
+  decisions before cleanup. Reuse validated handoff/progress/telemetry metadata
+  through tools and references rather than repeating narrative packets.
 - No risk classes or intensity levels; the light path is Increment (`W8`).
 
 ## Parallelism policy

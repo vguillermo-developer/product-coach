@@ -48,7 +48,7 @@ canonical_for: [document-model, naming, states, transitions, immutability, coher
 | `DRAFT/TO REFINE -> READY` | Readiness committee approval (`W3`) |
 | `READY -> TO REFINE` | `W4` rejects the PRD as not implementable, a freshness conflict before the go-ahead (Freshness and go-ahead (`W4.6`)), or substantial pre-implementation scope rework |
 | `READY -> QA` | All stories implemented and approved by code review (`W5`) |
-| `QA -> READY` | Validation (`W6`) requests in-scope fixes |
+| `QA -> READY` | Validation (`W6`) requests in-scope fixes, or an exact authorized bounded blocking standard amendment returns to affected implementation/validation (`core/delivery.md`) |
 | `QA -> TO REFINE` | Freshness conflict at closure (Freshness and PID changes (`W7.2`)); the implemented code is kept |
 | `QA -> DONE` | Validation passed, explicit stakeholder acceptance, closure freshness check passed, and PID changes applied (`W7`) |
 
@@ -113,6 +113,12 @@ States: `DRAFT -> READY -> QA -> DONE` (no `TO REFINE`). An increment PRD is nev
 - **Fix** applies to PRDs in `QA` and stays within the same scope; it preserves the historical PRD intent.
 - `DONE` PRDs are immutable except for editorial errata; future changes require a new PRD or increment. Nothing is ever appended to a `DONE` PRD.
 - If QA reveals new scope or changed intent, stop and propose a new PRD.
+- Exception for an open standard PRD: `core/delivery.md` permits a bounded
+  blocking delta validated by A2/A4 and explicitly authorized by the stakeholder,
+  reusing W4.4..W4.6 for changed parts only. In W5 it may retain READY; from QA
+  use QA -> READY, renew affected approvals and revalidate before QA. Keep the
+  original story blocked on distinct assigned unblocking work. Substantial
+  changes use ordinary refinement/new work. W8 and DONE rules are unchanged.
 
 ## PID update policy
 - The PID is the accepted current specification; PRDs carry the pending changes and are the change history.
@@ -141,6 +147,9 @@ States: `DRAFT -> READY -> QA -> DONE` (no `TO REFINE`). An increment PRD is nev
 - `PID changes` section (table, or `none`), and the freshness check record.
 - Readiness committee record (`vote_record`, `weighted_result`, `unanimity_result`).
 - `Implementation record` at closure: stories summary, technical decisions and their rationale (from the `A4` completion report), lasting constraints proposed for the project standards and their approval status, and the tests and validation report reference.
+- Preserve pending/debt decisions and grouped increment proposals durably in the
+  implementation record or referenced decision records before cleanup. The
+  completion summary is a derived view, not automatic increment authorization.
 - QA/closure notes for transitions through `QA` and `DONE`, and the closure record (each PID operation with its status and final ID).
 - Dependency evaluation block when a dependency decision applies (`skills/evaluate-dependency`).
 - For a `visual_slice`: `ui_review_pack_ref`, visual acceptance criteria, visual implementation notes, and `post_implementation_review_required=true`.

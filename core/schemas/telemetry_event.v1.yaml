@@ -42,6 +42,7 @@ fields:
   execution_mode: {type: enum, values: [subagent, sequential_pack, shared_context], description: "how the role of the step was executed (agents/product-coach.md, Execution modes)"}
   independence: {type: enum, values: [achieved, not_achieved, not_required], description: "achieved only for a step with independence: required run as a subagent in a context that did not produce the work under review"}
   agent_context_id: {type: string, description: "context that executed the step; compared with the producer context for independence"}
+  producer_context_ids: {type: list, items: string, description: "optional for historical compatibility; all known code producers for checking separation of a persistent review context"}
 step_required_keys: [harness, model_profile, model_tier, model_requested, model_actual, model_source, required_mode, execution_mode, independence]
 event_types:
   step_start:

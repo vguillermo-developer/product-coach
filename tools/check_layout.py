@@ -48,6 +48,8 @@ REQUIRED_PATHS = [
     "core/modes.md",
     "core/models.md",
     "core/operational-artifacts.md",
+    "core/delivery.md",
+    "tools/delivery.py",
     "core/schemas",
     "skills",
     "agents",
@@ -72,6 +74,8 @@ REQUIRED_SCHEMAS = [
     "agent.v1.yaml",
     "workflow.v1.yaml",
     "progress.v1.yaml",
+    "scope_change.v1.yaml",
+    "review_memory.v1.yaml",
 ]
 
 REMOVED_V3_PATHS = ["internal-skills", "references", "agents/openai.yaml"]
@@ -85,7 +89,7 @@ ROSTER = {
     "A1": ("product-coach", "stakeholder_interface", ["normalize-input", "clarify-and-brief", "configure-project",
            "record-telemetry"], "ask", ["ask", "plan", "agent(tmp)", "agent(config)"], "stakeholder", "balanced"),
     "A2": ("product-owner", "product", ["maintain-pid", "write-prd", "refine-prd", "vote-readiness",
-           "validate-functional", "document-change", "check-pid-freshness"], "agent(docs)", ["ask", "plan", "agent(docs)"],
+            "validate-functional", "document-change", "check-pid-freshness", "decompose-stories"], "agent(docs)", ["ask", "plan", "agent(docs)"],
            "A1", "deep-reasoning"),
     "A3": ("ux", "product", ["review-ui-ux", "refine-prd", "vote-readiness"],
            "plan", ["plan", "agent(tmp)"], "A1", "balanced"),
@@ -138,7 +142,8 @@ FORBIDDEN_ALLOWLIST = {
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 # PRD-product-coach-v4-workflows-handoffs-01
-WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress"]
+WORKFLOW_DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress",
+                         "scope_change", "review_memory"]
 WORKFLOW_TARGETS = EXPECTED_WORKFLOWS | {"terminal"}
 STEP_ID_RE = re.compile(r"^(W[0-8])\.\d+$")
 ACTOR_TOKEN_RE = re.compile(r"`(A[1-8]|committee_member|proposer_engineer|qa_security)`")
@@ -163,7 +168,7 @@ REMOVED_W8_ALLOWLIST = {"tools/check_layout.py"}
 REMOVED_W8_NOTE = ("workflows/W8-increment.md", "## Migrated from")
 
 # PRD-product-coach-v4-audit-redirection-01
-# Steps that must run in a fresh context (RED-007): (actor, skill).
+# Steps requiring producer isolation (A8 may retain review context): (actor, skill).
 INDEPENDENT_STEPS = {("A8", "review-code"), ("A6", "validate-technical")}
 # maintain-pid may edit a READY PID only at closure (RED-002, AC-RED-003); elsewhere only a PID in definition.
 PID_CLOSURE_STEPS = {"W7.2", "W8.6"}

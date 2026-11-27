@@ -15,6 +15,10 @@
 ## Layout
 - `SKILL.md`: thin, harness-neutral public entrypoint.
 - `core/`: principles, invariants, document model, display names (`naming.md`), limits, interaction modes (`modes.md`: profiles, write scopes, switching, stakeholder channel, operational writes), models, operational artifacts (progress files, story worktrees, durable decisions before cleanup), `schemas/` (including `progress.v1`).
+- `core/delivery.md`: joint PO/TL slicing, exact bounded scope dispositions,
+  persistent producer-separated A8 reviews, durable shared pending work and
+  impact-based evidence reuse. New plans opt into story `planning_version=2`;
+  historical and pinned work is not silently migrated.
 - `skills/<slug>/SKILL.md`: reusable capabilities used by agents.
 - `agents/<slug>.md`: roles `A1..A8` and `overlays.md`; `agents/INDEX.md` is generated.
 - `workflows/W0..W8-*.md`: lifecycle workflows and routing index; Project Kick-off (`W0`) creates or edits the mandatory project configuration (`.productcoach/config.yaml`, `project_config.v1`) that `W1` and `W8.1` require on entry.
@@ -22,6 +26,10 @@
 - `tools/`: `check_layout.py` (layout, roster, workflow, display-name, independence, PID-edit, commit-policy, and mode validator: mode values from `core/modes.md`, no instruction to request permission for a mode change; default standards format; telemetry schema vs workflow vocabulary, no v3 token meter or metric templates; `write_scope=config` for every agent step of `W0`), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness), `workflow_rules.py` (handoff/feedback/story/brief/vote/progress validation, loops, escalation, W8 Increment rules, freshness routing on both paths, execution independence, worktree and integration plan, session resume point, durable decision check before cleanup, interaction modes: mode transitions, harness-blocked actions, stakeholder channel and plan approval, outstanding `pending_events`, mode walkthroughs; `standards_violation` rule-ID citations and story `standards_refs`; walkthroughs), `standards.py` (engineering standards format validation and `standards_effective` resolution from `.productcoach/config.yaml`), `pid_freshness.py` (PID freshness check and closure status of every PRD pinned with `pid_ref`, standard or increment), `telemetry.py` (telemetry `record` with schema validation and locked appends, `validate` with span-tree and loss detection, deterministic `report` of process-quality, token, Increment, mode, execution, model-profile, and efficacy metrics), `project_config.py` (project configuration: `validate` against `project_config.v1` with key paths, `effective` values with their source, `write-default`, edit-mode `set`, `entry` check of `W1`/`W8.1`, read-only stack `detect`), `yaml_subset.py` (stdlib YAML-subset parser).
 - `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
 - Run `python3 tools/check_layout.py` to validate the canonical source, `python3 tools/build_adapters.py` after editing agent files, and `python3 -m unittest discover -s tests -t .` for tool tests.
+- `tools/delivery.py`: stdlib helpers for joint plans, scope proposals, durable
+  revisioned review memory, grouped debt views, content fingerprints, check
+  selection and validated handoff/progress assembly. Telemetry `record --context`
+  reuses actor-owned metadata without inventing token usage or decisions.
 
 ## Release highlights (`4.0.0`)
 ### Implemented

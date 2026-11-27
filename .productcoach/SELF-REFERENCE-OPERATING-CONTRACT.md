@@ -6,7 +6,11 @@ Avoid phase confusion when defining and evolving the same skill that is executin
 ## Active lock
 - `phase_lock=definition` by default.
 - While `phase_lock=definition` is active, only definition artifacts can be edited.
-- Current session lock: `phase_lock=implementation` for `PRD-product-coach-v4-architecture-split-01` only (unlocked on `2026-11-19`: PRD `READY` + `unanimity_result=pass` + explicit stakeholder request "planifica e implementa" + plan approval). Other v4 PRDs remain under `phase_lock=definition`.
+- Current session lock: `phase_lock=definition` for new work. The scoped implementation/closure of `PRD-product-coach-v4-story-planning-review-efficiency-01` completed on `2026-11-28`; its accepted W7 closure does not unlock another PRD, implementation-code commits, adapters resumption or historical/snapshot migration.
+- Completed scoped closure authorization: on `2026-11-28`, explicit stakeholder acceptance ("Acepto el resultado, termina el trabajo") authorized applying this PRD's approved PID delta, marking it DONE, a documentation-only closure commit (PID and this PRD), and cleanup of only its temporary artifacts after the durable decision check. Documentation commit: `b9661e66234e65fea3c7470a7b1d50725bba8aa5`; implementation remains uncommitted.
+- Subsequent VCS authorization on `2026-11-28`: stakeholder explicitly requested "comitea y mergea a main". This authorizes committing the accepted SPR implementation remaining in this worktree and integrating its history into local `main`. It does not authorize a push, new implementation, adapters resumption or changes to other worktrees. The earlier uncommitted-code restriction records the state and authorization at documentary closure, not this subsequent grant.
+- Initial implementation authorization on `2026-11-27`: PRD READY, readiness unanimity and explicit implementation request; before the subsequent acceptance, no commits or PID closure were authorized.
+- Previous scoped implementation lock: `PRD-product-coach-v4-architecture-split-01` (`2026-11-19`, READY + unanimous vote + "planifica e implementa" + plan approval). Other PRDs are not unlocked by the current request.
 - Previous lock: `phase_lock=definition` (set on `2026-11-19` to start v4 definition).
 - Previous lock: `phase_lock=implementation` (unlocked on `2026-03-03` after `PRD:READY` + committee pass + explicit implementation request from user).
 

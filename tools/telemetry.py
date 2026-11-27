@@ -166,6 +166,13 @@ class Schema:
                 get("workflow_id"), get("step_id"), get("actor_id"), self.repo):
             errors.append(f"{get('actor_id')} in {get('step_id')} requires independence; "
                           "record achieved or not_achieved")
+        if "producer_context_ids" in event and step_requires_independence(
+                get("workflow_id"), get("step_id"), get("actor_id"), self.repo):
+            from workflow_rules import independence_outcome
+            actual = independence_outcome(True, get("execution_mode"), reviewer_context_id=get("agent_context_id"),
+                                          producer_context_ids=get("producer_context_ids"))
+            if actual != get("independence"):
+                errors.append("independence contradicts the declared producer contexts")
         if event_type not in STEP_EVENTS and "parent_span_id" not in event:
             errors.append(f"a {event_type} event needs parent_span_id (the step span it occurs in)")
         if event_type == "step_end":
@@ -283,9 +290,45 @@ def now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def record(root: Path, work_id: str, payload, schema: Schema | None = None) -> dict:
+CONTEXT_KEYS = {"trace_id", "actor_id", "agent_context_id", "harness", "model_profile", "model_tier",
+                "model_requested", "model_actual", "model_source", "required_mode", "execution_mode",
+                "independence", "step_id", "workflow_id", "span_id", "parent_span_id", "iteration",
+                "producer_context_ids", "mode", "mode_switch", "permission_outcome"}
+CONTEXT_IDENTITIES = {"trace_id", "actor_id", "agent_context_id", "model_actual", "producer_context_ids"}
+
+
+def with_context(payload, context: dict):
+    """Reuse actor-owned metadata; never generate a verdict, approval or known token count."""
+    if not isinstance(context, dict) or set(context) - CONTEXT_KEYS:
+        raise UsageError("context must contain only reusable telemetry metadata")
+    raw = payload if isinstance(payload, list) else [payload]
+    merged = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise UsageError("event must be an object")
+        for key in CONTEXT_IDENTITIES:
+            if key in context and key in item and context[key] != item[key]:
+                raise UsageError(f"context identity {key} cannot be silently replaced")
+        event = {**context, **item}
+        if event.get("event_type") not in STEP_EVENTS:
+            for key in ("iteration",):
+                if key not in item:
+                    event.pop(key, None)
+        if event.get("event_type") == "step_end" and not any(
+                k in event for k in ("prompt_tokens", "completion_tokens", "total_tokens", "token_usage_source")):
+            event["token_usage_source"] = "unavailable"
+        merged.append(event)
+    return merged if isinstance(payload, list) else merged[0]
+
+
+def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, context: dict | None = None) -> dict:
     """Validate and append events; all-or-nothing. Returns {recorded, skipped, errors}."""
     schema = schema or Schema()
+    if context is not None:
+        try:
+            payload = with_context(payload, context)
+        except UsageError as exc:
+            return {"work_id": work_id, "recorded": [], "skipped": [], "errors": [str(exc)]}
     if not schema.work_id_re.search(work_id or ""):
         return {"work_id": work_id, "recorded": [], "skipped": [],
                 "errors": [f"invalid work id {work_id!r} (pattern {schema.work_id_re.pattern})"]}
@@ -982,6 +1025,7 @@ def main(argv: list[str] | None = None) -> int:
     rec = sub.add_parser("record", help="validate and append one event (or a JSON list) under a lock")
     rec.add_argument("--work-id", required=True)
     rec.add_argument("--event", required=True, help="JSON object or list; '-' reads stdin")
+    rec.add_argument("--context", type=Path, help="reusable actor-owned JSON metadata; events provide only their delta")
     for name in ("validate", "report"):
         p = sub.add_parser(name)
         group = p.add_mutually_exclusive_group()
@@ -996,7 +1040,8 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
     try:
         if args.command == "record":
-            result = record(root, args.work_id, parse_event(args.event))
+            context = json.loads(args.context.read_text(encoding="utf-8")) if args.context else None
+            result = record(root, args.work_id, parse_event(args.event), context=context)
             print(json.dumps(result, sort_keys=True))
             return 1 if result["errors"] else 0
         ids = selected_ids(root, args)
@@ -1010,7 +1055,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             sys.stdout.write(render_md(rep, Names()))
         return 0
-    except UsageError as exc:
+    except (UsageError, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

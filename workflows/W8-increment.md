@@ -131,14 +131,14 @@ steps:
   - pid_ref and pid_ref_history updated when rebased
 - step_id: W8.4
   name: Implementation
-  actor: [A4]
+  actor: [A4, A2]
   skill: [decompose-stories]
   required_mode: plan
   write_scope: none
   inputs:
   - increment PRD READY with a passed freshness check
   outputs:
-  - stories plan
+  - joint product slices and PO-owned acceptance in the stories plan
 - step_id: W8.4
   name: Implementation
   actor: [A4]
@@ -180,6 +180,7 @@ steps:
   write_scope: docs
   inputs:
   - review-approved change
+  - derived durable pending/debt summary
   outputs:
   - "PRD READY -> QA"
 - step_id: W8.5
@@ -296,7 +297,7 @@ implemented later without silent conflicts with a PID that has changed since.
 | `W8.2` | Simplified readiness | `A1` with stakeholder | - | `ask` | - | Stakeholder OK: implementation go-ahead and closure authorization |
 | `W8.2` | Simplified readiness | `A2` | `skills/write-prd` | `agent` | `docs` | Simplified readiness record; PRD `DRAFT -> READY` |
 | `W8.3` | Freshness check | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` |
-| `W8.4` | Implementation | `A4` | `skills/decompose-stories` | `plan` | - | Stories plan (usually 1 to `MAX_SMALL_CHANGE_STORIES` stories, no parallel groups) |
+| `W8.4` | Implementation | `A4`, `A2` | `skills/decompose-stories` | `plan` | - | Joint product slices and PO-owned acceptance in the TL-led stories plan (usually 1 to `MAX_SMALL_CHANGE_STORIES` stories, no parallel groups) |
 | `W8.4` | Implementation | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/` |
 | `W8.4` | Implementation | `A5` / `A7` | `skills/implement-story` | `agent` | `code` | Implemented stories within their boundaries |
 | `W8.4` | Implementation | `A8` (independent) | `skills/review-code` | `plan` | - | Review verdicts; review-approved change |
@@ -325,6 +326,11 @@ Sequencing:
   not an execution permission.
 - Implementation (`W8.4`) starts only after the freshness check (`W8.3`) returns
   `fresh` or `rebased`.
+- A4/A2 co-define slices/criteria using `core/delivery.md`; A4 persists the joint
+  plan. A8 reuses its producer-separated review context and common memory.
+  Completion includes the derived pending/debt summary, not automatic new
+  increments. W8 scope changes still return to W8.1/DRAFT; the bounded standard
+  amendment exception does not apply here.
 - Handoff contract, rejection feedback, and anti-loop limits apply as in the
   standard workflows (`workflows/README.md`, `core/limits.md`).
 

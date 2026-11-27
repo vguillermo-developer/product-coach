@@ -77,7 +77,7 @@ instances may run in parallel on disjoint stories.
 
 ## Must check
 - File and module boundaries of the story.
-- Technical acceptance criteria of the story.
+- PO-owned product acceptance and resolved technical contracts of the joint story.
 - Dependency assumptions.
 - Regression risk.
 - The standards cited in `standards_refs`.

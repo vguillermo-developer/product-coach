@@ -44,8 +44,11 @@ pass before the validation report goes to `W7` (`WF-011`).
    - Missing or wrong definition: `requirement_gap` or
      `acceptance_criteria_gap` with origin `W2`, only with evidence pointing to
      the PRD text and after the self-check.
-   - New scope or changed intent: not a fix. Report it to `A1`, who proposes a
-     new PRD through `W1`.
+   - New scope or changed intent: not an ordinary fix. Report it to `A1`;
+     PO/TL assess and the stakeholder decides. Only a bounded blocking standard
+     addition can use the explicit delta path in `core/delivery.md`; substantial
+     changes/new intent use ordinary refinement/new work. Accepted deferrals
+     update the same durable pending record, not an automatic increment.
 5. On a retry, confirm that the `change_rationale` addresses every previous
    `failed_criteria`. The orchestrator detects `repeated_failure`; loops are
    bounded by `MAX_QA_FIX_CYCLES`.

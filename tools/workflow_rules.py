@@ -39,6 +39,7 @@ Exit code 0 when valid, 1 otherwise.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -49,7 +50,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from yaml_subset import load_frontmatter, loads  # noqa: E402
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
-DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress"]
+DATA_SCHEMAS = ["handoff", "rejection_feedback", "story", "stakeholder_brief", "vote", "progress",
+                "scope_change", "review_memory"]
 ESCALATION_TERMINAL = "stakeholder"
 BRIEF_GATE_SCORE = 0.85
 STEP_RE = re.compile(r"^W([0-8])(?:\.(\d+))?$")
@@ -300,7 +302,31 @@ def _rules_story(story: dict, repo: Repo, path: str) -> list[str]:
     ids = [ac["id"] for ac in story["acceptance_criteria"]]
     if len(ids) != len(set(ids)):
         errors.append(f"{path}.acceptance_criteria: duplicated ids")
+    if story.get("planning_version") == 2:
+        for ac in story["acceptance_criteria"]:
+            for key in ("case", "expected", "requirement_refs"):
+                if not ac.get(key):
+                    errors.append(f"{path}: ST-008 {ac['id']} lacks {key}")
+            if not set(ac.get("requirement_refs", [])) <= set(story["requirement_refs"]):
+                errors.append(f"{path}: ST-008 {ac['id']} refers outside story requirements")
+        if story["planning_agreement"]["content_ref"] != story_content_ref(story):
+            errors.append(f"{path}: ST-007 planning agreement is stale for this story content")
+        if story.get("origin_story_id") and not (story.get("origin_finding_id") and story.get("original_loop_key")):
+            errors.append(f"{path}: unblocking work must retain origin finding and loop")
     return errors
+
+
+def content_ref(value) -> str:
+    """A content identity, not a signature or proof of stakeholder/model authenticity."""
+    return "sha256:" + hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                   separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def story_content_ref(story: dict) -> str:
+    """Scope, criteria and technical choices; not runtime status or the agreement itself."""
+    return content_ref({k: v for k, v in story.items()
+                        if k not in ("status", "planning_agreement", "worktree", "branch")})
 
 
 def _rules_vote(record: dict, repo: Repo, path: str) -> list[str]:
@@ -399,15 +425,32 @@ def boundaries_overlap(first: list[str], second: list[str]) -> list[str]:
 
 
 def check_plan(stories: list[dict], repo: Repo | None = None,
-               standards_effective: list[dict] | None = None) -> list[str]:
+               standards_effective: list[dict] | None = None, *,
+               require_joint: bool = False, requirement_ids: set[str] | None = None) -> list[str]:
     """ST-001..ST-003 and ST-005 over a whole execution plan (WF-007, WF-009); ST-006 when
     `standards_effective` (tools/standards.py effective) is given."""
     repo = repo or Repo()
     errors = []
+    if require_joint and not stories:
+        return ["ST-007 an executable joint plan needs at least one story"]
     for story in stories:
         errors.extend(validate("story", story, repo, prefix=f"story {story.get('story_id')}"))
+        if require_joint and story.get("planning_version") != 2:
+            errors.append(f"ST-007 {story.get('story_id')} needs joint planning_version=2")
+        if requirement_ids is not None and not set(story.get("requirement_refs", [])) <= requirement_ids:
+            errors.append(f"ST-008 {story.get('story_id')} requirements are not in the PRD")
     if errors:
         return errors
+    product_cases = {}
+    for story in stories:
+        if story.get("planning_version") != 2:
+            continue
+        for ac in story["acceptance_criteria"]:
+            case = (tuple(sorted(ac["requirement_refs"])), ac["case"].strip(), ac["expected"].strip())
+            previous = product_cases.setdefault(case, story["story_id"])
+            if previous != story["story_id"]:
+                errors.append(f"ST-008 {previous} and {story['story_id']} duplicate a complete product case; "
+                              "reslice or reference a shared quality obligation")
     if standards_effective is not None:
         effective_ids = {entry["rule_id"] for entry in standards_effective}
         for story in stories:
@@ -418,6 +461,12 @@ def check_plan(stories: list[dict], repo: Repo | None = None,
     if len(by_id) != len(stories):
         errors.append("ST-002 duplicated story ids")
     for story in stories:
+        origin = story.get("origin_story_id")
+        if origin is not None and story.get("planning_version") == 2:
+            if origin == story["story_id"] or origin not in by_id:
+                errors.append(f"ST-002 {story['story_id']} has an invalid unblocking origin")
+            elif story["story_id"] not in by_id[origin]["depends_on"]:
+                errors.append(f"ST-002 {origin} must depend on unblocking story {story['story_id']}")
         for dep in story["depends_on"]:
             if dep not in by_id:
                 errors.append(f"ST-002 {story['story_id']} depends on unknown {dep}")
@@ -653,15 +702,23 @@ INDEPENDENCE_VALUES = ("achieved", "not_achieved", "not_required")
 
 
 def independence_outcome(step_requires_independence: bool, execution_mode: str,
-                         producer_context_id: str | None = None, reviewer_context_id: str | None = None) -> str:
+                         producer_context_id: str | None = None, reviewer_context_id: str | None = None, *,
+                         producer_context_ids: list[str] | None = None) -> str:
     """RED-006/RED-007: `achieved` only for a required-independence step run as a subagent in a context that
     did not produce the work under review; `not_achieved` otherwise; `not_required` for any other step."""
     if execution_mode not in EXECUTION_MODES:
         raise ValueError(f"execution_mode '{execution_mode}' not in {EXECUTION_MODES}")
     if not step_requires_independence:
         return "not_required"
-    fresh = execution_mode == "subagent" and bool(reviewer_context_id) and reviewer_context_id != producer_context_id
-    return "achieved" if fresh else "not_achieved"
+    if producer_context_ids is not None and not isinstance(producer_context_ids, list):
+        raise ValueError("producer_context_ids must be a list")
+    producers = list(producer_context_ids or [])
+    if producer_context_id:
+        producers.append(producer_context_id)
+    separated = (execution_mode == "subagent" and isinstance(reviewer_context_id, str)
+                 and bool(reviewer_context_id.strip()) and bool(producers)
+                 and all(isinstance(p, str) and p.strip() and p != reviewer_context_id for p in producers))
+    return "achieved" if separated else "not_achieved"
 
 
 def step_requires_independence(workflow_id: str, step_id: str, actor: str, repo: Repo | None = None) -> bool:
@@ -680,7 +737,8 @@ def evaluate_executions(scenario: dict, repo: Repo | None = None) -> dict:
     for ex in scenario["executions"]:
         required = step_requires_independence(ex["workflow"], ex["step_id"], ex["actor"], repo)
         independence = independence_outcome(required, ex["execution_mode"], ex.get("producer_context_id"),
-                                            ex.get("agent_context_id"))
+                                             ex.get("agent_context_id"),
+                                             producer_context_ids=ex.get("producer_context_ids"))
         records.append({**ex, "independence_required": required, "independence": independence})
         if independence == "not_achieved":
             session = ex["session_id"]
@@ -846,6 +904,15 @@ def cleanup_allowed(record: dict) -> tuple[bool, list[str]]:
         missing.append("test_refs: no tests referenced for the verified behavior")
     if not str(record.get("validation_report_ref") or "").strip():
         missing.append("validation_report_ref: no validation report reference")
+    pending = record.get("pending_findings", [])
+    if not isinstance(pending, list):
+        missing.append("pending_findings: expected a list")
+    else:
+        for item in pending:
+            ref = item.get("durable_ref", "") if isinstance(item, dict) else ""
+            if not isinstance(ref, str) or not ref.strip() or any(
+                    part in ref.replace("\\", "/") for part in (".productcoach/tmp/", ".productcoach/exchanges/")):
+                missing.append("pending_findings: unresolved work needs a durable reference before cleanup")
     return not missing, missing
 
 

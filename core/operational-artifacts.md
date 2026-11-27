@@ -12,6 +12,10 @@ Operational artifacts support the process. They are never a source of truth; PID
 ## Storage (inside the target project)
 - `.productcoach/config.yaml`: project configuration (`core/schemas/project_config.v1.yaml`).
 - `.productcoach/decision-logs/<work-id>/`: durable decision records needed for traceability.
+  - `review-memory.json`: optional revisioned shared review index for adopted
+    delivery contracts (`core/delivery.md`, `tools/delivery.py`). Holds stable
+    assignments/findings, decisions, pending proposals and loop history, not
+    producer conversations or canonical requirements. Retain unresolved records.
 - `.productcoach/exchanges/<work-id>/`: handoff records.
 - `.productcoach/tmp/<work-id>/`: temporary artifacts.
   - `handoff-context/`, `committee-context/`: temporary context bundles.
@@ -76,6 +80,10 @@ Before purging the temporary artifacts of a work item at closure (`W7.4`,
    decides; a rejected proposal stays in the implementation record only.
 3. Verified behavior is referenced: the tests that cover the acceptance criteria
    and the validation report reference.
+4. Unresolved findings, accepted risks and deferred proposals have durable PRD
+   or decision-record references, not links only to tmp/exchanges that will be
+   deleted. `cleanup_allowed` accepts `pending_findings` with `durable_ref`;
+   the completion report can be a view of this existing shared record.
 
 Cleanup does not start until the check passes (`cleanup_allowed` in
 `tools/workflow_rules.py`). Telemetry is never purged.

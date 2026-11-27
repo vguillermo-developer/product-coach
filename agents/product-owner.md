@@ -53,7 +53,7 @@ expected_outputs:
   - implementation_record
   - closure_commit
   - rejection_feedback
-skills: [maintain-pid, write-prd, refine-prd, vote-readiness, validate-functional, document-change, check-pid-freshness, record-telemetry]
+skills: [maintain-pid, write-prd, refine-prd, vote-readiness, validate-functional, document-change, check-pid-freshness, decompose-stories, record-telemetry]
 loads:
   - core/principles.md
   - core/invariants.md
@@ -93,6 +93,17 @@ documentation.
 - `W3`: vote as `committee_member` with an attributable rationale
   (`vote-readiness`), and record the consolidated committee result in the PRD
   (`W3.3`).
+- `W4.4` / `W8.4`: own product-oriented story acceptance criteria and co-define
+  slices with Tech Lead (`A4`), who leads technical decomposition and persists
+  the joint plan. Do not add criteria after a technical slice has been closed:
+  adjust both together (`core/delivery.md`, Joint slicing).
+- During implementation, assess whether a finding belongs to existing scope;
+  jointly recommend blocking/deferral with A4. A1 obtains the stakeholder's
+  scope/risk decision. Apply only the authorized exact bounded delta to an open
+  standard PRD; preserve unrelated approvals and original loop history.
+- Consolidate durable pending work with A4 as a view of the common record at
+  implementation completion; group future increment proposals without creating
+  or authorizing them automatically. Ensure unresolved decisions survive cleanup.
 - Freshness and go-ahead (`W4.6`): run the freshness check
   (`check-pid-freshness`) right before the go-ahead; on `conflict`, set
   `READY -> TO REFINE` and return the PRD to `W2` with `rejection_feedback`.

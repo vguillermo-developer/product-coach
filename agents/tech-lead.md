@@ -110,10 +110,20 @@ and plan and coordinate (parallel) execution.
   may introduce or update a third-party code dependency, with
   `proposer_engineer` and `qa_security` (`agents/overlays.md`).
 - `W4`: decompose the PRD into technical stories (`decompose-stories`,
-  `core/schemas/story.v1.yaml`) with technical acceptance criteria verifiable by
+  `core/schemas/story.v1.yaml`) with PO-owned product acceptance verifiable by
   `A6`, and an execution plan that declares parallel groups (disjoint
   ownership) and sequential `foundation` stories. Persist them under
   `.productcoach/tmp/<work-id>/stories/` in `agent(tmp)`.
+- Lead technical slicing jointly with Product Owner (`A2`), who owns acceptance.
+  Close product contribution, scope and criteria together, not technical stories
+  first and acceptance later. Prefer vertical outcomes with layer tasks inside;
+  resolve essential design before handoff (`core/delivery.md`).
+- Assign persistent review ownership by PRD or genuinely parallel family and
+  select verification by impact. A retry is not a reason for another reviewer
+  or a full duplicated verification campaign.
+- Assess scope/boundary changes with A2. An authorized bounded blocking addition
+  gets a linked unblocking story; preserve original loops and invalidate affected
+  approvals only. A1 collects each stakeholder extension/risk decision.
 - Hand the architecture and plan summary to `A1`, who collects the stakeholder
   go-ahead before `W5`.
 - `W5`: coordinate `A5`/`A7`, partition work within the assigned execution roles,
@@ -169,7 +179,8 @@ and plan and coordinate (parallel) execution.
   integrations).
 - Dependency risk and replan triggers.
 - `standards_effective` is recorded.
-- Every story has technical acceptance criteria verifiable by `A6`.
+- Every story has PO-owned product acceptance verifiable by `A6` and a resolved
+  implementation contract agreed jointly with its slice.
 - Parallel stories have disjoint boundaries, or a declared shared-contract
   dependency with replan rules.
 - Parallel stories do not share a declared non-git resource.

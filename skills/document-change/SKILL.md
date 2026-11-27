@@ -51,6 +51,9 @@ PRD section written by `A2` at closure from the `A4` completion report (`RED-011
 - technical decisions of this change and their rationale;
 - lasting technical constraints proposed for the project standards, with the stakeholder decision (approved and written with `write_scope=config`, or not approved);
 - verified behavior: the tests that cover the acceptance criteria and the validation report reference.
+- pending/debt summary and grouped future increment proposals, with origin,
+  evidence and stakeholder dispositions retained in the PRD or durable decision
+  records. Never leave unresolved decisions only in temporary review reports.
 `A1` checks it in the durable decision check before any cleanup (`core/operational-artifacts.md`).
 
 ## Outputs

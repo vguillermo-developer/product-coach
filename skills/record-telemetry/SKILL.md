@@ -24,6 +24,16 @@ deterministic stdlib tool `tools/telemetry.py` (`PRD-product-coach-v4-observabil
 - `--root` is the target project root (default: the current directory). Events are stored there in
   `.productcoach/telemetry/<work-id>/events.jsonl` (append-only, gitignored, never purged).
 
+## Reuse metadata, not decisions
+`record --context <actor-context.json> --event '<delta JSON>'` merges validated,
+reusable step metadata with one event or a list. Context contains only common
+fields (trace, actor/context, model, step/span/mode and iteration); it never
+contains approvals, event IDs or token counts. Actor, context, trace and actual
+model identities cannot be silently replaced by the delta. Unknown usage at
+step end becomes `unavailable`, not zero. Existing direct/fallback paths and
+pending event IDs remain unchanged. Helpers do not record an agent's judgement
+on behalf of another actor, authenticate model origin or remove mandatory events.
+
 ## Procedure
 1. Record each event with one short command:
    `python3 <product-coach root>/tools/telemetry.py record --work-id <work-id> --event '<JSON>'`
@@ -42,7 +52,7 @@ deterministic stdlib tool `tools/telemetry.py` (`PRD-product-coach-v4-observabil
    checks, PID syncs, closures, and corrections (`OBS-002`, `OBS-003`, `OBS-014`).
 5. Every step event records the model fields `model_profile`, `model_tier`, `model_requested`, `model_actual`
    (they may differ when the harness cannot honor the requested model), and `model_source`, plus `harness`.
-6. Record, per step, `execution_mode` (`subagent` | `sequential_pack` | `shared_context`) and `independence` (`achieved` | `not_achieved` | `not_required`): `achieved` only for a step with `independence: required` run as a `subagent` in a context that did not produce the work under review (`independence_outcome` in `tools/workflow_rules.py`). Telemetry keeps codes; reports show `Name (code)`.
+6. Record, per step, `execution_mode` (`subagent` | `sequential_pack` | `shared_context`) and `independence` (`achieved` | `not_achieved` | `not_required`): `achieved` only for required independent execution as a `subagent` separate from every producer. An A8 review context may be resumed without losing independence; it must not become a producer. QA A6 keeps its fresh-context policy. Telemetry keeps codes; reports show `Name (code)`.
 7. Record, per step, the mode fields of `core/modes.md` (Telemetry fields): `mode` (the mode the step ran in; without a programmatic switch, the detected harness mode, omitted when it cannot be detected), `required_mode` (`ask` | `plan` | `agent(<write_scope>)`), `mode_switch` (`none` | `switched`), and `permission_outcome` (`allowed` | `blocked_by_harness`). Product Coach (`A1`) also records the `interaction_channel` (`native_ui` | `ask` | `text`) of every stakeholder interaction.
 8. Emit a `mode_switch` event on every mode switch, and a `permission_blocked` event (with `permission_outcome=blocked_by_harness`) on every action blocked by the harness.
 9. Handoffs: the receiver records the `handoff` event when it states the result, inside its own step span

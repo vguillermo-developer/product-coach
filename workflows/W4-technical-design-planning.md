@@ -10,11 +10,12 @@ entry_criteria:
 - PRD READY handed from W3
 - Effective engineering standards (optional)
 - Or a replan request from W5 with rejection_feedback
+- Or an explicitly proposed bounded blocking standard delta from W5 or W6, kept unimplemented pending authorization
 exit_criteria:
 - Architecture recorded with standards_effective
 - Dependency evaluation closed when a third-party code dependency may be introduced or updated
 - Visual pre-implementation review passed for every visual_slice
-- story.v1 files under .productcoach/tmp/<work-id>/stories/ with technical acceptance criteria verifiable by A6
+- story.v1 files under .productcoach/tmp/<work-id>/stories/ with jointly defined slices and PO-owned acceptance verifiable by A6
 - Execution plan with parallel groups, foundation stories first, and shared non-git resources declared
 - Freshness check fresh or rebased right before the go-ahead
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
@@ -63,7 +64,7 @@ steps:
   - pre-implementation review verdict
 - step_id: W4.4
   name: Story plan
-  actor: [A4]
+  actor: [A4, A2]
   skill: [decompose-stories]
   required_mode: plan
   write_scope: none
@@ -73,6 +74,7 @@ steps:
   - dependency block
   - pre-implementation verdict
   outputs:
+  - jointly defined product slices and PO-owned acceptance criteria
   - global plan with stories and parallel groups
   - requirement-to-story traceability
 - step_id: W4.5
@@ -113,6 +115,18 @@ steps:
   outputs:
   - stakeholder_decision go_ahead or confirmed pre-authorization
   - handoff to W5
+- step_id: W4.6
+  name: Freshness and go-ahead
+  actor: [A2]
+  skill: [refine-prd]
+  required_mode: agent
+  write_scope: docs
+  condition: bounded blocking amendment validated by A2 and A4 and exact stakeholder authorization recorded
+  inputs:
+  - exact authorized delta and affected plan
+  outputs:
+  - authorized PRD delta applied without editing the PID
+  - affected approvals invalidated and original story kept blocked
 gate: Stories have verifiable acceptance criteria, the plan declares parallelism and shared resources, standards_effective is recorded, the freshness check is fresh or rebased, and the stakeholder go-ahead is collected
 on_accept: W5 after the stakeholder go-ahead collected by A1
 on_reject: W2 with rejection_feedback (not implementable, or freshness conflict); PRD READY -> TO REFINE; nothing is implemented
@@ -147,15 +161,20 @@ go-ahead for implementation, collected by `A1`.
 | `W4.1` | Architecture design | `A4` | `skills/design-architecture` | `plan` | - | Architecture, `standards_effective` (each standard with source `default` or `project`), technical decisions when no standards apply |
 | `W4.2` | Dependency evaluation | `A4` + `proposer_engineer` + `qa_security` | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and committee vote (only when a third-party code dependency may be introduced or updated) |
 | `W4.3` | UI/UX pre-review | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
-| `W4.4` | Story plan | `A4` | `skills/decompose-stories` | `plan` | - | Global plan: stories, parallel groups, `foundation` stories first, requirement-to-story traceability |
+| `W4.4` | Story plan | `A4`, `A2` | `skills/decompose-stories` | `plan` | - | Joint product slices and PO-owned acceptance; TL-led global plan, parallel groups, foundation value and requirement-to-story traceability |
 | `W4.5` | Story files | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/`, persisted execution plan |
 | `W4.6` | Freshness and go-ahead | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` (PRD `READY -> TO REFINE`, back to `W2`) |
 | `W4.6` | Freshness and go-ahead | `A1` | - | `ask` | - | Architecture and plan summary presented; `stakeholder_decision: go_ahead` recorded, or per-PRD pre-authorization confirmed |
+| `W4.6` | Freshness and go-ahead | `A2` | `skills/refine-prd` | `agent` | `docs` | Only for an exact authorized bounded blocking delta: update the PRD, invalidate affected approvals, keep original story blocked; never edit the PID |
 
 Sequencing:
 - `W4` starts right after `W3` sets the PRD to `READY`, or later on an explicit
   implementation request (`ready-for-implementation`).
 - Architecture goes straight to story decomposition; there is no extra gate.
+- In Story plan (`W4.4`), TL leads technical slicing while PO defines acceptance.
+  Close both jointly around demonstrable product outcomes; reslice rather than
+  fitting product criteria to closed layer-only stories (`core/delivery.md`).
+  A4 persists new planning_version=2 stories in W4.5; no committee per story/task.
 - `standards_effective` is resolved in `W4.1` (`tools/standards.py effective`,
   `standards/README.md`) and recorded in every run, stored with the persisted
   plan in `W4.5`; stories cite applicable rule IDs in `standards_refs`. With no
@@ -171,6 +190,11 @@ Sequencing:
   `W4` before any implementation.
 - The go-ahead uses native plan-approval UI when available, or an explicit
   question. It is a product decision, not an execution permission.
+- A bounded blocking amendment from W5/W6 reuses W4.4..W4.6 for the affected delta,
+  not W2/W3 for the whole PRD. Only after PO/TL validation and exact stakeholder
+  authorization does A2 apply the PRD delta in docs scope; verify the final joint
+  plan/freshness before handoff to W5. The original story waits on its explicitly
+  assigned unblocking story. Substantial/unresolved changes use ordinary refinement.
 - Parallel stories run in git worktrees on temporary branches (`W5`); the plan
   declares, per parallel group, the shared non-git resources (databases, ports,
   external services), and stories that share one are planned sequentially.
@@ -179,7 +203,8 @@ Sequencing:
   `PRD-product-coach-v4-audit-redirection-01`.
 
 ## Gate
-- Every story has technical acceptance criteria verifiable by `A6`.
+- Every story has PO-owned product-oriented acceptance criteria verifiable by
+  `A6`, agreed with A4's technical slice and resolved design.
 - The plan declares which stories run in parallel (disjoint ownership) and which
   are sequential.
 - `standards_effective` is recorded; dependency evaluation and visual pre-review
@@ -203,7 +228,8 @@ Sequencing:
 - Replan requests from `W5` re-enter `W4.1` or `W4.4` (`MAX_REPLAN_CYCLES`).
 
 ## Roster and parallelism
-- Planning: `A4` first; `A5`/`A7` join only in `W5`.
+- Planning: `A4` leads with `A2` co-defining acceptance/product slices; `A5`/`A7`
+  join only in `W5`. The shared plan contains both confirmations, not separate acts.
 - Freshness check: `A2` (`W4.6`).
 - Dependency evaluation: required `proposer_engineer`, `A4`, `qa_security`.
   Evidence gathering may run in parallel; the committee decision is sequential.

@@ -57,7 +57,10 @@ This skill is also the only path by which questions escalated by other agents (`
 - Relay the `A4` size estimate and eligibility result. A blocking overlap (a PRD in `W4`..`W6` or an increment in `W8.4`..`W8.5`) means the change waits or is added to that PRD. A recommendation trigger (size above `MAX_SMALL_CHANGE_STORIES`, parallel execution, shared-contract change) means `A1` recommends the standard path; never force it. Record `stakeholder_path_decision` (`increment` | `standard_path`).
 - If an open PRD already covers the change, advise modifying that PRD (Refine/Fix) instead of opening an increment.
 - If `A2` warns that the PID has uncommitted changes, ask the stakeholder to commit them before `pid_ref` is recorded.
-- Any later scope change returns here; count it toward `MAX_SCOPE_EXPANSIONS`.
+- Later scope changes use the dispositions in `core/delivery.md`: ordinary
+  redefinition returns here; a bounded authorized blocking standard amendment
+  reuses W4 for the affected delta. Count applicable expansions toward
+  `MAX_SCOPE_EXPANSIONS`; W8 scope changes retain their W8.1 return.
 
 ## Transparency
 - When nothing critical is missing and debug is off, do not show the internal `intake_packet`.

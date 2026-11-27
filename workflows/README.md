@@ -112,7 +112,7 @@ document state.
 | `needs-prd` | Change to document and no PRD yet (including UI ready for solutioning) | `W2` · `W2.3` | Visual slices pass `W2.1` first |
 | `needs-refinement` | PRD in `DRAFT`, `TO REFINE`, or `READY` needs quality or scope work | `W2` · `W2.4` | Complete PRDs move on to `W3` (`W3.1`); substantial rework of a `READY` PRD returns it to `TO REFINE` |
 | `ready-for-implementation` | PRD `READY` and an explicit, unambiguous request to implement | `W4` · `W4.1` | `W5` starts only after the go-ahead in `W4.6` |
-| `in-qa-fix` | PRD in `QA` with validation pending or in-scope findings | `W6` · `W6.1` | Fixes loop through `W5`; new scope stops and opens a new PRD via `W1` |
+| `in-qa-fix` | PRD in `QA` with validation pending or in-scope findings | `W6` · `W6.1` | Fixes loop through `W5`; a bounded authorized blocking standard delta uses `W4`; substantial/unrelated scope uses `W2`/`W1` |
 | `ready-to-close` | PRD in `QA` with a passed validation report | `W7` · `W7.1` | Closure needs explicit stakeholder acceptance |
 | `kickoff-request` | The stakeholder asks for a kick-off or a change of the project configuration (models, engineering standards, project technology, decisions, or notes) | `W0` · `W0.1` | `edit` mode when a configuration exists; `A1` shows the effective configuration with sources and asks only about changes |
 | `increment-candidate` | One bounded functional increment or adjustment that may fit the Increment path | `W8` · `W8.1` | `W1` only detects the candidate; in `W8.1`, `A4` checks eligibility, `A1` recommends, and the stakeholder decides the path |
@@ -205,24 +205,29 @@ Rules:
 
 | `execution_mode` | Meaning | Independent |
 |---|---|---|
-| `subagent` | A fresh context started through the harness | Yes |
+| `subagent` | A separate context started through the harness; an assigned A8 review context may be resumed | Yes, when producer-separated |
 | `sequential_pack` | Same session, role switched with a separate context pack | No |
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation: steps marked `independence: required` run in a fresh context
-  that did not produce the code under review. Any other role may share a context
+  (`A6`) validation. A8 starts separate from all producers and retains review
+  context across retries/stories; real parallel families share one review index.
+  A6 retains its fresh independent validation policy. Any other role may share a context
   with another role; each role still produces its own attributable output (vote,
   review, story, report).
 - `A1` chooses the simplest mode that meets these rules, and a `subagent` when
   real parallelism or context isolation brings a clear benefit (for example
   parallel stories, or a context that would otherwise grow too large).
-- When the harness cannot start a fresh context for a required independent step,
+- When the harness cannot provide required producer isolation,
   the run continues, the step records `independence: not_achieved`, and `A1`
   informs the stakeholder once per session (`RED-007`).
 - Every step records `execution_mode` and `independence` (`achieved` |
   `not_achieved` | `not_required`) in telemetry (`skills/record-telemetry`);
   deterministic outcome: `independence_outcome` in `tools/workflow_rules.py`.
+- Joint slicing, bounded scope amendments, durable pending work and impact-based
+  verification are defined in `core/delivery.md`. Newly adopted plans use
+  planning_version=2; reading old work does not migrate it. Stable context and
+  evidence travel by reference with a delta, not repeated complete histories.
 - No risk classes or intensity levels: the light path is Increment (`W8`).
 
 ### Roster and parallelism (all workflows)
@@ -259,6 +264,10 @@ Contract: `core/schemas/rejection_feedback.v1.yaml` (rules `RF-001`..`RF-004`).
   `failed_criteria`, `evidence`, `required_change`, `prior_attempts`,
   `rejection_category`, `detected_in_step`, `suspected_origin_step`, and
   `self_check_result`.
+- Before asking for a fix that may cross scope, A2/A4 classify and recommend
+  disposition; A1 obtains the stakeholder's extension/risk decision. New tests
+  alone do not create new requirements. Bounded blocking standard amendments
+  replan through W4.4..W4.6; W8 retains ordinary redefinition.
 - A rejection without valid feedback is itself rejected by the orchestrator and
   counts as `handoff_incomplete` for the rejecting step.
 - `prior_attempts` lists every earlier attempt of the same loop, so the next
@@ -271,6 +280,10 @@ Contract: `core/schemas/rejection_feedback.v1.yaml` (rules `RF-001`..`RF-004`).
 - `repeated_failure=true` when a new rejection in the same loop has the same
   `rejection_category` and overlapping `failed_criteria` as a previous one. The
   loop escalates immediately, before its limit.
+- Diagnose the unresolved family and why the prior fix was insufficient, with a
+  bounded positive/negative strategy. Reassignment, finding renaming or reslicing
+  does not reset the original loop; genuinely different unblocking work is linked
+  and keeps its own loop rather than duplicating the same rejection.
 - Otherwise a loop allows as many rejection-and-retry cycles as its limit in
   `core/limits.md`; the next rejection escalates instead of retrying
   (`limit_reached`). Example: with `MAX_REVIEW_CYCLES=2`, the first two `A8`
