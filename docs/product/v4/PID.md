@@ -488,6 +488,19 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   `QA -> DRAFT` on a freshness conflict or a scope change, and `QA -> READY` for
   in-scope fixes.
 - Decision reversals use `decision-supersedes` with evidence and impact assessment.
+- An open standard PRD may accept a bounded blocking amendment during W5 or W6
+  through delta-only PO/TL validation and exact stakeholder authorization. It
+  preserves the PRD goal, identifies all affected requirements, contracts,
+  tests and approvals, resolves essential design and assigns verifiable
+  unblocking work. It never lowers obligations or bypasses gates/limits.
+- During W5, READY is retained only with that explicit delta validation and
+  go-ahead. From QA, use QA -> READY for affected implementation and renewed
+  review/validation. Keep the original story blocked until its distinct,
+  linked unblocking story is implemented and verified; it is not automatically
+  approved afterward. Preserve unrelated approvals and the original loop history.
+- Substantial or unresolved changes return to ordinary refinement/replanning.
+  This exception adds no document states, never edits a DONE PRD or a READY PID
+  directly, and does not change W8's return to W8.1/DRAFT on scope changes.
 - Every PRD records `pid_ref` (PID path and commit hash) and a `PID changes`
   section; `pid_baseline_from`/`pid_baseline_to` remain only in older PRDs. A PID
   declares `baseline: target | accepted`. PRD transitions add `QA -> TO REFINE`
@@ -495,16 +508,35 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   `corrects` and `correction_class`.
 
 ## Technical stories (temporary)
-- Created by `A4` in `W4` under `.productcoach/tmp/<work-id>/stories/`.
+- `A4` leads technical decomposition and persists stories in `W4` (or `W8.4`)
+  under `.productcoach/tmp/<work-id>/stories/`; `A2` owns product-oriented
+  acceptance criteria. Both iteratively co-define slices, scope, criteria and
+  coverage before implementation, not closed technical stories followed by
+  acceptance.
 - Not a source of truth; PID/PRD remain canonical.
 - Each story includes at least: id, PRD and requirement refs, description, owner
   role (`A5`/`A7`), boundaries (files/modules), dependencies, standards refs, and
-  **technical acceptance criteria verifiable by `A6`**.
+  **PO-owned product-oriented acceptance criteria verifiable by `A6`**. Include
+  demonstrable product value/result over declared dependencies, included and
+  excluded behavior, resolved essential interfaces/contracts, implementation
+  steps, concrete cases/expected outcomes, verification and escalation conditions.
+- Prefer vertical capability/scenario slices, with database/API/UI work as tasks
+  inside them. Split requirement facets with their own traceable acceptance,
+  without duplicating an undelivered end-to-end outcome across layer-only stories.
+  Reference genuinely shared quality obligations. Necessary foundations identify
+  enabling product value and their own verifiable result, not future functionality.
+  No separate deployment or arbitrary maximum of criteria is required.
+- If criteria do not fit, PO/TL revisit the slice together before handoff.
+  Implementers resolve local conventions but escalate missing product,
+  essential interface or architecture decisions instead of inventing them.
+  Internal tasks do not introduce their own gates or reviewer instances.
 - The plan declares which stories can run in parallel (disjoint ownership) and
   which are sequential (`foundation` first).
 - Stories are deleted at closure, after durable decisions are recorded in the PRD
   implementation record or in approved project standards. Telemetry keeps story
   ids, not content.
+- These contracts apply to newly adopted plans. Historical records and active
+  work pinned to another operating snapshot are not silently migrated or reapproved.
 
 ## Roles and executions
 ### Execution modes and independence
@@ -513,17 +545,29 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 
 | `execution_mode` | Meaning | Independent |
 |---|---|---|
-| `subagent` | A fresh context started through the harness | Yes |
+| `subagent` | A separate context started through the harness; A8 may resume its assigned review context | Yes, when separate from all producers |
 | `sequential_pack` | Same session, role switched with a separate context pack | No |
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation: each runs in a fresh context that did not produce the code
-  under review. Any other role may share a context with another role; each role
+  (`A6`) validation. A8 starts separate from all producers and retains that
+  review context across stories/corrections by default; resumption does not
+  remove independence if producer separation is preserved. A6 retains its fresh
+  independent validation policy. Any other role may share a context; each role
   still produces its own attributable output.
+- Assign persistent reviewers per coherent family only for real parallelism or
+  a concrete context need. They share one logical review index with stable
+  findings/families, evidence, attributed decisions and original loop history.
+  Related work links instead of duplicating findings; transversal work has one
+  owner. Resolve concurrent conflicts before approving affected work, never
+  overwrite decisions silently. One reviewer owns integrated consolidation,
+  without another coordinator or automatically repeating approved story audits.
+- Replacement needs a reason and preserves assignment, evidence, decisions and
+  counters. Load the compact index and relevant delta, not producer conversations.
+  Resolved findings require new evidence to reopen.
 - Product Coach (`A1`) chooses the simplest mode that meets these rules, and a
   `subagent` when real parallelism or context isolation brings a clear benefit.
-- When the harness cannot start a fresh context for a required independent role,
+- When the harness cannot provide producer isolation for a required independent role,
   the run continues, the step records `independence: not_achieved`, and `A1`
   informs the stakeholder once per session.
 - No risk classes or intensity levels: the light path is Increment (`W8`).
@@ -567,6 +611,10 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   approval (`write_scope=config`); verified behavior as tests and the validation
   report reference.
 - Cleanup does not start until the check passes. Telemetry is never purged.
+- Unresolved findings, accepted risks and deferred proposals retain their origin,
+  evidence and stakeholder disposition in the PRD or durable decision records.
+  A completion report may be a view of that common record; a link only to
+  temporary context that will be deleted is insufficient.
 
 ## Engineering standards
 - A default set of engineering standards ships with the Tech Lead agent.
@@ -871,8 +919,13 @@ models:
 - `FR-007` Workflows `W0..W8` are defined as specified in this PID.
 - `FR-008` `W3` sets the PRD to `READY` only on approval; otherwise it returns to
   `W2` with feedback.
-- `FR-009` `W4` produces architecture, technical stories with verifiable acceptance
-  criteria, and an execution plan with declared parallelism.
+- `FR-009` `W4` produces architecture and an execution plan with declared
+  parallelism. `A4` leads technical decomposition and plan persistence; `A2` owns
+  concrete product-oriented acceptance criteria traceable to the PRD. Both
+  iteratively co-define story slices and criteria so each story has a demonstrable
+  product contribution over its declared dependencies, rather than appending
+  acceptance to closed technical slices. They confirm scope and coverage before
+  implementation, without a rigid one-requirement-per-criterion rule.
 - `FR-010` `A4` consults effective engineering standards when present and decides
   autonomously when absent.
 - `FR-011` Default engineering standards ship with the Tech Lead and are
@@ -882,10 +935,12 @@ models:
 - `FR-013` `W5` supports multiple `A5`/`A7` instances in parallel with disjoint
   ownership; each parallel story runs in its own git worktree and temporary
   branch, and `A4` integrates them before the integrated review.
-- `FR-014` `A8` reviews each implemented story and then performs a final integrated
-  review of the full PRD change, focused on cross-story consistency. In both
-  reviews it looks for code inconsistencies and standards compliance. `A8` owns
-  the code-review gate.
+- `FR-014` `A8` owns story and integrated code-review gates, checking code
+  consistency and effective standards. Review contexts remain separate from
+  producers and persist across retries and stories by default; real parallel
+  review uses persistent owners per coherent family and shared review memory.
+  One reviewer consolidates integration without automatically repeating approved
+  story reviews.
 - `FR-015` `PRD:READY -> QA` happens only when all stories are implemented, every
   story review is approved, and the final integrated review is approved by `A8`.
 - `FR-016` `W6` combines technical validation by `A6` and functional validation by
@@ -896,7 +951,10 @@ models:
 - `FR-019` Every rejection includes `rejection_feedback`; a rejection without it is
   invalid.
 - `FR-020` Every retry declares `change_rationale`; repeated failures escalate
-  immediately.
+  immediately with the unresolved obligation or defect family, why the previous
+  fix failed, and a bounded resolution strategy. Context replacement, finding
+  renaming or story repartitioning never resets the loop history or authorizes
+  another attempt.
 - `FR-021` Anti-loop limits apply as specified, with `MAX_REVIEW_CYCLES=2`.
 - `FR-022` Technical stories and other temporary artifacts are purged at closure,
   after durable decisions are recorded.
@@ -991,9 +1049,12 @@ models:
   (`W7` or `W8.6`).
 - `FR-061` Every PRD records `pid_ref`; freshness checks run before the `W5`
   go-ahead and before PID changes are applied in `W7`.
-- `FR-062` Every step records `execution_mode` and `independence`; `A8` review and
-  `A6` validation require a fresh context, and when it is unavailable the run
-  continues and the stakeholder is informed once per session.
+- `FR-062` Every step records `execution_mode` and `independence`. `A8` initially
+  runs in a context separate from all producers of the reviewed code and may
+  resume that review context across stories and retries while preserving
+  separation. `A6` validation retains its independent fresh-context requirement.
+  If independence is unavailable, record `not_achieved`, continue under the
+  existing fallback and inform the stakeholder once per session.
 - `FR-063` Product Coach commits only the PID and the closed PRD at closure, or
   with recorded stakeholder authorization.
 - `FR-064` Each open work item keeps a progress file that allows resuming it in a
@@ -1004,6 +1065,28 @@ models:
 - `FR-067` Telemetry reports efficacy metrics (stakeholder corrections, first-pass
   delivery acceptance, defects after `DONE`, tokens per accepted change, rework
   tokens), split by `acceptance_basis` and `correction_class`.
+- `FR-068` Before a fix, distinguish an existing obligation, a technical replan
+  and a new requirement. `A2` and `A4` recommend scope and blocking disposition;
+  `A1` obtains the stakeholder decision for each proposed scope extension or
+  accepted risk. A new test or high implementation effort alone does not imply
+  a new requirement.
+- `FR-069` A bounded new requirement blocking an open standard PRD story may use
+  delta-only `A2`/`A4` validation and explicit stakeholder authorization in that
+  PRD. Keep the original story blocked and assign a new unblocking story until
+  the approved dependency is implemented and verified; update affected criteria,
+  plan and PID changes, preserve unrelated approvals and original loop history,
+  respect existing limits and return substantial changes to normal refinement.
+  W8 scope changes retain their existing redefinition path.
+- `FR-070` Stakeholder-approved nonblocking out-of-scope findings are recorded
+  once with type, impact, evidence and decision. At implementation completion,
+  `A2` and `A4` consolidate a report and grouped increment proposals presented
+  by `A1`; no automatic increment creation or implementation is authorized.
+  Unresolved records and decisions survive cleanup.
+- `FR-071` Review retries verify the fix delta, pending findings and plausible
+  regressions, reusing evidence only while relevant source content, requirements
+  and environment remain valid. Verification is selected by impact, global
+  verification remains before QA, and a serious new evidenced defect is not
+  suppressed to save work.
 
 ## Non-functional requirements
 - `NFR-001` Portability: identical semantics across supported harnesses and models.
@@ -1011,12 +1094,17 @@ models:
   checkable rules; the same recorded inputs and evidence yield the same rule
   outcomes. Model reasoning itself is not deterministic.
 - `NFR-003` Auditability: every decision and handoff is traceable.
-- `NFR-004` Context efficiency: each agent loads only its role, its skills, and the
-  current workflow step.
+- `NFR-004` Context efficiency: each agent loads applicable role rules, skills and
+  the current step only. Stable contracts and existing evidence are referenced
+  and loaded on demand; retry handoffs carry deltas. Reviewers preserve review
+  memory without inheriting full producer conversations.
 - `NFR-005` Graceful degradation without real subagents.
 - `NFR-006` No drift: one canonical source; adapters are generated.
-- `NFR-007` Observability overhead must not dominate the work: telemetry is
-  append-only and lightweight.
+- `NFR-007` Process overhead must not dominate the work. Telemetry remains
+  append-only, lightweight and attributable to its actor; tools populate
+  repetitive metadata. Progress, handoffs and review reports reuse facts and
+  evidence by reference, preserving mandatory events, valid rejection feedback
+  and detectable pending-event losses without duplicate narratives.
 - `NFR-008` Input fidelity: no silent enrichment of stakeholder intent.
 - `NFR-009` Runtime artifacts (skills, agents, workflows, schemas) are written in
   English.
