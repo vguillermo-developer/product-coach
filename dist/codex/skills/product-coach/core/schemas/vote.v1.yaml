@@ -1,0 +1,47 @@
+# Attributable committee vote record: W3 readiness committee (skills/vote-readiness) and W4.2 dependency committee (skills/evaluate-dependency).
+schema: vote.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: Keep every vote attributable and compute unanimity deterministically; weights are recorded for analysis only (Q-WF-002).
+required_keys: [vote_record_id, work_id, committee, iteration, visual_slice, votes, weighted_result, unanimity_result, decision]
+fields:
+  vote_record_id: {type: string}
+  work_id: {type: string}
+  committee: {type: enum, values: [readiness, dependency]}
+  iteration: {type: integer, min: 1, description: "vote_iteration_count for readiness (MAX_VOTE_ITERATIONS)"}
+  visual_slice: {type: boolean}
+  votes:
+    type: list
+    min_items: 1
+    items:
+      type: object
+      required_keys: [voter, role, vote, rationale]
+      fields:
+        voter: {type: enum, values: [A2, A3, A4, A5, A6, A7]}
+        role: {type: enum, values: [PO, UX, TL, proposer_engineer, qa_security]}
+        vote: {type: enum, values: [approve, reject, n/a]}
+        rationale: {type: string}
+        weight: {type: integer, min: 0}
+        checklist_result: {type: enum, values: [PASS, FAIL]}
+        rejection_feedback: {type: object, schema: rejection_feedback.v1, required_when: "vote == reject"}
+  weighted_result: {type: string, pattern: "^[0-9]+/[0-9]+$", description: "approving weight / eligible weight"}
+  unanimity_result: {type: enum, values: [pass, fail]}
+  decision: {type: enum, values: [READY, TO REFINE, use-framework-native, adopt-third-party, build-in-house, continue-search, not-applicable]}
+  consolidated_feedback: {type: object, schema: rejection_feedback.v1, required_when: "unanimity_result == fail"}
+  dissent_summary: {type: string}
+  user_risk_override: {type: string}
+roles:
+  readiness: {PO: 1, UX: 1, TL: 2}
+  dependency: {proposer_engineer: 1, TL: 1, qa_security: 1}
+rules:
+- id: VO-001
+  text: "Readiness votes come from PO (A2), UX (A3), and TL (A4); dependency votes from proposer_engineer (A5/A7), TL (A4), and qa_security (A6). One vote per role; a missing role invalidates the record unless user_risk_override is set."
+- id: VO-002
+  text: "UX cannot vote n/a when visual_slice=true."
+- id: VO-003
+  text: "unanimity_result=pass iff every eligible (non n/a) vote is approve and at least one vote is eligible; weighted_result is computed with the roles weights and never decides."
+- id: VO-004
+  text: "Readiness: decision=READY iff unanimity_result=pass, else TO REFINE with consolidated_feedback. Dependency: decision=adopt-third-party requires unanimity_result=pass."
+- id: VO-005
+  text: "iteration > MAX_VOTE_ITERATIONS is invalid; at iteration=MAX_VOTE_ITERATIONS without unanimity A1 escalates a dissent_summary to the stakeholder."

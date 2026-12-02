@@ -1,0 +1,9 @@
+{
+  "harnesses": [
+    "codex",
+    "copilot",
+    "opencode"
+  ],
+  "model_context": "shipped_defaults",
+  "schema": "adapter_build.v1"
+}

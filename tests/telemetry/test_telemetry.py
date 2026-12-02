@@ -396,16 +396,12 @@ class RecordTest(FixtureCase):
 
 
 class LayoutTest(unittest.TestCase):
-    """AC-OBS-004: no reference to ~/.codex or token_meter.py in v4 runtime files."""
+    """AC-OBS-004: shared canonical path/removed-term policy, with native discovery only."""
 
     def test_runtime_files_clean(self) -> None:
-        for path in check_layout.iter_runtime_files(ROOT):
-            rel = path.relative_to(ROOT).as_posix()
-            if rel in check_layout.FORBIDDEN_ALLOWLIST:
-                continue
-            text = path.read_text()
-            self.assertNotIn("~/.codex", text, rel)
-            self.assertNotIn("token_meter", text, rel)
+        rep = check_layout.Report()
+        check_layout.check_forbidden_terms(ROOT, rep)
+        self.assertEqual([], rep.errors)
         self.assertFalse((ROOT / ".productcoach/tools/token_meter.py").exists())
         self.assertEqual(sorted((ROOT / ".productcoach/metrics").glob("*.template.*")), [])
 
@@ -423,6 +419,126 @@ class LayoutTest(unittest.TestCase):
         rep = check_layout.Report()
         check_layout.check_telemetry(tmp, rep)
         self.assertTrue(any("token_meter.py" in e for e in rep.errors), rep.errors)
+
+    def policy_errors(self, relative: str, text: str) -> list[str]:
+        """Exercise the actual shared file scanner, not a duplicate path rule."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            rep = check_layout.Report()
+            check_layout.check_forbidden_terms(root, rep)
+            return rep.errors
+
+    def test_native_codex_agent_discovery_only_is_allowed(self) -> None:
+        references = ("~/.codex/agents", "~/.codex/agents/reviewer.toml", "~/.codex/agents/*.toml")
+        wrappers = (("", ""), ("'", "'"), ('"', '"'), ("`", "`"), ("(", ")"),
+                    ("[", "]"), ("{", "}"), ('("', '")'), ("[`", "`]"))
+        for reference in (opening + path + closing + punctuation
+                          for path in references for opening, closing in wrappers
+                          for punctuation in ("", ".", ",", ";", ":", "!", "?")):
+            for relative in ("adapters/codex/capabilities.yaml", "adapters/codex/native.md"):
+                with self.subTest(reference=reference, relative=relative):
+                    self.assertEqual([], self.policy_errors(relative, f"Native discovery: {reference}\n"))
+
+    @staticmethod
+    def residual_native_reference_cases() -> list[str]:
+        """Independent review failures plus the whole URI/continued-token class."""
+        cases = [
+            "https://example.com/(~/.codex/agents)",
+            "https://example.com/[~/.codex/agents]",
+            "https://example.com/(~/.codex/agents/reviewer.toml)",
+            '"~/.codex/agents"/../metrics',
+            "'~/.codex/agents/reviewer.toml'/../../metrics",
+        ]
+        for reference in ("~/.codex/agents", "~/.codex/agents/reviewer.toml", "~/.codex/agents/*.toml"):
+            for opening, closing in (("'", "'"), ('"', '"'), ("`", "`"), ("(", ")"),
+                                     ("[", "]"), ("{", "}"), ('("', '")'), ("[`", "`]")):
+                wrapped = opening + reference + closing
+                cases.extend((
+                    "https://example.com/" + wrapped,
+                    wrapped + "/../metrics",
+                    wrapped + "/../../metrics",
+                    wrapped + "\\..\\metrics",
+                    wrapped + ".legacy",
+                    wrapped + "suffix",
+                    "prefix" + wrapped,
+                    wrapped + "/../metrics.",
+                ))
+            cases.extend((
+                "http://example.com/(" + reference + ")",
+                "file://example.com/[" + reference + "]",
+                "https://example.com/?path=[" + reference + "]",
+                "https://example.com/#(" + reference + ")",
+                "(https://example.com/[" + reference + "])",
+                '"https://example.com/(' + reference + ')"',
+                "`https://example.com/[" + reference + "]`",
+                "[" + reference + "](https://example.com)",
+                "'" + reference + "\"/../metrics",
+            ))
+        return list(dict.fromkeys(cases))
+
+    def test_uri_wrappers_and_post_delimiter_continuations_stay_forbidden(self) -> None:
+        for reference in self.residual_native_reference_cases():
+            for relative in ("adapters/codex/probe.yaml", "core/probe.md", "adapters/opencode/probe.yaml"):
+                with self.subTest(reference=reference, relative=relative):
+                    errors = self.policy_errors(relative, reference + "\n")
+                    self.assertEqual(1, len(errors), errors)
+                    self.assertIn("harness-specific path", errors[0])
+
+    def test_quoted_payload_must_be_exact_and_mixed_lines_keep_all_checks(self) -> None:
+        for reference in ('"(~/.codex/agents)"', "'[~/.codex/agents/reviewer.toml]'",
+                          "`{~/.codex/agents/*.toml}`", '"~/.codex/agents."',
+                          "'~/.codex/agents/reviewer.toml,'", "``~/.codex/agents``",
+                          "~/.codex/agents.."):
+            with self.subTest(reference=reference):
+                self.assertEqual(1, len(self.policy_errors("adapters/codex/native.md", reference + "\n")))
+        for reference in self.residual_native_reference_cases()[:5]:
+            errors = self.policy_errors("adapters/codex/native.md", f"~/.codex/agents {reference} token_meter\n")
+            self.assertEqual(2, len(errors), errors)
+        errors = self.policy_errors("adapters/codex/native.md", "~/.codex/agents/token_meter.toml\n")
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn("v3 token meter", errors[0])
+
+    def test_native_path_is_still_forbidden_outside_codex_adapter(self) -> None:
+        for relative in ("core/example.md", "skills/demo/SKILL.md", "agents/example.md",
+                         "workflows/example.md", "standards/example.md", "tools/example.py",
+                         "SKILL.md", "adapters/copilot/capabilities.yaml", "adapters/opencode/native.md",
+                         "adapters/codex-lookalike/native.md"):
+            with self.subTest(relative=relative):
+                errors = self.policy_errors(relative, "Native reference ~/.codex/agents/*.toml\n")
+                self.assertEqual(1, len(errors), errors)
+                self.assertIn("harness-specific path", errors[0])
+
+    def test_codex_legacy_prefix_and_suffix_lookalikes_stay_forbidden(self) -> None:
+        for reference in ("~/.codex", "~/.codex/skills", "~/.codex/metrics", "~/.codex/tools/token.py",
+                          "~/.codex/agentsx", "~/.codex/agents-old", "~/.codex/agents.toml",
+                          "~/.codex/agents/../skills", "~/.codex/agents/reviewer.py",
+                          "~/.codex/agents/reviewer.toml.backup", "~/.codex/agents/reviewer.toml/other",
+                          "~/.codex/agents/nested/reviewer.toml", "~/.CODEX/agents",
+                          "prefix~/.codex/agents", "./~/.codex/agents", "~~/.codex/agents",
+                          "$~/.codex/agents", "@~/.codex/agents", "file:~/.codex/agents",
+                          "~/.codex/agents:legacy", "~/.codex/agents/*.toml-extra",
+                          "https://example.com/~/.codex/agents"):
+            with self.subTest(reference=reference):
+                errors = self.policy_errors("adapters/codex/capabilities.yaml", reference + "\n")
+                self.assertEqual(1, len(errors), errors)
+                self.assertIn("harness-specific path", errors[0])
+
+    def test_native_exception_cannot_hide_mixed_line_legacy_or_removed_terms(self) -> None:
+        for removed in ("lite", "full flow", "change-contract", "flow-selection", "build-vs-buy",
+                        "library-evaluation-gate", "normalizar-entrada", "internal-skills/old",
+                        "token_meter"):
+            with self.subTest(removed=removed):
+                errors = self.policy_errors("adapters/codex/native.md", f"~/.codex/agents and {removed}\n")
+                self.assertEqual(1, len(errors), errors)
+                self.assertIn("forbidden term", errors[0])
+        for text in ("~/.codex/agents and ~/.codex/skills", "~/.codex/skills then ~/.codex/agents",
+                     "~/.codex/agents/*.toml plus ~/.codex/metrics"):
+            self.assertEqual(1, len(self.policy_errors("adapters/codex/native.md", text + "\n")))
+        errors = self.policy_errors("adapters/codex/native.md", "~/.codex/agents and ~/.codex/skills token_meter\n")
+        self.assertEqual(2, len(errors), errors)
 
     def test_gitignore(self) -> None:
         self.assertIn(".productcoach/telemetry/", (ROOT / ".gitignore").read_text().splitlines())

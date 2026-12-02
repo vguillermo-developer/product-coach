@@ -1,8 +1,8 @@
-# Codex agent metadata template (moved from v3 agents/openai.yaml).
-# Owner: PRD-product-coach-v4-harness-adapters-01 (to be verified against official Codex docs and generated into dist/codex/).
+# Skill UI metadata, distinct from standalone custom-agent TOML.
+# Verified 2026-11-23: https://developers.openai.com/codex/skills.md#optional-metadata
 interface:
   display_name: "Product Coach"
   short_description: "Single entrypoint for agile product work"
-  default_prompt: "Use $product-coach as the single entrypoint: it normalizes stakeholder input, asks clarifying questions, and orchestrates the product and development agents through workflows W1..W8."
+  default_prompt: "Use $product-coach to clarify my product request and guide the appropriate workflow W0..W8."
 policy:
   allow_implicit_invocation: true

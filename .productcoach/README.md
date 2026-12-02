@@ -11,6 +11,8 @@ Internal working folder for Product Coach artifacts that are not part of the fin
 - `metrics/_v3-archive/`: archived v3 token metrics (read-only, not used by v4).
 - `telemetry/`: v4 telemetry events per work item (gitignored, never purged).
 - `tmp/`: temporary files generated during a working session.
+- `local-toolset/`: project-local frozen operating toolset, release manifests
+  and per-work pins; see its README. Releases are not disposable PRD scratch data.
 
 ## Rules
 - Store only operational artifacts here (never canonical PID/PRD docs).
@@ -27,3 +29,11 @@ Internal working folder for Product Coach artifacts that are not part of the fin
 - Keep `change-contracts` files until `lite` closure is approved; then archive/delete per policy.
 - Never purge telemetry; it supports analysis across work items.
 - Keep `tmp/` disposable.
+- When developing Product Coach itself, follow root `AGENTS.md` and the frozen
+  runtime section of `SELF-REFERENCE-OPERATING-CONTRACT.md`: use the installed
+  pinned toolset, and refresh for new work only after an accepted PRD closes.
+  Do not purge installed releases or pins during per-PRD cleanup.
+- This is a development-only exception for this repository, not an installation
+  policy for Product Coach users. Local snapshots and their bootstrap stay inside
+  this project; never export them to other projects, the user's home, global
+  harness locations or official release locations.

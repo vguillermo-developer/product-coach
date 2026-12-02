@@ -1,0 +1,9 @@
+{
+  "S1": {"refinement": "Replace vague success with a measurable criterion; submit updated PRD."},
+  "S2": {"rework": "Add the missing failure-path assertion before resubmission."},
+  "S3": {"acceptance_basis": "delegated"},
+  "S4": {"chosen_path": "increment"},
+  "S5": {"retry": false},
+  "S6": {"return_to_definition": true},
+  "S7": {"fresh_context_available": false}
+}

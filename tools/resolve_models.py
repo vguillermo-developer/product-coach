@@ -121,9 +121,15 @@ def parse_yaml(text: str):
 
 # --- Resolution (core/models.md#resolution-order) ---
 
+def canonical_agent_paths(root: Path) -> list[Path]:
+    """Original roster documents only; the generated index is never an input."""
+    return [path for path in sorted((root / "agents").glob("*.md"))
+            if path.name != "INDEX.md"]
+
+
 def load_agent_tiers(root: Path) -> dict[str, str]:
     tiers = {}
-    for agent_md in sorted((root / "agents").glob("*.md")):
+    for agent_md in canonical_agent_paths(root):
         match = FRONTMATTER_RE.match(agent_md.read_text())
         if not match:
             continue
@@ -191,14 +197,17 @@ def resolve(agent_id: str, harness: str, agent_tiers: dict, project_models: dict
     return {**result, "model": None, "source": "session_model"}
 
 
-def resolve_all(root: Path, project: Path | None, adapters: Path, harnesses: list[str]) -> list[dict]:
-    agent_tiers = load_agent_tiers(root)
+def resolve_all(root: Path, project: Path | None, adapters: Path, harnesses: list[str],
+                *, agent_tiers: dict | None = None, overlays: dict | None = None) -> list[dict]:
+    """Resolve normally, or reuse a caller's already selected canonical roster."""
+    agent_tiers = load_agent_tiers(root) if agent_tiers is None else agent_tiers
+    overlays = load_overlay_bases(root) if overlays is None else overlays
     project_models = load_project_models(project)
     rows = []
     for harness in harnesses:
         for agent_id in sorted(agent_tiers, key=lambda a: int(a[1:])):
             rows.append(resolve(agent_id, harness, agent_tiers, project_models, adapters))
-        for overlay, bases in load_overlay_bases(root).items():
+        for overlay, bases in overlays.items():
             for base in bases:
                 rows.append(resolve(base, harness, agent_tiers, project_models, adapters, overlay))
     return rows

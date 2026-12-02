@@ -1,0 +1,77 @@
+# Jointly sliced story: A4 leads decomposition/persistence, A2 owns acceptance.
+# A4 writes it in W4.5 / W8.4 under .productcoach/tmp/<work-id>/stories/.
+schema: story.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: One demonstrable product slice with PO-owned acceptance and resolved TL-led implementation; historical v1 records remain readable.
+required_keys: [story_id, prd_ref, requirement_refs, description, owner_role, boundaries, depends_on, parallel_group, standards_refs, acceptance_criteria]
+fields:
+  story_id: {type: string, pattern: "^S[0-9]+$"}
+  prd_ref: {type: string, description: "PRD id (the increment PRD id in W8)"}
+  requirement_refs: {type: list, items: string, min_items: 1}
+  description: {type: string}
+  owner_role: {type: enum, values: [A5, A7], description: "A5 non-visual, A7 visual/interactive"}
+  boundaries: {type: list, items: string, min_items: 1, description: "files or modules the story may change"}
+  depends_on: {type: list, items: string}
+  parallel_group: {type: string, description: "'foundation' runs first; stories sharing any other group may run in parallel"}
+  standards_refs: {type: list, items: {type: string, pattern: '^STD-[A-Z]+-[0-9]{3}$'}, description: "rule IDs of standards_effective entries (tools/standards.py effective) that apply to the story; empty when no standards are effective"}
+  acceptance_criteria:
+    type: list
+    min_items: 1
+    items:
+      type: object
+      required_keys: [id, criterion, verification]
+      fields:
+        id: {type: string}
+        criterion: {type: string}
+        verification: {type: string, description: "command, test, or check A6 runs"}
+        requirement_refs: {type: list, items: string, min_items: 1}
+        case: {type: string}
+        expected: {type: string}
+  planning_version: {type: integer, min: 2, max: 2, description: "2 for newly adopted joint plans; absent in historical stories"}
+  product_value: {type: string, required_when: "planning_version == 2"}
+  included_behavior: {type: list, items: string, min_items: 1, required_when: "planning_version == 2"}
+  excluded_behavior: {type: list, items: string, required_when: "planning_version == 2"}
+  technical_contracts: {type: list, items: string, required_when: "planning_version == 2"}
+  implementation_steps: {type: list, items: string, min_items: 1, required_when: "planning_version == 2"}
+  escalate_when: {type: list, items: string, min_items: 1, required_when: "planning_version == 2"}
+  slice_kind: {type: enum, values: [vertical, foundation], required_when: "planning_version == 2"}
+  foundation_for: {type: list, items: string, min_items: 1, required_when: "slice_kind == foundation"}
+  acceptance_owner: {type: enum, values: [A2], required_when: "planning_version == 2"}
+  planning_agreement:
+    type: object
+    required_when: "planning_version == 2"
+    required_keys: [product_owner, tech_lead, po_ref, tl_ref, content_ref]
+    fields:
+      product_owner: {type: enum, values: [A2]}
+      tech_lead: {type: enum, values: [A4]}
+      po_ref: {type: string}
+      tl_ref: {type: string}
+      content_ref: {type: string, pattern: '^sha256:[0-9a-f]{64}$'}
+  review_family: {type: string}
+  origin_story_id: {type: string, pattern: '^S[0-9]+$'}
+  origin_finding_id: {type: string}
+  original_loop_key: {type: string}
+  local_planner: {type: enum, values: [mandatory, optional]}
+  shared_resources: {type: list, items: string, description: "non-git resources the story uses (databases, ports, external services); stories sharing one never run in parallel"}
+  worktree: {type: string, pattern: '^[.]productcoach/worktrees/[^/]+/S[0-9]+/?$', description: "parallel stories only: git worktree of the story (.productcoach/worktrees/<work-id>/<story-id>/)"}
+  branch: {type: string, pattern: "^pc/[^/]+/S[0-9]+$", description: "parallel stories only: temporary local branch pc/<work-id>/<story-id>"}
+  status: {type: enum, values: [pending, in_progress, in_review, approved, rejected, blocked], description: "runtime only; never written to PID/PRD"}
+rules:
+- id: ST-001
+  text: "Stories in the same parallel_group (other than foundation) have pairwise disjoint boundaries (WF-009)."
+- id: ST-002
+  text: "depends_on references existing story ids of the same plan, without cycles; foundation stories depend only on other foundation stories."
+- id: ST-003
+  text: "local_planner=mandatory when the story shares its parallel_group with another story."
+- id: ST-004
+  text: "Stories are purged at closure (W7.4 or W8.6) after the durable decision check passes (WF-014, RED-011); telemetry keeps story ids only."
+- id: ST-005
+  text: "Stories that declare the same shared_resources entry never share a parallel_group (RED-009); parallel stories run in their own worktree and branch (worktree_plan in tools/workflow_rules.py)."
+- id: ST-006
+  text: "standards_refs lists only rule IDs present in the standards_effective recorded by A4 in W4 (check_plan in tools/workflow_rules.py)."
+- id: ST-007
+  text: "Newly adopted plans use planning_version=2: A4 leads slicing, A2 owns acceptance, and their recorded references cover the exact content_ref. Historical stories remain readable without inventing agreement."
+- id: ST-008
+  text: "Version 2 criteria have a case, expected result and requirement_refs contained in the story requirements. Product slices and criteria are co-defined, not layer-only stories with a repeated future outcome. Shared quality obligations stay references."

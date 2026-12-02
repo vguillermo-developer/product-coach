@@ -119,6 +119,11 @@ STAKEHOLDER_ADDRESS_RE = re.compile(
 RUNTIME_DIRS = ["core", "skills", "agents", "workflows", "standards", "adapters", "tools"]
 RUNTIME_FILES = ["SKILL.md"]
 
+CODEX_USER_PATH_PATTERN = r"~/\.codex"
+# Payload grammar only; callers must validate a complete lexical reference.
+CODEX_NATIVE_AGENT_PATH_RE = re.compile(
+    r"~/\.codex/agents(?:/(?:[A-Za-z0-9_-]+|\*)\.toml)?")
+
 FORBIDDEN_PATTERNS = [
     (r"\blite\b", "v3 lite flow"),
     (r"\bfull\s+(flow|path)\b|`full`", "v3 full flow"),
@@ -128,7 +133,7 @@ FORBIDDEN_PATTERNS = [
     (r"library-evaluation-gate", "renamed to dependency-evaluation-gate"),
     (r"normalizar-entrada|analizar-ui-ux|definir-pid|definir-prd|refinar-pid-prd|implementar-prd", "v3 Spanish module name"),
     (r"internal-skills/|references/policies|references/agent-|references/orchestration|references/prompt-presets", "deleted v3 path"),
-    (r"~/\.codex", "harness-specific path"),
+    (CODEX_USER_PATH_PATTERN, "harness-specific path"),
     (r"token_meter", "v3 token meter (replaced by tools/telemetry.py)"),
 ]
 
@@ -749,6 +754,34 @@ def iter_runtime_files(root: Path):
             yield from (p for p in sorted(base.rglob("*")) if p.is_file() and p.suffix in {".md", ".yaml", ".yml", ".py"})
 
 
+def _is_native_codex_reference(token: str) -> bool:
+    """Accept a whole whitespace-delimited reference, never a path/URI fragment.
+
+    One outer prose punctuation mark and balanced prose brackets are allowed.
+    A quoted/code payload must itself be the exact native path. Anything after
+    a closing delimiter (except that outer punctuation) stays in the token and
+    fails. This intentionally does not interpret links, URIs or shell paths.
+    """
+    if token and token[-1] in ".,;:!?":
+        token = token[:-1]
+    brackets = {"(": ")", "[": "]", "{": "}"}
+    while token and token[0] in brackets:
+        if not token.endswith(brackets[token[0]]):
+            return False
+        token = token[1:-1]
+    if token and token[0] in "'\"`":
+        if len(token) < 2 or token[-1] != token[0]:
+            return False
+        token = token[1:-1]
+    return CODEX_NATIVE_AGENT_PATH_RE.fullmatch(token) is not None
+
+
+def _without_native_codex_references(line: str) -> str:
+    """Mask whole recognized references for the Codex-path check only."""
+    return re.sub(r"\S+", lambda match: "" if _is_native_codex_reference(match.group())
+                  else match.group(), line)
+
+
 def check_forbidden_terms(root: Path, rep: Report) -> None:
     for path in iter_runtime_files(root):
         rel = path.relative_to(root).as_posix()
@@ -757,7 +790,12 @@ def check_forbidden_terms(root: Path, rep: Report) -> None:
         text = strip_frontmatter_list(path.read_text(), "migrated_from")
         for lineno, line in enumerate(text.splitlines(), 1):
             for pattern, reason in FORBIDDEN_PATTERNS:
-                if re.search(pattern, line, re.I):
+                candidate = line
+                if pattern == CODEX_USER_PATH_PATTERN and rel.startswith("adapters/codex/"):
+                    # Complete tokens only; no quote/URL/path fragment stripping.
+                    # Other paths and other term checks retain their original text.
+                    candidate = _without_native_codex_references(line)
+                if re.search(pattern, candidate, re.I):
                     rep.errors.append(f"{rel}:{lineno}: forbidden term ({reason}): {line.strip()[:100]}")
                     rep.checks += 1
 

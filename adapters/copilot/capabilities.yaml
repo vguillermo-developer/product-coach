@@ -1,0 +1,332 @@
+schema: adapter_capabilities.v1
+harness: copilot
+installation:
+  project:
+    skills: .github/skills
+    agents: .github/agents
+  user:
+    skills: ~/.copilot/skills
+    agents: ~/.copilot/agents
+  agent_extension: .agent.md
+  skill_entrypoint: SKILL.md
+native_agent:
+  format: markdown_frontmatter
+  fields:
+    - name
+    - description
+    - model
+    - include-custom-instructions
+  instruction_source: markdown_body
+  model_field: model
+  mode_values: []
+  repository_instructions: include-custom-instructions=true for repo-aware subagents; --no-custom-instructions still takes precedence.
+  permissions_emitted: false
+capabilities:
+  skill_format:
+    status: supported
+    summary: Directory containing SKILL.md with name/description YAML frontmatter and optional private resources.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#creating-and-adding-a-skill
+        date: '2026-11-20'
+        detail: SKILL.md name and description are required; scripts and resources can live alongside it.
+  skill_discovery:
+    status: supported
+    summary: Native project and personal skill roots are recorded in installation; compatibility roots also exist.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#creating-and-adding-a-skill
+        date: '2026-11-20'
+        detail: Project .github/skills and personal ~/.copilot/skills are documented; .claude/skills and .agents/skills are compatibility choices.
+  agent_format:
+    status: supported
+    summary: Markdown .agent.md with description and optional name/model frontmatter; body carries instructions.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#creating-a-custom-agent
+        date: '2026-11-20'
+        detail: Each custom agent is a Markdown .agent.md file; native model preferences are documented separately on the same page.
+  agent_discovery:
+    status: supported
+    summary: Project/user roots and preferred extension are recorded in installation; personal ID wins collisions.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#creating-a-custom-agent
+        date: '2026-11-20'
+        detail: .github/agents and ~/.copilot/agents are supported; the filename-derived ID, not name, controls deduplication.
+  real_subagents:
+    status: supported
+    summary: Main agent can delegate bounded work to custom agents with separate context windows.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#introduction
+        date: '2026-11-20'
+        detail: Delegated work is carried out by a subagent with its own context window; agents can also be selected directly.
+  parallel_subagents:
+    status: partial
+    summary: Fleet supports parallel agents, subject to plan-based concurrency and depth limits and client-version availability.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#subagent-limits
+        date: '2026-11-20'
+        detail: Concurrent requests are rejected at the plan-based limit; /fleet enables parallel execution. Installed 1.0.65 help predates parts of these online docs.
+    limitation:
+      reason: Parallel dispatch is bounded by plan, version and current capacity.
+      fallback: Run authorized stories sequentially with their separate role packs; use fresh subagents individually when available.
+      lost_guarantee: Parallel throughput is not guaranteed; sequential fresh child sessions can still preserve independence.
+  fresh_context:
+    status: partial
+    summary: Delegated custom agents have their own context window; repository instructions require explicit opt-in.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#applying-your-repositorys-custom-instructions-to-a-custom-agent
+        date: '2026-11-20'
+        detail: Custom subagents omit repository instructions by default; include-custom-instructions=true opts in. Introduction documents their own context window.
+    limitation:
+      reason: Fresh specialist context does not automatically include repo conventions or personal instruction roots.
+      fallback: Pass the complete role pack and skill root; opt repo-aware agents in and verify the context is distinct from the producer.
+      lost_guarantee: Repository convention inheritance is not unconditional; shared-context fallback records independence=not_achieved for independent review/QA.
+  per_agent_permissions:
+    status: partial
+    summary: tools filters the agent tool surface; strict-tools-list is available, but this is not a blanket OS sandbox.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#delegating-focused-tasks-to-a-specific-model
+        date: '2026-11-20'
+        detail: tools and strict-tools-list constrain tool groups; shell preapproval can permit arbitrary commands, and sandboxing is separately controlled by the user.
+    limitation:
+      reason: A tool allowlist does not confine the filesystem/process/network authority of an allowed shell.
+      fallback: Emit no tools, allowlists or permission grants; honor existing user controls and escalate blocks without bypass.
+      lost_guarantee: Per-role process intent is not an OS security boundary.
+  native_modes:
+    status: partial
+    summary: Interactive and plan provide native execution/planning surfaces; canonical ask intent remains conversational.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#command-line-options
+        date: '2026-11-20'
+        detail: --mode accepts interactive, plan and autopilot; autopilot is outside Product Coach scope.
+    limitation:
+      reason: Native modes are not the canonical ask/plan/agent(write_scope) contract.
+      fallback: Follow canonical required_mode intent inside the existing mode; never activate autopilot or alter permissions.
+      lost_guarantee: Native mode labels alone cannot enforce canonical story write scopes.
+  mode_switch:
+    status: partial
+    summary: User-facing /plan and plan approval switch execution; CLI flags choose an initial mode.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#plan-mode
+        date: '2026-11-20'
+        detail: /plan starts planning and approving the plan exits plan mode; --mode controls startup rather than an agent tool call.
+    limitation:
+      reason: Documented user/CLI transitions do not establish an autonomous model-callable switch for every step.
+      fallback: Preserve current harness mode, apply required_mode intent and record actual mode only if detectable.
+      lost_guarantee: Autonomous native transitions are not guaranteed; user approval remains distinct from product go-ahead.
+  question_ui:
+    status: partial
+    summary: ask_user is the native question tool; it can be disabled and is not guaranteed in every run.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#tools
+        date: '2026-11-20'
+        detail: Tools table documents ask_user; --no-ask-user disables it.
+    limitation:
+      reason: Tool exposure depends on session options and client support.
+      fallback: A1 asks explicit plain-text questions when native questions are unavailable or fail.
+      lost_guarantee: Structured native answer UI is conditional, not a product gate prerequisite.
+  plan_approval_ui:
+    status: partial
+    summary: Plan mode lets users approve a plan before edits; automatic plan-then-autopilot can skip this native wait.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#plan-mode
+        date: '2026-11-20'
+        detail: Approval exits plan mode; the command reference separately documents plan-then-autopilot without human transition approval.
+    limitation:
+      reason: Native plan approval is mode-dependent and is not Product Coach implementation authorization.
+      fallback: A1 collects explicit yes/no go-ahead and records the decision; never enable plan-then-autopilot.
+      lost_guarantee: A native approval dialog is not universally available; product go-ahead is never waived.
+  mode_write_restrictions:
+    status: partial
+    summary: Plan blocks recognized project mutations but allows private plan files and has documented shell/MCP exceptions.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#plan-mode
+        date: '2026-11-20'
+        detail: Plan protection is explicitly a safety net, not airtight; indeterminate shell commands and external/MCP tools can pass through.
+    limitation:
+      reason: Private native planning writes do not guarantee operational .productcoach writes are allowed, or that all other mutations are blocked.
+      fallback: Attempt only authorized operational writes; carry blocked telemetry/handoffs as pending events without widening permissions.
+      lost_guarantee: No unconditional read-only OS boundary or unconditional operational-write access.
+  token_usage:
+    status: partial
+    summary: Native usage has host/client readout surfaces; a permitted observer can supply attributable counts to the agent, but automatic context visibility is not guaranteed.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#slash-commands
+        date: '2026-11-20'
+        detail: /usage shows session/per-model totals and can show credits without token counts; /context shows context usage. These are client/UI readouts, not universal model-context delivery.
+      programmatic:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference
+        date: '2026-11-20'
+        detail: Programmatic runs expose stats and JSONL output; -s suppresses stats. A host observer can supply an actual exposed native record; this evidence does not establish automatic injection or per-workflow-step allocation.
+    limitation:
+      reason: Readouts are conditional on client/version/options and may omit counts; delivery and workflow attribution need an actual permitted readout or observer record, not a new observer implementation here.
+      fallback: Use token_usage_source=native only for actual supplied native counts with established actor/step attribution; otherwise record unavailable. Never difference shared/project/session aggregates to manufacture exact actor/step usage.
+      lost_guarantee: No universal automatic model-context visibility or exact per-actor/workflow-step allocation; readout support is not native conformance evidence.
+  available_models:
+    status: partial
+    summary: models.yaml lists three verified native IDs; supported model access depends on plan, policy and version.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#models
+        date: '2026-11-20'
+        detail: Model ID table includes gpt-6-astra, gpt-6.1-sol and gpt-6-luna; /model shows the actual available inventory.
+    limitation:
+      reason: A documented model is not a universal account entitlement or proof of installed-version support.
+      fallback: Preserve requested model in telemetry and use an available session/fresh generic-subagent model without changing providers.
+      lost_guarantee: Requested concrete model may not be honored; record actual separately.
+  per_agent_models:
+    status: partial
+    summary: model is a native agent preference; session Auto, explicit overrides and unavailable models can change dispatch.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-frontmatter-fields
+        date: '2026-11-20'
+        detail: Agent model applies to task dispatch/direct use; unavailable preferred values fall back to session; Auto resolves to the session model.
+    limitation:
+      reason: Model preferences are not mandatory model policies, and documentation is newer than installed 1.0.65.
+      fallback: Emit model preference only; never require a model; retain requested/actual metadata and a generic fresh-context fallback.
+      lost_guarantee: Distinct per-role model selection cannot be guaranteed for every session.
+  installation_scope:
+    status: supported
+    summary: Both project and personal agent/skill installations have native discovery locations.
+    evidence:
+      agents:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli#creating-a-custom-agent
+        date: '2026-11-20'
+        detail: Creation offers Project .github/agents and User ~/.copilot/agents.
+      skills:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#creating-and-adding-a-skill
+        date: '2026-11-20'
+        detail: Project .github/skills and personal ~/.copilot/skills are documented.
+  security_command_execution:
+    status: partial
+    summary: Tool approval/deny controls exist; optional local sandbox confines supported subprocesses only when enabled.
+    evidence:
+      controls:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools
+        date: '2026-11-20'
+        detail: Deny overrides allow, including allow-all; an allowed shell otherwise has user authority.
+      sandbox:
+        url: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#local-sandboxing
+        date: '2026-11-20'
+        detail: Local sandbox is default-off; unsandboxed commands have the same access as the user's account.
+    security:
+      enforcement: tool_policy
+      boundary: CLI tool approvals are distinct from optional OS subprocess sandboxing; no unconditional shell isolation.
+      conditions: Existing user permissions, sandbox enablement, OS/backend support and enterprise settings; adapter changes none.
+    limitation:
+      reason: Default-off sandboxing means approval does not confine an allowed process.
+      fallback: Honor user controls; stop and escalate denied actions; user independently selects any required isolation.
+      lost_guarantee: No adapter-provided OS command containment.
+  security_file_access:
+    status: partial
+    summary: Path/tool controls exist; first-party in-process file tools honor optional sandbox policy only best-effort.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#enabling-local-sandboxing
+        date: '2026-11-20'
+        detail: CLI itself is not sandboxed; OS sandbox never sees built-in file operations, which check policy on a best-effort basis.
+    security:
+      enforcement: tool_policy
+      boundary: Tool/path checks, not blanket OS file isolation; enabled OS sandbox applies to supported spawned commands.
+      conditions: User policy and backend capabilities; allowed unsandboxed shell can reach files with host authority.
+    limitation:
+      reason: First-party file checks are not equivalent to OS containment.
+      fallback: Keep story paths narrow and obey configured denials; never retry through another tool or shell.
+      lost_guarantee: Complete filesystem confinement is not supplied by adapter intent.
+  security_secret_access:
+    status: partial
+    summary: Optional sandbox credential masking/proxy/keychain controls exist; default-off commands can use user credentials.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#configuring-local-sandboxing
+        date: '2026-11-20'
+        detail: CLI can mask environment variables, proxy approved credentials and control macOS keychain; without sandbox commands can use credentials unrestricted.
+    security:
+      enforcement: tool_policy
+      boundary: User-configured masking and optional sandbox credentials; not a universal secret isolation guarantee.
+      conditions: Sandbox must be enabled/configured; first-party file operations remain best-effort and remote MCP is not sandboxed.
+    limitation:
+      reason: A prompt not to read secrets does not remove host account credentials.
+      fallback: Never inspect credentials; defer required credential isolation to existing user/enterprise controls.
+      lost_guarantee: No adapter-enforced prevention of all secret access/exfiltration.
+  security_network_access:
+    status: partial
+    summary: URL denials and optional OS/proxy network controls exist with platform-specific limits.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#proxy-support
+        date: '2026-11-20'
+        detail: macOS/Linux restrict outbound to the proxy when enabled; Windows relies on programs honoring proxy settings; Linux spawned local-network controls have limits.
+    security:
+      enforcement: tool_policy
+      boundary: URL/tool checks and optional subprocess egress policy, not blanket network isolation when sandbox is off.
+      conditions: Platform, user network/sandbox policy and bypass rules; commands otherwise have host network authority.
+    limitation:
+      reason: Tool URL rules alone cannot confine arbitrary unsandboxed command networking.
+      fallback: Use existing network controls and report blocks without enabling URLs, sandbox exceptions or connectors.
+      lost_guarantee: Universal egress containment is not guaranteed.
+  security_destructive_operations:
+    status: partial
+    summary: Deny patterns and command safety analysis can stop recognized destructive operations, not every possible destruction.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#command-safety-analysis
+        date: '2026-11-20'
+        detail: Shell analysis identifies deletion/system modifications; tool-deny precedence is documented in allowing-tools.
+    security:
+      enforcement: tool_policy
+      boundary: Recognized commands/tool checks; allowed writes/commands can still destroy accessible data.
+      conditions: Current permission mode and explicit denials; optional sandbox limits the accessible scope, not destructive intent inside it.
+    limitation:
+      reason: Detection/pattern controls are not a universal destructive-operation oracle.
+      fallback: Require canonical authorization for destructive work and honor harness denials without bypass.
+      lost_guarantee: No blanket protection against all destructive effects in allowed paths.
+  security_mcp_connectors:
+    status: partial
+    summary: MCP tools can be approved or denied; local servers may be sandboxed, remote servers are never locally sandboxed.
+    evidence:
+      controls:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools#allowing-or-denying-permission-for-specific-tools
+        date: '2026-11-20'
+        detail: MCP server/tool permission patterns are documented and deny rules take precedence.
+      sandbox:
+        url: https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#configuring-local-sandboxing
+        date: '2026-11-20'
+        detail: Local MCP/LSP subprocess sandboxing is configurable; remote MCP servers are never sandboxed.
+    security:
+      enforcement: tool_policy
+      boundary: Tool-call approvals are distinct from connector credentials, remote server effects and local subprocess confinement.
+      conditions: User-owned MCP configuration, permissions, remote service authorization and optional subprocess sandbox policy.
+    limitation:
+      reason: Local containment cannot constrain remote connector execution or its account scope.
+      fallback: Emit no MCP connection or tool grant; use only existing permitted connectors and escalate blocks.
+      lost_guarantee: Adapter does not isolate remote connector actions or credential scope.
+  security_high_impact_confirmation:
+    status: partial
+    summary: Manual permission prompts can confirm actions; allow-all, saved grants or assisted approvals can suppress human prompts.
+    evidence:
+      docs:
+        url: https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools
+        date: '2026-11-20'
+        detail: Manual mode prompts for unallowed requests; persisted permissions, allow-all and assisted permission review affect prompting.
+    security:
+      enforcement: approval_policy
+      boundary: Existing action approvals only; not guaranteed human confirmation of every high-impact effect and not product go-ahead.
+      conditions: Permission mode, saved grants, enterprise requirements and recognized requests; adapter never modifies these.
+    limitation:
+      reason: User configuration can authorize actions without a fresh human decision.
+      fallback: Keep explicit product go-ahead separate; honor required harness approvals and report denied actions.
+      lost_guarantee: Fresh per-action human confirmation is conditional, never inferred from prompts.

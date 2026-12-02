@@ -1,25 +1,30 @@
 #!/usr/bin/env python3
 """Generate derived artifacts from the canonical Product Coach source.
 
-Current targets:
+Targets:
   - agents/INDEX.md: human-readable roster index built from agents/*.md frontmatter
     (PRD-product-coach-v4-agent-roster-01).
-Per-harness dist/ generation is added by PRD-product-coach-v4-harness-adapters-01.
+  - dist/<harness> payloads/manifests and root generated registers (ready data and templates required).
 Python standard library only.
 
 Usage:
-  python3 tools/build_adapters.py [--root PATH]          # write generated files
-  python3 tools/build_adapters.py [--root PATH] --check  # fail if any is stale
+  python3 tools/build_adapters.py [--root PATH]          # legacy roster only
+  python3 tools/build_adapters.py build --harness all [--root PATH] [--project PATH]
+  python3 tools/build_adapters.py [--root PATH] --check  # full fresh-render drift check
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+import tempfile
 from pathlib import Path
 
+# Installation dry-runs must not create source-side import caches either.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_layout import parse_frontmatter  # noqa: E402
+from resolve_models import canonical_agent_paths  # noqa: E402
 
 INDEX_REL = "agents/INDEX.md"
 
@@ -30,12 +35,17 @@ def _fmt(values) -> str:
     return f"`{values}`" if values else "-"
 
 
-def load_agents(root: Path) -> tuple[list[dict], dict]:
+def load_agents(root: Path, *, sources: dict[str, bytes] | None = None) -> tuple[list[dict], dict]:
     agents, overlays = [], {}
-    for path in sorted((root / "agents").glob("*.md")):
-        if path.name == "INDEX.md":
+    originals = ({path.relative_to(root).as_posix(): path.read_bytes()
+                  for path in canonical_agent_paths(root)} if sources is None else sources)
+    for rel, raw in sorted(originals.items()):
+        if not (rel.startswith("agents/") and rel.count("/") == 1
+                and rel.endswith(".md") and rel != INDEX_REL):
             continue
-        fm = parse_frontmatter(path.read_text()) or {}
+        # Match read_text's legacy universal-newline behavior for snapshots too.
+        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        fm = parse_frontmatter(text) or {}
         if fm.get("kind") == "agent":
             agents.append(fm)
         elif fm.get("kind") == "overlay_registry":
@@ -44,8 +54,8 @@ def load_agents(root: Path) -> tuple[list[dict], dict]:
     return agents, overlays
 
 
-def render_index(root: Path) -> str:
-    agents, overlays = load_agents(root)
+def render_index(root: Path, *, roster: tuple[list[dict], dict] | None = None) -> str:
+    agents, overlays = load_agents(root) if roster is None else roster
     out = [
         "---",
         "id: agents-index",
@@ -92,30 +102,76 @@ def render_index(root: Path) -> str:
     return "\n".join(out) + "\n"
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=Path(__file__).resolve().parent.parent, type=Path)
-    parser.add_argument("--check", action="store_true", help="exit 1 if a generated file is missing or stale")
-    args = parser.parse_args()
-    root = args.root.resolve()
-    targets = {INDEX_REL: render_index(root)}
-    stale = []
-    for rel, content in targets.items():
-        path = root / rel
-        current = path.read_text() if path.is_file() else None
-        if current == content:
-            continue
-        if args.check:
-            stale.append(rel)
-        else:
-            path.write_text(content)
-            print(f"wrote {rel}")
-    if stale:
-        print("STALE: " + ", ".join(stale) + " (run python3 tools/build_adapters.py)")
+    parser.add_argument("--check", action="store_true", help="fresh-render full generated drift check")
+    parser.add_argument("--project", type=Path, help="validate explicit target project model overrides (read-only)")
+    sub = parser.add_subparsers(dest="command")
+    build_parser = sub.add_parser("build", help="build verified native projections")
+    build_parser.add_argument("--harness", choices=["copilot", "opencode", "codex", "all"], default="all")
+    for name, kwargs in (("--root", {"type": Path}), ("--project", {"type": Path}),
+                         ("--check", {"action": "store_true"})):
+        build_parser.add_argument(name, default=argparse.SUPPRESS, **kwargs)
+    install = sub.add_parser("install", help="verified safe installer; dry-run unless --apply")
+    install.add_argument("--harness", required=True, choices=["copilot", "opencode", "codex", "all"])
+    install.add_argument("--target", type=Path, required=True, help="explicit project root, or simulated home for --scope user")
+    install.add_argument("--scope", choices=["project", "user"], default="project")
+    install.add_argument("--apply", action="store_true")
+    install.add_argument("--overwrite", action="store_true", help="confirm differing files; requires --apply")
+    install.add_argument("--root", type=Path, default=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    # Lazy import avoids changing the legacy roster APIs or runtime dependencies.
+    if __package__:
+        from . import adapter_build
+    else:
+        import adapter_build
+    root = args.root.absolute()
+    try:
+        if args.command == "install":
+            if args.check or args.project:
+                parser.error("install does not accept --check or --project")
+            if args.overwrite and not args.apply:
+                parser.error("--overwrite requires --apply")
+            if __package__:
+                from . import adapter_install
+            else:
+                import adapter_install
+            return adapter_install.main(root=root, harness=args.harness, target=args.target,
+                                        scope=args.scope, apply=args.apply, overwrite=args.overwrite)
+        if args.command == "build" or args.check:
+            results = adapter_build.build(root, getattr(args, "harness", "all"), args.project, check=args.check)
+            if args.check:
+                if results:
+                    print("DRIFT:\n" + "\n".join(results) + "\nRebuild with the same --harness/--project context.")
+                    return 1
+                print("OK: generated files are up to date")
+            else:
+                for rel in results:
+                    print(f"wrote {rel}")
+            return 0
+        if args.project:
+            parser.error("--project requires build or --check; roster-only generation uses canonical defaults")
+        # Legacy no-subcommand invocation writes ONLY the unchanged roster index.
+        for rel in adapter_build.tree_files(root, "agents"):
+            adapter_build.safe_path(root, rel)
+        raw = render_index(root).encode("utf-8")
+        adapter_build.preflight(root, {INDEX_REL: raw})
+        path = root / INDEX_REL
+        if not path.is_file() or path.read_bytes() != raw:
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                temp = Path(stream.name)
+                stream.write(raw)
+            try:
+                temp.replace(path)
+            finally:
+                if temp.exists():
+                    temp.unlink()
+            print(f"wrote {INDEX_REL}")
+        return 0
+    except (adapter_build.AdapterBuildError, OSError, ValueError) as exc:
+        print(f"adapter build error: {exc}", file=sys.stderr)
         return 1
-    if args.check:
-        print("OK: generated files are up to date")
-    return 0
 
 
 if __name__ == "__main__":

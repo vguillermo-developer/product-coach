@@ -3,6 +3,66 @@
 ## Purpose
 Avoid phase confusion when defining and evolving the same skill that is executing the workflow.
 
+## General boundary: self-development versus product behavior
+
+Using Product Coach to develop itself is an intentional working and testing
+exception of this repository. It must not become a generic product requirement
+or distributed behavior, and consumer projects must not be required to reproduce
+this self-hosting setup.
+
+Keep the product under development, its frozen operating toolset and consumer
+project artifacts separate. Do not promote local bootstrap, workarounds or test
+arrangements into the product merely because they are useful here. Any resulting
+general product improvement must be justified for intended consumer use and pass
+the normal definition, review and acceptance gates.
+
+Installation and integration concern Product Coach's own package. Skills, agents
+or tools developed within consumer projects remain those projects' responsibility,
+not an implicit Product Coach extension-provisioning feature.
+
+This boundary applies to every PRD and session in this repository. Root
+`AGENTS.md` carries the same rule for future sessions; neither file is a
+distributed Product Coach runtime instruction.
+
+## Frozen project-local runtime (stakeholder instruction, 2026-11-23)
+
+**Scope: this repository's development only.** Do not propagate this operating
+exception into Product Coach's canonical prompts, rules, workflows, adapter
+templates, distributed payloads or installations in other projects. Installation
+and refresh writes must stay under this repository; never use the user's home,
+global harness directories or official release locations.
+
+When developing this repository, execute Product Coach from the local installed
+working copy described in `.productcoach/local-toolset/README.md`, not from the
+live product sources. Root `AGENTS.md` supplies the session bootstrap.
+
+- `.productcoach/local-toolset/ACTIVE.json` selects the release for new work.
+  A per-work pin selects a fixed release for existing work and all its roles.
+- Resolve and verify that release before loading its `SKILL.md`; all role,
+  workflow, internal-skill and runtime-tool paths use that ProductCoach root.
+- The project root remains this repository for implementation, product
+  documents, configuration, progress and telemetry. Reading live product code
+  for development is distinct from executing it as the operating toolset.
+- Installed snapshots are copied bytes, not source links. They are not updated
+  during implementation; no live source edits change an existing release.
+- After an accepted PRD reaches `DONE` and closure completes, promote only the
+  reviewed/accepted runtime using the local helper. Validation precedes active
+  pointer replacement. Keep old snapshots and pins for existing parallel work.
+  If unrelated runtime WIP prevents a coherent accepted update, preserve the
+  current release and report the deferred update.
+- The initial bootstrap is an operational copy of the currently available
+  runtime; it is not acceptance of unfinished adapter generation, installation
+  conformance or the current PRD, nor an official product release. Exclude the
+  unfinished generator and new native adapter builds from the operating runtime;
+  never replace a global/stable release with this local working copy.
+- These instructions explicitly authorize project-local installation and its
+  closure refresh protocol. They do not authorize a further S2 correction/review
+  cycle, alter PRD gates, or grant commits/global installation/permission changes.
+
+The local refresh is an explicit closure action by the executing agent, not an
+automatic filesystem watcher. A missing or altered snapshot must be reported,
+not silently replaced with a live or external toolset.
+
 ## Active lock
 - `phase_lock=definition` by default.
 - While `phase_lock=definition` is active, only definition artifacts can be edited.

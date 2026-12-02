@@ -2,7 +2,8 @@
 
 - Plugin: `product-coach`
 - Plugin version: `4.0.0`
-- Status: `in-development` (branch `feat/split-skill`; v4 PRDs 04–07 pending implementation)
+- Status: `in-development`; harness adapters implemented for independent review,
+  native discovery/conformance and acceptance still pending (not a release claim)
 - Public entrypoint: `$product-coach` (root `SKILL.md`, delegates to `agents/product-coach.md`)
 - Current product PID: `docs/product/v4/PID.md`
 - Historical product docs: `docs/product/v2/`, `docs/product/v3/`
@@ -10,7 +11,7 @@
 ## Scope
 - Portable set of skills, agents, and workflows for agile digital product development.
 - The stakeholder talks only to Product Coach (`A1`); a product team (`A2`, `A3`) defines PID/PRDs; a development team (`A4`, `A5`, `A7`, `A8`) designs, implements, and reviews; validation is technical (`A6`) and functional (`A2`).
-- Supported harnesses (adapters pending): GitHub Copilot CLI, OpenCode, Codex.
+- Adapter targets: GitHub Copilot CLI, OpenCode V2, Codex; native acceptance pending.
 
 ## Layout
 - `SKILL.md`: thin, harness-neutral public entrypoint.
@@ -23,9 +24,25 @@
 - `agents/<slug>.md`: roles `A1..A8` and `overlays.md`; `agents/INDEX.md` is generated.
 - `workflows/W0..W8-*.md`: lifecycle workflows and routing index; Project Kick-off (`W0`) creates or edits the mandatory project configuration (`.productcoach/config.yaml`, `project_config.v1`) that `W1` and `W8.1` require on entry.
 - `standards/`: default engineering standards (Tech Lead): 11 stack-agnostic files (`architecture`, `code-style`, `error-handling`, `testing`, `security`, `dependencies`, `api-contracts`, `frontend`, `observability`, `documentation`, `version-control`) with citable rule IDs `STD-<AREA>-NNN`; format, project override, and effective standards in `standards/README.md`.
-- `tools/`: `check_layout.py` (layout, roster, workflow, display-name, independence, PID-edit, commit-policy, and mode validator: mode values from `core/modes.md`, no instruction to request permission for a mode change; default standards format; telemetry schema vs workflow vocabulary, no v3 token meter or metric templates; `write_scope=config` for every agent step of `W0`), `build_adapters.py` (generates `agents/INDEX.md`; harness projections pending), `resolve_models.py` (effective model per agent and harness), `workflow_rules.py` (handoff/feedback/story/brief/vote/progress validation, loops, escalation, W8 Increment rules, freshness routing on both paths, execution independence, worktree and integration plan, session resume point, durable decision check before cleanup, interaction modes: mode transitions, harness-blocked actions, stakeholder channel and plan approval, outstanding `pending_events`, mode walkthroughs; `standards_violation` rule-ID citations and story `standards_refs`; walkthroughs), `standards.py` (engineering standards format validation and `standards_effective` resolution from `.productcoach/config.yaml`), `pid_freshness.py` (PID freshness check and closure status of every PRD pinned with `pid_ref`, standard or increment), `telemetry.py` (telemetry `record` with schema validation and locked appends, `validate` with span-tree and loss detection, deterministic `report` of process-quality, token, Increment, mode, execution, model-profile, and efficacy metrics), `project_config.py` (project configuration: `validate` against `project_config.v1` with key paths, `effective` values with their source, `write-default`, edit-mode `set`, `entry` check of `W1`/`W8.1`, read-only stack `detect`), `yaml_subset.py` (stdlib YAML-subset parser).
-- `adapters/<harness>/`, `dist/<harness>/`, `tests/conformance/`: harness projections (pending).
-- Run `python3 tools/check_layout.py` to validate the canonical source, `python3 tools/build_adapters.py` after editing agent files, and `python3 -m unittest discover -s tests -t .` for tool tests.
+- `tools/`: stdlib `check_layout.py` (canonical structural/rule checks),
+  `build_adapters.py` (roster generation, native build/check/install CLI),
+  `adapter_build.py` (explicit inventory, deterministic fresh render/provenance,
+  fenced staged publication), `adapter_install.py` (safe target planning/copy),
+  `adapter_data.py` (verified capability/model data), `resolve_models.py`
+  (effective model resolution), `workflow_rules.py` (canonical contracts,
+  handoffs, independence, modes, plans, loops and routing), `standards.py`
+  (validated effective engineering standards), `pid_freshness.py` (PID deltas
+  and closure checks), `telemetry.py` (local validated append/report),
+  `project_config.py` (validated project-owned configuration), `yaml_subset.py`
+  (bounded-format YAML parsing), and developer-only `conformance.py` (synthetic
+  contracts/read-only supplied-evidence comparison, never native acceptance).
+- `adapters/<harness>/`: evidence/model data and native templates;
+  `dist/<harness>/`: generated single-entry skill packs and eight native agents;
+  `tests/conformance/`: developer-only contracts and supplied native-evidence checks.
+- Run `python3 -B tools/check_layout.py` and
+  `python3 -B -m unittest discover -s tests -t .`. Build all then fresh-check with
+  the same explicit source root and model context as documented in
+  [dist/README.md](dist/README.md); no-subcommand generation updates only the roster.
 - `tools/delivery.py`: stdlib helpers for joint plans, scope proposals, durable
   revisioned review memory, grouped debt views, content fingerprints, check
   selection and validated handoff/progress assembly. Telemetry `record --context`
@@ -41,10 +58,24 @@
 - `PRD-product-coach-v4-interaction-modes-01` (`DONE`, 2026-11-20): full `core/modes.md` (single source of mode and `write_scope` values), autonomous switching with harness-owned permissions, stakeholder channel selection and plan approval, `pending_events` with detectable losses, and the AC-MODE-003 check against permission requests for mode changes.
 - `PRD-product-coach-v4-engineering-standards-01` (`DONE`, 2026-11-20): 11 default stack-agnostic standards under `standards/` with citable `STD-<AREA>-NNN` rules, `tools/standards.py` (`validate`, `effective`) with per-file and per-rule project overrides, `standards_effective` recorded by the Tech Lead (`A4`), and rule IDs required in `standards_violation` rejections.
 - `PRD-product-coach-v4-observability-01` (`DONE`, 2026-11-20): local, harness-agnostic telemetry (`telemetry_event.v1`, `.productcoach/telemetry/<work-id>/events.jsonl`) with `tools/telemetry.py` `record` (validated, locked appends), `validate` (schema, span tree, detectable losses), and `report` (process quality, escapes, tokens, Increment health, mode and execution health, model profiles, efficacy metrics).
-- `PRD-product-coach-v4-project-kickoff-01` (`DONE`, 2026-11-20): Project Kick-off (`W0`): mandatory, validated `.productcoach/config.yaml` (`tools/project_config.py` `validate`, `effective`, `write-default`, `set`, `entry`, `detect`), `write_scope=config`, create and edit modes, stack detection with evidence. Concrete models per harness wait for the harness adapters PRD (tiers only until then).
+- `PRD-product-coach-v4-project-kickoff-01` (`DONE`, 2026-11-20): Project Kick-off
+  (`W0`), mandatory validated project configuration, create/edit modes and
+  evidence-based stack detection. Adapter mappings now support concrete-model
+  validation in developer checks; native adapter acceptance remains pending.
 
-### Pending (defined, `READY`)
-- `PRD-product-coach-v4-harness-adapters-01` (refined 2026-11-20 after the audit: equivalence of invariants and gate outcomes, limitations register; also completes the concrete-model part of Project Kick-off): implementation deferred.
+### Harness adapters (implemented, acceptance pending; PRD `READY`)
+- `PRD-product-coach-v4-harness-adapters-01`: verified data, deterministic
+  generation/provenance, native format/model projections, safe dry-run/explicit
+  apply installation and synthetic conformance infrastructure. Current canonical
+  delivery resources/helper are included without changing their semantics.
+- [Distribution usage](dist/README.md) documents build/check context, project vs
+  explicit user-home-root targets, conflicts/cancellation/errors and model
+  preferences versus actual execution. Per-harness READMEs provide discovery roots.
+- Static packaging and scratch-copy checks are not native acceptance. All21
+  native scenarios remain `not_run`; AC-ADP-003/004 are unproven. Fresh story and
+  integrated review, technical/functional QA, formal CLI UX review and explicit
+  stakeholder acceptance remain required; no DONE/PID application is claimed.
+- `KD-ADP-001` remains open accepted nonblocking, not fixed or a capability waiver.
 
 ### Draft
 - `PRD-product-coach-v4-observability-export-01`: optional local observability service (OpenTelemetry Collector + Grafana) shared by all local projects, fed by the per-agent real-time telemetry files.

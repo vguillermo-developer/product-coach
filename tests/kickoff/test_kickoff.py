@@ -276,6 +276,21 @@ class EditModeTest(ScratchCase):
 class ValidateTest(ScratchCase):
     """AC-KO-005, KO-010: each rejection names its key path."""
 
+    def test_context_never_accepts_generated_index_as_role_or_tier_override(self):
+        source = self.tmp / 'source'
+        (source / 'agents').mkdir(parents=True)
+        (source / 'agents/original-role.md').write_text(
+            '---\nkind: agent\nid: A42\nmodel_tier: balanced\n---\n')
+        for generated_id in ('A9', 'A42'):
+            (source / 'agents/INDEX.md').write_text(
+                f'---\nkind: agent\nid: {generated_id}\nmodel_tier: fast\n---\n')
+            ctx = pc.Context(source, self.adapters)
+            self.assertEqual(ctx.agent_tiers, {'A42': 'balanced'})
+            config = {'schema': pc.SCHEMA_ID, 'models': {'agents': {'A9': {'tier': 'fast'}}}}
+            self.assertTrue(pc.validate_data(config, self.project, ctx))
+            config['models']['agents'] = {'A42': {'tier': 'fast'}}
+            self.assertEqual(pc.validate_data(config, self.project, ctx), [])
+
     def assertRejects(self, text: str, expected: str) -> None:
         self.write_config(text)
         result = pc.validate(self.project, self.ctx)

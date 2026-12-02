@@ -71,11 +71,12 @@ class UsageError(Exception):
 class Context:
     """Roster ids, overlays, default tiers, and adapter mappings of the Product Coach root."""
 
-    def __init__(self, root: Path = DEFAULT_ROOT, adapters: Path | None = None) -> None:
+    def __init__(self, root: Path = DEFAULT_ROOT, adapters: Path | None = None,
+                 *, agent_tiers: dict | None = None, overlays: dict | None = None) -> None:
         self.root = root
         self.adapters = adapters or root / "adapters"
-        self.agent_tiers = load_agent_tiers(root)
-        self.overlays = load_overlay_bases(root)
+        self.agent_tiers = load_agent_tiers(root) if agent_tiers is None else dict(agent_tiers)
+        self.overlays = load_overlay_bases(root) if overlays is None else dict(overlays)
 
     def mapping(self, harness: str) -> dict | None:
         """Tier -> model of adapters/<harness>/models.yaml; None when the harness has no mapping."""

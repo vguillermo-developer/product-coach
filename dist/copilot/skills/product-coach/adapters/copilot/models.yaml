@@ -1,0 +1,49 @@
+schema: adapter_models.v1
+harness: copilot
+tiers:
+  deep-reasoning: gpt-6-astra
+  balanced: gpt-6.1-sol
+  fast: gpt-6-luna
+verification:
+  deep-reasoning:
+    model_id: gpt-6-astra
+    status: verified
+    release_status: stable
+    availability_scope: Copilot CLI documented model ID; access depends on plan, enterprise policy and client version, not guaranteed for every account.
+    evidence:
+      native_id:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#models
+        date: '2026-11-20'
+        detail: Models table lists gpt-6-astra as recommended and opt-in.
+      release:
+        url: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+        date: '2026-11-20'
+        detail: GPT-6 Astra is GA and included for Copilot CLI; availability varies by plan and policies.
+  balanced:
+    model_id: gpt-6.1-sol
+    status: verified
+    release_status: stable
+    availability_scope: Copilot CLI documented model ID; access depends on plan, enterprise policy and client version, not guaranteed for every account.
+    evidence:
+      native_id:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#models
+        date: '2026-11-20'
+        detail: Models table lists gpt-6.1-sol as recommended and opt-in.
+      release:
+        url: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+        date: '2026-11-20'
+        detail: GPT-6.1 Sol is GA and included for Copilot CLI; availability varies by plan and policies.
+  fast:
+    model_id: gpt-6-luna
+    status: verified
+    release_status: stable
+    availability_scope: Copilot CLI documented model ID; access depends on plan, enterprise policy and client version, not guaranteed for every account.
+    evidence:
+      native_id:
+        url: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#models
+        date: '2026-11-20'
+        detail: Models table lists gpt-6-luna as recommended and opt-in.
+      release:
+        url: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+        date: '2026-11-20'
+        detail: GPT-6 Luna is GA and included for Copilot CLI; availability varies by plan and policies.

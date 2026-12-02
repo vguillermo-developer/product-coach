@@ -1,0 +1,49 @@
+schema: adapter_models.v1
+harness: opencode
+tiers:
+  deep-reasoning: github-copilot/gpt-6.1-sol#high
+  balanced: github-copilot/gpt-6.1-sol#medium
+  fast: github-copilot/gpt-6-luna#high
+verification:
+  deep-reasoning:
+    model_id: github-copilot/gpt-6.1-sol#high
+    status: verified
+    release_status: stable
+    availability_scope: Observed current OpenCode github-copilot catalog only; requires an enabled model and available provider in the target project, not universal account access.
+    evidence:
+      catalog:
+        url: https://opencode.ai/docs/models#select
+        date: '2026-11-20'
+        detail: Current opencode.models(provider=github-copilot) lists GPT-6.1 Sol active with a high variant; the stakeholder explicitly selected Sol plus high for deep-reasoning in this project. This is scoped inventory evidence, not universal availability.
+      variants:
+        url: https://opencode.ai/docs/models#variants
+        date: '2026-11-20'
+        detail: OpenCode selectors use provider/model#variant; variants must be offered by the selected model's catalog. The observed GPT-6.1 Sol catalog includes high.
+  balanced:
+    model_id: github-copilot/gpt-6.1-sol#medium
+    status: verified
+    release_status: stable
+    availability_scope: Observed current OpenCode github-copilot catalog only; requires an enabled model and available provider in the target project, not universal account access.
+    evidence:
+      catalog:
+        url: https://opencode.ai/docs/models#select
+        date: '2026-11-20'
+        detail: Current opencode.models(provider=github-copilot) lists GPT-6.1 Sol active with a medium variant; the stakeholder explicitly selected Sol plus medium for balanced in this project. This is scoped inventory evidence, not universal availability.
+      variants:
+        url: https://opencode.ai/docs/models#variants
+        date: '2026-11-20'
+        detail: OpenCode selectors use provider/model#variant; variants must be offered by the selected model's catalog. The observed GPT-6.1 Sol catalog includes medium.
+  fast:
+    model_id: github-copilot/gpt-6-luna#high
+    status: verified
+    release_status: stable
+    availability_scope: Observed current OpenCode github-copilot catalog only; requires an enabled model and available provider in the target project, not universal account access.
+    evidence:
+      catalog:
+        url: https://opencode.ai/docs/models#select
+        date: '2026-11-20'
+        detail: Current opencode.models(provider=github-copilot) lists GPT-6 Luna active with a high variant; the stakeholder explicitly selected Luna plus high for fast in this project. This is scoped inventory evidence, not universal availability.
+      variants:
+        url: https://opencode.ai/docs/models#variants
+        date: '2026-11-20'
+        detail: OpenCode selectors use provider/model#variant; variants must be offered by the selected model's catalog. The observed GPT-6 Luna catalog includes high.

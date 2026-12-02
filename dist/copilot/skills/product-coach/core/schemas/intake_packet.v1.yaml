@@ -1,0 +1,125 @@
+# Canonical intake packet contract.
+# Produced by skills/normalize-input; consumed by A1 only (other agents receive the stakeholder_brief).
+# Migrated from the v3 normalizer intake schema (see docs/product/v4/migration/v3-to-v4-traceability.md).
+# v4 change: transparency_summary keys translated to English (understood, missing_or_conflict, question).
+schema: intake_packet.v1
+owner_prd: PRD-product-coach-v4-architecture-split-01
+
+contract_goals:
+  - Preserve stakeholder intent without rewriting it into product certainty.
+  - Make missing, contradictory, or unsafe-to-infer data visible.
+  - Provide stable, route-neutral fields that routing interprets later.
+  - Keep every inferred value traceable to supplied context.
+  - Avoid docs/code discovery during normalization.
+
+# The packet is routing-agnostic. These fields must never appear in it;
+# A1 derives them later from normalized_request, field_inventory, evidence, and gates.
+forbidden_fields:
+  - routing_signals
+  - route
+  - route_hint
+  - prompt_preset
+  - workflow_id
+  - agent_roster
+  - flow_decision
+  - visual_slice
+  - ux_impact_assessment
+  - w8_eligibility
+  - ready_for_implementation
+
+# Canonical shape. Return exactly this top-level shape; omit debug_raw_user_prompt when debug is disabled.
+shape:
+  schema_version: intake_packet.v1
+  intake_packet_id: "intake-<slug-or-current-request>-<yyyymmdd>-01"
+  normalization_status: "enabled"
+  source_request_ref: "conversation-current-turn"
+  settings_effective:
+    input_normalization_enabled: true
+    input_normalization_debug: false
+    source: "default | current_turn_explicit_setting | current_turn_user_instruction | runtime_config"
+    notes: []
+  source_context:
+    user_language: "es | en | unknown"
+    supplied_context_refs: []
+    durable_source_refs: []
+  normalized_request:
+    summary: ""
+    user_goal: ""
+    requested_actions: []
+    target_mentions:
+      artifacts: []
+      product_areas: []
+      docs_or_code_refs: []
+      ui_or_interaction_refs: []
+    outcome:
+      desired_outcome: ""
+      user_or_actor: ""
+      success_conditions: []
+    scope:
+      in_scope: []
+      out_of_scope: []
+      constraints: []
+      non_goals: []
+    state_mentions:
+      document_state_terms: []
+      implementation_state_terms: []
+    authorization_mentions:
+      implementation: "explicit | not-explicit | blocked | not-applicable"
+      release_or_install: "yes | no | unknown | not-applicable"
+      automated_e2e: "approved | declined | ask | not-applicable"
+  field_inventory:
+    explicit: []
+    inferred: []
+    unknown: []
+    contradictions: []
+    assumptions_not_made: []
+  question_candidates: []
+  transparency_summary:
+    show_to_user: false
+    reason: "none | missing_data | contradiction | normalization_disabled | debug"
+    understood: ""
+    missing_or_conflict: ""
+    question: ""
+  confidence:
+    overall: 0.0
+    intent: 0.0
+    completeness: 0.0
+  handoff_notes_for_product_coach: []
+  debug_raw_user_prompt:
+    ignore_for_subskills_and_agents: true
+    operational_use: prohibited
+    intended_reader: "A1 or an explicit normalization auditor only"
+    debug_purpose: "fidelity comparison only"
+    raw_user_prompt: ""
+
+item_shapes:
+  field_inventory.explicit:        # values stated by the stakeholder or present in supplied context
+    path: normalized_request.scope.in_scope
+    value: []
+    source_ref: conversation-current-turn
+  field_inventory.inferred:        # only when supported by supplied context
+    path: normalized_request.target_mentions.artifacts
+    value: ["PRD"]
+    evidence_ref: conversation-current-turn
+    confidence: 0.82
+  field_inventory.unknown:         # missing or unsafe fields
+    path: normalized_request.outcome.success_conditions
+    why_it_matters: needed to validate completion
+    blocking_level: "blocking | non-blocking"
+  field_inventory.contradictions:  # incompatible statements or policy conflicts
+    paths:
+      - normalized_request.authorization_mentions.implementation
+      - normalized_request.authorization_mentions.release_or_install
+    statement_a: ""
+    statement_b: ""
+    impact: ""
+  field_inventory.assumptions_not_made:  # plausible assumptions intentionally left unfilled
+    path: normalized_request.scope.in_scope
+    rejected_assumption: ""
+    reason: not stated by user
+  question_candidates:             # A1 asks these; the normalizer never asks directly
+    id: q1
+    field_path: normalized_request.outcome.success_conditions
+    question: ""
+    why_now: ""
+    blocking_level: "blocking | non-blocking"

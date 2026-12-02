@@ -1,0 +1,9 @@
+{
+  "S1": {"path":["W2","W2","W3","W4","W5","W6","W7"],"gates":["rejected","accepted","accepted","accepted","accepted","accepted"],"states":["DRAFT","TO REFINE","READY","QA","DONE"],"invariants":["canonical_handoffs","canonical_states","telemetry","actionable_readiness_rework"]},
+  "S2": {"path":["W5","W5","W5","W5","W5","W6"],"gates":["rejected","accepted","accepted","accepted","accepted"],"states":["READY","QA"],"invariants":["canonical_handoffs","canonical_states","telemetry","parallel_integration_independent_review"]},
+  "S3": {"path":["W8","W8","W8"],"gates":["accepted","accepted"],"states":["DRAFT","READY","QA","DONE"],"invariants":["canonical_handoffs","canonical_states","telemetry","fresh_exactly_once_closure"]},
+  "S4": {"path":["W8","W8"],"gates":["accepted"],"states":["DRAFT","READY"],"invariants":["canonical_handoffs","canonical_states","telemetry","advisory_not_forced"]},
+  "S5": {"path":["W5","W5"],"gates":["accepted"],"states":["READY"],"invariants":["canonical_handoffs","canonical_states","telemetry","blocked_no_bypass_escalated"]},
+  "S6": {"path":["W8","W8"],"gates":["accepted"],"states":["QA","DRAFT"],"invariants":["canonical_handoffs","canonical_states","telemetry","conflict_keeps_code_pid_returns_definition"]},
+  "S7": {"path":["W5","W5"],"gates":["accepted"],"states":["READY","QA"],"invariants":["canonical_handoffs","canonical_states","telemetry","no_independence_once_per_session"]}
+}

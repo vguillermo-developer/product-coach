@@ -26,6 +26,26 @@ def run_checker(root: Path) -> subprocess.CompletedProcess:
                           capture_output=True, text=True)
 
 
+class CanonicalModelRosterTest(unittest.TestCase):
+    def test_generic_original_discovery_excludes_only_generated_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'agents').mkdir()
+            original = root / 'agents/original-custom-role.md'
+            original.write_text('---\nkind: agent\nid: A42\nmodel_tier: balanced\n---\n')
+            (root / 'agents/overlays.md').write_text(
+                '---\nkind: overlay_registry\noverlays: [custom]\ncustom_base_actors: [A42]\n---\n')
+            for index in ('A9', 'A42'):
+                (root / 'agents/INDEX.md').write_text(
+                    f'---\nkind: agent\nid: {index}\nmodel_tier: fast\n---\n')
+                self.assertEqual(resolve_models.load_agent_tiers(root), {'A42': 'balanced'})
+                rows = resolve_models.resolve_all(root, None, root / 'adapters', ['opencode'])
+                self.assertEqual([(r['agent'], r['tier']) for r in rows],
+                                 [('A42', 'balanced'), ('A42:custom', 'balanced')])
+            original.write_text(original.read_text().replace('balanced', 'fast'))
+            self.assertEqual(resolve_models.load_agent_tiers(root), {'A42': 'fast'})
+
+
 class CheckerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())

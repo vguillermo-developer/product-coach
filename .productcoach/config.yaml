@@ -1,6 +1,13 @@
 schema: project_config.v1
 models:
   profile: default
+  tiers:
+    deep-reasoning:
+      opencode: github-copilot/gpt-6.1-sol#high
+    balanced:
+      opencode: github-copilot/gpt-6.1-sol#medium
+    fast:
+      opencode: github-copilot/gpt-6-luna#high
 standards:
   path: docs/engineering/standards/
   inherit_defaults: true

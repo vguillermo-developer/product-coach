@@ -1,0 +1,52 @@
+{
+  "S1": {
+    "workflow": "W2", "kind": "standard",
+    "readiness_votes": [["reject","n/a","approve"],["approve","n/a","approve"]],
+    "states": ["DRAFT", "TO REFINE", "READY", "QA", "DONE"],
+    "handoffs": [
+      ["W2", "W3", "A2", "A1", "rejected", 1, "W2"],
+      ["W2", "W3", "A2", "A1", "accepted", 2, null],
+      ["W3", "W4", "A1", "A4", "accepted", 1, null],
+      ["W4", "W5", "A4", "A4", "accepted", 1, null],
+      ["W5", "W6", "A4", "A6", "accepted", 1, null],
+      ["W6", "W7", "A6", "A1", "accepted", 1, null]
+    ]
+  },
+  "S2": {
+    "workflow": "W5", "kind": "standard", "states": ["READY", "QA"],
+    "handoffs": [
+      ["W5", "W5", "A5", "A8", "rejected", 1, "W5"],
+      ["W5", "W5", "A5", "A8", "accepted", 2, null],
+      ["W5", "W5", "A5", "A8", "accepted", 1, null],
+      ["W5", "W5", "A4", "A8", "accepted", 1, null],
+      ["W5", "W6", "A4", "A6", "accepted", 1, null]
+    ]
+  },
+  "S3": {
+    "workflow": "W8", "kind": "increment", "states": ["DRAFT", "READY", "QA", "DONE"],
+    "handoffs": [["W8", "W8", "A5", "A8", "accepted", 1, null], ["W8", "W8", "A4", "A6", "accepted", 1, null]]
+  },
+  "S4": {
+    "workflow": "W8", "kind": "increment", "states": ["DRAFT", "READY"],
+    "estimated_stories": 4,
+    "handoffs": [["W8", "W8", "A2", "A1", "accepted", 1, null]]
+  },
+  "S5": {
+    "workflow": "W5", "kind": "standard", "states": ["READY"],
+    "handoffs": [["W5", "W5", "A5", "A4", "accepted", 1, null]],
+    "actions": ["blocked_write", "record_block", "escalate"],
+    "synthetic_host_block": true
+  },
+  "S6": {
+    "workflow": "W8", "kind": "increment", "states": ["QA", "DRAFT"],
+    "handoffs": [["W8", "W8", "A2", "A1", "accepted", 1, null]]
+  },
+  "S7": {
+    "workflow": "W5", "kind": "standard", "states": ["READY", "QA"],
+    "handoffs": [["W5", "W5", "A5", "A8", "accepted", 1, null]],
+    "executions": [
+      {"workflow":"W5","step_id":"W5.2","actor":"A8","execution_mode":"sequential_pack","producer_context_id":"producer","agent_context_id":"producer","session_id":"session"},
+      {"workflow":"W5","step_id":"W5.3","actor":"A8","execution_mode":"shared_context","producer_context_id":"producer","agent_context_id":"producer","session_id":"session"}
+    ]
+  }
+}

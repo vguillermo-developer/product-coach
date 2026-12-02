@@ -1,0 +1,332 @@
+schema: adapter_capabilities.v1
+harness: codex
+installation:
+  project:
+    skills: .agents/skills
+    agents: .codex/agents
+  user:
+    skills: ~/.agents/skills
+    agents: ~/.codex/agents
+  agent_extension: .toml
+  skill_entrypoint: SKILL.md
+native_agent:
+  format: toml
+  fields:
+    - name
+    - description
+    - developer_instructions
+    - model
+  instruction_source: developer_instructions
+  model_field: model
+  mode_values: []
+  repository_instructions: Skills inherit from parent; custom files define subagents, not primary --agent invocation. Permissions, provider and MCP settings inherit from parent.
+  permissions_emitted: false
+capabilities:
+  skill_format:
+    status: supported
+    summary: Directory SKILL.md with required name/description frontmatter and optional scripts/references/openai.yaml metadata.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/skills.md
+        date: '2026-11-20'
+        detail: Skills progressively disclose name/description then full instructions; optional agents/openai.yaml configures appearance/invocation policy/dependencies, not a custom subagent definition.
+  skill_discovery:
+    status: supported
+    summary: Project .agents/skills and user ~/.agents/skills are native discovery roots recorded in installation.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/skills.md#where-to-save-skills
+        date: '2026-11-20'
+        detail: Codex scans .agents/skills from CWD up to repository root, plus user/admin/system skills; symlinked skill folders are followed.
+  agent_format:
+    status: supported
+    summary: Standalone TOML custom subagent with required name, description and developer_instructions; optional model preference.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#custom-agents
+        date: '2026-11-20'
+        detail: One agent per standalone TOML; name is source of identity and model customizes subagent behavior. This is not agents/openai.yaml skill UI metadata.
+  agent_discovery:
+    status: supported
+    summary: Project .codex/agents/*.toml and personal ~/.codex/agents/*.toml define subagents, not arbitrary primary invocations.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#custom-agents
+        date: '2026-11-20'
+        detail: Official standalone project/user TOML locations. Observed Codex 0.171.0 exec help has --model but no --agent; primary entrypoint is skill-based.
+  real_subagents:
+    status: supported
+    summary: Current local releases delegate to specialist agent threads on explicit request or applicable project/skill instructions.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#availability
+        date: '2026-11-20'
+        detail: Subagents are enabled by default; CLI /subagents lets users inspect threads, and the main thread collects results.
+  parallel_subagents:
+    status: partial
+    summary: Concurrent delegated threads are native, subject to enablement and maximum concurrent thread settings.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#global-settings
+        date: '2026-11-20'
+        detail: agents.enabled defaults true; agents.max_concurrent_threads_per_session caps open spawned threads; Codex chooses the default when unset.
+    limitation:
+      reason: Current policy/capacity can prevent parallel launches; shared filesystem edits can conflict.
+      fallback: Run bounded stories sequentially and use fresh isolated role threads when supported; never change user concurrency settings.
+      lost_guarantee: Parallel throughput is not guaranteed; shared-context fallbacks lose independent review context.
+  fresh_context:
+    status: partial
+    summary: Official native tool specification supports initial-prompt-only children, but full-history inheritance is also supported and V2 defaults to all.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#why-subagent-workflows-help
+        date: '2026-11-20'
+        detail: Separate agent threads reduce main-thread context pollution; the guide alone does not guarantee a child starts without parent history.
+      native_spec:
+        url: https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs
+        date: '2026-11-20'
+        detail: Official model-facing spec documents V1 fork_context=false/omitted as initial prompt only, and V2 fork_turns=none as no parent history; V2 defaults all. Current source evidence is not proof that a particular installed catalog exposes either field.
+    limitation:
+      reason: A new thread ID alone is not fresh history; exposed tool generations and defaults differ.
+      fallback: Inspect the actual exposed spawn schema and explicitly select no inherited history; otherwise use a new independent session/role pack and record independence=not_achieved if context isolation cannot be achieved.
+      lost_guarantee: Independent A8/A6 context cannot be claimed merely because the work ran in a child thread.
+  per_agent_permissions:
+    status: partial
+    summary: Supported feature disables can narrow custom agents; sandbox, approvals, provider and MCP permissions inherit parent and cannot be overridden in agent files.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#custom-agent-file-schema
+        date: '2026-11-20'
+        detail: features.shell_tool/apps/plugins/memories/request_permissions_tool can be disabled; sandbox_mode/approval_policy/model_provider/mcp_servers do not override parent configuration.
+    limitation:
+      reason: Custom instructions or feature narrowing do not create a separate per-role read-only sandbox.
+      fallback: Emit no sandbox/approval/feature/MCP overrides; respect inherited user policy and canonical story scope.
+      lost_guarantee: Independent per-role security profiles are not supplied by native custom agent instructions.
+  native_modes:
+    status: partial
+    summary: CLI has /plan and ordinary execution; read-only is a permission preset rather than canonical conversational ask mode.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/cli/reference.md#switch-to-plan-mode-with-plan
+        date: '2026-11-20'
+        detail: /plan enters planning and plan completion offers clear context and implement; /permissions adjusts independent read-only/Auto security presets.
+    limitation:
+      reason: Collaboration intent and sandbox permission presets are separate concepts, not canonical write_scope profiles.
+      fallback: Follow canonical intent without switching permissions; A1 separately records product go-ahead.
+      lost_guarantee: Plan/ask intent alone does not create OS write restrictions.
+  mode_switch:
+    status: partial
+    summary: /plan is user-facing and unavailable while working; current mode/tool surface controls what transitions can occur.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/cli/reference.md#switch-to-plan-mode-with-plan
+        date: '2026-11-20'
+        detail: /plan switches active chat only while idle; implementation can start a fresh chat carrying the complete plan, otherwise current chat remains open.
+    limitation:
+      reason: User-facing transitions are not universal autonomous per-step model switches; permission changes remain user-owned.
+      fallback: Apply required_mode intent in current mode and record actual only when detectable; never emit permission-mode changes.
+      lost_guarantee: Automatic native mode transitions are conditional.
+  question_ui:
+    status: partial
+    summary: Native requestUserInput can surface short questions, subject to client and experimental API/tool exposure.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/app-server.md#api-overview
+        date: '2026-11-20'
+        detail: tool/requestUserInput prompts 1-3 short questions and supports free-form options; it is marked experimental. This does not promise exposure in every mode/tool catalog.
+    limitation:
+      reason: A client protocol endpoint is not universal question-tool availability to every agent/mode.
+      fallback: A1 uses native questions when actually exposed, otherwise explicit plain-text questions.
+      lost_guarantee: Structured native question UI is conditional.
+  plan_approval_ui:
+    status: partial
+    summary: CLI plan completion offers Yes, clear context and implement, but this is a client/mode-dependent transition.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/cli/reference.md#switch-to-plan-mode-with-plan
+        date: '2026-11-20'
+        detail: Native plan flow can start a fresh chat with the complete plan; it keeps the current chat when plan transfer fails.
+    limitation:
+      reason: Native plan UI is not automatically exposed for every Product Coach plan and never substitutes for explicit product authorization.
+      fallback: A1 collects and records explicit yes/no implementation go-ahead through the available channel.
+      lost_guarantee: Native dedicated transition UI is conditional; product gate is not waived.
+  mode_write_restrictions:
+    status: partial
+    summary: OS read-only/workspace-write policies enforce filesystem boundaries; operational paths depend on actual writable roots and inherited policy.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#protected-paths-in-writable-roots
+        date: '2026-11-20'
+        detail: workspace-write protects .git/.agents/.codex/.aws recursively even inside writable roots; read-only denies mutation and approval policy is separate.
+    limitation:
+      reason: Plan intent is not a sandbox change; .productcoach writes are not unconditionally allowed under read-only policy.
+      fallback: Carry blocked operational events/handoffs as pending records and escalate; never change sandbox or use an alternate tool to bypass.
+      lost_guarantee: Operational writes in every canonical mode are not guaranteed by native sandbox settings.
+  token_usage:
+    status: partial
+    summary: CLI/client usage readouts and per-turn notifications can be conditionally delivered by a permitted observer; automatic context visibility and workflow-step attribution are not guaranteed.
+    evidence:
+      cli:
+        url: https://developers.openai.com/codex/cli/reference.md#inspect-the-session-with-status
+        date: '2026-11-20'
+        detail: /status displays current session token usage and remaining context to the user, providing a native client readout rather than universal automatic model-context delivery.
+      client:
+        url: https://learn.chatgpt.com/docs/app-server.md
+        date: '2026-11-20'
+        detail: thread/tokenUsage/updated provides client usage notifications and turn/start.toolOutput accepts client-supplied tool output. A permitted observer can supply actual attributable usage; neither API implies automatic workflow-step allocation or delivery in every model context.
+      native_schema:
+        url: https://learn.chatgpt.com/docs/app-server.md#message-schema
+        date: '2026-11-20'
+        detail: Official schema-generation mechanism; A4 generated installed 0.171.0 schemas without a model run. ThreadTokenUsageUpdatedNotification requires threadId/turnId/tokenUsage, whose last/total include input/output/cached input/reasoning output/total tokens. This is native client evidence, not automatic mapping from a turn to a Product Coach step.
+    limitation:
+      reason: Delivery needs an actual permitted readout/observer record and proven actor/step attribution; parent and child turns are not automatically Product Coach workflow spans, and no observer is implemented here.
+      fallback: Use token_usage_source=native only for actual supplied native counts with established actor/step attribution; otherwise record unavailable. Never difference shared/project/session aggregates to manufacture exact actor/step usage.
+      lost_guarantee: No universal automatic model-context visibility or exact per-actor/workflow-step allocation; client-schema/readout support is not native conformance evidence.
+  available_models:
+    status: partial
+    summary: models.yaml lists three current official CLI IDs; selection depends on account, workspace and provider.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/models.md
+        date: '2026-11-20'
+        detail: gpt-6-astra, gpt-6.1-sol and gpt-6-luna are listed with CLI availability; model picker returns the account's actual supported choices.
+    limitation:
+      reason: Documentation and existing ChatGPT login are not proof of all model entitlements or successful native runs.
+      fallback: Use an available model and retain requested versus actual identity without changing authentication/provider settings.
+      lost_guarantee: A requested concrete default may not be available to a particular account.
+  per_agent_models:
+    status: partial
+    summary: Standalone custom subagent model overrides inheritance; primary CLI model uses --model rather than --agent.
+    evidence:
+      docs:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#choosing-models-and-reasoning
+        date: '2026-11-20'
+        detail: Custom file model overrides resolved spawn/default/parent values; without configured selection model inherits. No custom primary invocation is claimed.
+    limitation:
+      reason: Native custom agents are subagents; model availability and previously resolved reasoning effort can constrain choices.
+      fallback: Emit the resolved model preference to subagent TOML only; use available model/fresh generic child or current session model and record actual identity.
+      lost_guarantee: Arbitrary custom-primary --agent selection and unconditional per-role model fulfillment are not provided.
+  installation_scope:
+    status: supported
+    summary: Native project/user custom subagent and skill roots are supported without edits to config.toml.
+    evidence:
+      agents:
+        url: https://developers.openai.com/codex/agent-configuration/subagents#custom-agents
+        date: '2026-11-20'
+        detail: Standalone .codex/agents and ~/.codex/agents TOML discovery is documented.
+      skills:
+        url: https://developers.openai.com/codex/skills.md#where-to-save-skills
+        date: '2026-11-20'
+        detail: Native project .agents/skills and user ~/.agents/skills discovery is documented.
+  security_command_execution:
+    status: partial
+    summary: Local model-generated commands use actual OS sandbox policy plus a separate approval policy; full access disables containment.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#os-level-sandbox
+        date: '2026-11-20'
+        detail: macOS uses Seatbelt/sandbox-exec, Linux bwrap/seccomp, Windows MXC with legacy fallbacks; danger-full-access removes sandbox restrictions.
+    security:
+      enforcement: os_sandbox
+      boundary: Local sandboxed model-generated commands, not all remote tools or explicit client-owned processes.
+      conditions: Actual sandbox mode, OS/backend support, approved escalation and user/managed policy; adapter modifies none.
+    limitation:
+      reason: Full access or approved escalation widens authority; local command sandbox is not remote tool containment.
+      fallback: Honor inherited policy and report blocks without changing sandbox, approval or provider controls.
+      lost_guarantee: OS containment is conditional on actual execution policy, not adapter instructions.
+  security_file_access:
+    status: partial
+    summary: OS sandbox constrains writes/reads under policy; workspace-write has protected paths but is not a promise to hide all host-readable files.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#protected-paths-in-writable-roots
+        date: '2026-11-20'
+        detail: .git/.agents/.codex/.aws stay read-only recursively; sandbox can permit reads while limiting writes; writable roots and read restrictions are policy-dependent.
+    security:
+      enforcement: os_sandbox
+      boundary: Local sandbox filesystem policy, distinct from remote connectors and application-side files.
+      conditions: Current writable/read roots, protected paths, backend and permitted escalation; read-only/write scope differ.
+    limitation:
+      reason: Workspace write confinement is not complete host-read/secret isolation or a per-story denylist.
+      fallback: Stay within story boundaries and respect OS blocks; do not request grants or retry through alternative tools.
+      lost_guarantee: No unconditional hiding of every host file or enforcement of canonical story scope.
+  security_secret_access:
+    status: partial
+    summary: Filesystem policy can constrain access, but writable-root protection and default offline commands do not isolate all accessible local credentials.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#run-codex-in-dev-containers
+        date: '2026-11-20'
+        detail: Official warning says malicious projects can exfiltrate anything accessible in a full-access devcontainer, including Codex credentials; .aws protection is read-only, not unreadable.
+    security:
+      enforcement: os_sandbox
+      boundary: Policy-controlled local file/process access, not universal credential masking or isolation of remote connector secrets.
+      conditions: Actual read restrictions, network/tool controls and escalation; local credentials may remain available inside allowed boundary.
+    limitation:
+      reason: Restricting writes/network commands does not make every readable secret inaccessible.
+      fallback: Never inspect credentials; defer required secret isolation to existing user/managed controls and obey blocks.
+      lost_guarantee: No universal prevention of local or connector credential access/exfiltration.
+  security_network_access:
+    status: partial
+    summary: Default local command sandbox denies network; optional command proxy/domain rules are separate from search, apps and MCP connections.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#traffic-outside-the-command-network-proxy
+        date: '2026-11-20'
+        detail: Command proxy does not filter search, apps/connectors, MCP, browser/computer use, cloud tasks, model or auth traffic; enabling domain rules alone does not enable the proxy.
+    security:
+      enforcement: os_sandbox
+      boundary: Local command egress policy only; other service connections need separate controls.
+      conditions: Command network setting, optional proxy activation, domain rules and escalation; separate user/managed service controls.
+    limitation:
+      reason: Offline command policy is not blanket client/connector network isolation.
+      fallback: Preserve existing command/service policies; emit no network/MCP grants and escalate denied actions.
+      lost_guarantee: Universal egress isolation across every tool surface is not supplied by command sandboxing.
+  security_destructive_operations:
+    status: partial
+    summary: OS write boundaries and command/connector approvals limit destruction, but allowed workspace changes can still delete accessible files.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#sandbox-and-approvals
+        date: '2026-11-20'
+        detail: Auto permits local workspace edits/commands; annotated destructive app/MCP tools require approval unless read annotation takes priority.
+    security:
+      enforcement: os_sandbox
+      boundary: Local write boundary plus separate tool approvals, not semantic prevention of every destructive change inside writable roots.
+      conditions: Sandbox, execpolicy, approval mode, connector annotations and approved escalation.
+    limitation:
+      reason: Allowed write authority is not protection against every destructive workspace effect; connector annotations affect approval.
+      fallback: Keep explicit canonical destructive authorization and honor all native denials without bypass.
+      lost_guarantee: No blanket rejection of all destructive effects inside permitted authority.
+  security_mcp_connectors:
+    status: partial
+    summary: Apps/MCP have separate enablement, authorization and side-effect approvals; local command OS/network sandbox does not contain remote connections.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#sandbox-and-approvals
+        date: '2026-11-20'
+        detail: Destructive annotation requires approval unless read annotation takes priority; command proxy section excludes app/connector calls and MCP connections.
+    security:
+      enforcement: approval_policy
+      boundary: Connector tool permissions/approvals and remote account authorization, not local command sandbox containment.
+      conditions: Existing parent MCP/app config, managed policy, advertised annotations and per-tool approval settings; custom agents inherit these.
+    limitation:
+      reason: Remote service effects and credential scopes are outside local command isolation.
+      fallback: Emit no connector definitions or grants; use only existing permitted tools, stop/escalate blocks.
+      lost_guarantee: No adapter-provided connector sandbox or remote account-scope limitation.
+  security_high_impact_confirmation:
+    status: partial
+    summary: Separate approval policy can require human review; never/auto-review/full access and tool annotations alter fresh confirmation behavior.
+    evidence:
+      docs:
+        url: https://learn.chatgpt.com/docs/agent-approvals-security.md#automatic-approval-reviews
+        date: '2026-11-20'
+        detail: auto_review reviews only actions already requiring approval; actions inside sandbox may run automatically and never disables prompts without necessarily disabling sandbox.
+    security:
+      enforcement: approval_policy
+      boundary: Actual action approval requests, not universal fresh human confirmation or Product Coach go-ahead.
+      conditions: Effective user/managed approval policy, reviewer, command rules, connector annotations and current sandbox.
+    limitation:
+      reason: Configured policy can authorize high-impact effects without a fresh human decision.
+      fallback: Keep product go-ahead mandatory and distinct; honor required native approvals without modifying settings or bypassing denials.
+      lost_guarantee: Fresh per-action human confirmation is conditional.

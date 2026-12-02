@@ -4,9 +4,10 @@
 - Area: `product-coach` skillset (skills, agents, workflows, harness adapters, observability)
 - Target version: `v4`
 - State: `READY`
-- baseline: `target` (the PID describes the target vision of v4; it becomes
-  `accepted` when every PRD of `target_scope` is `DONE`,
-  `PRD-product-coach-v4-audit-redirection-01`)
+- baseline: `accepted` (all eight PRDs of `target_scope` are `DONE` on
+  `2026-12-02`; the last, `PRD-product-coach-v4-harness-adapters-01`, closes on
+  `documentary-static-synthetic-v2`, not observed native compatibility.
+  Separate future GUI/export DRAFTs are outside this initial breakdown.)
 - target_scope: the PRDs of the section "PRD breakdown"
 - Readiness: stakeholder declared readiness to start PRD work on `2026-11-19`.
   `Q-007` resolved by the stakeholder on `2026-11-19`: mode switching is
@@ -22,8 +23,9 @@
 ## Executive summary
 v4 transforms `product-coach` from a single monolithic skill into a portable set of
 **skills, agents, and workflows** for agile digital product development. The same
-process, principles, gates, and contracts must run identically on any supported
-harness (GitHub Copilot CLI, OpenCode, Codex) regardless of the underlying model.
+process, principles, gates, and contracts must hold on any supported harness
+(GitHub Copilot CLI, OpenCode, Codex) regardless of the underlying model; every
+harness limitation is declared.
 
 The user acts as the **business stakeholder** of an agile team. The stakeholder only
 talks to Product Coach. A product team turns stakeholder feedback into requirements
@@ -84,7 +86,8 @@ Provide a portable agile product-development system where:
   if it includes actionable feedback.
 - `P-08` **Bounded loops**: every loop has a limit and an escalation path.
 - `P-09` **Harness and model agnosticism**: semantics are defined once and projected
-  into each harness; gates do not depend on host capabilities.
+  into each harness; gates do not depend on host capabilities, and every guarantee
+  a harness cannot provide is declared, never hidden.
 - `P-10` **Measure to improve**: the process observes itself and produces signals for
   future PRDs.
 - `P-11` **Input fidelity**: never turn stakeholder gaps into requirements silently.
@@ -735,9 +738,11 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 - Supported harnesses: GitHub Copilot CLI, OpenCode, Codex.
 - One canonical source (core, skills, agents, workflows); harness adapters are
   thin generated projections, never hand-maintained forks.
-- Same gates, contracts, limits, and outputs on every harness and model.
-- Graceful degradation: without real subagents, roles run sequentially with
-  separate context packs and identical outputs.
+- Same invariants, gates, contracts, and limits on every harness and model;
+  generated wording may differ.
+- Graceful degradation: without fresh-context subagents, roles run sequentially
+  with separate context packs; the run continues, and lost guarantees (such as
+  `A8`/`A6` independence) are recorded and declared in the limitations register.
 - Canonical source format: Markdown with YAML frontmatter under `core/`, `skills/`,
   `agents/`, and `workflows/`.
 - `tools/build_adapters.py` generates `dist/<harness>/` from per-harness templates.
@@ -747,6 +752,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   profiles, native question UI, plan-approval UI, available models, and per-agent
   model selection. The exact per-harness formats are verified
   in the adapters PRD, not assumed here.
+- The capability matrix also records fresh-context subagents and the security
+  guarantees enforced by each harness. A generated limitations register lists
+  every fallback and the guarantee it loses.
 
 ## Interaction modes
 Agents work in one of three abstract interaction modes. A mode is a capability
@@ -884,8 +892,8 @@ models:
   reviews each one.
 - `UC-006` QA validates technically and PO validates functionally.
 - `UC-007` Stakeholder reviews and accepts or rejects with feedback.
-- `UC-008` The same setup is configured on Copilot CLI, OpenCode, or Codex and
-  behaves the same.
+- `UC-008` The same setup is configured on Copilot CLI, OpenCode, or Codex and keeps
+  the same invariants and gate outcomes, with its limitations declared.
 - `UC-009` Process owner analyzes telemetry to find steps with unwanted iterations
   or escapes and opens improvement PRDs.
 - `UC-010` A target project overrides the default engineering standards.
@@ -1089,7 +1097,9 @@ models:
   suppressed to save work.
 
 ## Non-functional requirements
-- `NFR-001` Portability: identical semantics across supported harnesses and models.
+- `NFR-001` Portability: the same invariants, contracts, and gate outcomes across
+  supported harnesses and models; generated wording may differ, and every
+  capability gap is declared.
 - `NFR-002` Determinism of contracts: transitions, gates, limits, and schemas are
   checkable rules; the same recorded inputs and evidence yield the same rule
   outcomes. Model reasoning itself is not deterministic.
@@ -1098,7 +1108,8 @@ models:
   the current step only. Stable contracts and existing evidence are referenced
   and loaded on demand; retry handoffs carry deltas. Reviewers preserve review
   memory without inheriting full producer conversations.
-- `NFR-005` Graceful degradation without real subagents.
+- `NFR-005` Graceful degradation without real subagents: the run continues, and any
+  lost guarantee is recorded and reported once per session.
 - `NFR-006` No drift: one canonical source; adapters are generated.
 - `NFR-007` Process overhead must not dominate the work. Telemetry remains
   append-only, lightweight and attributable to its actor; tools populate
@@ -1179,8 +1190,8 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `R-001` Splitting into many artifacts can increase total context if agents load
   too much. Mitigation: per-agent load contracts and telemetry on tokens per step.
 - `R-002` Harness capability differences (subagents, tools, file access) may cause
-  behavioral drift. Mitigation: capability matrix and sequential fallback with
-  identical outputs.
+  behavioral drift. Mitigation: capability matrix, limitations register,
+  conformance on invariants and gate outcomes, and recorded `independence`.
 - `R-003` Rejection feedback may become formulaic and not useful. Mitigation:
   measure repeated-failure-after-feedback rate.
 - `R-004` Gates may become permissive to reduce iterations. Mitigation: escape-rate

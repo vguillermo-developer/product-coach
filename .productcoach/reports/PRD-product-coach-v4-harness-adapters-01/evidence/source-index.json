@@ -1,0 +1,241 @@
+{
+  "collected_at": "2026-11-25T13:20:58.827862+00:00",
+  "files": [
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S1-review-1.json",
+      "bytes": 23953,
+      "sha256": "89baf9564d56755d79fe4013b67937c54ec58384824535f71ab426214305330d"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S1-review-2.json",
+      "bytes": 20699,
+      "sha256": "00147f931212884ed53c09035b0c18d21c02e9695f738c21a951344763886050"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S1-review-3.json",
+      "bytes": 18907,
+      "sha256": "73b584ac8201dbf442a5714d2f2a3d1e14d9446c97883ae0c7e7945ee398e590"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-1.json",
+      "bytes": 22427,
+      "sha256": "8feb7e755bd7317e70c576fa3312b00f268f44e5142b2241447f0fe9e5eb8204"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-2.json",
+      "bytes": 23902,
+      "sha256": "ea628c1f968de826993d5b45a11877636a4b0a9dd20f8296afd45a3da2f96e10"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-3.json",
+      "bytes": 27024,
+      "sha256": "70112c3eb0e41c1f02ba35bba568c181efc9e6decd770068b652542b761235ac"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-4-risk-disposition.json",
+      "bytes": 10601,
+      "sha256": "64cf9a267e89096f53203f90ae8283b31c13d52704d48196eb52d436fb1e5bff"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-4.json",
+      "bytes": 26314,
+      "sha256": "55db7a67509174d1ec7c8be8ed9e55ed164641f11d58c377742ec02bdc770039"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S3-review-1.json",
+      "bytes": 16316,
+      "sha256": "afa424136f7759dfa74655f9bca162304fdc402d4d0e6f24702e065428d238c6"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S4-review-1.json",
+      "bytes": 16716,
+      "sha256": "284d8fd700ec045386b53b67949355a69e2617910825bba64bdc9ac2a7fd895e"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S5-review-1.json",
+      "bytes": 27813,
+      "sha256": "19b45f4d73b0fea4339116882189bf300c4ad5d5507d4673f9dae7fc2440f5b7"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S5-review-2.json",
+      "bytes": 26004,
+      "sha256": "2de85e0f9ff576de2c3614ee8b6c8d59e836504e3c8e354dd893ced34c05cf19"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S5-review-3.json",
+      "bytes": 30183,
+      "sha256": "b240647b46e8672ad6c2bc857f1b548fb5a0167c50de1da52a5a593900a07ec8"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S4-UX-readiness-review.json",
+      "bytes": 16760,
+      "sha256": "278579b52c31a620e7005392171430b7a677cc13e998afba143d3392f9639bbd"
+    },
+    {
+      "path": ".productcoach/telemetry/PRD-product-coach-v4-harness-adapters-01/events.jsonl",
+      "bytes": 73596,
+      "sha256": "5c8fdc37271525afec4e03336d5142c11dc37350c0efa7c379c1c6fed50c6c70"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/plan.md",
+      "bytes": 24908,
+      "sha256": "1f49364138c661a92bd836b22d3637157a420fff9662180705c5074c31990628"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/KD-ADP-001-accepted.md",
+      "bytes": 2384,
+      "sha256": "7082a208c29eb68b7e88a5dc7fa19cef7038a83c6e7afd1ee667912ae01e5c08"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/S1-extra-cycle-authorization.md",
+      "bytes": 1728,
+      "sha256": "89e5f0714f7ee42c89d4906a37da2f29c529a8995c763cc6c41b94144b070a25"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/S1-reconciliation.md",
+      "bytes": 1865,
+      "sha256": "92f9f63e6dee63e2a2a3dff320b3c3b81a1ab9c794becf3bf0fd7ec7b6092f35"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/S2-extra-cycle-authorization.md",
+      "bytes": 2549,
+      "sha256": "5ddb54794fae6ac57bc4868cbdc4526d36064966615bb2d6f5462821a6751cea"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/S2-reference-cycle4-authorization.md",
+      "bytes": 2745,
+      "sha256": "605f52ac8b468ef139bec4c3b8653d0b8ccb4b95b59d2d866eebbae07b09d45b"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/S5-extra-cycle-authorization.md",
+      "bytes": 2284,
+      "sha256": "83bbaabc0251f88b1cd8e56f0decb042715e5f0412c183f0c24e3641051f4a47"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/execution-model-fallback.md",
+      "bytes": 1020,
+      "sha256": "cb2084bccd79bc8db7fdedabd0b94aba5d2df0d3f743f74cea6ced0e794b1081"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/implementation-go-ahead.md",
+      "bytes": 1224,
+      "sha256": "3c4f167a1aa67d5063486b1d094ba81a175da26841d3fd4bd6c03e740f236d8a"
+    },
+    {
+      "path": ".productcoach/decision-logs/PRD-product-coach-v4-harness-adapters-01/pause-after-S5-review3.md",
+      "bytes": 793,
+      "sha256": "145ab5bed6bfb87d8056ba680d0058a70d86c7e2ffaf838ff934d4d21d6af473"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S1-status.md",
+      "bytes": 25341,
+      "sha256": "bfa61a683e15cf401ef1c78bd5a4e170242faf1dae53c2fb5cefea1a001c379d"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-status.md",
+      "bytes": 41037,
+      "sha256": "7b3c270a8bc6a8d17ba8e2390b12aa710f74f060d33da2e818a8da120dffa9ee"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S3-status.md",
+      "bytes": 17673,
+      "sha256": "7251ae8b8b4ba1d2ac810689abc0abd103cb08d53d3cc99a37ede4749e506b3a"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S4-status.md",
+      "bytes": 9943,
+      "sha256": "8be9d3988589a14526cfa192d411e98aa272eb8a8e7a9f78cb7f5de997eaf22e"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S5-status.md",
+      "bytes": 30745,
+      "sha256": "c932a311c13e7b42bd2084bc3f91aba268be646469843fe176a3ac7d104bb09c"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-2-interruption.md",
+      "bytes": 2646,
+      "sha256": "b458cb87f9ec04ec794417df1e5baed9ddbecda3045aa67a13406bdd7de05502"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-review-4-interruption.md",
+      "bytes": 1043,
+      "sha256": "97a72e220f722d9f3b8ff5774ebd37484e739c58c6808684ad39b6b1afea2a51"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S3-interruption.md",
+      "bytes": 1389,
+      "sha256": "134d779b5c3f541d2ce6600dc4224c02adc418e4efff89b586a5aa37b1b7ce89"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S4-review-1-self-check.md",
+      "bytes": 1840,
+      "sha256": "84acdc3545ce8a469c9ddb1a1bd079558f75c8f6645d36646abd9fd4f25712db"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S4-self-check-notes.md",
+      "bytes": 2277,
+      "sha256": "8cff55ec9e208f33a53ead138b1fb4a9c1bc1ec6c1f6dc96c1afa8e01b1a14f0"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S1-evidence-addendum.md",
+      "bytes": 5925,
+      "sha256": "7dbe0d34fa26b1a92c6e387a139d8aa996f196094e3ef7e27b7b7d39a88de2f9"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/provider-history-diagnostic.md",
+      "bytes": 2431,
+      "sha256": "e59bdb7b5b524227d47e85c211f8095e07b25a4eda711e876354642a6b4111d9"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/S2-post-local-runtime-retest.md",
+      "bytes": 2640,
+      "sha256": "ab8746c0b682668d9d720e3b615ee734cb049f4d07bd68654daa9d824af909bc"
+    },
+    {
+      "path": "docs/product/v4/PRDs/PRD-product-coach-v4-harness-adapters-01.md",
+      "bytes": 16485,
+      "sha256": "d6809519a766c55cd82f1995ab9a6b37ef23afe55d895ed4e492a80aa00d2a0a"
+    },
+    {
+      "path": "docs/engineering/known-defects.md",
+      "bytes": 2309,
+      "sha256": "aa613bd319461d0887c217306b2acb2f2f3475774394b33868ff3c57f39bcb2c"
+    },
+    {
+      "path": ".productcoach/config.yaml",
+      "bytes": 323,
+      "sha256": "5ba21c5eed5b89c4e5b4e4d1e993d2d1ac155042cafa2987879aabdb2c95552b"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S1.json",
+      "bytes": 1391,
+      "sha256": "d667c670bbea4d34492039a7a9bcdf4c4760f4e6dcb4855f3c8ee0de6affbcb8"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S2.json",
+      "bytes": 1358,
+      "sha256": "7d6e19a9d106a6db8a58f163e3e700b1d7ebf8758070b52d45d17d0b0129f287"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S3.json",
+      "bytes": 1322,
+      "sha256": "debe972d9b4510adf3fcf93afbe148661f9284f4ef743b94312cf3a705a4692e"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S4.json",
+      "bytes": 1325,
+      "sha256": "15abe9f47469ee640a7e9a1fd495110c801d06160fff27acc5d2b195b11bd072"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S5.json",
+      "bytes": 1360,
+      "sha256": "ab8aa84b75b7887a27df87ad76b15eaceb38e90dbdab2707a861c4d4ae2c7477"
+    },
+    {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-harness-adapters-01/stories/S6.json",
+      "bytes": 1446,
+      "sha256": "e636453ec38e5fab2aff1a543fd18d2d13890ba748422d923b804de5feea3a25"
+    }
+  ],
+  "note": "Hashes identify captured evidence, not an assertion of product correctness."
+}

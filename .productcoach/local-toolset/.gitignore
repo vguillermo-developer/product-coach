@@ -1,0 +1,9 @@
+# Generated, repository-local working copies and execution state, not releases.
+/snapshots/
+/staging/
+/pins/
+/ACTIVE.json
+/.operation-lock
+/.ACTIVE-*.json
+/.pin-*.json
+/__pycache__/
