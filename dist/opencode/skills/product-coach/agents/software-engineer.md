@@ -98,7 +98,7 @@ instances may run in parallel on disjoint stories.
 - Story status block as defined in `skills/implement-story` (Outputs).
 
 ## Escalation
-- Escalates to `A4` (chain `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`).
+- Escalates to `A4` (chain `A5/A6 -> A4 -> A2 -> A1 -> stakeholder`).
 - Hotspot collisions with other implementers are reported to `A4`
   (`MAX_HOTSPOT_COLLISIONS`, `core/limits.md`).
 - If the harness blocks an action, stop, record it, do not retry it through

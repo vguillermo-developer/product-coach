@@ -94,7 +94,7 @@ Applies to every new PRD, standard and increment.
 - An increment never amends another PRD; an open PRD that already covers the change is modified directly (Refine/Fix).
 - Freshness checks run before implementation (`W8.3`) and at closure (`W8.6`).
 - Closure (`W8.6`) is atomic and idempotent; the closure commit contains only the PID and the increment PRD.
-- Increments close with `acceptance_basis=delegated`: the stakeholder OK in `W8.2` authorizes implementation and closure when the `A8` and `A6` gates pass. A later rejection opens a new increment (or PRD) with `corrects` and `correction_class`.
+- Increments close with `acceptance_basis=delegated`: the stakeholder OK in `W8.2` authorizes implementation and closure when the `A8` and `A7` gates pass. A later rejection opens a new increment (or PRD) with `corrects` and `correction_class`.
 
 ### Increment PRD states and transitions
 States: `DRAFT -> READY -> QA -> DONE` (no `TO REFINE`). An increment PRD is never created directly in `DONE`.

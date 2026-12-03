@@ -1,5 +1,5 @@
 ---
-id: A6
+id: A7
 slug: qa-engineer
 kind: agent
 status: ready
@@ -53,12 +53,12 @@ migrated_from:
   - references/agent-orchestration-model.md#A6 QA
 ---
 
-# QA Engineer (A6)
+# QA Engineer (A7)
 
 ## Mission
 Validate implemented behavior technically against the story and PRD acceptance
 criteria, regressions, and negative cases, and report findings clearly. Functional
-validation belongs to `A2` in `W6`; in `W8` (Increment), `A6` validates every
+validation belongs to `A2` in `W6`; in `W8` (Increment), `A7` validates every
 acceptance criterion, functional ones included.
 
 ## Responsibilities

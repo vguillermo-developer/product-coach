@@ -4,16 +4,16 @@
   "terminal": [
     "W6"
   ],
-  "description": "A6 rejects without rejection_feedback; the orchestrator rejects the rejection (handoff_incomplete for the rejecting step) and the valid resubmission proceeds.",
+  "description": "A7 rejects without rejection_feedback; the orchestrator rejects the rejection (handoff_incomplete for the rejecting step) and the valid resubmission proceeds.",
   "events": [
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A7-1",
         "trace_id": "PRD-example-feature-01",
         "from_workflow": "W5",
         "to_workflow": "W6",
         "sender": "A2",
-        "receiver": "A6",
+        "receiver": "A7",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-feature-01.md"
         ],
@@ -30,12 +30,12 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A7-1",
         "trace_id": "PRD-example-feature-01",
         "from_workflow": "W5",
         "to_workflow": "W6",
         "sender": "A2",
-        "receiver": "A6",
+        "receiver": "A7",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-feature-01.md"
         ],

@@ -60,7 +60,7 @@ STEP_EVENTS = ("step_start", "step_end")
 GROUP_BY = {"step": "step_id", "actor": "actor_id", "workflow": "workflow_id", "harness": "harness",
             "model": "model_actual", "profile": "model_profile"}
 TOKEN_SOURCES = ("native", "estimated", "unavailable")
-INDEPENDENT_ACTORS = ("A6", "A8")
+INDEPENDENT_ACTORS = ("A7", "A8")
 # Gate-filtering signal: a gate that receives handoffs, rarely rejects, and lets problems escape.
 LOW_REJECTION_RATE = 0.10
 HIGH_ESCAPE_RATE = 0.25

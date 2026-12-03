@@ -12,12 +12,12 @@ committee_member_workflows: [W3]
 committee_member_skills: [vote-readiness]
 committee_member_escalation_target: A1
 proposer_engineer_display_name: Proposer Engineer
-proposer_engineer_base_actors: [A5, A7]
+proposer_engineer_base_actors: [A5, A6]
 proposer_engineer_workflows: [W4, W8]
 proposer_engineer_skills: [evaluate-dependency]
 proposer_engineer_escalation_target: A4
 qa_security_display_name: QA-Security Engineer
-qa_security_base_actors: [A6]
+qa_security_base_actors: [A7]
 qa_security_workflows: [W4, W8]
 qa_security_skills: [evaluate-dependency]
 qa_security_escalation_target: A4
@@ -66,7 +66,7 @@ It changes focus, checks, and expected outputs, never ownership lineage.
 - Display name: Proposer Engineer.
 - Summary: temporary proposal mode for a solution or dependency choice during
   dependency evaluation.
-- `allowed_base_actors`: `A5`, `A7`.
+- `allowed_base_actors`: `A5`, `A6`.
 - Workflows: `W4` and `W8.2` (`evaluate-dependency`, owned by `A4`).
 - `activation_criteria`:
   - A technical solution or dependency choice must be proposed and justified.
@@ -84,7 +84,7 @@ It changes focus, checks, and expected outputs, never ownership lineage.
 ## `qa_security`
 - Display name: QA-Security Engineer.
 - Summary: temporary security and dependency-risk review mode over QA.
-- `allowed_base_actors`: `A6`.
+- `allowed_base_actors`: `A7`.
 - Workflows: `W4` and `W8.2` (`evaluate-dependency`, owned by `A4`).
 - `activation_criteria`:
   - A dependency origin, security, license, or trust review is required.

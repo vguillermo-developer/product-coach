@@ -3,7 +3,7 @@ id: STD-STK
 kind: standard
 title: Project technology
 version: 1
-applies_to: [A4, A5, A7, A8]
+applies_to: [A4, A5, A6, A8]
 stack: TypeScript, Node.js, React
 ---
 

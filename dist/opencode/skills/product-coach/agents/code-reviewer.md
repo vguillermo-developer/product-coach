@@ -119,7 +119,7 @@ decision rights independent from `A4` (`DD-005`).
 - Every output that crosses a workflow boundary is a `handoff.v1`.
 
 ## Escalation
-- Escalates to `A4` (chain `A5/A7/A8 -> A4 -> A2 -> A1 -> stakeholder`).
+- Escalates to `A4` (chain `A5/A6/A8 -> A4 -> A2 -> A1 -> stakeholder`).
 - Escalates when `MAX_REVIEW_CYCLES` is reached (counted separately per story
   review and for the integrated review), or immediately on
   `repeated_failure=true` (`core/limits.md`).

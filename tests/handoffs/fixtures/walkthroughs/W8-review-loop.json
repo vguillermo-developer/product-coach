@@ -93,12 +93,12 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A2-A6-1",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A2-A7-1",
         "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
         "sender": "A2",
-        "receiver": "A6",
+        "receiver": "A7",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-increment-01.md",
           "src/label.py"

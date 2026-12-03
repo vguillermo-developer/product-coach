@@ -5,7 +5,7 @@ kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A4
-participants: [A4, A5, A7, A8, A2, proposer_engineer, A1]
+participants: [A4, A5, A6, A8, A2, proposer_engineer, A1]
 entry_criteria:
 - Stories and execution plan handed from W4
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
@@ -36,7 +36,7 @@ steps:
   - "one temporary local branch per parallel story: pc/<work-id>/<story-id>"
 - step_id: W5.1
   name: Story implementation
-  actor: [A5, A7]
+  actor: [A5, A6]
   skill: [implement-story]
   required_mode: agent
   write_scope: code
@@ -127,7 +127,7 @@ migrated_from:
 # W5 Implementation
 
 ## Purpose
-`A5`/`A7` implement the technical stories from `W4`, in parallel where the plan
+`A5`/`A6` implement the technical stories from `W4`, in parallel where the plan
 allows. Sequential stories work in the main working tree; parallel stories work in
 their own git worktrees, and the Tech Lead (`A4`) integrates them into the main
 working tree as uncommitted changes. Code Reviewer (`A8`) reviews every story and
@@ -143,7 +143,7 @@ parallel stories on their temporary branches (Git policy).
 | Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
 |---|---|---|---|---|---|---|
 | `W5.1` | Story implementation | `A4` (parallel groups only) | `skills/decompose-stories` | `agent` | `integration` | Temporary base branch (`pc/<work-id>/base`); one worktree (`.productcoach/worktrees/<work-id>/<story-id>/`) and temporary branch (`pc/<work-id>/<story-id>`) per parallel story |
-| `W5.1` | Story implementation | `A5`* (non-visual) / `A7`* (visual) | `skills/implement-story` | `agent` | `code` | Story implemented within its `boundaries` (main working tree, or its worktree when parallel, committed there on its temporary branch `pc/<work-id>/<story-id>`), local plan when the story runs in a parallel group, `reconciliation_notes`, per-story status |
+| `W5.1` | Story implementation | `A5`* (non-visual) / `A6`* (visual) | `skills/implement-story` | `agent` | `code` | Story implemented within its `boundaries` (main working tree, or its worktree when parallel, committed there on its temporary branch `pc/<work-id>/<story-id>`), local plan when the story runs in a parallel group, `reconciliation_notes`, per-story status |
 | `W5.2` | Story review | `A8` (independent) | `skills/review-code` | `plan` | - | Per-story review verdict (code inconsistencies, compliance with `standards_effective`) |
 | `W5.3` | Integration and review | `A4` (parallel groups only) | `skills/decompose-stories` | `agent` | `integration` | Approved parallel stories integrated into the main working tree as uncommitted changes; integration conflicts returned to the owning implementer; worktrees and temporary branches (story branches, `pc/<work-id>/base`) removed |
 | `W5.3` | Integration and review | `A8` (independent) | `skills/review-code` | `plan` | - | Final integrated review verdict on the main working tree (cross-story consistency, standards compliance) |
@@ -162,7 +162,7 @@ Sequencing:
   Replacements preserve shared findings, dispositions and loop histories.
 - `W5.4` runs only when all stories are implemented, every story review is
   approved, and the integrated review is approved.
-- Development-team questions escalate `A5`/`A7` -> `A4` -> `A2` -> `A1`; no
+- Development-team questions escalate `A5`/`A6` -> `A4` -> `A2` -> `A1`; no
   development agent addresses the stakeholder.
 - If a third-party code dependency appears that was not evaluated, stop and
   return to `W4.2`.
@@ -201,7 +201,7 @@ Sequencing:
 - Story worktrees (`W5.1`, `A4`): one per parallel story, on its temporary local
   branch:
   `git worktree add -b pc/<work-id>/<story-id> .productcoach/worktrees/<work-id>/<story-id>/ pc/<work-id>/base`.
-- Each implementer (`A5`/`A7`) works only in its story worktree and, when the
+- Each implementer (`A5`/`A6`) works only in its story worktree and, when the
   story is finished (and after every fix), commits it in that worktree on its
   temporary branch `pc/<work-id>/<story-id>` (`git add -A && git commit`). These
   commits are operational and local: they never reach the stakeholder's
@@ -256,11 +256,11 @@ Sequencing:
 
 ## Roster and parallelism
 - Owner: `A4`, coordinated with `A1`.
-- Required actors: `A4` (plan from `W4`), then one or more `A5`/`A7`, and `A8`.
-- `proposer_engineer` overlay applies to `A5`/`A7` when a dependency proposal is
+- Required actors: `A4` (plan from `W4`), then one or more `A5`/`A6`, and `A8`.
+- `proposer_engineer` overlay applies to `A5`/`A6` when a dependency proposal is
   raised.
 - Parallelism: allowed only after `foundation` stories and only with disjoint
-  story ownership. Multiple `A5`/`A7` instances are expected.
+  story ownership. Multiple `A5`/`A6` instances are expected.
 - Integration: `A4` (`write_scope=integration`); the implementers own conflict
   resolution in their story code.
 - Consolidation: `A4` closes integration and hands the completion report

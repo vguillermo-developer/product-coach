@@ -141,7 +141,7 @@ S2 includes canonical stories, worktrees, integration action order, integrated_f
 two distinct implementation_contexts and independent review executions.
 Executions use workflow, step_id, actor, execution_mode, producer_context_id,
 agent_context_id, session_id; they must match telemetry.
-S1/S2 require W5.2/A8, W5.3/A8 and W6.1/A6; S3 requires W8.4/A8 and W8.5/A6;
+S1/S2 require W5.2/A8, W5.3/A8 and W6.1/A7; S3 requires W8.4/A8 and W8.5/A7;
 S7 requires W5.2/A8 and W5.3/A8 with explicit not_achieved fallback. Duplicate
 execution identities cannot substitute for a missing step. Every actual required
 review start/end span (including handoff receiver spans) must have exactly one

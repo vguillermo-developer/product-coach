@@ -34,7 +34,7 @@ id: STD-TST                 # STD-<AREA>; AREA is upper-case letters
 kind: standard              # optional
 title: Testing
 version: 1
-applies_to: [A4, A5, A7, A8] # subset of A4, A5, A7, A8
+applies_to: [A4, A5, A6, A8] # subset of A4, A5, A6, A8
 stack: any                  # any, or the stack the file targets
 ---
 ```

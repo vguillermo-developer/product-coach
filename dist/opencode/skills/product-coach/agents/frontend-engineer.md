@@ -1,5 +1,5 @@
 ---
-id: A7
+id: A6
 slug: frontend-engineer
 kind: agent
 status: ready
@@ -52,7 +52,7 @@ migrated_from:
   - references/agent-orchestration-model.md#A7 Frontend
 ---
 
-# Frontend Engineer (A7)
+# Frontend Engineer (A6)
 
 ## Mission
 Implement visual and interactive technical stories within their declared
@@ -106,7 +106,7 @@ boundaries. Several instances may run in parallel on disjoint stories.
 - `ui_review_findings` from the implementation-fit lens.
 
 ## Escalation
-- Escalates to `A4` (chain `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`).
+- Escalates to `A4` (chain `A5/A6 -> A4 -> A2 -> A1 -> stakeholder`).
 - Material disagreement with `A3` in a UI/UX review involves `A4`.
 - Hotspot collisions with other implementers are reported to `A4`
   (`MAX_HOTSPOT_COLLISIONS`, `core/limits.md`).

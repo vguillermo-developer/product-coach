@@ -5,7 +5,7 @@ kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A1
-participants: [A1, A2, A6, A4]
+participants: [A1, A2, A7, A4]
 entry_criteria:
 - Validation report handed from W6 with both validations passed
 exit_criteria:
@@ -199,7 +199,7 @@ Sequencing:
 ## Roster and parallelism
 - Owner: `A1`, the public narrator and final consolidator.
 - Required actors: `A1`; `A2` for the freshness check, the PID changes, the
-  implementation record, and the PRD closure; `A6` evidence from the validation
+  implementation record, and the PRD closure; `A7` evidence from the validation
   report (clarification only); `A4` only with a recorded commit authorization.
 - Parallelism: sequential.
 - Consolidation: `A1` presents the result and requests the stakeholder closure

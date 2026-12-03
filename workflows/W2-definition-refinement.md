@@ -5,7 +5,7 @@ kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A2
-participants: [A2, A3, A4, A7]
+participants: [A2, A3, A4, A6]
 entry_criteria:
 - stakeholder_brief accepted from W1
 - Or rejection_feedback from W3 (PRD stays TO REFINE) or W4 (PRD READY -> TO REFINE, freshness conflict included)
@@ -25,7 +25,7 @@ telemetry_events: [step_start, step_end, handoff, escape, mode_switch, permissio
 steps:
 - step_id: W2.1
   name: UI/UX diagnosis
-  actor: [A3, A7]
+  actor: [A3, A6]
   skill: [review-ui-ux]
   required_mode: plan
   write_scope: none
@@ -113,7 +113,7 @@ complete and coherent.
 
 | Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
 |---|---|---|---|---|---|---|
-| `W2.1` | UI/UX diagnosis | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Diagnosis/proposal `ui_review_pack` (only when `visual_slice=true`) |
+| `W2.1` | UI/UX diagnosis | `A3` (+`A6` fit lens) | `skills/review-ui-ux` | `plan` | - | Diagnosis/proposal `ui_review_pack` (only when `visual_slice=true`) |
 | `W2.2` | PID definition | `A2` | `skills/maintain-pid` | `agent` | `docs` | PID created or updated, only while the PID is `DRAFT` / `TO REFINE` (its own definition); a `READY` PID is never edited here |
 | `W2.3` | PRD draft | `A2` | `skills/write-prd` | `agent` | `docs` | PRD in `DRAFT` with `pid_ref` and `PID changes` (only when no PRD exists yet) |
 | `W2.4` | Refinement review | `A4` (+`A3` for visual slices) | `skills/refine-prd` | `plan` | - | Feasibility notes (`A4`), visual acceptance criteria check (`A3`) |
@@ -159,11 +159,11 @@ Sequencing:
 
 ## Roster and parallelism
 - PID definition and refinement: required `A2`, `A3` (the v3 optional `A6`
-  quality baseline is removed: `A6` does technical validation only). `A2` and `A3` may work in
+  quality baseline is removed: QA Engineer (`A7` in the current contract) does technical validation only). `A2` and `A3` may work in
   parallel on disjoint sections; `A2` consolidates one PID artifact.
-- UI/UX review: `A3` owns the verdict; `A7` may review implementation fit in
+- UI/UX review: `A3` owns the verdict; `A6` may review implementation fit in
   parallel against the same evidence pack and never approves UX quality.
-  Escalation to `A4` only when feasibility blocks approval or `A3`/`A7` disagree
+  Escalation to `A4` only when feasibility blocks approval or `A3`/`A6` disagree
   materially. One `ui_review_pack` is published.
 - PRD drafting and refinement: required `A2`, `A3`, `A4`. Parallel analysis is
   allowed; consolidation is sequential. `A2` publishes one PRD artifact.

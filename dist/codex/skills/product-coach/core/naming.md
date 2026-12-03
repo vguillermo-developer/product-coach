@@ -27,7 +27,7 @@ The full list of workflow and step names is in `workflows/README.md` (Names).
 
 ## Presentation rules
 - Product Coach (`A1`) always presents agents, overlays, workflows, steps, and
-  limits to the stakeholder as `Name (code)`, for example "QA Engineer (`A6`)
+  limits to the stakeholder as `Name (code)`, for example "QA Engineer (`A7`)
   rejected Validation (`W6`)".
 - Requirement IDs (`FR-`, `NFR-`, `DD-`, `UC-`, `R-`, `Q-`) keep their codes.
   When `A1` mentions one to the stakeholder, it adds a short description, for
@@ -38,4 +38,25 @@ The full list of workflow and step names is in `workflows/README.md` (Names).
 - Names are applied to new and edited text. Historical documents (v2, v3, and
   `DONE` PRDs) are not rewritten, and existing runtime text is updated when it is
   edited, not in bulk.
-- Codes are never renamed.
+- Codes are stable within an identity contract. The sole explicit exception is
+  `RID-D01` of `PRD-product-coach-role-id-alignment-01`, introducing
+  `role-id-alignment-v2` in the sources under development:
+
+| Contract | Frontend Engineer | QA Engineer |
+|---|---|---|
+| `role-id-alignment-v1` (previous) | `A7` | `A6` |
+| `role-id-alignment-v2` (current source) | `A6` | `A7` |
+
+This stakeholder-authorized exception supersedes the earlier “Codes are never
+renamed” rule only for this pair; functions, slugs, gates and other codes remain
+unchanged. It does not assert acceptance, publication or migration of an existing
+installation. Use installation/source provenance, not dates or an isolated code,
+to determine the contract. Unknown provenance means undetermined identity.
+
+Historical documents, `migrated_from` anchors and in-flight artifacts retain v1.
+Use tools from their corresponding installation for validation and reports;
+v2 tools do not promise interpretation of v1 evidence. Keep reports separate,
+never merge or relabel historical `A6`/`A7` aggregates. No compatibility alias or
+automatic migration is provided. Consumers explicitly review their code-based
+references and settings before adopting v2, without changing an in-flight setup.
+Source transition instructions: `docs/product/v4/migration/role-id-alignment-v2.md`.

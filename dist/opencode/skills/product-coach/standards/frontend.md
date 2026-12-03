@@ -3,7 +3,7 @@ id: STD-FE
 kind: standard
 title: Frontend
 version: 1
-applies_to: [A4, A7, A8]
+applies_to: [A4, A6, A8]
 stack: any
 owner_prd: PRD-product-coach-v4-engineering-standards-01
 ---

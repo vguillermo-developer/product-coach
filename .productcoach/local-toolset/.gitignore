@@ -2,6 +2,7 @@
 /snapshots/
 /staging/
 /pins/
+/recovery/
 /ACTIVE.json
 /.operation-lock
 /.ACTIVE-*.json

@@ -83,7 +83,7 @@ capabilities:
       docs:
         url: https://opencode.ai/docs/agents#modes
         date: '2026-11-20'
-        detail: Subagents explicitly run with fresh context in their own child sessions; use a new child, not a producer child, for independent A8/A6 work.
+        detail: Subagents explicitly run with fresh context in their own child sessions; use a new child, not a producer child, for independent A8/A7 work.
   per_agent_permissions:
     status: partial
     summary: Ordered per-agent permissions are native tool-policy controls, not an OS sandbox or a subset of parent authority.

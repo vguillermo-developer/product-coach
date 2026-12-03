@@ -38,7 +38,7 @@ must_not_do:
   - append_to_done_prd
   - edit_ready_pid_outside_closure
   - commit_code_in_closure_commit
-  - perform_technical_validation_on_behalf_of_a6
+  - perform_technical_validation_on_behalf_of_a7
 expected_outputs:
   - pid_update
   - prd
@@ -163,7 +163,7 @@ documentation.
 - Edit a `READY` PID outside closure (`W7.2`, `W8.6`); PID changes travel in
   the PRD until then.
 - Stage or commit code in a closure commit.
-- Perform technical validation on behalf of `A6`.
+- Perform technical validation on behalf of `A7`.
 - Work outside `agent(docs)` when writing (`core/modes.md`).
 
 ## Outputs
@@ -174,7 +174,7 @@ documentation.
 - `rejection_feedback` for every rejected handoff.
 
 ## Escalation
-- Escalates to `A1`. In the development chain `A5/A7 -> A4 -> A2 -> A1 ->
+- Escalates to `A1`. In the development chain `A5/A6 -> A4 -> A2 -> A1 ->
   stakeholder`, `A2` answers product questions and forwards to `A1` only what
   requires the stakeholder.
 - Limits and escalation behavior: `core/limits.md`.

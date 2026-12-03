@@ -3,7 +3,7 @@ id: STD-DEP
 kind: standard
 title: Dependencies
 version: 1
-applies_to: [A4, A5, A7, A8]
+applies_to: [A4, A5, A6, A8]
 stack: any
 owner_prd: PRD-product-coach-v4-engineering-standards-01
 ---

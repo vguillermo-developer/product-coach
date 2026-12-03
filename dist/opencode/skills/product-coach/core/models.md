@@ -36,8 +36,8 @@ evidence that a tier fits a role.
 | `A3` UX | `balanced` |
 | `A4` Tech Lead | `deep-reasoning` |
 | `A5` Software Engineer | `balanced` |
-| `A6` QA Engineer | `balanced` |
-| `A7` Frontend Engineer | `balanced` |
+| `A6` Frontend Engineer | `balanced` |
+| `A7` QA Engineer | `balanced` |
 | `A8` Code Reviewer | `deep-reasoning` |
 
 The agent file frontmatter is the source; this table must match it

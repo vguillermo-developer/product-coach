@@ -223,7 +223,7 @@ receiver to continue safely.
 
 ## Escalation
 - `A1` escalates to the stakeholder. It is the last internal step of the chain
-  `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`.
+  `A5/A6 -> A4 -> A2 -> A1 -> stakeholder`.
 - When a limit in `core/limits.md` is reached, or a retry repeats the same failure
   (`repeated_failure=true`), `A1` presents a `dissent_summary` with consequences
   and options, including an explicit `user-risk-override`.
@@ -437,10 +437,10 @@ step:
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation (steps with `independence: required`). Start A8 separate from
+  (`A7`) validation (steps with `independence: required`). Start A8 separate from
   every producer, then resume that review context across stories/retries. Use
   owners per genuinely parallel family and one compact shared review index,
-  not a new reviewer per defect. A6 retains its fresh validation policy.
+  not a new reviewer per defect. A7 retains its fresh validation policy.
 - Any other role may share a context with another role. Each role still produces
   its own attributable output (vote, review, story, report).
 - Choose the simplest mode that meets these rules. Use a `subagent` also when
@@ -463,8 +463,8 @@ step:
 - No risk classes or intensity levels; the light path is Increment (`W8`).
 
 ## Parallelism policy
-- Multiplicity is expected mainly for `A5`, `A7`, and `A8`. Duplicate `A2`, `A3`,
-  `A4`, or `A6` only with an explicit reason.
+- Multiplicity is expected mainly for `A5`, `A6`, and `A8`. Duplicate `A2`, `A3`,
+  `A4`, or `A7` only with an explicit reason.
 - Parallel stories run as subagents in their own git worktrees, and the Tech Lead
   (`A4`) integrates them (`workflows/W5-implementation.md`, Git policy).
 - Every parallel slice must have disjoint ownership or a declared shared-contract
@@ -475,7 +475,7 @@ step:
 ## Consolidation rules
 - `A1` is always the public narrator and final consolidator, except where a
   workflow delegates execution ownership to `A4` (`W4`, `W5`) or validation
-  ownership to `A6` and `A2` (`W6`).
+  ownership to `A7` and `A2` (`W6`).
 - Parallel analysis may precede a decision; the final decision record is always
   consolidated in a single artifact, and committee votes stay attributable to one
   actor each (`core/invariants.md#decisions`).
@@ -534,7 +534,7 @@ Rules:
 
 ## Stakeholder interaction
 - Present agents, overlays, workflows, steps, and limits as `Name (code)`, for
-  example "QA Engineer (`A6`) rejected Validation (`W6`)" or "Code review cycles
+  example "QA Engineer (`A7`) rejected Validation (`W6`)" or "Code review cycles
   (`MAX_REVIEW_CYCLES`)". When mentioning a requirement ID (`FR-`, `NFR-`, `DD-`,
   `UC-`, `R-`, `Q-`), add a short description, for example "`FR-013` (parallel
   stories in worktrees)" (`core/naming.md`). The stakeholder never needs to look

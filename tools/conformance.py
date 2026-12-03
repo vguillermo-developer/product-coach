@@ -347,7 +347,7 @@ def _executions():
     return [{"workflow": step.split(".")[0], "step_id": step, "actor": actor, "execution_mode": "subagent",
              "producer_context_id": "producer", "agent_context_id": f"fresh-{i}",
              "session_id": "session"} for i, (step, actor) in enumerate(
-                 (("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A6")))]
+                 (("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A7")))]
 
 
 def _git(root, *args):
@@ -486,9 +486,9 @@ def _check(condition, errors, label):
 def _review_checks(scenario, record, trace, errors):
     """Scenario coverage plus every actual required review, using canonical outcomes."""
     required = {
-        "S1": {("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A6")},
-        "S2": {("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A6")},
-        "S3": {("W8.4", "A8"), ("W8.5", "A6")},
+        "S1": {("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A7")},
+        "S2": {("W5.2", "A8"), ("W5.3", "A8"), ("W6.1", "A7")},
+        "S3": {("W8.4", "A8"), ("W8.5", "A7")},
         "S7": {("W5.2", "A8"), ("W5.3", "A8")},
     }.get(scenario, set())
     executions = rules.evaluate_executions({"executions": record.get("executions", [])})["executions"]
@@ -771,7 +771,7 @@ def measure(scenario, record, trace):
                    and sum(e["event_type"] == "closure" for e in trace) == 1,
                    errors, "duplicate PID sync or closure")
             _check({(e["step_id"], e["actor"]) for e in record["executions"]}
-                   >= {("W8.4", "A8"), ("W8.5", "A6")}
+                   >= {("W8.4", "A8"), ("W8.5", "A7")}
                    and all(e["independence"] == "achieved" for e in evaluated["executions"]),
                    errors, "increment review/QA missing")
             inv.append("fresh_exactly_once_closure")
@@ -871,7 +871,7 @@ def contract_record(scenario):
             record["executions"] = [
                 {"workflow": "W8", "step_id": step, "actor": actor, "execution_mode": "subagent",
                  "producer_context_id": "producer", "agent_context_id": f"fresh-{actor}", "session_id": "session"}
-                for step, actor in (("W8.4", "A8"), ("W8.5", "A6"))]
+                for step, actor in (("W8.4", "A8"), ("W8.5", "A7"))]
             for item in record["events"]:
                 item["handoff"]["from_step"] = "W8.4"
     if scenario == "S4":

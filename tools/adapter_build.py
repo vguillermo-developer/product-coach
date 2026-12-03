@@ -476,7 +476,7 @@ def render_adapter_context(adapter: dict) -> bytes:
         'Native model fields are preferences, not entitlements or mandatory policies. Keep model_requested and '
         'model_actual separate; if unavailable use an available fresh generic child with the canonical role pack '
         'or sequential separate role packs. Never change provider/authentication or user configuration to fulfill a preference. '
-        'A8/A6 require fresh non-producing context: if unavailable record independence=not_achieved per step. '
+        'A8/A7 require fresh non-producing context: if unavailable record independence=not_achieved per step. '
         'A1 reports relevant limitations/lost guarantees once per session; gates still apply.', '',
         'No adapter grants permissions, tool allowlists, sandbox exceptions, credentials, dependencies or MCP connections. '
         'Honor existing user controls. Stop a blocked action, record permission_blocked and escalate without another '

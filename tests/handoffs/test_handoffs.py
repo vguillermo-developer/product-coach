@@ -54,7 +54,7 @@ def feedback(**overrides) -> dict:
 def handoff(**overrides) -> dict:
     ho = {
         "handoff_id": "ho-1", "trace_id": "PRD-x-01", "from_workflow": "W5", "to_workflow": "W6",
-        "sender": "A2", "receiver": "A6", "payload_refs": ["docs/x.md"], "expected_outputs": ["report"],
+        "sender": "A2", "receiver": "A7", "payload_refs": ["docs/x.md"], "expected_outputs": ["report"],
         "attempt": 1, "result": "accepted",
     }
     ho.update(overrides)
@@ -250,7 +250,7 @@ class WalkthroughTest(unittest.TestCase):
 
     def test_escalation_starts_at_origin_actor(self) -> None:
         self.assertEqual(wr.responsible_actor("W5.1", "A2", REPO), "A5")
-        self.assertEqual(wr.responsible_actor("W5.1", "A7", REPO), "A7")
+        self.assertEqual(wr.responsible_actor("W5.1", "A6", REPO), "A6")
         self.assertEqual(wr.responsible_actor("W4", "A1", REPO), "A4")
         self.assertEqual(wr.responsible_actor("W9.9", "A2", REPO), "A2")
 
@@ -283,7 +283,7 @@ class WalkthroughTest(unittest.TestCase):
 
     def test_escalation_chain(self) -> None:
         self.assertEqual(wr.escalation_path("A5", REPO), ["A4", "A2", "A1", "stakeholder"])
-        self.assertEqual(wr.escalation_path("A7", REPO), ["A4", "A2", "A1", "stakeholder"])
+        self.assertEqual(wr.escalation_path("A6", REPO), ["A4", "A2", "A1", "stakeholder"])
         self.assertEqual(wr.escalation_path("A1", REPO), ["stakeholder"])
 
 
@@ -343,7 +343,7 @@ class IncrementTest(unittest.TestCase):
                          "no functional validation by A2 in W8")
         gate_actors = {a for s in w8["steps"] if s["step_id"] in ("W8.4", "W8.5") and s["skill"] in (["review-code"], ["validate-technical"])
                        for a in s["actor"]}
-        self.assertEqual(gate_actors, {"A8", "A6"}, "AC-7: the approval gates are A8 and A6")
+        self.assertEqual(gate_actors, {"A8", "A7"}, "AC-7: the approval gates are A8 and A7")
 
     def test_conflict_walkthroughs_return_to_definition(self) -> None:
         for name in ("W8-conflict-before-implementation.json", "W8-conflict-at-closure-keeps-code.json"):

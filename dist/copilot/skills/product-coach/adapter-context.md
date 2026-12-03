@@ -17,7 +17,7 @@ The ProductCoach root is the absolute directory of the loaded public product-coa
 
 ## Execution and preserved controls
 
-Native model fields are preferences, not entitlements or mandatory policies. Keep model_requested and model_actual separate; if unavailable use an available fresh generic child with the canonical role pack or sequential separate role packs. Never change provider/authentication or user configuration to fulfill a preference. A8/A6 require fresh non-producing context: if unavailable record independence=not_achieved per step. A1 reports relevant limitations/lost guarantees once per session; gates still apply.
+Native model fields are preferences, not entitlements or mandatory policies. Keep model_requested and model_actual separate; if unavailable use an available fresh generic child with the canonical role pack or sequential separate role packs. Never change provider/authentication or user configuration to fulfill a preference. A8/A7 require fresh non-producing context: if unavailable record independence=not_achieved per step. A1 reports relevant limitations/lost guarantees once per session; gates still apply.
 
 No adapter grants permissions, tool allowlists, sandbox exceptions, credentials, dependencies or MCP connections. Honor existing user controls. Stop a blocked action, record permission_blocked and escalate without another tool/path bypass. Carry denied operational writes as pending events. Native token readouts need actual actor/step attribution; otherwise usage is unavailable, never fabricated from shared aggregates.
 

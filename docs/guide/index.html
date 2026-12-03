@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Una guía visual y sencilla de Product Coach: cómo una idea pasa por definición, desarrollo, revisión y aceptación.">
+  <title>Product Coach — Cómo funciona</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f2;
+      --card: #ffffff;
+      --ink: #192f27;
+      --muted: #526259;
+      --green: #205c44;
+      --soft: #e9f1e7;
+      --line: #d5ded3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+    body { margin: 0; padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+    h1, h2, h3, p, figure, blockquote, dl { margin: 0; }
+    h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+    h1 { max-width: 16ch; font-size: clamp(2.6rem, 5.5vw, 4.5rem); letter-spacing: -.05em; }
+    h2 { margin-bottom: .8rem; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.035em; }
+    h3 { font-size: 1.1rem; }
+    p + p { margin-top: .8rem; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    .wrap { width: min(100% - 3rem, 68rem); margin-inline: auto; }
+    .skip { position: absolute; left: -10000px; top: 1rem; }
+    .skip:focus { left: 1rem; z-index: 1; padding: .8rem; background: var(--card); }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.4rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; font-weight: 750; }
+    .mark { padding: .3rem .5rem; border-radius: .45rem; background: var(--green); color: var(--card); font-size: .8rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+    nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 3.5rem; align-items: center; padding-block: 4rem; }
+    .eyebrow { margin-bottom: 1rem; color: var(--green); font-size: .75rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .lead { max-width: 52ch; margin-top: 1.5rem; color: var(--muted); font-size: 1.15rem; }
+    .button { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.7rem; padding: .7rem 1.1rem; border-radius: .5rem; background: var(--green); color: var(--card); text-decoration: none; font-weight: 650; }
+    .button:focus-visible { outline-offset: 5px; }
+    .diagram { padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+    .diagram figcaption { margin-bottom: 1.2rem; color: var(--muted); font-size: .8rem; }
+    .diagram ol { margin: 0; padding: 0; list-style: none; text-align: center; }
+    .diagram li { padding: 1rem; border-radius: .5rem; background: var(--paper); }
+    .diagram li + li { margin-top: 1.6rem; position: relative; }
+    .diagram .connector { position: absolute; top: -1.65rem; left: 0; width: 100%; color: var(--green); }
+    .diagram strong, .diagram small { display: block; }
+    .diagram small { margin-top: .2rem; color: var(--muted); }
+    .diagram .coach { background: var(--soft); }
+    .principle { padding-bottom: 2.5rem; color: var(--muted); }
+    section { padding-block: 3.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+    .intro { max-width: 65ch; margin-bottom: 1.7rem; color: var(--muted); }
+    .note { padding: 1.2rem 1.4rem; border-radius: .6rem; background: var(--soft); }
+    .flow { display: grid; gap: .65rem; margin: 1.2rem 0; padding: 0; list-style: none; }
+    .flow li { display: grid; grid-template-columns: 2.5rem minmax(0, 12rem) minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1.3rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--card); }
+    .number { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--soft); color: var(--green); font-size: .8rem; font-weight: 750; }
+    .meta { margin-top: .4rem; color: var(--muted); font-size: .8rem; }
+    .step-copy { min-width: 0; color: var(--muted); }
+    .step-copy p + p { margin-top: .55rem; }
+    .step-copy strong { color: var(--ink); }
+    .flow li:last-child { background: var(--soft); }
+    details { margin-top: 1.3rem; padding: 1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    summary { min-height: 44px; padding-block: .55rem; cursor: pointer; color: var(--green); font-weight: 650; }
+    details > p { max-width: 70ch; margin-top: .7rem; }
+    .roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; }
+    .roles > div { padding-top: 1rem; border-top: 2px solid var(--line); }
+    .roles dt { font-weight: 700; }
+    .roles dd { margin: .5rem 0 0; color: var(--muted); font-size: .95rem; }
+    .concepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .concepts p { margin: 0; color: var(--muted); }
+    .concepts strong { display: block; color: var(--ink); }
+    .documents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .documents article { padding: 1.5rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--card); }
+    .documents h3 { margin-bottom: .7rem; }
+    .states { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; }
+    .states code { padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--card); }
+    blockquote { max-width: 60ch; padding: 1.3rem 1.5rem; border-left: 4px solid var(--green); background: var(--card); font-size: 1.2rem; }
+    .example { max-width: 72ch; padding-left: 1.3rem; }
+    .example li { padding: .4rem 0 .4rem .3rem; }
+    .small { color: var(--muted); font-size: .9rem; }
+    .sources { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding-left: 1.2rem; }
+    .sources a { display: inline-block; padding-block: .4rem; }
+    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 2rem; font-size: .9rem; }
+    .back-to-top {
+      position: fixed;
+      right: max(1rem, env(safe-area-inset-right, 0px));
+      bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-width: 44px;
+      min-height: 44px;
+      max-width: calc(100% - 2rem);
+      padding: .6rem .9rem;
+      border: 1px solid var(--card);
+      border-radius: .5rem;
+      background: var(--green);
+      color: var(--card);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .back-to-top:hover { text-decoration: underline; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem; }
+      .flow li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+      .step-copy { grid-column: 1 / -1; }
+      .roles, .concepts, .documents { grid-template-columns: minmax(0, 1fr); }
+      section { padding-block: 2.5rem; }
+      nav { gap: .1rem 1rem; }
+      .wrap { width: min(100% - 2rem, 68rem); }
+    }
+    @media print {
+      body { padding-bottom: 0; background: white; }
+      nav, .button, .skip, .back-to-top { display: none; }
+      .hero { padding-block: 1rem; }
+      section { padding-block: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header wrap" id="inicio" tabindex="-1">
+    <a class="brand" href="#inicio"><span class="mark" aria-hidden="true">PC</span> Product Coach</a>
+    <nav aria-label="Secciones de la guía">
+      <a href="#flujo">Flujo</a>
+      <a href="#roles">Roles</a>
+      <a href="#documentos">Documentos</a>
+      <a href="#ejemplo">Ejemplo</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="contenido" tabindex="-1">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Guía rápida · Product Coach v4</p>
+        <h1>De una idea a un cambio aceptado.</h1>
+        <p class="lead">Tú explicas qué necesitas. Product Coach aclara el objetivo y coordina un equipo de IA para definir, construir y validar el cambio. Tú mantienes las decisiones de producto.</p>
+        <a class="button" href="#flujo">Ver cómo funciona <span aria-hidden="true">&nbsp;↓</span></a>
+      </div>
+      <figure class="diagram">
+        <figcaption>Una conversación. Un proceso con controles.</figcaption>
+        <ol role="list">
+          <li><strong>Tu idea</strong><small>Qué necesitas y para quién</small></li>
+          <li class="coach"><span class="connector" aria-hidden="true">↓</span><strong>Product Coach (A1)</strong><small>El equipo especializado, detrás</small></li>
+          <li><span class="connector" aria-hidden="true">↓</span><strong>Un cambio revisado</strong><small>En el flujo estándar, tú revisas y aceptas</small></li>
+        </ol>
+      </figure>
+    </div>
+    <p class="principle"><strong>No es otra aplicación que tengas que gestionar.</strong> Es un conjunto de instrucciones, roles y herramientas que se ejecuta en tu asistente de programación. Esta página sólo lo explica.</p>
+
+    <section id="flujo" aria-labelledby="flujo-titulo">
+      <p class="eyebrow">El recorrido</p>
+      <h2 id="flujo-titulo">Primero entender. Después construir.</h2>
+      <p class="intro">No se pasa directamente de una petición a escribir código. Cada etapa deja una salida concreta y la siguiente comprueba que puede continuar.</p>
+      <div class="note">
+        <p><strong>Antes de empezar: Project Kick-off (W0).</strong> Se acuerdan modelos, tecnología y estándares; también permite revisar la configuración más adelante.</p>
+        <p><strong>Salida:</strong> configuración válida, que puede ser mínima si declinas el kick-off. <strong>Control:</strong> debe estar lista antes de Intake &amp; Discovery (W1). <strong>Si no pasa:</strong> se resuelve en W0; no se inicia trabajo con configuración inválida.</p>
+      </div>
+      <ol class="flow" role="list">
+        <li>
+          <span class="number" aria-hidden="true">01</span>
+          <div><h3>Entender la petición</h3><p class="meta">Intake &amp; Discovery (W1)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> Product Coach entrega un brief acordado: objetivo, alcance, restricciones y quién lo necesita.</p>
+            <p><strong>Control:</strong> la petición está suficientemente clara y no quedan incógnitas bloqueantes antes de pasar a Definition &amp; Refinement (W2).</p>
+            <p><strong>Si no pasa:</strong> se sigue aclarando en W1; no se rellenan los huecos con requisitos inventados.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">02</span>
+          <div><h3>Definir el cambio</h3><p class="meta">Definition &amp; Refinement (W2)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> un PRD en <code>TO REFINE</code>: qué incluye, qué queda fuera, criterios de aceptación y cambios propuestos al PID.</p>
+            <p><strong>Control:</strong> producto, UX y Tech Lead comprueban claridad, experiencia y viabilidad. Si hay interfaz, se revisa su diseño antes de Readiness (W3).</p>
+            <p><strong>Si no pasa:</strong> se refina la definición; si falta información del brief, vuelve a W1 con preguntas concretas. Todavía no se programa.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">03</span>
+          <div><h3>Comprobar que está listo</h3><p class="meta">Readiness (W3)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> una decisión registrada; con aprobación, el PRD pasa a <code>READY</code> para planificar.</p>
+            <p><strong>Control:</strong> Product Owner, UX y Tech Lead emiten sus votos con razones. Hace falta unanimidad; UX no se omite si hay interfaz.</p>
+            <p><strong>Si no pasa:</strong> el PRD se mantiene <code>TO REFINE</code> y vuelve a W2 con los cambios necesarios, no con un rechazo genérico.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">04</span>
+          <div><h3>Acordar el plan</h3><p class="meta">Technical Design &amp; Planning (W4)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> arquitectura, historias verificables y un plan con límites, estándares y orden de ejecución.</p>
+            <p><strong>Control:</strong> dependencias y UX aplicables revisadas, PRD vigente respecto al PID y tu OK para implementar, o tu preautorización registrada.</p>
+            <p><strong>Si no pasa:</strong> un problema de viabilidad o un conflicto con el PID vuelve a W2. Sin autorización se espera; estar READY no permite empezar código.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">05</span>
+          <div><h3>Construir y revisar</h3><p class="meta">Implementation (W5)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> historias implementadas dentro de su alcance y un resultado integrado revisado, listo para pasar a <code>QA</code> y Validation (W6).</p>
+            <p><strong>Control:</strong> Code Reviewer (A8) aprueba cada historia y la composición final desde un contexto separado de quienes la produjeron.</p>
+            <p><strong>Si no pasa:</strong> el implementador corrige el feedback concreto y vuelve a revisión. Si hace falta replantear la solución, se vuelve al plan en W4.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">06</span>
+          <div><h3>Validar el resultado</h3><p class="meta">Validation (W6)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> un informe con validación técnica independiente de QA, funcional de Product Owner y de UX cuando hay interfaz.</p>
+            <p><strong>Control:</strong> criterios, regresiones y comprobaciones manuales acordadas tienen evidencia suficiente antes de Review &amp; Acceptance (W7). Pasar tests no equivale a tu aceptación.</p>
+            <p><strong>Si no pasa:</strong> un defecto vuelve a W5. Si sólo falta evidencia manual, se mantiene QA pendiente: no se inventa un bug ni un PASS.</p>
+          </div>
+        </li>
+        <li>
+          <span class="number" aria-hidden="true">07</span>
+          <div><h3>Revisar y aceptar</h3><p class="meta">Review &amp; Acceptance (W7)</p></div>
+          <div class="step-copy">
+            <p><strong>Salida:</strong> tras tu aceptación y las comprobaciones de cierre, los cambios se incorporan al PID y el PRD pasa a <code>DONE</code>.</p>
+            <p><strong>Control:</strong> Product Coach presenta el resultado validado; tú decides si cumple lo acordado y se comprueba de nuevo su vigencia antes de actualizar el PID.</p>
+            <p><strong>Si no pasa:</strong> feedback de definición va a W2, defectos a W5 y nuevo alcance a W1. Un conflicto con el PID vuelve a W2 conservando el código.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="small"><strong>Si algo falla, hay vuelta con feedback concreto.</strong> Se corrige con el responsable adecuado. Los intentos están limitados: si no se resuelve, Product Coach te consulta en vez de repetir indefinidamente.</p>
+      <details>
+        <summary>¿Y si el cambio es pequeño? Increment (W8)</summary>
+        <p><strong>Salida:</strong> un incremento definido en su propio PRD y entregado mediante un recorrido acotado: definir → preparar → comprobar vigencia → implementar y revisar → validar → cerrar.</p>
+        <p><strong>Control:</strong> el equipo comprueba si encaja y tú decides el recorrido. Tu OK en la preparación autoriza implementar <em>y delega el cierre</em> cuando pasan las comprobaciones de vigencia, revisión de Code Reviewer (A8) y validación de QA Engineer (A7).</p>
+        <p><strong>Si no pasa:</strong> el feedback vuelve al paso responsable; un cambio de alcance vuelve a definición y requiere un nuevo OK. No es un atajo para saltarse la calidad.</p>
+      </details>
+    </section>
+
+    <section id="roles" aria-labelledby="roles-titulo">
+      <p class="eyebrow">El equipo</p>
+      <h2 id="roles-titulo">Un interlocutor. Responsabilidades claras.</h2>
+      <p class="intro">Sólo hablas con Product Coach. No necesitas coordinar a cada especialista ni aprender sus códigos.</p>
+      <dl class="roles">
+        <div><dt>Product Coach (A1)</dt><dd>Te escucha, aclara la petición, coordina el proceso y te presenta las decisiones y resultados.</dd></div>
+        <div><dt>Product Owner (A2)</dt><dd>Define requisitos y criterios de aceptación; mantiene PID y PRD y valida el resultado funcional.</dd></div>
+        <div><dt>UX (A3)</dt><dd>Comprueba que la experiencia sea clara y usable, antes y después de construir una interfaz.</dd></div>
+        <div><dt>Tech Lead (A4)</dt><dd>Diseña la solución, acuerda las historias con producto, organiza la ejecución e integra el trabajo.</dd></div>
+        <div><dt>Software Engineer (A5)</dt><dd>Implementa las historias no visuales y sus pruebas dentro de los límites acordados.</dd></div>
+        <div><dt>Frontend Engineer (A6)</dt><dd>Implementa la interfaz y sus interacciones, cuidando accesibilidad y adaptación a pantallas.</dd></div>
+        <div><dt>QA Engineer (A7)</dt><dd>Valida técnicamente los criterios y regresiones desde un contexto independiente.</dd></div>
+        <div><dt>Code Reviewer (A8)</dt><dd>Revisa el código y los estándares sin ser quien produjo la implementación revisada.</dd></div>
+      </dl>
+      <div class="concepts">
+        <p><strong>Agentes: quién</strong>Roles con una responsabilidad y decisiones propias.</p>
+        <p><strong>Skills: qué</strong>Capacidades reutilizables, como definir, revisar o validar.</p>
+        <p><strong>Workflows: cuándo</strong>El orden, las entradas y los controles de cada etapa.</p>
+      </div>
+      <details>
+        <summary>¿Son siempre ocho agentes ejecutándose a la vez?</summary>
+        <p>No. Un rol es una responsabilidad, no necesariamente un proceso separado. Algunas tareas pueden compartir contexto; la revisión de código y QA requieren separación de los productores. Si el entorno no puede proporcionarla, se declara la limitación: no se presenta una autorrevisión como independiente.</p>
+      </details>
+    </section>
+
+    <section id="documentos" aria-labelledby="documentos-titulo">
+      <p class="eyebrow">La memoria del producto</p>
+      <h2 id="documentos-titulo">Dos documentos. Dos preguntas distintas.</h2>
+      <div class="documents">
+        <article><h3>PID · ¿Qué es el producto?</h3><p>La especificación de referencia: objetivo, casos de uso, requisitos y reglas. En un producto establecido describe lo aceptado; en uno nuevo puede empezar como visión objetivo.</p></article>
+        <article><h3>PRD · ¿Qué vamos a cambiar?</h3><p>Un cambio concreto: alcance, criterios de aceptación y modificaciones propuestas al PID. Se escribe antes de implementar y conserva la historia del cambio.</p></article>
+      </div>
+      <p>Las propuestas viven en el PRD. Al aceptar y cerrar el cambio, se actualiza el PID; no se presenta una idea pendiente como comportamiento ya aceptado.</p>
+      <details>
+        <summary>Los estados de un PRD estándar</summary>
+        <div class="states" aria-label="Secuencia de estados">
+          <code>DRAFT</code><span aria-hidden="true">→</span>
+          <code>TO REFINE</code><span aria-hidden="true">→</span>
+          <code>READY</code><span aria-hidden="true">→</span>
+          <code>QA</code><span aria-hidden="true">→</span>
+          <code>DONE</code>
+        </div>
+        <p><strong>READY</strong> significa que se puede planificar, no que esté implementado. <strong>QA</strong> significa que está en validación. <strong>DONE</strong> requiere completar el cierre; no basta con generar código. El PRD de un incremento omite <code>TO REFINE</code>.</p>
+      </details>
+    </section>
+
+    <section id="ejemplo" aria-labelledby="ejemplo-titulo">
+      <p class="eyebrow">En la práctica</p>
+      <h2 id="ejemplo-titulo">De “quiero una lista de tareas” a un alcance claro.</h2>
+      <blockquote>“Quiero una lista de tareas para organizar mi día.”</blockquote>
+      <ol class="example">
+        <li><strong>Aclarar.</strong> Product Coach pregunta quién la usará y qué necesitas. En este ejemplo: uso personal; crear, completar y eliminar tareas; sin cuentas ni colaboración.</li>
+        <li><strong>Definir.</strong> El PRD recoge ese alcance y criterios comprobables: “al completar una tarea, su estado cambia y se distingue de las pendientes”. Producto, UX y Tech Lead revisan que esté listo.</li>
+        <li><strong>Planificar y autorizar.</strong> Se acuerdan solución, historias y pruebas. Tú das el OK antes de implementar; estar READY no sustituye ese permiso.</li>
+        <li><strong>Construir y comprobar.</strong> Se implementa, se revisa el código y QA valida los criterios. UX revisa la interfaz y Product Owner comprueba el objetivo funcional.</li>
+        <li><strong>Aceptar.</strong> Ves el resultado y decides si cumple lo acordado. Sólo después de la aceptación y las comprobaciones de cierre se actualiza el PID y se cierra el PRD.</li>
+      </ol>
+      <p class="small">Ejemplo ficticio para explicar el flujo estándar, no una funcionalidad ejecutada por esta página.</p>
+      <div class="note" style="margin-top: 1.5rem">
+        <strong>Para empezar con tu proyecto</strong>
+        <p>Instala el adaptador de tu asistente siguiendo la <a href="https://github.com/vguillermo-developer/product-coach/blob/main/dist/README.md">guía de instalación</a>. Activa <code>product-coach</code> y cuenta qué problema quieres resolver, para quién y qué restricciones tienes. No necesitas traer un PRD escrito.</p>
+      </div>
+    </section>
+
+    <section id="fuentes" aria-labelledby="fuentes-titulo">
+      <p class="eyebrow">Para profundizar, sólo si lo necesitas</p>
+      <h2 id="fuentes-titulo">La guía es el mapa. Las fuentes tienen el detalle.</h2>
+      <p class="intro">Este resumen no sustituye la especificación. Puedes consultar cada parte sin tener que recorrer todo el repositorio.</p>
+      <ul class="sources">
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/docs/product/v4/PID.md">Especificación del producto (PID)</a></li>
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/workflows/README.md">Flujos y etapas</a></li>
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/agents/INDEX.md">Catálogo de roles y skills</a></li>
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/core/document-model.md">Reglas de PID y PRD</a></li>
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/docs/product/v4/PRDs/PRD-product-coach-v4-harness-adapters-01.md">Aceptación y evidencia de adaptadores</a></li>
+        <li><a href="https://github.com/vguillermo-developer/product-coach/blob/main/dist/LIMITATIONS.md">Limitaciones declaradas</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>Product Coach · Una guía, no otro panel que gestionar.</span>
+    <a class="back-to-top" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+    <a href="https://github.com/vguillermo-developer/product-coach">Ver repositorio en GitHub</a>
+  </footer>
+</body>
+</html>

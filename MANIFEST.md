@@ -10,7 +10,7 @@
 
 ## Scope
 - Portable set of skills, agents, and workflows for agile digital product development.
-- The stakeholder talks only to Product Coach (`A1`); a product team (`A2`, `A3`) defines PID/PRDs; a development team (`A4`, `A5`, `A7`, `A8`) designs, implements, and reviews; validation is technical (`A6`) and functional (`A2`).
+- The stakeholder talks only to Product Coach (`A1`); a product team (`A2`, `A3`) defines PID/PRDs; a development team (`A4`, `A5`, `A6`, `A8`) designs, implements, and reviews; validation is technical (`A7`) and functional (`A2`).
 - Adapter targets: GitHub Copilot CLI, OpenCode V2, Codex; native acceptance pending.
 
 ## Layout
@@ -49,6 +49,13 @@
   reuses actor-owned metadata without inventing token usage or decisions.
 
 ## Release highlights (`4.0.0`)
+Historical delivery facts below retain the identity contract used at the time.
+The current source introduces `role-id-alignment-v2`: Frontend Engineer (`A6`)
+and QA Engineer (`A7`), with unchanged functions and slugs. This is not a claim
+of accepted closure, publication or migration of existing installations.
+See [identity transition](docs/product/v4/migration/role-id-alignment-v2.md) and
+`core/naming.md` for the explicit exception, previous v1 map and adoption limits.
+
 ### Implemented
 - `PRD-product-coach-v4-architecture-split-01` (`DONE`): the monolithic v3 skill is split into core / skills / agents / workflows with Markdown + YAML frontmatter, a per-agent `loads` contract, and a v3-to-v4 traceability map (`docs/product/v4/migration/v3-to-v4-traceability.md`).
 - `PRD-product-coach-v4-agent-roster-01` (`DONE`): agent roster `A1..A8` with `A8` Code Reviewer as code-review gate owner, re-scoped `A1/A2/A4/A6`, default model tiers and project override resolution (`core/models.md`), generated `agents/INDEX.md`, and roster checks.

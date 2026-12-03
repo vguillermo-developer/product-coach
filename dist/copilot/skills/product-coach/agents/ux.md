@@ -68,7 +68,7 @@ Own flows, visible states, and visual acceptance criteria, and review every
   (`vote-readiness`).
 - `W4` and `W8.1`: review the visual slice before implementation.
 - `W6` and `W8.5`: run the post-implementation review of the visual slice (in
-  `W8.5`, the verdict is part of the `A6` validation report). It is
+  `W8.5`, the verdict is part of the `A7` validation report). It is
   a visual-readiness gate, not an authorization for automated browser/E2E
   validation (`core/invariants.md`).
 - Record step telemetry with `record-telemetry`.
@@ -99,7 +99,7 @@ Own flows, visible states, and visual acceptance criteria, and review every
 - `rejection_feedback` for every rejected handoff.
 
 ## Escalation
-- Escalates to `A1`. When feasibility blocks a UX approval, or `A3` and `A7`
+- Escalates to `A1`. When feasibility blocks a UX approval, or `A3` and `A6`
   disagree materially, `A4` is involved before escalating.
 - Limits and escalation behavior: `core/limits.md`.
 - If the harness blocks an action, stop, record it, and escalate to `A1`.

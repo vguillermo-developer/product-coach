@@ -5,7 +5,7 @@ kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
 owner: A4
-participants: [A4, proposer_engineer, qa_security, A3, A7, A2, A1]
+participants: [A4, proposer_engineer, qa_security, A3, A6, A2, A1]
 entry_criteria:
 - PRD READY handed from W3
 - Effective engineering standards (optional)
@@ -15,7 +15,7 @@ exit_criteria:
 - Architecture recorded with standards_effective
 - Dependency evaluation closed when a third-party code dependency may be introduced or updated
 - Visual pre-implementation review passed for every visual_slice
-- story.v1 files under .productcoach/tmp/<work-id>/stories/ with jointly defined slices and PO-owned acceptance verifiable by A6
+- story.v1 files under .productcoach/tmp/<work-id>/stories/ with jointly defined slices and PO-owned acceptance verifiable by A7
 - Execution plan with parallel groups, foundation stories first, and shared non-git resources declared
 - Freshness check fresh or rebased right before the go-ahead
 - Stakeholder go-ahead recorded, or a per-PRD pre-authorization present
@@ -51,7 +51,7 @@ steps:
   - vote.v1 record (dependency committee)
 - step_id: W4.3
   name: UI/UX pre-review
-  actor: [A3, A7]
+  actor: [A3, A6]
   skill: [review-ui-ux]
   required_mode: plan
   write_scope: none
@@ -160,7 +160,7 @@ go-ahead for implementation, collected by `A1`.
 |---|---|---|---|---|---|---|
 | `W4.1` | Architecture design | `A4` | `skills/design-architecture` | `plan` | - | Architecture, `standards_effective` (each standard with source `default` or `project`), technical decisions when no standards apply |
 | `W4.2` | Dependency evaluation | `A4` + `proposer_engineer` + `qa_security` | `skills/evaluate-dependency` | `plan` | - | Dependency evaluation block and committee vote (only when a third-party code dependency may be introduced or updated) |
-| `W4.3` | UI/UX pre-review | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
+| `W4.3` | UI/UX pre-review | `A3` (+`A6` fit lens) | `skills/review-ui-ux` | `plan` | - | Pre-implementation review verdict for every `visual_slice` |
 | `W4.4` | Story plan | `A4`, `A2` | `skills/decompose-stories` | `plan` | - | Joint product slices and PO-owned acceptance; TL-led global plan, parallel groups, foundation value and requirement-to-story traceability |
 | `W4.5` | Story files | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/`, persisted execution plan |
 | `W4.6` | Freshness and go-ahead | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` (PRD `READY -> TO REFINE`, back to `W2`) |
@@ -204,7 +204,7 @@ Sequencing:
 
 ## Gate
 - Every story has PO-owned product-oriented acceptance criteria verifiable by
-  `A6`, agreed with A4's technical slice and resolved design.
+  `A7`, agreed with A4's technical slice and resolved design.
 - The plan declares which stories run in parallel (disjoint ownership) and which
   are sequential.
 - `standards_effective` is recorded; dependency evaluation and visual pre-review
@@ -228,15 +228,15 @@ Sequencing:
 - Replan requests from `W5` re-enter `W4.1` or `W4.4` (`MAX_REPLAN_CYCLES`).
 
 ## Roster and parallelism
-- Planning: `A4` leads with `A2` co-defining acceptance/product slices; `A5`/`A7`
+- Planning: `A4` leads with `A2` co-defining acceptance/product slices; `A5`/`A6`
   join only in `W5`. The shared plan contains both confirmations, not separate acts.
 - Freshness check: `A2` (`W4.6`).
 - Dependency evaluation: required `proposer_engineer`, `A4`, `qa_security`.
   Evidence gathering may run in parallel; the committee decision is sequential.
   `A4` publishes one dependency evaluation block and one committee vote.
-- UI/UX pre-implementation review: `A3` owns the verdict; `A7` may review
+- UI/UX pre-implementation review: `A3` owns the verdict; `A6` may review
   implementation fit in parallel against the same evidence pack. `A4` arbitrates
-  only when feasibility blocks approval or `A3`/`A7` disagree materially.
+  only when feasibility blocks approval or `A3`/`A6` disagree materially.
 
 ## Limits
 `MAX_REPLAN_CYCLES`, `MAX_ACK_REJECTIONS`, `MAX_DECISION_REVERSALS`,

@@ -8,8 +8,8 @@
       ["W2", "W3", "A2", "A1", "accepted", 2, null],
       ["W3", "W4", "A1", "A4", "accepted", 1, null],
       ["W4", "W5", "A4", "A4", "accepted", 1, null],
-      ["W5", "W6", "A4", "A6", "accepted", 1, null],
-      ["W6", "W7", "A6", "A1", "accepted", 1, null]
+      ["W5", "W6", "A4", "A7", "accepted", 1, null],
+      ["W6", "W7", "A7", "A1", "accepted", 1, null]
     ]
   },
   "S2": {
@@ -19,12 +19,12 @@
       ["W5", "W5", "A5", "A8", "accepted", 2, null],
       ["W5", "W5", "A5", "A8", "accepted", 1, null],
       ["W5", "W5", "A4", "A8", "accepted", 1, null],
-      ["W5", "W6", "A4", "A6", "accepted", 1, null]
+      ["W5", "W6", "A4", "A7", "accepted", 1, null]
     ]
   },
   "S3": {
     "workflow": "W8", "kind": "increment", "states": ["DRAFT", "READY", "QA", "DONE"],
-    "handoffs": [["W8", "W8", "A5", "A8", "accepted", 1, null], ["W8", "W8", "A4", "A6", "accepted", 1, null]]
+    "handoffs": [["W8", "W8", "A5", "A8", "accepted", 1, null], ["W8", "W8", "A4", "A7", "accepted", 1, null]]
   },
   "S4": {
     "workflow": "W8", "kind": "increment", "states": ["DRAFT", "READY"],

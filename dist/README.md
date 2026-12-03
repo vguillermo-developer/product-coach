@@ -5,6 +5,19 @@ This README is human-maintained and preserved by the builder. Payloads,
 are generated only by `tools/build_adapters.py`; do not edit those by hand.
 Owner: `PRD-product-coach-v4-harness-adapters-01` (still READY, not accepted).
 
+## Role identity contract
+
+Current source/builds use `role-id-alignment-v2`: Frontend Engineer (`A6`) and
+QA Engineer (`A7`), with unchanged slugs, responsibilities and gates. Previously,
+v1 used Frontend (`A7`) / QA (`A6`). This cutover is explicit and incompatible,
+not an alias or automatic migration. Match evidence and tools to their source/
+installation contract; do not relabel or combine historical actor reports.
+Review project-owned code references/overrides before adopting the new package;
+do not change an in-flight setup silently. See `core/naming.md` in the packaged
+resources and [source transition note](../docs/product/v4/migration/role-id-alignment-v2.md).
+The older delivery-status narrative below is retained as historical context,
+not a claim that the identity change is accepted or an installation migrated.
+
 ## Build and check
 
 Run from the source checkout with Python 3.11+ (stdlib only). `--root` identifies

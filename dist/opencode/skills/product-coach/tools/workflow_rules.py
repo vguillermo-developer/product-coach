@@ -56,7 +56,7 @@ ESCALATION_TERMINAL = "stakeholder"
 BRIEF_GATE_SCORE = 0.85
 STEP_RE = re.compile(r"^W([0-8])(?:\.(\d+))?$")
 COND_RE = re.compile(r"^(\w+)\s+(==|!=|>=|<=|>|<|is_non_empty)\s*(.*)$")
-VOTE_ROLE_ACTORS = {"PO": {"A2"}, "UX": {"A3"}, "TL": {"A4"}, "proposer_engineer": {"A5", "A7"}, "qa_security": {"A6"}}
+VOTE_ROLE_ACTORS = {"PO": {"A2"}, "UX": {"A3"}, "TL": {"A4"}, "proposer_engineer": {"A5", "A6"}, "qa_security": {"A7"}}
 # Limits that count iterations (attempts) instead of retries: the rejection of iteration N escalates
 # (core/limits.md, Counting and "Readiness committee specifics").
 ITERATION_LIMITS = {"MAX_VOTE_ITERATIONS"}

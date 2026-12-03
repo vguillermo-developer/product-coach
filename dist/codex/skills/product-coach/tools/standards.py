@@ -52,7 +52,7 @@ DEFAULT_FILES = {
     "version-control": "VCS",
 }
 REQUIRED_FRONTMATTER = ("id", "title", "version", "applies_to", "stack")
-APPLIES_TO = {"A4", "A5", "A7", "A8"}
+APPLIES_TO = {"A4", "A5", "A6", "A8"}
 DEFAULT_LEVELS = ("must", "should")
 PROJECT_LEVELS = ("must", "should", "off")
 FILE_ID_RE = re.compile(r"^STD-([A-Z]+)$")

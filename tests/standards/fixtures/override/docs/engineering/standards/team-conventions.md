@@ -2,7 +2,7 @@
 id: STD-TEAM
 title: Team conventions
 version: 1
-applies_to: [A5, A7, A8]
+applies_to: [A5, A6, A8]
 stack: any
 ---
 

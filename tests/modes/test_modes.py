@@ -93,7 +93,7 @@ class ModeRulesTest(unittest.TestCase):
 
     def test_permission_blocked_escalates_to_a1(self) -> None:
         for actor, path in (("A5", ["A4", "A2", "A1", "stakeholder"]), ("A8", ["A4", "A2", "A1", "stakeholder"]),
-                            ("A6", ["A1", "stakeholder"]), ("A1", ["stakeholder"])):
+                            ("A7", ["A1", "stakeholder"]), ("A1", ["stakeholder"])):
             outcome = wr.on_permission_blocked(actor, REPO)
             self.assertEqual(outcome["permission_outcome"], "blocked_by_harness")
             self.assertEqual(outcome["telemetry_event"], "permission_blocked")
@@ -242,7 +242,7 @@ class PendingEventsTest(unittest.TestCase):
 
     def events(self, persist: bool) -> list[dict]:
         first = handoff(handoff_id="ho-W5-W6", from_step="W5.4", to_step="W6.1", pending_events=[self.EVENT])
-        second = handoff(handoff_id="ho-W6-W7", from_workflow="W6", to_workflow="W7", sender="A6", receiver="A1",
+        second = handoff(handoff_id="ho-W6-W7", from_workflow="W6", to_workflow="W7", sender="A7", receiver="A1",
                          from_step="W6.3", to_step="W7.1")
         if persist:
             second["pending_events_persisted"] = ["ho-W5-W6"]

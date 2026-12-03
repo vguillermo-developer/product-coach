@@ -34,7 +34,7 @@ Official native tool specification supports initial-prompt-only children, but fu
 - native_spec: https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs (verified 2026-11-20) — Official model-facing spec documents V1 fork_context=false/omitted as initial prompt only, and V2 fork_turns=none as no parent history; V2 defaults all. Current source evidence is not proof that a particular installed catalog exposes either field.
 
 - fallback: Inspect the actual exposed spawn schema and explicitly select no inherited history; otherwise use a new independent session/role pack and record independence=not_achieved if context isolation cannot be achieved.
-- lost_guarantee: Independent A8/A6 context cannot be claimed merely because the work ran in a child thread.
+- lost_guarantee: Independent A8/A7 context cannot be claimed merely because the work ran in a child thread.
 - reason: A new thread ID alone is not fresh history; exposed tool generations and defaults differ.
 
 ### installation_scope — supported
@@ -517,7 +517,7 @@ models.yaml selects three verified github-copilot model/variant selectors; provi
 
 Newly launched subagents run with fresh context in separate child sessions; continuing a child reuses its history.
 
-- docs: https://opencode.ai/docs/agents#modes (verified 2026-11-20) — Subagents explicitly run with fresh context in their own child sessions; use a new child, not a producer child, for independent A8/A6 work.
+- docs: https://opencode.ai/docs/agents#modes (verified 2026-11-20) — Subagents explicitly run with fresh context in their own child sessions; use a new child, not a producer child, for independent A8/A7 work.
 
 ### installation_scope — supported
 

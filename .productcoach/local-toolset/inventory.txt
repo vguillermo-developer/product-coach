@@ -1,5 +1,6 @@
 # Audited runtime resources. Exact paths only; never recursive source discovery.
 SKILL.md
+core/delivery.md
 core/document-model.md
 core/invariants.md
 core/limits.md
@@ -14,12 +15,15 @@ core/schemas/intake_packet.v1.yaml
 core/schemas/progress.v1.yaml
 core/schemas/project_config.v1.yaml
 core/schemas/rejection_feedback.v1.yaml
+core/schemas/review_memory.v1.yaml
+core/schemas/scope_change.v1.yaml
 core/schemas/skill.v1.yaml
 core/schemas/stakeholder_brief.v1.yaml
 core/schemas/story.v1.yaml
 core/schemas/telemetry_event.v1.yaml
 core/schemas/vote.v1.yaml
 core/schemas/workflow.v1.yaml
+agents/INDEX.md
 agents/code-reviewer.md
 agents/frontend-engineer.md
 agents/overlays.md
@@ -70,6 +74,7 @@ skills/validate-functional/SKILL.md
 skills/validate-technical/SKILL.md
 skills/vote-readiness/SKILL.md
 skills/write-prd/SKILL.md
+tools/delivery.py
 tools/project_config.py
 tools/resolve_models.py
 tools/standards.py

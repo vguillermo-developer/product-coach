@@ -151,7 +151,7 @@ steps:
   - "story.v1 files under .productcoach/tmp/<work-id>/stories/"
 - step_id: W8.4
   name: Implementation
-  actor: [A5, A7]
+  actor: [A5, A6]
   skill: [implement-story]
   required_mode: agent
   write_scope: code
@@ -197,7 +197,7 @@ steps:
   - post-implementation review verdict
 - step_id: W8.5
   name: Validation
-  actor: [A6]
+  actor: [A7]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
@@ -263,7 +263,7 @@ steps:
   - work item tmp paths
   outputs:
   - temporary artifacts purged (progress file and stories included)
-gate: Freshness check fresh or rebased before W8.4 and at W8.6; A8 code review and A6 validation of every acceptance criterion pass
+gate: Freshness check fresh or rebased before W8.4 and at W8.6; A8 code review and A7 validation of every acceptance criterion pass
 on_accept: PID changes applied and committed with the PRD, PRD DONE (acceptance_basis=delegated), stakeholder informed, tmp purged (terminal); or the stakeholder moves the increment to the standard path (W2, increment PRD used as the brief)
 on_reject: Freshness conflict before implementation returns to W8.1 (READY -> DRAFT); freshness conflict at closure returns to W8.1 (QA -> DRAFT, code kept); validation fixes return to W8.4 (QA -> READY); any scope change returns to W8.1; the third non-critical expansion opens a new PRD or increment via W1
 limits: [MAX_SMALL_CHANGE_STORIES, MAX_SCOPE_EXPANSIONS, MAX_REVIEW_CYCLES, MAX_QA_FIX_CYCLES, MAX_ACK_REJECTIONS, MAX_QUESTION_ROUNDS]
@@ -299,11 +299,11 @@ implemented later without silent conflicts with a PID that has changed since.
 | `W8.3` | Freshness check | `A2` | `skills/check-pid-freshness` | `agent` | `docs` | Freshness check record: `fresh`, `rebased` (`pid_ref` updated), or `conflict` |
 | `W8.4` | Implementation | `A4`, `A2` | `skills/decompose-stories` | `plan` | - | Joint product slices and PO-owned acceptance in the TL-led stories plan (usually 1 to `MAX_SMALL_CHANGE_STORIES` stories, no parallel groups) |
 | `W8.4` | Implementation | `A4` | `skills/decompose-stories` | `agent` | `tmp` | `story.v1` files under `.productcoach/tmp/<work-id>/stories/` |
-| `W8.4` | Implementation | `A5` / `A7` | `skills/implement-story` | `agent` | `code` | Implemented stories within their boundaries |
+| `W8.4` | Implementation | `A5` / `A6` | `skills/implement-story` | `agent` | `code` | Implemented stories within their boundaries |
 | `W8.4` | Implementation | `A8` (independent) | `skills/review-code` | `plan` | - | Review verdicts; review-approved change |
 | `W8.4` | Implementation | `A2` | `skills/write-prd` | `agent` | `docs` | PRD `READY -> QA` |
-| `W8.5` | Validation | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict, part of the `A6` report |
-| `W8.5` | Validation | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | One validation report covering every acceptance criterion of the increment PRD, functional ones included |
+| `W8.5` | Validation | `A3` (visual slices) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict, part of the `A7` report |
+| `W8.5` | Validation | `A7` (independent) | `skills/validate-technical` | `agent` | `tmp` | One validation report covering every acceptance criterion of the increment PRD, functional ones included |
 | `W8.6` | Closure | `A2` | `skills/check-pid-freshness`, `skills/maintain-pid`, `skills/document-change` | `agent` | `docs` | Closure freshness check; PID changes applied (final IDs, closure record); `Implementation record`; PRD `QA -> DONE`; one commit with only the PID and the increment PRD |
 | `W8.6` | Closure | `A1` with stakeholder | - | `ask` | - | Stakeholder informed; uncommitted code changes reported and their commit offered; `stakeholder_decision: commit_authorization` when granted |
 | `W8.6` | Closure | `A4` (only with a recorded authorization) | - | `agent` | `integration` | Commit with exactly the authorized code changes |
@@ -322,7 +322,7 @@ Sequencing:
   `A2` warns and `A1` asks the stakeholder to commit first.
 - The stakeholder OK in `W8.2` satisfies the interactive invariant before
   implementation (`core/invariants.md`, Implementation confirmation) and
-  authorizes closure when the `A8` and `A6` gates pass. It is a product decision,
+  authorizes closure when the `A8` and `A7` gates pass. It is a product decision,
   not an execution permission.
 - Implementation (`W8.4`) starts only after the freshness check (`W8.3`) returns
   `fresh` or `rebased`.
@@ -337,10 +337,10 @@ Sequencing:
 ## Gate
 - Freshness check `fresh` or `rebased` before implementation (`W8.3`) and at
   closure (`W8.6`).
-- Approval gates: `A8` code review and `A6` validation of every acceptance
+- Approval gates: `A8` code review and `A7` validation of every acceptance
   criterion. There is no functional validation by `A2` and no stakeholder
   acceptance step.
-- Visual slices: the `A3` post-implementation verdict is part of the `A6`
+- Visual slices: the `A3` post-implementation verdict is part of the `A7`
   report; a blocking `A3` finding fails validation. UX review is not a separate
   approval gate.
 
@@ -405,7 +405,7 @@ standard path.
   - PRD `QA -> DRAFT`, back to `W8.1` to revise the PID changes with the
     stakeholder, followed by `W8.2` with a new stakeholder OK;
   - when the revision changes behavior or acceptance criteria, only the delta is
-    implemented, and `A8` and `A6` rerun only on the changed code and criteria;
+    implemented, and `A8` and `A7` rerun only on the changed code and criteria;
   - the PID is not touched and the PRD is not `DONE` until the conflict is
     resolved.
 
@@ -426,7 +426,7 @@ standard path.
   completion report) and `A1` runs the durable decision check
   (`core/operational-artifacts.md`); cleanup waits until it passes.
 - Closure without a final acceptance step: the stakeholder OK in `W8.2`
-  authorizes closure when the `A8` and `A6` gates pass. `DONE` stays immutable; if
+  authorizes closure when the `A8` and `A7` gates pass. `DONE` stays immutable; if
   the stakeholder later rejects the result, a new increment (or PRD) is opened
   with `corrects: <work_id>` and the `correction_class` confirmed by the
   stakeholder (`core/document-model.md`, Corrections of closed work).
@@ -436,11 +436,11 @@ standard path.
 ## Roster and parallelism
 - Owner: `A1`; `A2` owns the increment PRD, the freshness checks, and closure;
   `A4` coordinates delivery in `W8.4`.
-- Required actors: `A1`, `A2`, `A4`, one `A5` or `A7`, `A8`, `A6`; `A3` for
+- Required actors: `A1`, `A2`, `A4`, one `A5` or `A6`, `A8`, `A7`; `A3` for
   visual slices; `proposer_engineer` and `qa_security` when a dependency changes.
 - Parallelism: none expected; a need for parallel execution triggers the `A1`
   recommendation.
-- Development-team questions escalate `A5`/`A7` -> `A4` -> `A2` -> `A1`.
+- Development-team questions escalate `A5`/`A6` -> `A4` -> `A2` -> `A1`.
 
 ## Limits
 `MAX_SMALL_CHANGE_STORIES`, `MAX_SCOPE_EXPANSIONS`, `MAX_REVIEW_CYCLES`,

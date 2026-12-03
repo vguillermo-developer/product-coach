@@ -88,5 +88,5 @@ Reference for `skills/review-ui-ux`.
 
 ## Governance
 - `A3` (UX) evaluates experience quality and interaction clarity.
-- `A7` (Frontend) evaluates visual implementation quality, states, responsive behavior, and accessibility practicality. This lens is advisory.
+- `A6` (Frontend) evaluates visual implementation quality, states, responsive behavior, and accessibility practicality. This lens is advisory.
 - `A4` (Tech Lead) owns the final technical blocking prerogative when approval is affected.

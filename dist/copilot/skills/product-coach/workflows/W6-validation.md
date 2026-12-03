@@ -4,19 +4,19 @@ name: Validation
 kind: workflow
 status: ready
 owner_prd: PRD-product-coach-v4-workflows-handoffs-01
-owner: A6
-participants: [A6, A2, A3, A7, A1]
+owner: A7
+participants: [A7, A2, A3, A6, A1]
 entry_criteria:
 - Implemented PRD in QA handed from W5
 exit_criteria:
-- Technical validation passed (A6)
+- Technical validation passed (A7)
 - Functional validation passed (A2)
 - Post-implementation UI/UX review passed for every visual_slice
 - Validation report with findings classified in-scope / out-of-scope
 steps:
 - step_id: W6.1
   name: Technical validation
-  actor: [A6]
+  actor: [A7]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
@@ -32,7 +32,7 @@ steps:
   - manual_validation_owner
 - step_id: W6.2
   name: UI/UX post-review
-  actor: [A3, A7]
+  actor: [A3, A6]
   skill: [review-ui-ux]
   required_mode: plan
   write_scope: none
@@ -56,7 +56,7 @@ steps:
   - functional validation verdict per criterion
 - step_id: W6.4
   name: Validation report
-  actor: [A6]
+  actor: [A7]
   skill: [validate-technical]
   required_mode: agent
   write_scope: tmp
@@ -85,7 +85,7 @@ migrated_from:
 # W6 Validation
 
 ## Purpose
-Validate the implemented PRD twice: technically by `A6` (story and PRD acceptance
+Validate the implemented PRD twice: technically by `A7` (story and PRD acceptance
 criteria, regressions, negative cases) and functionally by `A2` (product intent
 and PRD acceptance criteria). Visual slices also pass the `A3` post-implementation
 review. The result is one validation report for `W7`.
@@ -94,10 +94,10 @@ review. The result is one validation report for `W7`.
 
 | Step | Name | Actor | Skill | required_mode | write_scope | Outputs |
 |---|---|---|---|---|---|---|
-| `W6.1` | Technical validation | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | Technical validation results, `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner` (no code edits) |
-| `W6.2` | UI/UX post-review | `A3` (+`A7` fit lens) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict for every `visual_slice` |
+| `W6.1` | Technical validation | `A7` (independent) | `skills/validate-technical` | `agent` | `tmp` | Technical validation results, `qa_validation_mode`, `e2e_validation_status`, `manual_validation_owner` (no code edits) |
+| `W6.2` | UI/UX post-review | `A3` (+`A6` fit lens) | `skills/review-ui-ux` | `plan` | - | Post-implementation review verdict for every `visual_slice` |
 | `W6.3` | Functional validation | `A2` | `skills/validate-functional` | `plan` | - | Functional validation verdict against the PRD acceptance criteria |
-| `W6.4` | Validation report | `A6` (independent) | `skills/validate-technical` | `agent` | `tmp` | Consolidated validation report; findings classified in-scope / out-of-scope; compatibility/transition notes when fixes changed implemented behavior |
+| `W6.4` | Validation report | `A7` (independent) | `skills/validate-technical` | `agent` | `tmp` | Consolidated validation report; findings classified in-scope / out-of-scope; compatibility/transition notes when fixes changed implemented behavior |
 
 Sequencing:
 - `W6.1`, `W6.2`, and `W6.3` may run in any order against the same build;
@@ -105,7 +105,7 @@ Sequencing:
 - Automated browser/E2E validation runs only with stakeholder approval collected
   by `A1` (`core/invariants.md`); otherwise the recorded non-E2E strategy is
   respected.
-- QA Engineer (`A6`) validation runs in a fresh context that did not produce the
+- QA Engineer (`A7`) validation runs in a fresh context that did not produce the
   code under validation (`independence: required`; `workflows/README.md`, Roles
   and executions). When the harness cannot provide one, the run continues and
   records `independence: not_achieved`.
@@ -117,7 +117,7 @@ Sequencing:
 - In-scope fixes preserve the historical PRD intent.
 
 ## Gate
-- Technical (`A6`) and functional (`A2`) validations both pass.
+- Technical (`A7`) and functional (`A2`) validations both pass.
 - Post-implementation review passes for every `visual_slice`.
 
 ## On accept
@@ -136,13 +136,13 @@ Sequencing:
   attribution rules (`workflows/README.md`).
 
 ## Roster and parallelism
-- Owner: `A6`, coordinated with `A1`.
-- Required actors: `A6` (technical), `A2` (functional); `A3` for visual slices,
-  with `A7` as optional implementation-fit reviewer.
-- `A4`, `A5`, `A7` join only through the `W5` fix loop or for clarification.
+- Owner: `A7`, coordinated with `A1`.
+- Required actors: `A7` (technical), `A2` (functional); `A3` for visual slices,
+  with `A6` as optional implementation-fit reviewer.
+- `A4`, `A5`, `A6` join only through the `W5` fix loop or for clarification.
 - Parallelism: validations are usually sequential; extra executors only if a fix
   loop is opened.
-- Consolidation: `A6` publishes one validation report; `A1` presents it in `W7`.
+- Consolidation: `A7` publishes one validation report; `A1` presents it in `W7`.
 
 ## Limits
 `MAX_QA_FIX_CYCLES`, `MAX_ACK_REJECTIONS`, `MAX_SCOPE_EXPANSIONS`,

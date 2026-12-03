@@ -13,14 +13,14 @@ loads: [core/schemas/rejection_feedback.v1.yaml, core/limits.md]
 ## Purpose
 `A2` checks, in `plan` mode, that the delivered behavior meets the user and
 business outcomes and the functional acceptance criteria (`P-02`, `FR-016`).
-It runs in `W6.3` against the PRD. It is not used in `W8` (Increment), where `A6`
+It runs in `W6.3` against the PRD. It is not used in `W8` (Increment), where `A7`
 validates every acceptance criterion (`skills/validate-technical`).
-Technical validation (`A6`, `skills/validate-technical`) is separate; both must
+Technical validation (`A7`, `skills/validate-technical`) is separate; both must
 pass before the validation report goes to `W7` (`WF-011`).
 
 ## Inputs
 - PRD in `QA` (functional requirements and acceptance criteria).
-- Evidence of the implemented behavior: `A6` technical validation results,
+- Evidence of the implemented behavior: `A7` technical validation results,
   demos, screenshots or recordings, command output, or a walkthrough provided by
   the development team.
 - `A3` post-implementation review verdict for visual slices.
@@ -52,7 +52,7 @@ pass before the validation report goes to `W7` (`WF-011`).
 5. On a retry, confirm that the `change_rationale` addresses every previous
    `failed_criteria`. The orchestrator detects `repeated_failure`; loops are
    bounded by `MAX_QA_FIX_CYCLES`.
-6. Merge the verdict into the validation report consolidated by `A6` (`W6.4`).
+6. Merge the verdict into the validation report consolidated by `A7` (`W6.4`).
 
 ## Outputs
 - `functional_validation`: per criterion `{criterion_id, result: pass|fail, evidence_ref, notes}`.

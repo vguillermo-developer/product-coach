@@ -12,7 +12,7 @@ parity, no stubs owned by closed PRDs, no v3 cost-mode terms in workflows), and
 PRD-product-coach-increment-01 (Increment workflow file, freshness skill and tool, no
 references to the removed Small Change artifacts), and
 PRD-product-coach-v4-audit-redirection-01 (display names of agents, overlays, workflows,
-steps, and limits; independence of A8 reviews and A6 validation; PID edits only at
+steps, and limits; independence of A8 reviews and A7 validation; PID edits only at
 closure or during the PID's own definition; write_scope=integration for A4 only; no
 runtime instruction to commit code without stakeholder authorization), and
 PRD-product-coach-v4-interaction-modes-01 (modes, write scopes, and telemetry values taken
@@ -98,9 +98,9 @@ ROSTER = {
            ["plan", "agent(tmp)", "agent(integration)", "agent(config)"], "A2", "deep-reasoning"),
     "A5": ("software-engineer", "development", ["implement-story"],
            "agent(code)", ["plan", "agent(code)"], "A4", "balanced"),
-    "A6": ("qa-engineer", "validation", ["validate-technical"],
+    "A7": ("qa-engineer", "validation", ["validate-technical"],
            "agent(tmp)", ["plan", "agent(tmp)"], "A1", "balanced"),
-    "A7": ("frontend-engineer", "development", ["implement-story", "review-ui-ux"],
+    "A6": ("frontend-engineer", "development", ["implement-story", "review-ui-ux"],
            "agent(code)", ["plan", "agent(code)"], "A4", "balanced"),
     "A8": ("code-reviewer", "development", ["review-code"], "plan", ["plan"], "A4", "deep-reasoning"),
 }
@@ -108,8 +108,8 @@ ROSTER = {
 CROSS_CUTTING_SKILLS = {"record-telemetry"}
 EXPECTED_OVERLAYS = {
     "committee_member": ["A2", "A3", "A4"],
-    "proposer_engineer": ["A5", "A7"],
-    "qa_security": ["A6"],
+    "proposer_engineer": ["A5", "A6"],
+    "qa_security": ["A7"],
 }
 INTEGRATION_ACTORS = {"A4"}
 STAKEHOLDER_ADDRESS_RE = re.compile(
@@ -174,7 +174,7 @@ REMOVED_W8_NOTE = ("workflows/W8-increment.md", "## Migrated from")
 
 # PRD-product-coach-v4-audit-redirection-01
 # Steps requiring producer isolation (A8 may retain review context): (actor, skill).
-INDEPENDENT_STEPS = {("A8", "review-code"), ("A6", "validate-technical")}
+INDEPENDENT_STEPS = {("A8", "review-code"), ("A7", "validate-technical")}
 # maintain-pid may edit a READY PID only at closure (RED-002, AC-RED-003); elsewhere only a PID in definition.
 PID_CLOSURE_STEPS = {"W7.2", "W8.6"}
 PID_DEFINITION_CONDITION = "PID in DRAFT or TO REFINE"

@@ -4,16 +4,16 @@
   "terminal": [
     "W7"
   ],
-  "description": "A6 rejects with a code_defect (PRD QA -> READY); the fix passes both validations and the report reaches W7.",
+  "description": "A7 rejects with a code_defect (PRD QA -> READY); the fix passes both validations and the report reaches W7.",
   "events": [
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-1",
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A7-1",
         "trace_id": "PRD-example-feature-01",
         "from_workflow": "W5",
         "to_workflow": "W6",
         "sender": "A2",
-        "receiver": "A6",
+        "receiver": "A7",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-feature-01.md"
         ],
@@ -55,12 +55,12 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A6-2",
+        "handoff_id": "ho-PRD-example-feature-01-W5-W6-A2-A7-2",
         "trace_id": "PRD-example-feature-01",
         "from_workflow": "W5",
         "to_workflow": "W6",
         "sender": "A2",
-        "receiver": "A6",
+        "receiver": "A7",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-feature-01.md"
         ],
@@ -76,11 +76,11 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A6-A1-1",
+        "handoff_id": "ho-PRD-example-feature-01-W6-W7-A7-A1-1",
         "trace_id": "PRD-example-feature-01",
         "from_workflow": "W6",
         "to_workflow": "W7",
-        "sender": "A6",
+        "sender": "A7",
         "receiver": "A1",
         "payload_refs": [
           ".productcoach/tmp/PRD-example-feature-01/validation-report.md"

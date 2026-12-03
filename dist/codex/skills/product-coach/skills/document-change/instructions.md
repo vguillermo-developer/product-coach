@@ -38,7 +38,7 @@ documentation after delivery.
 6. Commit only the PID and the closed PRD, in one commit. Code stays uncommitted in the working tree; `A1` reports it to the stakeholder and offers to commit it (a code commit needs `stakeholder_decision: commit_authorization`).
 
 ## Procedure: `close-increment`
-1. Verify closure (`PASS` / `FAIL`): the `A8` review and the `A6` validation report (every acceptance criterion, the `A3` verdict included for visual slices) passed, and the stakeholder OK of `W8.2` is recorded.
+1. Verify closure (`PASS` / `FAIL`): the `A8` review and the `A7` validation report (every acceptance criterion, the `A3` verdict included for visual slices) passed, and the stakeholder OK of `W8.2` is recorded.
 2. Run the closure freshness check (`skills/check-pid-freshness`). On `conflict`, do not close: the PRD goes `QA -> DRAFT` and returns to `W8.1`; the implemented code is kept and the PID is not touched.
 3. Apply the PID changes (`skills/maintain-pid` `apply-prd-changes`); the closure record lists every operation with its status and final ID.
 4. Write the closure record and the `Implementation record`, and set the PRD `QA -> DONE` with `acceptance_basis=delegated`.

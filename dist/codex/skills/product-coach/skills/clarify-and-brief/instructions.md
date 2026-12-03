@@ -15,7 +15,7 @@ migrated_from:
 ## Purpose
 Turn the `intake_packet` into an implementation-safe `stakeholder_brief` before any handoff (`W1`), and, in `W8.1`, into the increment definition input that `A2` turns into an increment PRD.
 Treat the first stakeholder ask as draft intent, never as implementation-ready scope.
-This skill is also the only path by which questions escalated by other agents (`A5/A7 -> A4 -> A2 -> A1`) reach the stakeholder (`P-01`).
+This skill is also the only path by which questions escalated by other agents (`A5/A6 -> A4 -> A2 -> A1`) reach the stakeholder (`P-01`).
 
 ## Inputs
 - The `intake_packet` from `skills/normalize-input` (`normalized_request`, `field_inventory`, `question_candidates`, `transparency_summary`). Never the raw prompt; `debug_raw_user_prompt` is only for fidelity comparison by `A1`.

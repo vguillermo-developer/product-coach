@@ -254,8 +254,12 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(set(p for p in paths if p.startswith("adapters/")), m.MAPS)
         self.assertEqual(set(p for p in paths if p.startswith("tools/")), {
             f"tools/{name}.py" for name in ("project_config", "resolve_models", "standards",
-                                          "yaml_subset", "workflow_rules", "pid_freshness", "telemetry")})
-        self.assertNotIn("agents/INDEX.md", paths)
+                                          "yaml_subset", "workflow_rules", "pid_freshness",
+                                          "telemetry", "delivery")})
+        for required in ("agents/INDEX.md", "core/delivery.md",
+                         "core/schemas/review_memory.v1.yaml",
+                         "core/schemas/scope_change.v1.yaml"):
+            self.assertIn(required, paths)
         for p in paths:
             self.assertFalse(p.startswith((".productcoach/", ".opencode/", ".github/",
                                            "docs/", "tests/", "dist/")))

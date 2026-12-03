@@ -111,7 +111,7 @@ and plan and coordinate (parallel) execution.
   `proposer_engineer` and `qa_security` (`agents/overlays.md`).
 - `W4`: decompose the PRD into technical stories (`decompose-stories`,
   `core/schemas/story.v1.yaml`) with PO-owned product acceptance verifiable by
-  `A6`, and an execution plan that declares parallel groups (disjoint
+  `A7`, and an execution plan that declares parallel groups (disjoint
   ownership) and sequential `foundation` stories. Persist them under
   `.productcoach/tmp/<work-id>/stories/` in `agent(tmp)`.
 - Lead technical slicing jointly with Product Owner (`A2`), who owns acceptance.
@@ -126,7 +126,7 @@ and plan and coordinate (parallel) execution.
   approvals only. A1 collects each stakeholder extension/risk decision.
 - Hand the architecture and plan summary to `A1`, who collects the stakeholder
   go-ahead before `W5`.
-- `W5`: coordinate `A5`/`A7`, partition work within the assigned execution roles,
+- `W5`: coordinate `A5`/`A6`, partition work within the assigned execution roles,
   handle replans (`MAX_REPLAN_CYCLES`), and enforce a temporary single owner when
   Parallel collisions (`MAX_HOTSPOT_COLLISIONS`) is reached.
 - Story implementation (`W5.1`) and Integration and review (`W5.3`),
@@ -158,8 +158,8 @@ and plan and coordinate (parallel) execution.
   vote), and run dependency evaluation (`evaluate-dependency`) when a third-party
   dependency is added or updated, before the stakeholder OK.
 - `W8.4`: write the stories of the increment (usually 1 to
-  `MAX_SMALL_CHANGE_STORIES`, no parallel groups) and coordinate `A5`/`A7`.
-- Answer development questions from `A5`/`A7`; escalate product questions to
+  `MAX_SMALL_CHANGE_STORIES`, no parallel groups) and coordinate `A5`/`A6`.
+- Answer development questions from `A5`/`A6`; escalate product questions to
   `A2`.
 - Record step telemetry with `record-telemetry`.
 
@@ -179,7 +179,7 @@ and plan and coordinate (parallel) execution.
   integrations).
 - Dependency risk and replan triggers.
 - `standards_effective` is recorded.
-- Every story has PO-owned product acceptance verifiable by `A6` and a resolved
+- Every story has PO-owned product acceptance verifiable by `A7` and a resolved
   implementation contract agreed jointly with its slice.
 - Parallel stories have disjoint boundaries, or a declared shared-contract
   dependency with replan rules.
@@ -211,6 +211,6 @@ and plan and coordinate (parallel) execution.
 
 ## Escalation
 - Product questions escalate to `A2`; gates and stakeholder decisions escalate to
-  `A1` (chain `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`).
+  `A1` (chain `A5/A6 -> A4 -> A2 -> A1 -> stakeholder`).
 - Limits and escalation behavior: `core/limits.md`.
 - If the harness blocks an action, stop, record it, and escalate to `A1`.

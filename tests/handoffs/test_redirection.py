@@ -139,7 +139,7 @@ class ExecutionTest(unittest.TestCase):
     def test_required_steps(self) -> None:
         self.assertTrue(wr.step_requires_independence("W5", "W5.3", "A8", REPO))
         self.assertFalse(wr.step_requires_independence("W5", "W5.3", "A4", REPO))
-        self.assertTrue(wr.step_requires_independence("W6", "W6.4", "A6", REPO))
+        self.assertTrue(wr.step_requires_independence("W6", "W6.4", "A7", REPO))
         self.assertFalse(wr.step_requires_independence("W6", "W6.3", "A2", REPO))
 
 
@@ -148,7 +148,7 @@ class GitPolicyTest(unittest.TestCase):
 
     def stories(self) -> list[dict]:
         return [story("S1", "foundation"), story("S2", "g1", depends_on=["S1"]),
-                story("S3", "g1", owner="A7", depends_on=["S1"])]
+                story("S3", "g1", owner="A6", depends_on=["S1"])]
 
     def test_ac_red_008_two_parallel_stories(self) -> None:
         self.assertEqual(wr.check_plan(self.stories(), REPO), [])
@@ -240,7 +240,7 @@ class GitPolicyEndToEndTest(unittest.TestCase):
 
     def run_plan(self, clean_main_tree: bool) -> list[dict]:
         stories = [story("S1", "foundation"), story("S2", "g1", depends_on=["S1"]),
-                   story("S3", "g1", owner="A7", depends_on=["S1"])]
+                   story("S3", "g1", owner="A6", depends_on=["S1"])]
         actions = wr.integration_sequence(self.WORK, stories, clean_main_tree=clean_main_tree)
         edits = {"S2": ("b.txt", "s2/new.txt"), "S3": ("c.txt", "s3/new.txt")}
         for a in actions:
@@ -293,7 +293,7 @@ class GitPolicyEndToEndTest(unittest.TestCase):
         self.assertIn("M  shared.txt", self.sh("git status --porcelain"))
 
     def test_conflict_is_atomic_and_worktree_with_uncommitted_work_is_kept(self) -> None:
-        stories = [story("S2", "g1"), story("S3", "g1", owner="A7")]
+        stories = [story("S2", "g1"), story("S3", "g1", owner="A6")]
         actions = wr.integration_sequence(self.WORK, stories)
         self.sh("\n".join(actions[0]["commands"]))
         self.sh(actions[1]["command"])

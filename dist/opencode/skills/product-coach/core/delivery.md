@@ -101,7 +101,7 @@ not grant permission, replace the PRD or introduce another workflow.
 - Reassignment needs a reason and preserves findings, producer identities and
   history. All current producers must remain excluded; if isolation cannot be
   achieved use the explicit `not_achieved` fallback and inform once per session.
-  QA Engineer (`A6`) retains its existing fresh independent context requirement.
+  QA Engineer (`A7`) retains its existing fresh independent context requirement.
 - A resolved finding needs new evidence to reopen. A retry checks the fix delta,
   pending findings and plausible regressions. A serious new defect is reportable;
   broader exploration needs a concrete reason related to the change/contract.

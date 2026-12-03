@@ -84,8 +84,8 @@ class JointPlanTest(unittest.TestCase):
                        and "decompose-stories" in s.get("skill", [])]
             self.assertEqual(len(entries), 1)
             self.assertEqual(set(entries[0]["actor"]), {"A4", "A2"})
-        self.assertTrue(wr.step_requires_independence("W6", "W6.1", "A6", repo))
-        self.assertTrue(wr.step_requires_independence("W8", "W8.5", "A6", repo))
+        self.assertTrue(wr.step_requires_independence("W6", "W6.1", "A7", repo))
+        self.assertTrue(wr.step_requires_independence("W8", "W8.5", "A7", repo))
         self.assertIn("W4", repo.workflows["W6"]["reject_targets"])
 
     def test_product_example_replaces_layer_plan_with_demonstrable_scenarios(self):

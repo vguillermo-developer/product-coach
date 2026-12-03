@@ -41,8 +41,8 @@ An agent mode is written with its scope, `agent(<write_scope>)`, for example
 |---|---|---|
 | `none` | No product, code, or configuration file; operational writes only | Every `ask` and `plan` step |
 | `docs` | `docs/product/**` (PID and PRDs) | Product Owner (`A2`) |
-| `tmp` | `.productcoach/tmp/**` and other operational artifacts; running tests and checks without editing code | Product Coach (`A1`), UX (`A3`), Tech Lead (`A4`), QA Engineer (`A6`) |
-| `code` | The `boundaries` of the current story only (in a story worktree for parallel stories) | Software Engineer (`A5`), Frontend Engineer (`A7`) |
+| `tmp` | `.productcoach/tmp/**` and other operational artifacts; running tests and checks without editing code | Product Coach (`A1`), UX (`A3`), Tech Lead (`A4`), QA Engineer (`A7`) |
+| `code` | The `boundaries` of the current story only (in a story worktree for parallel stories) | Software Engineer (`A5`), Frontend Engineer (`A6`) |
 | `integration` | Merging parallel story branches into the main working tree | Tech Lead (`A4`) only |
 | `config` | `.productcoach/config.yaml` and `<standards.path>/**` (the project standard files) | Product Coach (`A1`) and Tech Lead (`A4`), in Write and validate (`W0.6`) only |
 

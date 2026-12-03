@@ -8,11 +8,11 @@
   "events": [
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A6-A2-1",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A7-A2-1",
         "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
-        "sender": "A6",
+        "sender": "A7",
         "receiver": "A2",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-increment-01.md",
@@ -36,7 +36,7 @@
               "origin_step": "W8.1"
             }
           ],
-          "required_change": "revise op-4 in W8.1 (QA -> DRAFT, code kept), new stakeholder OK in W8.2, rerun A8/A6 on the delta",
+          "required_change": "revise op-4 in W8.1 (QA -> DRAFT, code kept), new stakeholder OK in W8.2, rerun A8/A7 on the delta",
           "prior_attempts": [],
           "rejection_category": "requirement_gap",
           "detected_in_step": "W8.6",
@@ -52,11 +52,11 @@
     },
     {
       "handoff": {
-        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A6-A2-2",
+        "handoff_id": "ho-PRD-example-increment-01-W8-W8-A7-A2-2",
         "trace_id": "PRD-example-increment-01",
         "from_workflow": "W8",
         "to_workflow": "W8",
-        "sender": "A6",
+        "sender": "A7",
         "receiver": "A2",
         "payload_refs": [
           "docs/product/PRDs/PRD-example-increment-01.md",
@@ -69,7 +69,7 @@
         "result": "accepted",
         "from_step": "W8.5",
         "to_step": "W8.6",
-        "change_rationale": "op-4 revised; delta re-reviewed by A8 and re-validated by A6"
+        "change_rationale": "op-4 revised; delta re-reviewed by A8 and re-validated by A7"
       }
     }
   ],

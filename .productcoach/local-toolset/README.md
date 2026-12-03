@@ -87,10 +87,18 @@ require a deliberate audit, not recursive discovery or an adapter builder.
 
 ## Integrity and limits
 
+The explicit inventory includes the delivery contract, its scope-change and
+review-memory schemas, `tools/delivery.py`, and the generated agent index referenced
+by the workflow index. These are frozen byte copies too, not live lookups.
+On 2026-12-02 the stakeholder explicitly authorized replacing the incomplete
+initial installation and the static-guide work pin before specialist execution.
+The previous pointers are retained under `recovery/`; old snapshots are unchanged.
+This one-time recovery does not authorize repinning other work or live-sync.
+
 `inventory.txt` is the explicit audited source list: core/schema, canonical
-agents plus overlays (not generated INDEX), all workflows/default standards and
+agents plus overlays and their referenced INDEX, all workflows/default standards and
 READMEs, all internal skills/original entrypoints plus the UI review asset,
-seven runtime helpers, and only three adapter model maps. No project state,
+eight runtime helpers, and only three adapter model maps. No project state,
 docs, config, `.github`, tests, dist, builder/checker/installer, or repository
 recursion. Manifests record paths, SHA-256, byte sizes, source provenance.
 Content IDs depend only on path/hash/size, not timestamps or source/temp paths.

@@ -17,7 +17,7 @@ The ProductCoach root is the absolute directory of the loaded public product-coa
 
 ## Execution and preserved controls
 
-Native model fields are preferences, not entitlements or mandatory policies. Keep model_requested and model_actual separate; if unavailable use an available fresh generic child with the canonical role pack or sequential separate role packs. Never change provider/authentication or user configuration to fulfill a preference. A8/A6 require fresh non-producing context: if unavailable record independence=not_achieved per step. A1 reports relevant limitations/lost guarantees once per session; gates still apply.
+Native model fields are preferences, not entitlements or mandatory policies. Keep model_requested and model_actual separate; if unavailable use an available fresh generic child with the canonical role pack or sequential separate role packs. Never change provider/authentication or user configuration to fulfill a preference. A8/A7 require fresh non-producing context: if unavailable record independence=not_achieved per step. A1 reports relevant limitations/lost guarantees once per session; gates still apply.
 
 No adapter grants permissions, tool allowlists, sandbox exceptions, credentials, dependencies or MCP connections. Honor existing user controls. Stop a blocked action, record permission_blocked and escalate without another tool/path bypass. Carry denied operational writes as pending events. Native token readouts need actual actor/step attribution; otherwise usage is unavailable, never fabricated from shared aggregates.
 
@@ -37,7 +37,7 @@ models.yaml lists three current official CLI IDs; selection depends on account, 
 Official native tool specification supports initial-prompt-only children, but full-history inheritance is also supported and V2 defaults to all.
 
 - limitation.fallback: Inspect the actual exposed spawn schema and explicitly select no inherited history; otherwise use a new independent session/role pack and record independence=not_achieved if context isolation cannot be achieved.
-- limitation.lost_guarantee: Independent A8/A6 context cannot be claimed merely because the work ran in a child thread.
+- limitation.lost_guarantee: Independent A8/A7 context cannot be claimed merely because the work ran in a child thread.
 - limitation.reason: A new thread ID alone is not fresh history; exposed tool generations and defaults differ.
 - evidence.docs: https://developers.openai.com/codex/agent-configuration/subagents#why-subagent-workflows-help (verified 2026-11-20) — Separate agent threads reduce main-thread context pollution; the guide alone does not guarantee a child starts without parent history.
 - evidence.native_spec: https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs (verified 2026-11-20) — Official model-facing spec documents V1 fork_context=false/omitted as initial prompt only, and V2 fork_turns=none as no parent history; V2 defaults all. Current source evidence is not proof that a particular installed catalog exposes either field.

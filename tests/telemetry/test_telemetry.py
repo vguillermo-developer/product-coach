@@ -206,7 +206,7 @@ class ReportTest(unittest.TestCase):
     def test_ac_obs_008_sequential_pack_not_achieved(self) -> None:
         execution = self.report["execution_health"]
         self.assertEqual(execution["independence_not_achieved"]["A8"], {"spans": 4, "not_achieved": 2, "rate": 0.5})
-        self.assertEqual(execution["independence_not_achieved"]["A6"], {"spans": 2, "not_achieved": 0, "rate": 0.0})
+        self.assertEqual(execution["independence_not_achieved"]["A7"], {"spans": 2, "not_achieved": 0, "rate": 0.0})
         self.assertEqual(execution["execution_mode"]["by_actor"]["A8"], {"sequential_pack": 2, "subagent": 2})
         self.assertEqual(execution["execution_mode"]["by_harness"]["harness-b"], {"subagent": 1})
 

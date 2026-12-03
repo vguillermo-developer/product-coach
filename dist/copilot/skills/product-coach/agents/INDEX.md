@@ -19,8 +19,8 @@ edit by hand: change `agents/<slug>.md` or `agents/overlays.md` and regenerate.
 | `A3` | [UX](ux.md) | `product` | `review-ui-ux`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W2`, `W3`, `W4`, `W6`, `W8` | `committee_member` |
 | `A4` | [Tech Lead](tech-lead.md) | `development` | `design-architecture`, `evaluate-dependency`, `decompose-stories`, `refine-prd`, `vote-readiness`, `configure-project`, `record-telemetry` | `plan` | `plan`, `agent(tmp)`, `agent(integration)`, `agent(config)` | `deep-reasoning` | `A2` | `single` | `W0`, `W2`, `W3`, `W4`, `W5`, `W7`, `W8` | `committee_member` |
 | `A5` | [Software Engineer](software-engineer.md) | `development` | `implement-story`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W4`, `W5`, `W8` | `proposer_engineer` |
-| `A6` | [QA Engineer](qa-engineer.md) | `validation` | `validate-technical`, `record-telemetry` | `agent(tmp)` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W4`, `W6`, `W8` | `qa_security` |
-| `A7` | [Frontend Engineer](frontend-engineer.md) | `development` | `implement-story`, `review-ui-ux`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W2`, `W4`, `W5`, `W6`, `W8` | `proposer_engineer` |
+| `A6` | [Frontend Engineer](frontend-engineer.md) | `development` | `implement-story`, `review-ui-ux`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W2`, `W4`, `W5`, `W6`, `W8` | `proposer_engineer` |
+| `A7` | [QA Engineer](qa-engineer.md) | `validation` | `validate-technical`, `record-telemetry` | `agent(tmp)` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W4`, `W6`, `W8` | `qa_security` |
 | `A8` | [Code Reviewer](code-reviewer.md) | `development` | `review-code`, `record-telemetry` | `plan` | `plan` | `deep-reasoning` | `A4` | `multiple_allowed` | `W5`, `W8` | - |
 
 ## Overlays
@@ -30,8 +30,8 @@ Defined in [overlays.md](overlays.md).
 | Overlay | Name | Base agents | Workflows | Added skills | Escalates to |
 |---|---|---|---|---|---|
 | `committee_member` | Committee Member | `A2`, `A3`, `A4` | `W3` | `vote-readiness` | `A1` |
-| `proposer_engineer` | Proposer Engineer | `A5`, `A7` | `W4`, `W8` | `evaluate-dependency` | `A4` |
-| `qa_security` | QA-Security Engineer | `A6` | `W4`, `W8` | `evaluate-dependency` | `A4` |
+| `proposer_engineer` | Proposer Engineer | `A5`, `A6` | `W4`, `W8` | `evaluate-dependency` | `A4` |
+| `qa_security` | QA-Security Engineer | `A7` | `W4`, `W8` | `evaluate-dependency` | `A4` |
 
 ## Skills by agent
 
@@ -44,14 +44,14 @@ Defined in [overlays.md](overlays.md).
 | [`design-architecture`](../skills/design-architecture/instructions.md) | `A4` |
 | [`document-change`](../skills/document-change/instructions.md) | `A2` |
 | [`evaluate-dependency`](../skills/evaluate-dependency/instructions.md) | `A4`, `proposer_engineer`, `qa_security` |
-| [`implement-story`](../skills/implement-story/instructions.md) | `A5`, `A7` |
+| [`implement-story`](../skills/implement-story/instructions.md) | `A5`, `A6` |
 | [`maintain-pid`](../skills/maintain-pid/instructions.md) | `A2` |
 | [`normalize-input`](../skills/normalize-input/instructions.md) | `A1` |
 | [`record-telemetry`](../skills/record-telemetry/instructions.md) | `A1`, `A2`, `A3`, `A4`, `A5`, `A6`, `A7`, `A8` |
 | [`refine-prd`](../skills/refine-prd/instructions.md) | `A2`, `A3`, `A4` |
 | [`review-code`](../skills/review-code/instructions.md) | `A8` |
-| [`review-ui-ux`](../skills/review-ui-ux/instructions.md) | `A3`, `A7` |
+| [`review-ui-ux`](../skills/review-ui-ux/instructions.md) | `A3`, `A6` |
 | [`validate-functional`](../skills/validate-functional/instructions.md) | `A2` |
-| [`validate-technical`](../skills/validate-technical/instructions.md) | `A6` |
+| [`validate-technical`](../skills/validate-technical/instructions.md) | `A7` |
 | [`vote-readiness`](../skills/vote-readiness/instructions.md) | `A2`, `A3`, `A4`, `committee_member` |
 | [`write-prd`](../skills/write-prd/instructions.md) | `A2` |

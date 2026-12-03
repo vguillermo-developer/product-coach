@@ -65,9 +65,9 @@ class ActualGateBindings(unittest.TestCase):
             ("S2", 1, {"receiver": "A4"}, "W5.2", "A8"),
             ("S2", 2, {"to_step": "W5.3"}, "W5.2", "A8"),
             ("S3", 0, {"receiver": "A4"}, "W8.4", "A8"),
-            ("S3", 1, {"receiver": "A5"}, "W8.5", "A6"),
-            ("S3", 1, {"to_step": "W8.4"}, "W8.5", "A6"),
-            ("S1", 4, {"receiver": "A5"}, "W6.1", "A6"),
+            ("S3", 1, {"receiver": "A5"}, "W8.5", "A7"),
+            ("S3", 1, {"to_step": "W8.4"}, "W8.5", "A7"),
+            ("S1", 4, {"receiver": "A5"}, "W6.1", "A7"),
         ]
         for i, (scenario, index, fields, step, actor) in enumerate(cases):
             with self.subTest(scenario=scenario, fields=fields):

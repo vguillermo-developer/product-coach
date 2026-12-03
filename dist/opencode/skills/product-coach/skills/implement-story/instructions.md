@@ -3,7 +3,7 @@ name: implement-story
 description: Implement one technical story within its declared boundaries, with task discipline, reconciliation, and handoff to code review.
 kind: skill
 status: migrated
-used_by: [A5, A7]
+used_by: [A5, A6]
 loads: [core/limits.md, core/schemas/story.v1.yaml, core/delivery.md]
 migrated_from:
   - internal-skills/implementar-prd/SKILL.md
@@ -25,7 +25,7 @@ Implement exactly one story from the `W4` plan (`W5`, `W8.4`), keeping awareness
 - A stakeholder go-ahead or a recorded per-PRD pre-authorization exists (`core/invariants.md` "Implementation confirmation").
 - The stories in `depends_on` are done.
 - If the story adds or updates a dependency, its dependency evaluation is closed; `adopt-third-party` has `unanimity_result=pass` and a stable-version path (`skills/evaluate-dependency`).
-- Visual story (`A7`): `ui_review_pack_ref`, `ui_acceptance_criteria`, and `review_verdict=ui-ready-for-visual-implementation` are present.
+- Visual story (`A6`): `ui_review_pack_ref`, `ui_acceptance_criteria`, and `review_verdict=ui-ready-for-visual-implementation` are present.
 
 ## Procedure
 1. Plan locally in `plan` mode before touching code. The local plan is mandatory when the plan marks the story as parallel or handed off; optional otherwise.

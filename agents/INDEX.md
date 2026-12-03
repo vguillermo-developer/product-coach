@@ -19,8 +19,8 @@ edit by hand: change `agents/<slug>.md` or `agents/overlays.md` and regenerate.
 | `A3` | [UX](ux.md) | `product` | `review-ui-ux`, `refine-prd`, `vote-readiness`, `record-telemetry` | `plan` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W2`, `W3`, `W4`, `W6`, `W8` | `committee_member` |
 | `A4` | [Tech Lead](tech-lead.md) | `development` | `design-architecture`, `evaluate-dependency`, `decompose-stories`, `refine-prd`, `vote-readiness`, `configure-project`, `record-telemetry` | `plan` | `plan`, `agent(tmp)`, `agent(integration)`, `agent(config)` | `deep-reasoning` | `A2` | `single` | `W0`, `W2`, `W3`, `W4`, `W5`, `W7`, `W8` | `committee_member` |
 | `A5` | [Software Engineer](software-engineer.md) | `development` | `implement-story`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W4`, `W5`, `W8` | `proposer_engineer` |
-| `A6` | [QA Engineer](qa-engineer.md) | `validation` | `validate-technical`, `record-telemetry` | `agent(tmp)` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W4`, `W6`, `W8` | `qa_security` |
-| `A7` | [Frontend Engineer](frontend-engineer.md) | `development` | `implement-story`, `review-ui-ux`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W2`, `W4`, `W5`, `W6`, `W8` | `proposer_engineer` |
+| `A6` | [Frontend Engineer](frontend-engineer.md) | `development` | `implement-story`, `review-ui-ux`, `record-telemetry` | `agent(code)` | `plan`, `agent(code)` | `balanced` | `A4` | `multiple_allowed` | `W2`, `W4`, `W5`, `W6`, `W8` | `proposer_engineer` |
+| `A7` | [QA Engineer](qa-engineer.md) | `validation` | `validate-technical`, `record-telemetry` | `agent(tmp)` | `plan`, `agent(tmp)` | `balanced` | `A1` | `single` | `W4`, `W6`, `W8` | `qa_security` |
 | `A8` | [Code Reviewer](code-reviewer.md) | `development` | `review-code`, `record-telemetry` | `plan` | `plan` | `deep-reasoning` | `A4` | `multiple_allowed` | `W5`, `W8` | - |
 
 ## Overlays
@@ -30,8 +30,8 @@ Defined in [overlays.md](overlays.md).
 | Overlay | Name | Base agents | Workflows | Added skills | Escalates to |
 |---|---|---|---|---|---|
 | `committee_member` | Committee Member | `A2`, `A3`, `A4` | `W3` | `vote-readiness` | `A1` |
-| `proposer_engineer` | Proposer Engineer | `A5`, `A7` | `W4`, `W8` | `evaluate-dependency` | `A4` |
-| `qa_security` | QA-Security Engineer | `A6` | `W4`, `W8` | `evaluate-dependency` | `A4` |
+| `proposer_engineer` | Proposer Engineer | `A5`, `A6` | `W4`, `W8` | `evaluate-dependency` | `A4` |
+| `qa_security` | QA-Security Engineer | `A7` | `W4`, `W8` | `evaluate-dependency` | `A4` |
 
 ## Skills by agent
 
@@ -44,14 +44,14 @@ Defined in [overlays.md](overlays.md).
 | [`design-architecture`](../skills/design-architecture/SKILL.md) | `A4` |
 | [`document-change`](../skills/document-change/SKILL.md) | `A2` |
 | [`evaluate-dependency`](../skills/evaluate-dependency/SKILL.md) | `A4`, `proposer_engineer`, `qa_security` |
-| [`implement-story`](../skills/implement-story/SKILL.md) | `A5`, `A7` |
+| [`implement-story`](../skills/implement-story/SKILL.md) | `A5`, `A6` |
 | [`maintain-pid`](../skills/maintain-pid/SKILL.md) | `A2` |
 | [`normalize-input`](../skills/normalize-input/SKILL.md) | `A1` |
 | [`record-telemetry`](../skills/record-telemetry/SKILL.md) | `A1`, `A2`, `A3`, `A4`, `A5`, `A6`, `A7`, `A8` |
 | [`refine-prd`](../skills/refine-prd/SKILL.md) | `A2`, `A3`, `A4` |
 | [`review-code`](../skills/review-code/SKILL.md) | `A8` |
-| [`review-ui-ux`](../skills/review-ui-ux/SKILL.md) | `A3`, `A7` |
+| [`review-ui-ux`](../skills/review-ui-ux/SKILL.md) | `A3`, `A6` |
 | [`validate-functional`](../skills/validate-functional/SKILL.md) | `A2` |
-| [`validate-technical`](../skills/validate-technical/SKILL.md) | `A6` |
+| [`validate-technical`](../skills/validate-technical/SKILL.md) | `A7` |
 | [`vote-readiness`](../skills/vote-readiness/SKILL.md) | `A2`, `A3`, `A4`, `committee_member` |
 | [`write-prd`](../skills/write-prd/SKILL.md) | `A2` |

@@ -105,7 +105,7 @@ Provide a portable agile product-development system where:
   6. **Observability**: local, generic telemetry and process-quality metrics.
 - New agent `A8` Code Reviewer.
 - Re-scoped responsibilities for `A1` Product Coach, `A2` PO, `A4` Tech Lead, and
-  `A6` QA.
+  `A7` QA.
 - Default engineering standards owned by the Tech Lead and overridable by the
   target project.
 - Temporary technical stories as workflow artifacts.
@@ -149,15 +149,15 @@ Stakeholder <-> A1 Product Coach  (W1 Intake & Discovery, W7 Review & Acceptance
                      |
                 Product team: A2 PO (+A3 UX, +A4 TL feasibility)  (W2, W3)
                      |
-                Development team: A4 TL -> A5 SWE* / A7 Frontend* -> A8 Code Reviewer  (W4, W5)
+                Development team: A4 TL -> A5 SWE* / A6 Frontend* -> A8 Code Reviewer  (W4, W5)
                      |
-                Validation: A6 QA (technical) + A2 PO (functional)  (W6)
+                Validation: A7 QA (technical) + A2 PO (functional)  (W6)
                      |
                 A1 Product Coach -> Stakeholder  (W7)
 
-Increments (W8): Stakeholder <-> A1 + A2 (increment PRD) -> A2 + A4 readiness -> A2 freshness -> A4 -> A5/A7 -> A8 -> A6 -> A2 applies PID changes -> A1 informs
+Increments (W8): Stakeholder <-> A1 + A2 (increment PRD) -> A2 + A4 readiness -> A2 freshness -> A4 -> A5/A6 -> A8 -> A7 -> A2 applies PID changes -> A1 informs
 ```
-- Questions from the development team escalate `A5/A7 -> A4 -> A2 -> A1 -> stakeholder`.
+- Questions from the development team escalate `A5/A6 -> A4 -> A2 -> A1 -> stakeholder`.
   No development agent addresses the stakeholder directly.
 
 ## Actors
@@ -169,12 +169,12 @@ Increments (W8): Stakeholder <-> A1 + A2 (increment PRD) -> A2 + A4 readiness ->
 | `A3` | UX | Owns user experience, flows, visible states, and visual acceptance criteria; reviews visual slices before and after implementation. | Unchanged. |
 | `A4` | Tech Lead | Assesses the `READY` PRD, proposes the architecture, applies engineering standards, runs dependency evaluation when needed, splits the PRD into technical stories, plans and coordinates (parallel) execution. | Gains architecture, standards, stories; loses code-review gate. |
 | `A5` | SWE | Implements non-visual stories. Multiple instances may run in parallel. | Works from stories. |
-| `A6` | QA Engineer | Performs **technical validation** against story and PRD acceptance criteria, regressions, and negative cases. | Scope narrowed to technical validation. |
-| `A7` | Frontend | Implements visual/interactive stories. Multiple instances may run in parallel. | Works from stories. |
+| `A7` | QA Engineer | Performs **technical validation** against story and PRD acceptance criteria, regressions, and negative cases. | Scope narrowed to technical validation. |
+| `A6` | Frontend | Implements visual/interactive stories. Multiple instances may run in parallel. | Works from stories. |
 | `A8` | Code Reviewer | Independent code review: finds and reports code inconsistencies and verifies compliance with the effective engineering standards (when present). Owns the code-review gate. | **New canonical actor.** Requires decision rights independent from `A4`. |
 
-Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`, `A7`),
-`qa_security` (`A6`).
+Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`, `A6`),
+`qa_security` (`A7`).
 
 ## Naming
 - Every agent, overlay, workflow, workflow step, and limit has a display name.
@@ -192,8 +192,8 @@ Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`,
 | `A3` | UX | `W2` | Definition & Refinement |
 | `A4` | Tech Lead | `W3` | Readiness |
 | `A5` | Software Engineer | `W4` | Technical Design & Planning |
-| `A6` | QA Engineer | `W5` | Implementation |
-| `A7` | Frontend Engineer | `W6` | Validation |
+| `A7` | QA Engineer | `W5` | Implementation |
+| `A6` | Frontend Engineer | `W6` | Validation |
 | `A8` | Code Reviewer | `W7` | Review & Acceptance |
 | `committee_member` | Committee Member | `W8` | Increment |
 | `proposer_engineer` | Proposer Engineer | | |
@@ -228,8 +228,8 @@ Overlays kept: `committee_member` (`A2`, `A3`, `A4`), `proposer_engineer` (`A5`,
 | `W2` | Definition & Refinement | `A2` (+`A3` for visual slices, +`A4` for feasibility) | Brief from `W1` or feedback from `W3`/`W4` | PRD `TO REFINE` with its PID changes handed to `W3`; a `READY` PID is never edited | Back to `W1` with feedback if the brief is insufficient |
 | `W3` | Readiness | Committee `A2`, `A3`, `A4` (`committee_member`) | PRD `TO REFINE` | PRD set to `READY` and handed to `W4` | Back to `W2` with feedback; PRD stays `TO REFINE` |
 | `W4` | Technical Design & Planning | `A4` (+`proposer_engineer`, `qa_security` for dependency evaluation) | PRD `READY` + effective engineering standards (optional) | Architecture + technical stories + execution plan handed to `W5` | Back to `W2` with feedback if the PRD is not implementable (PRD returns to `TO REFINE`) |
-| `W5` | Implementation | `A5*`/`A7*` coordinated by `A4`; `A8` reviews | Stories + plan | All stories implemented and review-approved; PRD `READY -> QA`; handed to `W6` | Implementer -> `W4` (replan); `A8` -> implementer with feedback |
-| `W6` | Validation | `A6` technical + `A2` functional (+`A3` post-review for visual slices) | Implemented PRD in `QA` | Validation report handed to `W7` | Back to `W5` with feedback |
+| `W5` | Implementation | `A5*`/`A6*` coordinated by `A4`; `A8` reviews | Stories + plan | All stories implemented and review-approved; PRD `READY -> QA`; handed to `W6` | Implementer -> `W4` (replan); `A8` -> implementer with feedback |
+| `W6` | Validation | `A7` technical + `A2` functional (+`A3` post-review for visual slices) | Implemented PRD in `QA` | Validation report handed to `W7` | Back to `W5` with feedback |
 | `W7` | Review & Acceptance | `A1` with stakeholder; `A2` for PID sync | Validation report | Stakeholder accepts: freshness check, PID changes applied and committed by `A2` and presented by `A1`, PRD `DONE`, durable decisions recorded, temporary artifacts purged | Back to `W1`; `A1` classifies the feedback: definition gap -> `W2`, implementation defect -> `W5`, new scope -> new PRD |
 
 Rules:
@@ -373,14 +373,14 @@ beforehand; the PID changes are applied when the increment closes.
 | `W8.1` Definition | `A1` with the stakeholder; `A2` writes (`agent(docs)`); `A4` estimates size and checks eligibility (`plan`); `A3` pre-implementation review for visual slices (`plan`) | Increment PRD `DRAFT` with `pid_ref`, scope, acceptance criteria, PID changes, and path decision |
 | `W8.2` Simplified readiness | `A2` and `A4` approve (no weighted vote); dependency evaluation when needed; `A1` gets the stakeholder OK | PRD `READY`; the stakeholder OK is the implementation go-ahead and the closure authorization |
 | `W8.3` Freshness check | `A2` (`check-pid-freshness`) | `fresh` / `rebased` / `conflict` |
-| `W8.4` Implementation | `A4` writes stories; `A5`/`A7` implement; `A8` reviews | Review-approved change; PRD `QA` |
-| `W8.5` Validation | `A6` validates every acceptance criterion, functional ones included; `A3` post-implementation review for visual slices | One validation report |
+| `W8.4` Implementation | `A4` writes stories; `A5`/`A6` implement; `A8` reviews | Review-approved change; PRD `QA` |
+| `W8.5` Validation | `A7` validates every acceptance criterion, functional ones included; `A3` post-implementation review for visual slices | One validation report |
 | `W8.6` Closure | `A2` repeats the freshness check, applies the PID changes, sets the PRD `DONE`, and commits the PID and the PRD; `A1` informs the stakeholder and purges `tmp` | PID updated and committed; PRD `DONE` |
 
-- Approval gates: `A8` code review and `A6` validation. No functional validation
+- Approval gates: `A8` code review and `A7` validation. No functional validation
   by `A2` and no stakeholder acceptance step in `W8`.
 - Visual slices: `A3` reviews before and after implementation; the
-  post-implementation verdict is part of the `A6` report, and a blocking finding
+  post-implementation verdict is part of the `A7` report, and a blocking finding
   fails validation. UX review is not a separate approval gate.
 - The closure commit contains only the PID and the increment PRD; code stays in
   the working tree for the stakeholder to review and commit, and `A1` says so.
@@ -405,7 +405,7 @@ beforehand; the PID changes are applied when the increment closes.
   implemented or applied to the PID.
 - At closure (`W8.6`): the implemented code is kept; `QA -> DRAFT`, back to
   `W8.1` and then `W8.2` with a new stakeholder OK; only the delta is
-  implemented, and `A8` and `A6` rerun only on the changed code and criteria; the
+  implemented, and `A8` and `A7` rerun only on the changed code and criteria; the
   PID is not touched and the PRD is not `DONE` until the conflict is resolved.
 
 ### Atomic and resumable closure
@@ -417,7 +417,7 @@ beforehand; the PID changes are applied when the increment closes.
 
 ### Closure without a final acceptance step
 - The stakeholder OK in `W8.2` authorizes implementation and closure, provided
-  the `A8` and `A6` gates pass.
+  the `A8` and `A7` gates pass.
 - `DONE` stays immutable; a later rejection opens a new increment (or PRD) with
   `corrects: PRD-...`.
 - Increments close with `acceptance_basis=delegated`; telemetry never mixes them
@@ -518,8 +518,8 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   acceptance.
 - Not a source of truth; PID/PRD remain canonical.
 - Each story includes at least: id, PRD and requirement refs, description, owner
-  role (`A5`/`A7`), boundaries (files/modules), dependencies, standards refs, and
-  **PO-owned product-oriented acceptance criteria verifiable by `A6`**. Include
+  role (`A5`/`A6`), boundaries (files/modules), dependencies, standards refs, and
+  **PO-owned product-oriented acceptance criteria verifiable by `A7`**. Include
   demonstrable product value/result over declared dependencies, included and
   excluded behavior, resolved essential interfaces/contracts, implementation
   steps, concrete cases/expected outcomes, verification and escalation conditions.
@@ -553,9 +553,9 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation. A8 starts separate from all producers and retains that
+  (`A7`) validation. A8 starts separate from all producers and retains that
   review context across stories/corrections by default; resumption does not
-  remove independence if producer separation is preserved. A6 retains its fresh
+  remove independence if producer separation is preserved. A7 retains its fresh
   independent validation policy. Any other role may share a context; each role
   still produces its own attributable output.
 - Assign persistent reviewers per coherent family only for real parallelism or
@@ -664,7 +664,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
 | `MAX_ACK_REJECTIONS=2` | Any handoff rejection at any boundary |
 | `MAX_SCOPE_EXPANSIONS=2` | Third non-critical expansion opens a new PRD |
 | `MAX_DECISION_REVERSALS=2` | Third reversal without new evidence escalates |
-| `MAX_HOTSPOT_COLLISIONS=2` | Parallel `A5`/`A7` collisions in `W5`; third enforces single owner |
+| `MAX_HOTSPOT_COLLISIONS=2` | Parallel `A5`/`A6` collisions in `W5`; third enforces single owner |
 | `MAX_EVIDENCE_ROUNDS=2` | Third round without new evidence escalates |
 | `MAX_SMALL_CHANGE_STORIES=3` | `W8` advisory size limit; when exceeded, `A1` recommends the standard path and the stakeholder decides |
 
@@ -713,7 +713,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
     harness permissions, and steps that ran in a mode different from their
     `required_mode`;
   - **execution health**: `execution_mode` per actor and harness, and the rate
-    of `independence=not_achieved` for `A8` and `A6`; **efficacy**: stakeholder
+    of `independence=not_achieved` for `A8` and `A7`; **efficacy**: stakeholder
     corrections by `correction_class`, first-pass delivery acceptance by
     `acceptance_basis`, defects after `DONE`, tokens per accepted change, and
     rework tokens. Token savings alone are never evidence of improvement;
@@ -742,7 +742,7 @@ attribution when `suspected_origin_step` is not overridden with evidence.
   generated wording may differ.
 - Graceful degradation: without fresh-context subagents, roles run sequentially
   with separate context packs; the run continues, and lost guarantees (such as
-  `A8`/`A6` independence) are recorded and declared in the limitations register.
+  `A8`/`A7` independence) are recorded and declared in the limitations register.
 - Canonical source format: Markdown with YAML frontmatter under `core/`, `skills/`,
   `agents/`, and `workflows/`.
 - `tools/build_adapters.py` generates `dist/<harness>/` from per-harness templates.
@@ -765,7 +765,7 @@ harness adapter maps them to its native mechanisms.
 |---|---|---|
 | `ask` | Read-only, conversational | `A1` with the stakeholder (`W0`, `W1`, `W7`, `W8.1`, `W8.2`); longer clarifications |
 | `plan` | Read-only analysis that produces a plan or review artifact | `A4` architecture, stories, and plan (`W4`, `W8.4` story writing); `A4` stack detection and standards proposal (`W0.4`); `A8` reviews; `A3` UI reviews; `W3` committee |
-| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.1`, `W8.6`, `scope=docs`); `A5`/`A7` stories (`W5`, `W8.4`, `scope=code`); `A6` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
+| `agent` | Write and execute within a declared `write_scope` | `A2` documentation (`W2`, `W8.1`, `W8.6`, `scope=docs`); `A5`/`A6` stories (`W5`, `W8.4`, `scope=code`); `A7` test execution (`scope=tmp`, no code edits); `A1`/`A4` project configuration (`W0.6`, `scope=config`) |
 
 - `write_scope` values: `docs` (PID/PRD), `tmp` (`.productcoach/tmp/`), `code`
   (story boundaries only), `integration` (merging parallel story branches into the
@@ -829,8 +829,8 @@ cost per role and compare setups.
 | `A3` UX | `balanced` | Flow and state review |
 | `A4` Tech Lead | `deep-reasoning` | Architecture, dependency evaluation, story decomposition |
 | `A5` SWE | `balanced` | Story implementation |
-| `A6` QA | `balanced` | Technical validation |
-| `A7` Frontend | `balanced` | Visual story implementation |
+| `A7` QA | `balanced` | Technical validation |
+| `A6` Frontend | `balanced` | Visual story implementation |
 | `A8` Code Reviewer | `deep-reasoning` | Independent review and cross-story consistency |
 
 - Overlays inherit the base agent's model unless the configuration sets one.
@@ -940,7 +940,7 @@ models:
   overridable by the target project.
 - `FR-012` Dependency evaluation runs inside `W4` only for third-party code
   dependencies.
-- `FR-013` `W5` supports multiple `A5`/`A7` instances in parallel with disjoint
+- `FR-013` `W5` supports multiple `A5`/`A6` instances in parallel with disjoint
   ownership; each parallel story runs in its own git worktree and temporary
   branch, and `A4` integrates them before the integrated review.
 - `FR-014` `A8` owns story and integrated code-review gates, checking code
@@ -951,7 +951,7 @@ models:
   story reviews.
 - `FR-015` `PRD:READY -> QA` happens only when all stories are implemented, every
   story review is approved, and the final integrated review is approved by `A8`.
-- `FR-016` `W6` combines technical validation by `A6` and functional validation by
+- `FR-016` `W6` combines technical validation by `A7` and functional validation by
   `A2`; both are required.
 - `FR-017` `PRD:QA -> DONE` requires a validated report and explicit stakeholder
   acceptance in `W7`.
@@ -985,9 +985,9 @@ models:
   points to the earlier step.
 - `FR-032` `W8` lets the stakeholder request an increment in conversation with `A1`.
   The increment is defined in an increment PRD, without prior PID edits.
-- `FR-033` `W8` approval gates are `A8` code review and `A6` validation of every
+- `FR-033` `W8` approval gates are `A8` code review and `A7` validation of every
   acceptance criterion. For visual slices, `A3` reviews before and after
-  implementation; its post-implementation verdict is part of the `A6` report, and a
+  implementation; its post-implementation verdict is part of the `A7` report, and a
   blocking finding fails validation.
 - `FR-034` An overlap with code owned by a PRD in `W4`..`W6` or an increment in
   `W8.4`..`W8.5` blocks `W8`. Size above `MAX_SMALL_CHANGE_STORIES`, parallel
@@ -1045,7 +1045,7 @@ models:
   not changed until the conflict is resolved.
 - `FR-055` An increment never amends another PRD; open PRDs are modified directly.
 - `FR-056` The stakeholder OK in `W8.2` authorizes implementation and closure when
-  the `A8` and `A6` gates pass. A later rejection opens a new increment or PRD with
+  the `A8` and `A7` gates pass. A later rejection opens a new increment or PRD with
   `corrects`.
 - `FR-057` Choosing `W8` never disables an invariant; a new or updated third-party
   dependency is evaluated in `W8.2`.
@@ -1060,7 +1060,7 @@ models:
 - `FR-062` Every step records `execution_mode` and `independence`. `A8` initially
   runs in a context separate from all producers of the reviewed code and may
   resume that review context across stories and retries while preserving
-  separation. `A6` validation retains its independent fresh-context requirement.
+  separation. `A7` validation retains its independent fresh-context requirement.
   If independence is unavailable, record `not_achieved`, continue under the
   existing fallback and inform the stakeholder once per session.
 - `FR-063` Product Coach commits only the PID and the closed PRD at closure, or
@@ -1085,6 +1085,8 @@ models:
   plan and PID changes, preserve unrelated approvals and original loop history,
   respect existing limits and return substantial changes to normal refinement.
   W8 scope changes retain their existing redefinition path.
+- `FR-073` Public repository visitors can understand Product Coach through a standalone Spanish guide with a written and visual workflow, role and PID/PRD explanations, an example and canonical source links. The guide is discoverable from the repository and prepared for static hosting without requiring Product Coach installation or claiming unverified native harness compatibility.
+- `FR-072` The current role identity contract is `role-id-alignment-v2`: Frontend Engineer is `A6` and QA Engineer is `A7`, with unchanged responsibilities and gate semantics. Prior `role-id-alignment-v1` records retain Frontend `A7` and QA `A6`; artifacts and tools from different contracts are not silently mixed or migrated. Consumers explicitly review their code-based references before adoption.
 - `FR-070` Stakeholder-approved nonblocking out-of-scope findings are recorded
   once with type, impact, evidence and decision. At implementation completion,
   `A2` and `A4` consolidate a report and grouped increment proposals presented
@@ -1140,7 +1142,7 @@ models:
 - `DD-010` Harness adapters are generated projections of the canonical source.
 - `DD-011` Increments are self-contained PRDs pinned by git commit; the PID is
   updated at closure. The standard definition path is optional for them; the `A8`
-  and `A6` gates and the invariants are not.
+  and `A7` gates and the invariants are not.
 - `DD-012` Interaction modes are abstract profiles mapped per harness. Agents
   switch them autonomously; the harness owns permissions and execution
   approvals. Product gates (such as the go-ahead before `W5`) remain separate.
@@ -1165,7 +1167,7 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 1. `PRD-product-coach-v4-architecture-split-01`: architecture split and repository
    layout (core / skills / agents / workflows) and migration of `internal-skills/`
    and `references/`.
-2. `PRD-product-coach-v4-agent-roster-01`: agent roster v4 (`A1`, `A2`, `A4`, `A6`
+2. `PRD-product-coach-v4-agent-roster-01`: agent roster v4 (`A1`, `A2`, `A4`, `A7`
    re-scope; new `A8`; `default_mode` and default `model_tier` per agent) in the
    agent catalog, and the project model override.
 3. `PRD-product-coach-v4-workflows-handoffs-01`: workflows `W1..W8` (including the
@@ -1225,7 +1227,7 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
 - `R-016` Delegated closure may close a result the stakeholder would reject.
   Mitigation: `corrects` links and correction metrics.
 - `R-017` Shared contexts weaken role separation. Mitigation: independence
-  required for `A8` and `A6`, recorded per step.
+  required for `A8` and `A7`, recorded per step.
 - `R-018` The PID closure commit may precede the code commit. Mitigation: `A1`
   reports uncommitted code at closure and offers to commit it.
 - `R-019` Integration of parallel stories may conflict. Mitigation: disjoint
@@ -1292,7 +1294,7 @@ Listed in dependency order. PRDs are created under `docs/product/v4/PRDs/`.
   kick-off in edit mode changes only the values the stakeholder asked for.
 - The stakeholder never needs to look up a code: every agent, workflow, step, and
   limit is shown as `Name (code)`. Every closed PRD has its PID changes applied
-  after a freshness check. Every `A8` review and `A6` validation records whether
+  after a freshness check. Every `A8` review and `A7` validation records whether
   independence was achieved. An interrupted work item can be resumed from its
   progress file.
 

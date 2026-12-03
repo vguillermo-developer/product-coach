@@ -37,7 +37,7 @@ Freshness check (`W8.3`) (`core/naming.md`, [Names](#names)).
 | `W3` | Readiness | `workflows/W3-readiness.md` | Product Coach (`A1`) | PRD `TO REFINE` | PRD `READY` handed to `W4` |
 | `W4` | Technical Design & Planning | `workflows/W4-technical-design-planning.md` | Tech Lead (`A4`) | PRD `READY` | Architecture + stories + plan, freshness check, stakeholder go-ahead, handed to `W5` |
 | `W5` | Implementation | `workflows/W5-implementation.md` | Tech Lead (`A4`) | Stories + plan + go-ahead | Stories review-approved, parallel stories integrated, PRD `READY -> QA`, handed to `W6` |
-| `W6` | Validation | `workflows/W6-validation.md` | QA Engineer (`A6`) | PRD in `QA` | Validation report handed to `W7` |
+| `W6` | Validation | `workflows/W6-validation.md` | QA Engineer (`A7`) | PRD in `QA` | Validation report handed to `W7` |
 | `W7` | Review & Acceptance | `workflows/W7-review-acceptance.md` | Product Coach (`A1`) | Validation report | Freshness check, PID changes applied and committed with the PRD, PRD `DONE`, durable decisions recorded, temporary artifacts purged |
 | `W8` | Increment | `workflows/W8-increment.md` | Product Coach (`A1`) | Increment candidate | Increment PRD `DONE`, PID changes applied and committed with the PRD, temporary artifacts purged |
 
@@ -194,7 +194,7 @@ Rules:
   automated browser/E2E validation (`core/invariants.md`).
 
 ### Escalation chain
-- Development-team questions escalate `A5`/`A7` -> `A4` -> `A2` -> `A1` ->
+- Development-team questions escalate `A5`/`A6` -> `A4` -> `A2` -> `A1` ->
   stakeholder. Only `A1` talks to the stakeholder.
 - When a limit is reached or a failure repeats after feedback, follow
   `core/limits.md` (Escalation).
@@ -210,9 +210,9 @@ Rules:
 | `shared_context` | The role is performed by the agent that already holds the context (for example the Tech Lead (`A4`) implementing a small story) | No |
 
 - Independence is required only for Code Reviewer (`A8`) reviews and QA Engineer
-  (`A6`) validation. A8 starts separate from all producers and retains review
+  (`A7`) validation. A8 starts separate from all producers and retains review
   context across retries/stories; real parallel families share one review index.
-  A6 retains its fresh independent validation policy. Any other role may share a context
+  A7 retains its fresh independent validation policy. Any other role may share a context
   with another role; each role still produces its own attributable output (vote,
   review, story, report).
 - `A1` chooses the simplest mode that meets these rules, and a `subagent` when
@@ -231,8 +231,8 @@ Rules:
 - No risk classes or intensity levels: the light path is Increment (`W8`).
 
 ### Roster and parallelism (all workflows)
-- Multiplicity is expected mainly for `A5` and `A7`; duplicate `A2`, `A3`, `A4`,
-  or `A6` only with an explicit reason.
+- Multiplicity is expected mainly for `A5` and `A6`; duplicate `A2`, `A3`, `A4`,
+  or `A7` only with an explicit reason.
 - Parallel stories run in their own git worktrees and temporary branches, and
   the Tech Lead (`A4`) integrates them (`workflows/W5-implementation.md`, Git
   policy).
@@ -293,7 +293,7 @@ Contract: `core/schemas/rejection_feedback.v1.yaml` (rules `RF-001`..`RF-004`).
 - Escalation starts at the agent whose output keeps failing: an actor of the
   effective origin step (origin attribution rules), or the workflow owner for a
   workflow-level origin. It then follows each agent's `escalation_target`
-  (implementer -> `A4` -> `A2` -> `A1` -> stakeholder; `A3`, `A6` -> `A1`; `A8` ->
+  (implementer -> `A4` -> `A2` -> `A1` -> stakeholder; `A3`, `A7` -> `A1`; `A8` ->
   `A4`). `A1` presents a
   `dissent_summary` with options, including `user-risk-override`
   (`core/limits.md`, Escalation).

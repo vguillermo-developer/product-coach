@@ -3,7 +3,7 @@ name: validate-technical
 description: Validate implemented stories and the PRD change technically against acceptance criteria, regressions, and negative cases (in W8, every acceptance criterion of the increment PRD, functional ones included), and return a validation report or actionable feedback.
 kind: skill
 status: migrated
-used_by: [A6]
+used_by: [A7]
 loads: [core/document-model.md, core/limits.md]
 migrated_from:
   - references/prompt-presets.md#prd-qa-fix
@@ -17,7 +17,7 @@ migrated_from:
 ## Purpose
 Technical validation in `W6`: verify that the implementation meets the story and PRD acceptance criteria, has no regressions, and handles negative cases.
 Functional validation is a separate, also mandatory check by `A2` in `W6` (`skills/validate-functional`).
-In `W8.5` (Increment), this skill is the only validation: `A6` validates every acceptance criterion of the increment PRD, functional ones included, and the `A3` post-implementation verdict is part of the report ("`W8` use").
+In `W8.5` (Increment), this skill is the only validation: `A7` validates every acceptance criterion of the increment PRD, functional ones included, and the `A3` post-implementation verdict is part of the report ("`W8` use").
 
 ## Inputs
 - PRD in `QA` (or the increment PRD in `W8`), stories, and their technical acceptance criteria.

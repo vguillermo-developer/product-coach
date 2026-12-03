@@ -19,7 +19,7 @@ Single source for every loop limit. Workflows reference these codes; they never 
 | `MAX_ACK_REJECTIONS` | 2 | Handoff rejections | Any handoff rejection at any boundary |
 | `MAX_SCOPE_EXPANSIONS` | 2 | Scope expansions | The third non-critical expansion opens a new PRD; in `W8`, any scope change returns to `W8.1`, and the third non-critical expansion goes to a new PRD or increment chosen by the stakeholder |
 | `MAX_DECISION_REVERSALS` | 2 | Decision reversals | The third reversal without new evidence escalates |
-| `MAX_HOTSPOT_COLLISIONS` | 2 | Parallel collisions | Parallel `A5`/`A7` collisions, integration conflicts of parallel stories included (`W5.3`); the third enforces a temporary single owner |
+| `MAX_HOTSPOT_COLLISIONS` | 2 | Parallel collisions | Parallel `A5`/`A6` collisions, integration conflicts of parallel stories included (`W5.3`); the third enforces a temporary single owner |
 | `MAX_EVIDENCE_ROUNDS` | 2 | Evidence rounds | The third round without new evidence escalates |
 | `MAX_SMALL_CHANGE_STORIES` | 3 | Increment size (advisory) | Increment size (`W8`, advisory); when exceeded, `A1` recommends the standard path and the stakeholder decides |
 

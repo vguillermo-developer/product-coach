@@ -36,7 +36,7 @@ roles:
   dependency: {proposer_engineer: 1, TL: 1, qa_security: 1}
 rules:
 - id: VO-001
-  text: "Readiness votes come from PO (A2), UX (A3), and TL (A4); dependency votes from proposer_engineer (A5/A7), TL (A4), and qa_security (A6). One vote per role; a missing role invalidates the record unless user_risk_override is set."
+  text: "Readiness votes come from PO (A2), UX (A3), and TL (A4); dependency votes from proposer_engineer (A5/A6), TL (A4), and qa_security (A7). One vote per role; a missing role invalidates the record unless user_risk_override is set."
 - id: VO-002
   text: "UX cannot vote n/a when visual_slice=true."
 - id: VO-003

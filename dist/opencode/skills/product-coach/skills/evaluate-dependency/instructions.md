@@ -27,8 +27,8 @@ This is the `dependency-evaluation-gate`: an internal step of `W4` (and of `W8.2
 
 ## Participants
 - `A4` owns the gate and the final decision.
-- `proposer_engineer` (overlay over `A5`/`A7`): proposes and justifies candidates. Focus: tradeoff, candidate viability, implementation cost, integration risk. Must check: framework-native option first, official sources, compatibility, maintenance burden. Must not recommend from popularity alone. Outputs: `candidate_rationale`, `dependency_evaluation_input`, `proposer_vote_rationale`.
-- `qa_security` (overlay over `A6`): reviews security and trust. Focus: dependency security, origin trust, vulnerability posture, visible license risk. Must check: official source consistency, known vulnerabilities, release-channel stability, visible license constraints. Must not approve unmitigated dependency risk. Outputs: `security_review_summary`, `qa_security_vote_rationale`.
+- `proposer_engineer` (overlay over `A5`/`A6`): proposes and justifies candidates. Focus: tradeoff, candidate viability, implementation cost, integration risk. Must check: framework-native option first, official sources, compatibility, maintenance burden. Must not recommend from popularity alone. Outputs: `candidate_rationale`, `dependency_evaluation_input`, `proposer_vote_rationale`.
+- `qa_security` (overlay over `A7`): reviews security and trust. Focus: dependency security, origin trust, vulnerability posture, visible license risk. Must check: official source consistency, known vulnerabilities, release-channel stability, visible license constraints. Must not approve unmitigated dependency risk. Outputs: `security_review_summary`, `qa_security_vote_rationale`.
 - Both overlays escalate to `A4`.
 
 ## Procedure

@@ -89,7 +89,7 @@ capabilities:
     limitation:
       reason: A new thread ID alone is not fresh history; exposed tool generations and defaults differ.
       fallback: Inspect the actual exposed spawn schema and explicitly select no inherited history; otherwise use a new independent session/role pack and record independence=not_achieved if context isolation cannot be achieved.
-      lost_guarantee: Independent A8/A6 context cannot be claimed merely because the work ran in a child thread.
+      lost_guarantee: Independent A8/A7 context cannot be claimed merely because the work ran in a child thread.
   per_agent_permissions:
     status: partial
     summary: Supported feature disables can narrow custom agents; sandbox, approvals, provider and MCP permissions inherit parent and cannot be overridden in agent files.
