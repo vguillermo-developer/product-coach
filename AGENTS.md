@@ -31,26 +31,37 @@ normal use case for projects consuming the tool.
 Apply this distinction across all work in this repository, not only a particular
 PRD, harness or development session.
 
-## Use the installed toolset, not its live sources
+## Frozen toolset scope: implementation and validation (W5/W6)
 
-This repository develops Product Coach itself. The stakeholder explicitly requires
-a project-local, frozen working copy of the toolset while a PRD is in progress.
-See `.productcoach/SELF-REFERENCE-OPERATING-CONTRACT.md` and
+This repository develops Product Coach itself. The stakeholder requires a
+project-local, frozen working copy of the toolset when executing **W5
+(Implementation) and W6 (Validation)**, so those workflows do not operate on
+their own changing instructions. This is not a requirement for every PRD
+workflow or every question about PRDs. See
+`.productcoach/SELF-REFERENCE-OPERATING-CONTRACT.md` and
 `.productcoach/local-toolset/README.md`.
 
 - **Project root:** this repository. Product documents, implementation, tests,
   project configuration, progress and telemetry belong here.
-- **ProductCoach root:** a specific local installed snapshot under
+- For W5/W6, **ProductCoach root:** the specific local installed snapshot under
   `.productcoach/local-toolset/`. Read operational roles, rules,
   workflows, skills and runtime helpers from that release, not from this
   repository's live `SKILL.md`, `agents/`, `core/`, `skills/` or `workflows/`.
-- For existing work, resolve its pin under `.productcoach/local-toolset/pins/`.
-  For new work, resolve `ACTIVE.json` and pin that release before execution.
+- The frozen-toolset requirement applies to executing W5/W6. For other workflows,
+  use the project-root sources and their own instructions; do not require or
+  bootstrap the local toolset just because a PRD exists or is in progress.
+- For PRD inventory, state, scope, or implementation-readiness questions, use
+  the authoritative project documents in `docs/product/` (current PID and PRDs),
+  cross-checking `MANIFEST.md` when useful. Do not run local-toolset checks for
+  these read-only questions; distinguish stale summaries from the PRD/PID state.
+- Before executing W5/W6 on existing work, resolve its pin under
+  `.productcoach/local-toolset/pins/`. For new W5/W6 work, resolve `ACTIVE.json`
+  and pin that release before execution.
   Verify it using the local management helper. Missing or altered installation
   is a stop/report condition, not permission to fall back to live/global copies.
-- Resolve the installed root once per work item. Pass the same absolute root,
-  the real project root and the work id to every role/subagent. Independent
-  review and validation still require fresh non-producing contexts.
+- For W5/W6, resolve the installed root once per work item. Pass the same
+  absolute root, the real project root and the work id to every role/subagent.
+  Independent review and validation still require fresh non-producing contexts.
 - Run runtime utilities from the installed root with explicit real-project
   arguments as documented by each utility. Keep their operational outputs in
   this project's `.productcoach/`, never inside the installed release.
