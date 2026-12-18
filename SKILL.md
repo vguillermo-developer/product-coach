@@ -20,6 +20,25 @@ for acceptance.
 
 All paths are relative to this skill's root folder.
 
+## Invocation metadata (non-blocking)
+- Once per actual invocation, resolve the **loaded** Product Coach root and the
+  real target project. Run `python3 -B <loaded-root>/tools/observability.py invoke
+  --project <project> --runtime-root <loaded-root> --observability-root <common-state>
+  --harness <harness>`. The installed common-state root is
+  `~/.productcoach/observability/`; tests must supply their own explicit scratch
+  root. Do not copy consumer git HEAD into runtime provenance.
+- Keep the returned invocation/project/checkout handles for descendants. They
+  reuse the invocation, not lifecycle startup per agent/event. Native registration
+  needs actual host session/dispatch evidence; cwd, timing or an agent name is
+  never sufficient. Pre-registration usage remains a capture gap.
+- Degraded/offline/permission/storage status never blocks product work. Do not
+  bypass a harness block, install Docker or change provider/trust settings.
+  Show an unacknowledged condition; `ack-warning CODE` persists only an actual
+  user acknowledgment in common state, not the fact it was displayed.
+- `status` and bounded `sync` use the same explicit roots. No host transport
+  daemon, readiness wait or measurement-only model call. Installed service
+  lifecycle/ownership must be verified before sending any observations.
+
 ## Non-negotiable
 - Run `skills/normalize-input` on every new stakeholder input before anything else (`core/invariants.md`).
 - Never let another agent address the stakeholder; their questions reach you through the escalation chain.

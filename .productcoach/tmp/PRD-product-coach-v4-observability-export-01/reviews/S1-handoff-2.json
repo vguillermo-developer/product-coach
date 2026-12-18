@@ -1,0 +1,69 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-2",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W5",
+  "to_workflow": "W5",
+  "from_step": "W5.1",
+  "to_step": "W5.2",
+  "sender": "A5",
+  "receiver": "A8",
+  "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "attempt": 2,
+  "change_rationale": "F001 adds attached common/project checkpoints and bounded known-location recovery; F002 adds normalized logical association checks; F003 verifies complete fixed-length HTTP response framing; F004 follows schema-owned numeric versus UUID list item types. A8 reviewed the six-file fix-only delta and retained the original attempt-1 loop and evidence. Original F002-F004 are now resolved; F001 remains failing and a distinct related logical/execution-context regression F005 was introduced.",
+  "payload_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-diff.patch",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-red-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-finalization.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-telemetry.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md"
+  ],
+  "temporary_context_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json"
+  ],
+  "cleanup_condition": "Temporary pack accepted as usable and reviewed. Retain original and correction evidence through escalation, any explicitly authorized continuation, required validation and accepted PRD closure under frozen durable-record rules. The implemented story is rejected; acceptance of context is not code approval.",
+  "expected_outputs": [
+    "A4 receives the repeated unresolved F001 diagnosis and finite verification strategy; A1 handles the escalation/continuation decision under frozen limits. Do not dispatch another automatic fix/review or reset this loop.",
+    "Preserve resolved F002-F004, blocking F001 and new blocking F005 with the same persistent A8 context. Any authorized continuation must carry its authorization reference and a concrete bounded delta.",
+    "No S1 interface freeze, S2 start or QA transition. Baseline ignore and S2 inventory remain separately pending without waiver."
+  ],
+  "pending_events": [],
+  "result": "rejected",
+  "rejection_feedback": {
+    "failed_criteria": ["S1-C1", "S1-C2", "S1-C3"],
+    "evidence": [
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f001--blocking-repeated--fallback-ledger-continuity",
+        "observation": "Two-project public-API reproduction: reopen common state for B after registered A/B invocations; recover_known leaves A attached, observe B checkpoints into A (A rows=1, B rows=0). During common outage the same native measurement/source key replay in B fallback receives a different record ID and observed timestamp. Related repro: common SQLite is writable but denied project checkpoint makes open_state fail storage_unavailable. Code: observation_state.py:121-157,327-330,383-434,892-910; observability.py:199-205,566-574.",
+        "origin_step": "W5.1"
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f005--new-blocking-regression--logical-physical-context-association",
+        "observation": "A valid same-work/workflow/actor/step/runtime combined binding with a logical pack UUID distinct from the executing context UUID is rejected binding_scope_conflict. The fix equates binding.logical_context_id with event.agent_context_id, whose unchanged v1 meaning is executor context. PRD line639 explicitly separates logical pack and native context/session. Code: observability.py:292-302.",
+        "origin_step": "W5.1"
+      }
+    ],
+    "required_change": "Escalate to A4 then A1 immediately: F001 repeats after actionable attempt-1 feedback, so no automatic further retry. Diagnose and reconcile recovery-selected attachment versus the explicit project's checkpoint; prove bounded A/B/reopen-B/common-outage/native-replay retains original receipt/record/time, no cross-project checkpoint placement, and usable single-ledger storage paths. Preserve alias/intent conflicts, cursor/ack/lease/backoff and progress budgets. F005 must retain distinct logical pack, execution and native identities and validate only genuinely matching-domain facts, without weakening corrected work/workflow/actor/step/runtime checks or redesigning issuer trust. Use the bounded positive/negative strategy in S1-review-2.md. If continuation is explicitly authorized, retain the original loop, authorization reference, producer separation and resolved F002-F004 evidence; no code or scope expansion is authorized by this rejection.",
+    "prior_attempts": [
+      {
+        "attempt": 1,
+        "change_rationale": "Initial S1 submission reviewed as delivered; no earlier correction.",
+        "outcome": "Rejected for OBX-S1-F001 fallback receipt/identity/recovery, F002 contradictory combined binding, F003 truncated full-ack framing and F004 numeric-list handling. Original reviews/S1-handoff.json and reviews/S1-review.md retained."
+      }
+    ],
+    "rejection_category": "code_defect",
+    "detected_in_step": "W5.2",
+    "suspected_origin_step": "W5.1",
+    "self_check_result": {
+      "status": "own_step_ruled_out",
+      "notes": "Same independent nonproducing reviewer/context and exact S1 content; both patches reconstructed in memory and all15 current source bytes/hashes verified, all3 check fingerprints match. Four focused independent tests pass for original F002-F004. F001 remaining failure and distinct F005 regression were reproduced through actual product APIs in explicit repository-owned scratch without native/provider/Docker/browser execution. Existing semantic schema executor-context definition and canonical logical/physical separation rule were cross-checked before reporting F005. No global failure, new requirement, unverified native source or alternate reviewer is used as grounds for rejection."
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "record_kind": "W4.6_pre_implementation_PID_freshness",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "workflow": "W4",
+  "step": "W4.6",
+  "step_component": "A2 freshness only; A1 presentation/go-ahead pending",
+  "actor": "A2",
+  "context_id": "ses_da4e22dfcffe8V3I65O4fJHhRh",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "required_mode": "agent(docs)",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "w4_source_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "future_w5_w6_runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "future_runtime_status": "Communicated existing pin retained; no frozen runtime check/load/refresh performed in this live W4 step.",
+  "helper_result_observed_by": "2026-12-11T10:54:56.318316+00:00",
+  "recorded_at": "2026-12-11T10:55:52.314750+00:00",
+  "command": "python3 -B tools/pid_freshness.py check docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md --repo /Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "helper_exit_code": 0,
+  "helper_raw_result": {
+    "prd": "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+    "pid_path": "docs/product/v4/PID.md",
+    "pid_ref": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+    "pid_ref_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+    "current_pid_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+    "pid_changed": false,
+    "pid_worktree_dirty": false,
+    "result": "fresh",
+    "semantic_check": "not_required",
+    "operations": [
+      {"index": 1, "op": "MODIFY", "target": "Scope excluded, observability bullet", "id": null, "check": "skipped", "reason": "section-level operation with a summarized before: semantic check only"},
+      {"index": 2, "op": "ADD", "target": "Scope included, observability", "id": null, "check": "skipped", "reason": "section-level ADD: semantic check only"},
+      {"index": 3, "op": "MODIFY", "target": "`FR-026`", "id": "FR-026", "check": "pass"},
+      {"index": 4, "op": "MODIFY", "target": "`FR-029`", "id": "FR-029", "check": "pass"},
+      {"index": 5, "op": "MODIFY", "target": "Observability, collection and interpretation", "id": null, "check": "skipped", "reason": "section-level operation with a summarized before: semantic check only"},
+      {"index": 6, "op": "ADD", "target": "`FR-NEW-1`", "id": "FR-NEW-1", "check": "pass"},
+      {"index": 7, "op": "ADD", "target": "`FR-NEW-2`", "id": "FR-NEW-2", "check": "pass"},
+      {"index": 8, "op": "ADD", "target": "`FR-NEW-3`", "id": "FR-NEW-3", "check": "pass"},
+      {"index": 9, "op": "ADD", "target": "`FR-NEW-4`", "id": "FR-NEW-4", "check": "pass"},
+      {"index": 10, "op": "ADD", "target": "`NFR-NEW-1`", "id": "NFR-NEW-1", "check": "pass"}
+    ],
+    "failing_operations": []
+  },
+  "pid_integrity": {
+    "path": "docs/product/v4/PID.md",
+    "pinned_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+    "current_last_touch_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+    "git_status_porcelain_for_PID": "",
+    "working_tree_clean": true,
+    "working_tree_bytes_equal_git_show_pin": true,
+    "pinned_and_current_file_sha256": "fc3c84a7ecd81f2b88a34d0c896e2ce4694fd3cdf7603a71edb6633a1999cb0c",
+    "committed_delta_since_pin": "None: current PID last-touch commit equals pin and git-show bytes equal current worktree.",
+    "PID_edited": false
+  },
+  "semantic_review": {
+    "owner": "A2",
+    "result": "pass",
+    "scope": "Actual section-level operations 1,2,5 plus coherence of identified changes and provisional additions. No rebase check is required by helper because the PID commit is unchanged; section operations still require PO meaning review.",
+    "operations": [
+      {
+        "index": 1,
+        "result": "pass",
+        "evidence": "PID Scope excluded contains the summarized remote/export observability bullet at line 130; PRD decision-supersedes explicitly permits local cross-project observability.",
+        "rationale": "The pending replacement narrows the old export exclusion for local-only aggregation while retaining remote/cloud/multi-machine/multi-user exclusion. No unrelated PID exclusion is removed, and the scoped Docker assurance risk does not authorize intentional remote access."
+      },
+      {
+        "index": 2,
+        "result": "pass",
+        "evidence": "PID Scope included describes local generic observability, supported harness projections and process metrics; it does not yet include the optional common-home Docker/Grafana service.",
+        "rationale": "The ADD extends that area with the PRD-defined shared metadata service, durable storage, no purge and no host transporter. It does not impose this repository's frozen self-hosting setup or lifecycle of unrelated consumer tools on projects."
+      },
+      {
+        "index": 3,
+        "result": "pass",
+        "evidence": "FR-026 before is quoted literally and passes whitespace-normalized helper comparison.",
+        "rationale": "Local multi-project normalization preserves the local/harness-agnostic baseline; intended common-service behavior is an explicit pending delta, not applied behavior."
+      },
+      {
+        "index": 4,
+        "result": "pass",
+        "evidence": "FR-029 before is quoted literally and passes whitespace-normalized helper comparison.",
+        "rationale": "Native capture with evidenced granularity, coarser/unattributed values and source/coverage/accounting protects truthful attribution rather than fabricating actor precision."
+      },
+      {
+        "index": 5,
+        "result": "pass",
+        "evidence": "PID Observability lines 674-735 retains project JSONL, deterministic record/validate/report, future-export wording, native-unavailability caveat and process interpretation.",
+        "rationale": "The summarized before accurately identifies that baseline. The pending after preserves legacy JSONL/report compatibility and formulas, adding approved native sources, ordinary-boundary local ingestion/fallback and measurement coverage. The descriptive new dashboard does not silently rewrite the legacy diagnostic report or closed PRDs."
+      },
+      {
+        "index": 6,
+        "result": "pass",
+        "rationale": "Provisional FR-NEW-1 adds automatic association/lifecycle, offline continuation and global warning acknowledgement within PRD scope; no automatic Docker install, host reconfiguration or unrelated settings change."
+      },
+      {
+        "index": 7,
+        "result": "pass",
+        "rationale": "Provisional FR-NEW-2 adds the preconfigured process/results/consumption/context/time/history/coverage dashboard. Manual evaluation, metadata-only scope and actual future visual evidence remain explicit."
+      },
+      {
+        "index": 8,
+        "result": "pass",
+        "rationale": "Provisional FR-NEW-3 adds distinct size/lifecycle/runtime/duration/call metadata with unavailable values, without conflating context size and consumed tokens or inventing evidence."
+      },
+      {
+        "index": 9,
+        "result": "pass",
+        "rationale": "Provisional FR-NEW-4 adds approved setup of Product Coach's own native integrations and compatible optional metadata import while preserving original provenance and unrelated native configuration."
+      },
+      {
+        "index": 10,
+        "result": "pass",
+        "rationale": "Provisional NFR-NEW-1 is coherent with existing lightweight/local telemetry and the PRD's non-blocking metadata durability, history and Docker/harness-contract verification boundaries; no OS matrix is added."
+      }
+    ],
+    "provisional_ID_note": "Helper passes provisional ADD IDs by rule; A2 reviewed their meaning and lack of conflicting current behavior. No final IDs assigned and no operations applied.",
+    "risk_boundary": "Accepted Docker risk remains recorded post-W3 and in the plan: no extra engine/network guard, no verified effective isolation or whole AC-006 PASS; committee fail/continue-search and QA reject unchanged.",
+    "rebase": "not_needed",
+    "conflicts": []
+  },
+  "persisted_plan_confirmation": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "file_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "actual_file_hash_checked": true,
+    "story_file_equals_embedded_plan_story": "10/10",
+    "hash_bearing_story_content_equals_approved_candidate": "10/10; removing only status/planning_agreement recovers candidate objects",
+    "PO_TL_agreement_refs_equal_exact_reviewed_refs": "10/10, verified with real workflow_rules.story_content_ref",
+    "preserved_plan_sections_equal_approved_candidate": true,
+    "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5",
+    "W4_5_validation_record_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/plan-persistence-result.json",
+    "W4_5_reported_strict_plan_result": {"valid": true, "errors": []},
+    "W4_5_validation_repeated": false,
+    "new_story_review_or_changes": false
+  },
+  "PRD_recordkeeping": {
+    "path": "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+    "record_section": "W4.6 execution freshness record — before plan go-ahead",
+    "location": "After W4 execution risk record and before Token cost table, outside original W3-reviewed prefix",
+    "full_file_sha256_at_check_before_this_activity_note": "2f3ddb47e51cd61f8ae4c060c6596f235f139999fcc17b4beee0449ecb201ab0",
+    "reviewed_definition_sha256": "fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+    "reviewed_definition_unchanged": true,
+    "activity_note_effect": "Full PRD bytes change by this appended execution record only; the final plan's earlier full-file input hash remains its historical review target, not a claim that current whole-file bytes are identical. Definition/requirements/criteria/PID delta and exact story contents remain unchanged, so no agreement invalidation or global W2/W3 repeat is inferred.",
+    "pid_ref_or_history_changed": false,
+    "state": "READY",
+    "implementation_or_QA_claim": false
+  },
+  "telemetry": {
+    "span_id": "w46-a2-freshness-20261211-01",
+    "parent_span_id": "w45-a4-story-persistence-20261211-01",
+    "step_start_event_id": "d73d5bd1213a4d7e914e0b26bbe46278",
+    "step_start_ts": "2026-12-11T10:54:35.677235Z",
+    "freshness_check_event_id": "e4c8809dbf4b4eeeac44ef60ffc2d6bb",
+    "checkpoint": "pre_implementation",
+    "result": "fresh",
+    "token_usage_source": "unavailable",
+    "note": "Current timestamps assigned by telemetry helper; no earlier intervals or usage reconstructed. Own step_end is recorded at actual completion of this A2 component, not as A1 go-ahead or all W4 completed.",
+    "record_command_note": "First attempted telemetry command put --root before the record subcommand and exited usage code2 without recording an event; corrected CLI argument placement and persisted actual start above. No harness denial, loop retry or backdated start."
+  },
+  "workflow_effect": {
+    "result": "fresh",
+    "A2_freshness_component": "complete",
+    "blocking_freshness_findings": [],
+    "current_step_remains": "W4.6",
+    "A1_presentation_and_stakeholder_go_ahead": "pending",
+    "W5": "not_authorized",
+    "next_action": "A1 presents exact persisted architecture/plan and scoped risk/evidence/permission boundaries, then collects explicit plan go-ahead; any scratch Docker authorization is separate.",
+    "permission_status": "P-W5 and separate P-STACK/P-NATIVE/P-PROVIDER/P-MANUAL/P-TREES/P-DISTRIBUTION remain as recorded in the plan, not granted by freshness.",
+    "not_authorized_by_this_record": ["implementation", "Docker/native/provider/browser execution", "home/global install", "host/provider/credential/trust/configuration changes", "commits", "PID application", "runtime refresh"]
+  }
+}

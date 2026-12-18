@@ -1,0 +1,85 @@
+# Immutable definition. Explicit private PC_ROOT and local image identities only.
+name: ${PC_COMPOSE_PROJECT:?explicit project required}
+services:
+  postgres:
+    image: postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    pull_policy: never
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+    secrets: [admin_password]
+    volumes:
+      - ${PC_ROOT:?explicit root required}/data/postgres:/var/lib/postgresql
+    command: [postgres, -c, fsync=on, -c, synchronous_commit=on, -c, full_page_writes=on, -c, log_statement=none, -c, log_min_error_statement=panic, -c, log_parameter_max_length=0, -c, log_parameter_max_length_on_error=0]
+    labels:
+      pc.instance: ${PC_INSTANCE_ID}
+      pc.definition: ${PC_DEFINITION_ID}
+    networks: [private]
+  receiver:
+    image: ${PC_RECEIVER_IMAGE:?approved local image required}
+    user: ${PC_OWNER_UID:?nonroot owner required}:${PC_OWNER_GID:?owner group required}
+    pull_policy: never
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=8m,noexec,nosuid"]
+    environment:
+      PC_INSTANCE_ID: ${PC_INSTANCE_ID}
+      PC_DEFINITION_ID: ${PC_DEFINITION_ID}
+      PC_EXPECTED_HOST: 127.0.0.1:${PC_RECEIVER_PORT}
+    ports:
+      - 127.0.0.1:${PC_RECEIVER_PORT}:4318
+    secrets: [proof_key, ingest_key, writer_password]
+    volumes:
+      - ${PC_RELEASE:?explicit release required}:/opt/pc-release:ro
+    labels:
+      pc.instance: ${PC_INSTANCE_ID}
+      pc.definition: ${PC_DEFINITION_ID}
+      pc.definition-sha256: ${PC_DEFINITION_SHA256}
+    depends_on: [postgres]
+    networks: [private]
+  grafana:
+    image: ${PC_GRAFANA_IMAGE:?approved local image required}
+    user: ${PC_OWNER_UID:?nonroot owner required}:${PC_OWNER_GID:?owner group required}
+    pull_policy: never
+    restart: on-failure:3
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      GF_DATABASE_TYPE: postgres
+      GF_DATABASE_HOST: postgres:5432
+      GF_DATABASE_NAME: pc_grafana
+      GF_DATABASE_USER: pc_grafana
+      GF_DATABASE_PASSWORD__FILE: /run/secrets/grafana_db_password
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      PC_READER_PASSWORD__FILE: /run/secrets/reader_password
+      GF_LOG_LEVEL: error
+      GF_LOG_FILTERS: sqlstore:error
+    ports:
+      - 127.0.0.1:${PC_GRAFANA_PORT}:3000
+    secrets: [reader_password, grafana_db_password, grafana_admin_password]
+    volumes:
+      - ${PC_ROOT}/data/grafana:/var/lib/grafana
+      - ${PC_RELEASE}/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ${PC_RELEASE}/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [postgres]
+    labels:
+      pc.instance: ${PC_INSTANCE_ID}
+      pc.definition: ${PC_DEFINITION_ID}
+    networks: [private]
+networks:
+  private: {}
+secrets:
+  admin_password:
+    file: ${PC_ROOT}/secrets/admin_password
+  writer_password:
+    file: ${PC_ROOT}/secrets/writer_password
+  reader_password:
+    file: ${PC_ROOT}/secrets/reader_password
+  grafana_db_password:
+    file: ${PC_ROOT}/secrets/grafana_db_password
+  grafana_admin_password:
+    file: ${PC_ROOT}/secrets/grafana_admin_password
+  proof_key:
+    file: ${PC_ROOT}/secrets/proof_key
+  ingest_key:
+    file: ${PC_ROOT}/secrets/ingest_key

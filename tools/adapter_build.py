@@ -35,6 +35,7 @@ else:
 RUNTIME_TOOLS = (
     'project_config.py', 'resolve_models.py', 'standards.py', 'yaml_subset.py',
     'workflow_rules.py', 'pid_freshness.py', 'telemetry.py', 'delivery.py',
+    'observation_contract.py', 'observation_state.py', 'observability.py',
 )
 SUPPORT_TREES = ('core', 'agents', 'workflows', 'standards', 'skills')
 BUILD_REL = 'dist/BUILD.json'
@@ -50,7 +51,7 @@ CANONICAL_RESOURCES = frozenset(
     + [f'core/schemas/{name}.v1.yaml' for name in (
         'agent', 'handoff', 'intake_packet', 'progress', 'project_config',
         'rejection_feedback', 'review_memory', 'scope_change', 'skill', 'stakeholder_brief', 'story', 'telemetry_event',
-        'vote', 'workflow')]
+        'vote', 'workflow', 'pc_observation')]
     + [f'agents/{name}.md' for name in (
         'code-reviewer', 'frontend-engineer', 'overlays', 'product-coach',
         'product-owner', 'qa-engineer', 'software-engineer', 'tech-lead', 'ux')]
@@ -672,6 +673,20 @@ def render_build(root: Path, harness: str = 'all', project: Path | None = None) 
     sources[INDEX_REL] = rewrite_refs(index.decode('utf-8'), INDEX_REL, destinations=destinations).encode('utf-8')
     for tool in RUNTIME_TOOLS:
         sources[f'tools/{tool}'] = source(f'tools/{tool}')
+    # Optional own integration descriptors are absent until their adapter story
+    # supplies them. The generic API rejects unknown paths/hashes before copying.
+    from observability import integration_descriptor
+    integrations = {}
+    for name in sorted(resolve_models.HARNESSES):
+        try:
+            loaded = integration_descriptor(root, name)
+        except Exception as exc:
+            raise AdapterBuildError(f'{name}: invalid own observability integration inventory') from exc
+        if loaded is not None:
+            descriptor, files = loaded
+            integrations[name] = (descriptor, files)
+            for rel, raw in files.items():
+                provenance[rel] = digest(raw)
     for tool in ('adapter_build.py', 'build_adapters.py'):
         source(f'tools/{tool}')  # Build provenance only; never runtime payload.
     adapters = {}
@@ -706,6 +721,10 @@ def render_build(root: Path, harness: str = 'all', project: Path | None = None) 
         local_provenance = dict(provenance)
         local_provenance[template_rel] = digest(read_source(root, template_rel))
         payload = {f'skills/product-coach/{rel}': raw for rel, raw in sources.items()}
+        if name in integrations:
+            descriptor, files = integrations[name]
+            for rel, raw in files.items():
+                payload[f'skills/product-coach/{rel}'] = raw
         payload['skills/product-coach/SKILL.md'] = entry_with_adapter_context(sources['SKILL.md'])
         payload[f'skills/product-coach/{ADAPTER_CONTEXT_REL}'] = render_adapter_context(adapter)
         if name == 'codex':
@@ -730,6 +749,10 @@ def render_build(root: Path, harness: str = 'all', project: Path | None = None) 
                 'primary_session_switch': 'not_guaranteed', 'permissions_emitted': False},
             'provenance': local_provenance,
         }
+        if name in integrations:
+            manifest['observability_integration'] = {
+                'integration_id': descriptor['integration_id'], 'revision': descriptor['revision'],
+                'native_trust': 'separate', 'native_observed': False}
         payload['manifest.json'] = json_bytes(manifest)
         for rel, raw in payload.items():
             expected[f'dist/{name}/{rel}'] = raw

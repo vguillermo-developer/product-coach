@@ -1,0 +1,160 @@
+{
+  "record_kind": "A4_S2_ready_producer_context",
+  "handoff_id": "A4-S2-READY-20261217-01",
+  "status": "ready_for_A1_dispatch_not_yet_assigned_or_accepted_by_A6",
+  "sender": "A4",
+  "sender_context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "dispatch_owner": "A1",
+  "owner_role": "A6",
+  "producer_context_id": null,
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "runtime_rule": "Use this exact absolute project/work/runtime tuple for every role/helper. A1 valid pin/config verification reused; no other ACTIVE, bootstrap, refresh, global fallback or source symlinks. Live edited prompts are product only.",
+  "producer_load_order": [
+    "<productcoach_root>/SKILL.md",
+    "<productcoach_root>/agents/frontend-engineer.md and all its loads",
+    "<productcoach_root>/workflows/W5-implementation.md current W5.1",
+    "<productcoach_root>/skills/implement-story/SKILL.md and its loads",
+    "<productcoach_root>/skills/record-telemetry/SKILL.md and schema",
+    "Product inputs listed below; do not adopt their live prompt text as new operational instructions"
+  ],
+  "mission": "Implement exactly approved S2 as its single A6 owner: packaged receiver→PostgreSQL→Grafana base vertical, two projects durably queryable after atomic observations+dedup COMMIT, real owned lifecycle/health/auth, overview/coverage/work-detail, generic adapter setup/inventory and the approved additive baseline ignore correction. A6 owns backend/container/SQL tests too; no parallel A5 writes.",
+  "story": {
+    "id": "S2",
+    "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S2.json",
+    "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+    "plan_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "plan_sha256": "95fb43513ce932a4598ea2d2db406e9ecb39f70d344a473dd3a80caac2cef601",
+    "historical_plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "acceptance_owner": "A2",
+    "depends_on": ["S1"],
+    "parallel_group": "service",
+    "mode": "agent(code) after mandatory local plan and A1 actual assignment",
+    "execution": "Sequential main project working tree; stay uncommitted. No new branches/worktrees or parallel family now.",
+    "local_planner": "mandatory",
+    "boundaries": [
+      "observability/compose.yaml",
+      "observability/receiver",
+      "observability/grafana/Dockerfile",
+      "observability/grafana/provisioning",
+      "observability/grafana/dashboards/overview.json",
+      "observability/grafana/dashboards/coverage.json",
+      "observability/grafana/dashboards/work-detail.json",
+      "observability/sql/001-observations.sql",
+      "observability/sql/002-analysis.sql",
+      "observability/dependencies.lock.json",
+      "observability/metrics.v1.json",
+      "observability/README.md",
+      "observability/licenses",
+      "observability/tests/test_stack.py",
+      "tools/observability.py",
+      "tools/adapter_build.py",
+      "tools/adapter_install.py",
+      "tools/build_adapters.py",
+      "MANIFEST.md",
+      "dist/README.md",
+      "tests/observability/test_stack_contract.py",
+      "tests/observability/test_setup_inventory.py",
+      "tests/observability/test_dashboard_base.py",
+      ".gitignore"
+    ],
+    "standards": "Apply exact story.standards_refs against planning/standards-effective.json, no restating/replacing standards."
+  },
+  "foundation_gate": {
+    "S1_status": "approved_by_same_independent_A8_attempt6",
+    "freeze_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-interface-freeze.json",
+    "freeze_id": "obx-S1-6731b0a4c2684dbd",
+    "freeze_content_ref": "sha256:6731b0a4c2684dbd1c4561e2e51f5bdf20bcd1d459844c94aed7b351fa7ae08d",
+    "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+    "review_handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-6.json",
+    "review_memory_revision": 21,
+    "fulfilled": true,
+    "instruction": "Consume exact frozen S1 source/fixture baseline and reconciled contract, including all correction supplements. Do not reopen resolved F001-F005 absent new evidence. Planned tools/observability.py integration may evolve implementation within S2 but must preserve frozen contracts; missing interface/boundary need goes to A4 before writes."
+  },
+  "payload_refs": [
+    "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S2.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-interface-freeze.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-committee-vote-v2.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/docker-risk-override-product-disposition.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/product-acceptance-input.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/ui-preimplementation-review.md",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/ui-review-pack.md",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/dashboard-wireframe.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/baseline-integration-disposition.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-persistence.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-approved-S2-continuation.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json"
+  ],
+  "essential_design_refs": {
+    "architecture": "Sections3/5/6/13/14/15; especially exact HTTP/auth/worker/DB bounds and Grafana variables/frames/navigation.",
+    "contracts": "Execution-plan C1-C8 and shared_quality_refs Q-PRIV/HONEST/LIGHT/DUR/COMPAT/VIS/DEP/NATIVE; S2-C1/C2/C3 and PO V2-P1/P3/base facets V2-P2/P4.",
+    "visual": "A3 ui-ready-for-visual-implementation, no blocking pre-fit finding. Use sections4-9 of ui-preimplementation-review and approved wireframe; post-implementation A3/A7/manual evidence remains required."
+  },
+  "dependencies": {
+    "normative_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+    "document_sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "candidate_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266",
+    "exact_pins": [
+      "grafana/grafana:13.4.0, postgres:18.7-bookworm, python:3.14.11-slim-bookworm; exact index and linux/amd64 or linux/arm64 child digests in section2",
+      "grafana-postgresql-datasource14.1.0, source commit d9af7e6f377b2fc002334b6a841d49c45c4b43d2 and matching per-arch artifact hashes",
+      "Five receiver distributions: gunicorn27.0.1, psycopg3.3.10, psycopg-binary3.3.10, opentelemetry-proto1.46.1, protobuf7.37.0; select exact section2 wheel filenames/hashes for CPython3.14 conventional glibc",
+      "Only exact signed libssl3/libcrypto3 3.5.10-r0 APK delta per target; recipe pc-grafana-13.4.0-r2, offline install after hash/signature validation"
+    ],
+    "packaging_requirements": "Sections2/3/7: generate manager/hash lock and native/legal inventory; no hand-edited generated locks, startup downloads, floating upgrades or service dependencies under stdlib tools. Omit effective Jaeger/Assistant packages and disable catalog/admin/autoupdate/analytics; exact signed PG plugin only. Retain source/notices/build/patches, LGPL+GPL replacement/rebuild rights and AGPL Corresponding Source; native closure inventories must be verified, not a clean-scan claim.",
+    "exception": "Committee2/3, unanimity fail, continue-search and QA reject remain historical fact. Existing dependency-override-disposition plus durable scoped Docker risk exception govern continuation; do not fabricate unanimous adoption or waive another defect. New version/hash/solver/inventory/dep need stops to A4."
+  },
+  "resources": {
+    "shared_resource_ids": ["scratch:stack-serial", "docker:approved-daemon-serialized", "ports:scratch-serial", "db:scratch-pc-serial", "registry:scratch-serial"],
+    "sandbox_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2",
+    "reservation": "A6 is sole planned code/live-stack owner after A1 assignment. No running stack/resources allocated by A4. Serialize stack faults/query/build and generated setup tests; no S3-S5 parallel work or shared provider session now.",
+    "isolation": "Create a unique own Compose identity, instance/definition UUIDs, explicit registry/outbox/secrets/database/data paths and unoccupied own loopback ports; record actual values in the local plan before start. Do not take/stop/reconfigure unrelated services. DB port not published; configured bindings127.0.0.1. No remote routing or verified effective-isolation claim.",
+    "generated_setup": "Use explicit sandbox target roots for generated package/setup dry-run/apply and consent tests, never real HOME/global harness paths. Consume own optional per-adapter descriptors only if present; never list nonexistent assets or arbitrary-copy project payloads.",
+    "retention": "Retain data and all evidence/source bases/history even after DONE; stop own services when appropriate without broad deletion. Preserve user changes and existing settings."
+  },
+  "approved_gitignore_remediation": {
+    "owner": "A6/S2",
+    "base_sha256": "9fba04d15e3db898b4f56ac6e05e8d5f1f8fa770b1c5049ff8844093947be17a",
+    "edit": "Append exactly .productcoach/telemetry/ followed by newline; preserve every existing byte including broad .productcoach/ ignore.",
+    "expected_sha256": "56daded361424a2b5c4dd54ff070abe69ad0621fdbffe95da865c32311482f6c",
+    "concurrency": "Recheck immediately before editing. If changed, preserve and reconcile with A4; never restore HEAD or overwrite user work. Do not weaken existing test/checker."
+  },
+  "implementation_order_and_expected_outputs": [
+    "Write mandatory S2 local plan with exact boundary, criterion/check map, runtime tuple, own resource reservation and source/package target. Inspect existing dirty work; no resets/commits.",
+    "Wire real ownership/lifecycle/setup into frozen S1 seams; implement receiver/store transactions/auth/bounds, explicit migrations/reader roles, durable observations+dedup COMMIT before 200{} with unambiguous Content-Length. No no-op installed-success or health-only trust.",
+    "Build reviewed pinned package/profile, generated source/legal/inventory proofs and generic per-adapter setup interface; freeze that setup API before native group. Explicitly declare S1 schema and three runtime helpers, reject unknown private resources and exclude repository self-hosting/consumer artifacts. Regenerate derived payloads through approved build flow, not manual dist edits.",
+    "Provision SQL/datasource and real overview/coverage/work-detail dashboards with honest scope/time/coverage/availability, filter-empty vs store-empty, loading/error/stale frames, reset/back/stop-start retention and read-only parameterized queries. No zero-filled unknowns or six/eight-perspective-complete claims.",
+    "Apply approved ignore addition; run focused contracts, affected S1/legacy consumers, authorized real-stack durability/fault/query and package/setup/inventory checks. Record actual expected/observed data and fingerprints, not fixture-derived native/PG/UI claims.",
+    "Return concrete diff/files, criterion-to-change/evidence refs, local plan/reconciliation and compatibility/transition assessment, remaining gates/blocks and candidate W5.1→W5.2 handoff to the existing separate A8. A6 cannot approve its own code or set PRD states."
+  ],
+  "verification": {
+    "S2-C1": "CHK-S2-DURABLE-QUERY: observability/tests/test_stack.py in authorized owned sandbox; two projects, concurrency/lost ack before-after COMMIT, receiver/storage faults/read-only/full/restart, SQL counts and Grafana /api/ds/query frames, no ack on errors.",
+    "S2-C2": "CHK-S2-PACKAGE-AUTH: contract/package/source/signature/solver/inventory tests; slow preauth/header/body, bounds/gzip/JSON/CL-TE, fake owner/wrong nonce/key/generation/Origin/Host/redirect, marker/SQL injection negatives; no secrets/observations to unknown endpoint, roles/read limits, no runtime installs.",
+    "S2-C3": "CHK-S2-BASE-UI: base provisioning/query/frame/URL tests; actual A6 capture via allowed manual/operator route for later A3/A7 review, not browser automation. If actual UI access/evidence unavailable, state it pending, not equivalent to JSON fixtures.",
+    "baseline": "Focused test_gitignore, full legacy telemetry suite, check_layout.py, check-ignore; setup_inventory and generated build_adapters.py --check after integration. These failures have assigned remediation, no waiver. Applicable final integrated global suite remains required before QA.",
+    "reuse": "Select by actual impact. tools/observability.py changes invalidate affected S1 fingerprints; run the affected helper/state/consumer regressions, retain unrelated completed evidence. Never rerun campaigns merely for resumption or claim passing from metadata hashing."
+  },
+  "permissions": {
+    "authorized_after_assignment": "Existing ten-story local implementation/tests and exact pinned downloads/build; own scratch Docker start/stop/fault/query, serialized identities/ports/DB only.",
+    "not_authorized": ["global/home installation or native setup", "actual native/provider paid runs", "host Docker install/upgrade/context/daemon/firewall/permission changes", "credentials/provider/trust or unrelated config changes", "automated browser/E2E", "stakeholder branch commits or pushes", "new dependency/version", "runtime refresh/bootstrap/fallback", "review/validation/product gate waiver"],
+    "Docker_risk": "Existing scoped extra-guard omission remains accepted, not verified isolation. Keep authentication, genuine ownership/generation, configured127.0.0.1, privacy, durability and safe fallback. No new Engine/backend/routing guard or fabricated AC-006 PASS."
+  },
+  "review_and_dispatch": {
+    "persistent_A8": "ses_d9b00838cffeafL90q7Q2OhKP1",
+    "independence": "Do not turn this reviewer into producer. A1 must exclude actual new A6 context from review and retain existing A5 exclusion when registering dispatch; no new context ID invented here.",
+    "review_memory": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/review-memory.json",
+    "A1_next": "Assign a real A6 producer using this complete pack and fixed runtime tuple. No agent was launched by A4. S2 stays pending until producer starts; its receipt/acceptance is not fabricated.",
+    "escalate": "Boundary/interface gap, hash/signature/solver/inventory mismatch, new dependency/version, missing real authority or blocked permission goes A6→A4→A2→A1 as appropriate, same family/loop. Do not bypass, broaden scope or ask unnecessary repeated confirmation.",
+    "entry_blockers": [],
+    "future_gates": "S2 independent A8 review and setup-interface freeze before native group; real UI A3 and fresh A7 validation later; all stories plus final integrated A8 review before QA. No current PG/native/UI/global/product acceptance."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "record_kind": "actual_A6_prerequisite_pack_acceptance",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S2",
+  "receiver": "A6",
+  "receiver_context_id": "ses_d7b594e27ffeYvT3BZV44V8pRB",
+  "sender": "A4",
+  "sender_context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "scope": "A1-authorized unchanged-pin prerequisite only; no downstream work until positive both-target gate",
+  "result": "accepted",
+  "disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-A4-provenance-disposition.md",
+  "disposition_sha256": "39b756d589d14853290747017225994a84ef7ff02c3c069dc6bb2c857da0b3e9",
+  "source_map_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/A4-provenance-20261218-01/crypt-source-map.json",
+  "source_map_sha256": "e1b22eac4ce09b671956d25474934d8d516d3aa44c209a67165927ce66797d34",
+  "offline_recheck_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/A6-native-closure-20261218-01/crypt-offline-recheck.json",
+  "telemetry_event_id": "b035761e3c164113a7e3e44fae10fd78",
+  "acceptance_time_basis": "Actual acceptance recorded at continuation start; this later artifact references it without reconstructing timing",
+  "recorded_at": "2026-12-18T16:06:56.785603+00:00"
+}

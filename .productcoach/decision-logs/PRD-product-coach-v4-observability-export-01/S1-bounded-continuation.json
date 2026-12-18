@@ -1,0 +1,41 @@
+{
+  "decision_id": "SD-OBX-S1-BOUNDED-CONTINUATION-20261214",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S1",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-14T10:33:07Z",
+  "decision": "authorized_bounded_continuation_after_escalation",
+  "source_request_ref": "conversation-20261214-S1-repeated-failure-continuation",
+  "interaction_channel": "native_ui",
+  "selected_option": "Corregir y revisar",
+  "explicit": true,
+  "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "original_rejections": 2,
+  "repeated_failure": true,
+  "reset_loop": false,
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "review_memory_revision_at_escalation": 12,
+  "technical_strategy_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-technical.md",
+  "product_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-product.md",
+  "prior_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+  "authorized": [
+    "One bounded correction of OBX-S1-F001 and OBX-S1-F005 within existing S1 boundaries",
+    "Separate explicit project write/checkpoint ownership from recovery-selected peers",
+    "Preserve usable common-only or project-fallback-only recording, with honest degraded/pending states",
+    "Preserve logical-pack, execution-context and native-session domains instead of imposing cross-domain identity equality",
+    "Run the directed positive/negative scenarios and affected regressions specified in the technical strategy",
+    "Submit the concrete correction delta to the same independent reviewer, preserving findings, evidence and prior rejections"
+  ],
+  "preserved_resolutions": ["OBX-S1-F002", "OBX-S1-F003", "OBX-S1-F004"],
+  "not_authorized": [
+    "Accepting F001/F005 as remaining product risks or claiming they are fixed without evidence",
+    "Changing requirements, weakening criteria/tests, adding dependencies or widening story boundaries",
+    "Replacing the reviewer/producer to reset a loop or granting unlimited retries",
+    "Starting S2 before actual S1 approval and interface freeze",
+    "Global/home installation, host/provider/security changes, actual native/provider paid runs, browser/E2E automation, stakeholder-branch commits or pushes"
+  ],
+  "risk_scope": "Exception permits the bounded continuation of the escalated loop only. It is not acceptance of continuity/data-quality defects and is distinct from the existing Docker isolation risk.",
+  "next_review_attempt": 3,
+  "on_remaining_blocker": "Preserve the same loop and apply frozen escalation/limit rules; no further automatic retry is authorized by this decision."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "vote.v1",
+  "record_kind": "individual_vote_contribution",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "dependency",
+  "candidate_set_ref": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+    "section": "2 candidate-set-v2 plus mandatory sections 3-8 and current architecture",
+    "canonical_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266",
+    "sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "architecture_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md",
+    "architecture_sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740"
+  },
+  "context_id": "ses_da4425682ffepUHHLtAlsePIyr",
+  "base_actor_id": "A5",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "iteration": 2,
+  "visual_slice": true,
+  "decision_recommendation": "adopt-third-party",
+  "decision_scope": "A5 recommendation only; no consolidated committee result or W4.6 plan approval",
+  "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposer-review-v2.md",
+  "prior_vote_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposer-vote.json",
+  "prior_vote_sha256": "e2980a48de45cea26e844179518184c3ac44d16f11cee68836b1df9742e7f781",
+  "prior_attempts": [
+    {
+      "attempt": 1,
+      "change_rationale": "Primer conjunto: exigir cierre/eliminación de npm runtime OpenCode y contrato Codex de recibo/emisor real, wrapper y join sin inventar thread_id en PostToolUse ni interpretar Bash/Code Mode.",
+      "outcome": "reject/FAIL del conjunto original; preservado. Subsanación formal de rejection_feedback.schema no fue otro intento."
+    }
+  ],
+  "change_rationale": "v2 elimina efectivamente npm runtime/lock con D1 nativo y resuelve B2 con sender stdio MCP local aprobado, metadata de emisor inyectada por Codex, CallToolResult completo, ack síncrono y snapshots de la siguiente petición; añade perfiles concretos HTTP/auth, Grafana mitigado y obligaciones de distribución.",
+  "vote": {
+    "voter": "A5",
+    "role": "proposer_engineer",
+    "vote": "approve",
+    "weight": 1,
+    "checklist_result": "PASS",
+    "rationale": "Apruebo técnicamente el conjunto v2 identificado y todos sus perfiles obligatorios, no las imágenes base aisladas ni el plan. B1 cerrado: OpenCode local ESM {id,setup}, cero npm imports/deps/peers/lock. B2 cerrado: fuentes rust-v0.175.0 confirman callId/threadId/sessionId fuera de arguments, metadata MCP transmitida por cliente, CallToolResult con structuredContent/_meta preservado en PostToolUse y tool_use_id real; v2 fija registro/epoch/localidad, recibo committed+ack síncrono, positivos root/spawn/hosted evidenciado y rechazos/coarse para ambigüedad, sin shell inference o retroatribución. Perfil MCP2025-06-18 de un solo tool es glue finito stdlib, no SDK genérico sin evaluar. Pins Python/base y contabilidad previamente contrastados permanecen; nuevo par SSL mantiene sonames/deps explícitas. Gunicorn sync bounded occupancy, Status OTLP y proof+ownership antes de secretos son políticas implementables escogidas. Packaging, firmas/inventario, fixtures, SQL y runs nativos autorizados son verificaciones futuras de esos contratos, no mitigaciones pendientes de inventar. No suplanto QA/legal ni afirmo conformance observada o unanimidad."
+  }
+}

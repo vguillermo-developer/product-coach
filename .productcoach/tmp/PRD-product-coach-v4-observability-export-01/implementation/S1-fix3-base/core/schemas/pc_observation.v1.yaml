@@ -1,0 +1,203 @@
+# Closed metadata-only contract. Executable validation: tools/observation_contract.py.
+# This is deliberately separate from telemetry_event.v1; no legacy migration.
+schema: pc_observation.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-observability-export-01
+privacy_contract: metadata-only-v1
+additional_fields: false
+input_error_codes: [input_deadline]
+required_keys: [schema, record_id, measurement_id, kind, observed_at, time_basis, invocation_id, project_identity_status, source_kind, source_version, source_instance_id, recorder_id, recorder_version, attribution_scope, privacy_contract, availability, coverage, reportedness, reason, payload]
+fields:
+  schema: {type: enum, values: [pc_observation.v1]}
+  record_id: {type: uuid}
+  measurement_id: {type: uuid}
+  kind: {type: enum, values: [semantic_projection, usage, context, lifecycle, call, correlation, capture_status]}
+  observed_at: {type: timestamp}
+  source_at: {type: timestamp}
+  time_basis: {type: enum, values: [source, observed]}
+  invocation_id: {type: uuid}
+  project_identity_status: {type: enum, values: [resolved, conflict, unresolved]}
+  project_id: {type: uuid}
+  unresolved_invocation_id: {type: uuid}
+  checkout_id: {type: uuid}
+  work_id: {type: uuid}
+  workflow_id: {type: workflow}
+  step_id: {type: step}
+  step_execution_id: {type: uuid}
+  binding_id: {type: uuid}
+  actor_id: {type: actor}
+  role_identity_contract: {type: enum, values: [v1, v2, unknown]}
+  logical_context_id: {type: uuid}
+  native_session_id: {type: uuid}
+  native_thread_id: {type: uuid}
+  native_agent_id: {type: uuid}
+  native_request_id: {type: uuid}
+  native_attempt_id: {type: uuid}
+  native_attempt_number: {type: count}
+  native_context_id: {type: uuid}
+  native_event_id: {type: uuid}
+  native_sequence: {type: count}
+  logical_trace_id: {type: uuid}
+  logical_span_id: {type: uuid}
+  trace_id: {type: trace}
+  span_id: {type: span}
+  linked_trace_id: {type: trace}
+  linked_span_id: {type: span}
+  source_kind: {type: enum, values: [semantic, native, imported, helper]}
+  source_version: {type: version}
+  source_instance_id: {type: uuid}
+  recorder_id: {type: enum, values: [pc-helper, opencode-observer, codex-hooks, copilot-extension, pc-import]}
+  recorder_version: {type: version}
+  attribution_scope: {type: enum, values: [step, work, session, invocation, unattributed, excluded]}
+  privacy_contract: {type: enum, values: [metadata-only-v1]}
+  availability: {type: enum, values: [native, estimated, unavailable, semantic]}
+  coverage: {type: enum, values: [complete_for_observed_scope, partial, unknown]}
+  reportedness: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown]}
+  reason: {type: reason}
+  source_revision: {type: count}
+  supersedes_record_id: {type: uuid}
+  model_id: {type: uuid}
+  provider_id: {type: uuid}
+  model_profile: {type: enum, values: [default, balanced, fast, deep-reasoning, unknown]}
+  harness: {type: enum, values: [opencode, codex, copilot, unknown]}
+  runtime_provenance: {type: runtime}
+  payload: {type: payload}
+reasons: [none, actor_unknown, correlation_unknown, ambiguous_binding, mixed_scope, source_unavailable, source_identity_missing, source_total_mismatch, bootstrap_gap, storage_unavailable, storage_busy, project_unresolved, identity_conflict, permission_denied, service_unavailable, docker_unavailable, unsupported, declined, disabled, legacy_unknown, ordering_unknown, incomplete, unverified]
+error_codes: [internal_error, invalid_identity, invalid_timestamp, duplicate_key, payload_too_large, string_too_large, json_too_deep, invalid_number, invalid_json, invalid_enum, invalid_count, invalid_reason, unsafe_semantic, invalid_semantic_event, invalid_field, expected_object, unknown_field, missing_field, missing_role_contract, invalid_interval, receipt_too_large, invalid_project_scope, missing_source_time, semantic_actor_required, invalid_semantic_source, invalid_attribution, invalid_reportedness, semantic_conflict, invalid_semantic, unregistered_identity, count_overflow, invalid_size_input, invalid_record_count, state_revision_unsupported, storage_unavailable, storage_busy, invalid_cursor, record_conflict, source_conflict, revision_conflict, invalid_revision, ordering_unknown, invalid_budget, invalid_delivery_state, lease_expired, invalid_warning, invalid_lease, lifecycle_busy, identity_collision, invocation_unknown, binding_scope_conflict, binding_runtime_conflict, binding_conflict, issuer_unknown, issuer_conflict, receipt_conflict, binding_unknown, invalid_attempt, snapshot_conflict, binding_inactive, ambiguous_binding, scope_unregistered, dispatch_snapshot_required, runtime_unknown, identity_conflict, invalid_harness, lifecycle_contract_invalid, invalid_semantic_request, invalid_endpoint, response_invalid, ownership_unknown, server_proof_invalid, observation_scope_conflict, global_ack_unavailable, invalid_unbind]
+payloads:
+  usage:
+    required_keys: [accounting_basis, accounting_scope]
+    fields:
+      accounting_basis: {type: enum, values: [inclusive, disjoint, harness_normalized_context_adjustable, unknown]}
+      accounting_scope: {type: enum, values: [leaf, coarse, parent_reconciliation, aggregate, excluded]}
+      input: {type: nullable_count}
+      output: {type: nullable_count}
+      cache_read: {type: nullable_count}
+      cache_write: {type: nullable_count}
+      reasoning: {type: nullable_count}
+      reported_total: {type: nullable_count}
+      accounting_origin_id: {type: uuid}
+      count_basis: {type: enum, values: [request, model_step, session, native_accounting, unknown]}
+      field_reportedness: {type: usage_reportedness}
+  context:
+    required_keys: [measure, scope]
+    fields:
+      measure: {type: enum, values: [entry, request_snapshot, handoff]}
+      scope: {type: enum, values: [pc_pack_subset, full_native, transferred_envelope, unknown]}
+      bytes: {type: nullable_count}
+      codepoints: {type: nullable_count}
+      estimated_tokens: {type: nullable_count}
+      native_tokens: {type: nullable_count}
+      method: {type: enum, values: [utf8, native, char_div_4_unicode_v1, unavailable]}
+      handoff_id: {type: uuid}
+      attempt: {type: count}
+      context_epoch: {type: count}
+  lifecycle:
+    required_keys: [transition]
+    fields:
+      transition: {type: enum, values: [created, resumed, reused, recreated, forked, compacted, closed, unknown]}
+      previous_context_id: {type: uuid}
+      context_epoch: {type: count}
+      evidence_id: {type: uuid}
+  call:
+    required_keys: [call_kind, status, count_basis]
+    fields:
+      call_kind: {type: enum, values: [model, tool, compaction, auxiliary, human_wait]}
+      status: {type: enum, values: [started, completed, failed, cancelled, blocked, unknown]}
+      count_basis: {type: enum, values: [request_attempt, logical_dispatch, model_step, native_aggregate, unknown]}
+      count: {type: count}
+      attempt: {type: count}
+      duration_ns: {type: nullable_count}
+      started_at: {type: timestamp}
+      ended_at: {type: timestamp}
+      wait_coverage: {type: enum, values: [complete_for_observed_scope, partial, unknown]}
+  correlation:
+    required_keys: [relation, layer, evidence_id]
+    fields:
+      relation: {type: enum, values: [handoff, binding, parent, fork, replacement, native_link]}
+      layer: {type: enum, values: [logical, physical]}
+      evidence_id: {type: uuid}
+      source_id: {type: uuid}
+      target_id: {type: uuid}
+      binding_id: {type: uuid}
+  capture_status:
+    required_keys: [status]
+    fields:
+      status: {type: enum, values: [ready, offline, degraded, declined, denied, disabled, unsupported, legacy, unknown]}
+      backlog: {type: nullable_count}
+      scope: {type: enum, values: [global, project, invocation, unknown]}
+  semantic_projection:
+    required_keys: [event_type, event_id]
+    fields:
+      event_type: {type: semantic_event}
+      event_id: {type: uuid}
+      event: {type: semantic}
+runtime:
+  required_keys: [version, role_identity_contract]
+  fields:
+    version: {type: version}
+    source_commit: {type: commit}
+    build_id: {type: uuid}
+    role_identity_contract: {type: enum, values: [v1, v2, unknown]}
+usage_reportedness:
+  required_keys: []
+  fields:
+    input: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+    output: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+    cache_read: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+    cache_write: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+    reasoning: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+    reported_total: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
+binding:
+  required_keys: [schema, binding_id, invocation_id, native_source_instance_id, native_session_id, effective_start, binding_basis, runtime_provenance]
+  fields:
+    schema: {type: enum, values: [pc_binding.v1]}
+    binding_id: {type: uuid}
+    invocation_id: {type: uuid}
+    project_id: {type: uuid}
+    unresolved_invocation_id: {type: uuid}
+    work_id: {type: uuid}
+    actor_id: {type: actor}
+    role_identity_contract: {type: enum, values: [v1, v2, unknown]}
+    workflow_id: {type: workflow}
+    step_execution_id: {type: uuid}
+    logical_context_id: {type: uuid}
+    native_source_instance_id: {type: uuid}
+    native_session_id: {type: uuid}
+    native_thread_id: {type: uuid}
+    native_agent_id: {type: uuid}
+    native_call_id: {type: uuid}
+    registration_revision: {type: uuid}
+    effective_start: {type: timestamp}
+    effective_end: {type: timestamp}
+    native_start_cursor: {type: count}
+    native_end_cursor: {type: count}
+    binding_basis: {type: enum, values: [explicit_dispatch, native_descendant, exclusive_pc_scope]}
+    runtime_provenance: {type: runtime}
+receipt:
+  required_keys: [schema, receipt_id, invocation_id, outcome, nonce]
+  fields:
+    schema: {type: enum, values: [pc_binding_receipt.v1]}
+    receipt_id: {type: uuid}
+    invocation_id: {type: uuid}
+    binding_id: {type: uuid}
+    step_execution_id: {type: uuid}
+    project_id: {type: uuid}
+    event_id: {type: uuid}
+    work_id: {type: uuid}
+    native_source_instance_id: {type: uuid}
+    native_session_id: {type: uuid}
+    native_thread_id: {type: uuid}
+    native_call_id: {type: uuid}
+    registration_revision: {type: uuid}
+    nonce: {type: uuid}
+    outcome: {type: enum, values: [committed, pending, blocked]}
+    operation: {type: enum, values: [bind, unbind, record]}
+rules:
+  - "Unknown canonical fields/types reject with safe codes, never reflected input."
+  - "UUIDs are opaque registered identities; arbitrary labels, paths and hashes are not IDs."
+  - "Semantic projections require actor. Native actor may remain unknown; recorder never supplies actor."
+  - "Resolved/conflict project has UUID; unresolved has its unique invocation scope only."
+  - "Source revisions are immutable history; projections are references, not additive measurements."
+  - "time_basis=source requires source_at. Missing usage is null/absent, not zero."

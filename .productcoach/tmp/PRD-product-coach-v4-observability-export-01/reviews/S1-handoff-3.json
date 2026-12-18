@@ -1,0 +1,75 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-3",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W5",
+  "to_workflow": "W5",
+  "from_step": "W5.1",
+  "to_step": "W5.2",
+  "sender": "A5",
+  "receiver": "A8",
+  "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "attempt": 3,
+  "change_rationale": "Explicitly authorized bounded fix2 separates invocation-owned checkpoints from recovery connections, filters owned metadata/delivery state, preserves usable single-ledger paths and removes only the logical-pack/executor identity equality. Same A8 reviewed the exact attempt2-based four-file delta, current evidence and affected consumers. Native checkpoint and L/E/N cases now pass; a common-only semantic replay still creates another committed receipt/record through a newly allocated intent bypass. Original F002-F004 resolutions and both prior rejections are retained.",
+  "payload_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-local-plan.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-red-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-diff.patch",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-telemetry.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md"
+  ],
+  "temporary_context_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-technical.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-product.md"
+  ],
+  "cleanup_condition": "Temporary pack accepted as usable and reviewed. Retain all original/correction/escalation evidence through disposition, any further explicitly authorized continuation, required validation and accepted PRD closure under frozen durable-record rules. The implemented story is rejected; usable context is not code approval.",
+  "expected_outputs": [
+    "A4/A2/A1 dispose repeated unresolved F001 using the finite common-only semantic intent/receipt diagnosis and reproduction in S1-review-3.md. The one bounded correction/review authority is consumed; do not dispatch an automatic fix4.",
+    "Preserve resolved F002-F005, sole blocker F001, same producer/reviewer context, original loop, two historical rejections and the attempt3 authorization reference.",
+    "No S1 interface freeze, S2 start, QA transition or global/native/provider/PG/UI PASS follows from this rejected submission."
+  ],
+  "pending_events": [],
+  "result": "rejected",
+  "rejection_feedback": {
+    "failed_criteria": ["S1-C1", "S1-C2", "S1-C3"],
+    "evidence": [
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md#obx-s1-f001--still-blocking-repeated-failure",
+        "observation": "Actual semantic APIs reproduce a committed common-only event while only the checkpoint directory is denied. Restore the previous project checkpoint, make common unavailable and replay the identical invocation/event/body/work/timestamp. Fallback returns another committed receipt: same project/work/event measurement, different record_id and receipt_id, legacy JSONL still one line. semantic_record allocates a new intent at observability.py:305-327; enqueue treats that newly allocated receipt as original proof and skips inaccessible-upstream checks at observation_state.py:462-466; observability.py:332-369 commits the replacement. Native ownership and L/E/N tests passing do not cover this semantic path.",
+        "origin_step": "W5.1"
+      }
+    ],
+    "required_change": "Escalate through A4/A2/A1 under the preserved loop; no automatic fix4. F001 remains an existing continuity obligation: distinguish an evidenced original semantic intent/receipt from a newly minted candidate, which must not certify its own historical identity. Any further explicitly authorized correction must retain usable common-only recording, but leave pending/uncertainty when the only possible original is inaccessible; reconcile to the original receipt/body when proof returns. Use the bounded common-only semantic -> previous-checkpoint restoration -> common outage -> identical event replay case in S1-review-3.md, retaining already passing pending-intent/native ownership/mixed-ack/L-E-N checks. Do not rewrite legacy history, delete evidence, waive criteria, collapse identity domains or widen scope. F005 is now resolved; original F002-F004 stay resolved.",
+    "prior_attempts": [
+      {
+        "attempt": 1,
+        "change_rationale": "Initial S1 submission reviewed as delivered.",
+        "outcome": "Rejected for F001 fallback identity/recovery, F002 combined binding scope, F003 truncated full-ack framing and F004 numeric-list handling; original reviews/S1-handoff.json and S1-review.md retained."
+      },
+      {
+        "attempt": 2,
+        "change_rationale": "Fix1 introduced attached continuity checkpoints/recovery, binding logical checks, complete HTTP framing and schema-owned lists.",
+        "outcome": "Rejected and escalated for repeated F001 wrong-project checkpoint/single-path failures and new F005 logical/executor identity conflation; F002-F004 resolved. reviews/S1-handoff-2.json and S1-review-2.md retained. Stakeholder then explicitly authorized this one bounded correction/review without resetting history."
+      }
+    ],
+    "rejection_category": "code_defect",
+    "detected_in_step": "W5.2",
+    "suspected_origin_step": "W5.1",
+    "self_check_result": {
+      "status": "own_step_ruled_out",
+      "notes": "Same independent nonproducing A8 verified all15 baseline/current source hashes, reconstructed the exact four-file attempt2-based patch, and matched all3 current check fingerprints. Seven directed tests pass and independent native-owner/L-E-N reproductions confirm genuine improvements. The remaining F001 was separately reproduced through actual semantic_record/open_state APIs with allowed single-root storage and identical source event; the new intent's bypass was traced before rejecting. This case is explicitly within A4's authorized common-only/unprovable-original strategy, not an unrelated audit, new acceptance criterion, provider gap, baseline ignore failure or Docker guard. No new context/attempt was created on interruption."
+    }
+  }
+}

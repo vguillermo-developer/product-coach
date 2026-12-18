@@ -1,0 +1,136 @@
+{
+  "story_id": "S5",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Capturar Copilot CLI desde extensión eager de la sesión existente sin inventar unión usage→turn.",
+  "product_value": "Uso PC-only y auxiliares conocidos de Copilot llegan una vez al ledger/store con fuente y coarse explícitos en lugar de contabilidad de padres/hijos duplicada.",
+  "owner_role": "A5",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO VP-P1/P2 + N-P1, extensión host-injected joinSession existente y tool semántico PC",
+    "source accounting-origin dedup de forwarded/replay y parent reconciliation aparte",
+    "setup aprobado y native evidence propia por combinación anunciada"
+  ],
+  "excluded_behavior": [
+    "No SDK/CopilotClient/session alternativa, exporter raw ni bajar TLS/trust",
+    "No model.call_started ficticio ni usage→turn universal; parentId no causal"
+  ],
+  "technical_contracts": [
+    "C1,C2,C3,C7,C8; target CLI1.0.124/API referencia2.0.11 inyectada, versión real se verifica",
+    "Uso sin keyed join conserva sesión/work/agent nativo cuando PC-only evidenciado; filtro actor muestra coarse excluido, mixed no dona aggregate",
+    "Persistir al evento; shutdown corto no exige drain completo, no idle worker"
+  ],
+  "implementation_steps": [
+    "Crear extensión y descriptor de setup/revisión consumiendo APIs S1/S2.",
+    "Seleccionar eventos/accounting en memoria, binding tool, lifecycle/calls y outbox; cerrar listeners con shutdown.",
+    "Cubrir forwarded/checkpoint/parent/mixed/decline y ejecutar fuente propia solo autorizada."
+  ],
+  "escalate_when": [
+    "API inyectada requiere SDK instalado o nueva feature global.",
+    "Se propone asignar usage por parentId/cronología/agentId como actor o reconstruir pérdida ephemeral con aggregate.",
+    "VP-P2 no puede ejecutarse: pending específico, no devolver unsupported a todo como implementación."
+  ],
+  "requirement_refs": [
+    "OBX-001",
+    "OBX-002",
+    "OBX-004",
+    "OBX-011",
+    "OBX-012",
+    "OBX-013",
+    "OBX-019",
+    "OBX-020",
+    "OBX-021",
+    "OBX-023",
+    "OBX-024",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "boundaries": [
+    "adapters/copilot/observability",
+    "adapters/copilot/capabilities.yaml",
+    "adapters/copilot/README.md",
+    "adapters/copilot/templates/agent.md.tmpl",
+    "tests/observability/adapters/copilot"
+  ],
+  "depends_on": [
+    "S1",
+    "S2"
+  ],
+  "parallel_group": "native",
+  "local_planner": "mandatory",
+  "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S5",
+  "branch": "pc/PRD-product-coach-v4-observability-export-01/S5",
+  "shared_resources": [
+    "scratch:S5-copilot-home",
+    "registry:S5",
+    "outbox:S5"
+  ],
+  "review_family": "obx-native",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-API-003",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-DEP-001",
+    "STD-DEP-002",
+    "STD-DEP-004",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S5-C1",
+      "criterion": "Uso Copilot no suma padres/forwarded ni fabrica precisión.",
+      "case": "VP-P1: leaves1200+300, parent1500, forwarded/replay leaf1200; usage sin turnId, sesiones PC/non-PC, aux y muerte antes de ledger.",
+      "expected": "Leaves1500 una vez; parent separado, no3000; accounting-origin clave estable. Coarse PC-only preservado, shared/mixed no atribuido; pérdida antes de persistir es gap, no reconstrucción por diferencia.",
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-013",
+        "OBX-020",
+        "OBX-021",
+        "OBX-023",
+        "OBX-024",
+        "OBX-027"
+      ],
+      "verification": "CHK-S5-ACCOUNTING: unittest adapters/copilot source-version fixtures, oráculo VP-P1 y consumer query, shutdown/persistence clocks y marker checks."
+    },
+    {
+      "id": "S5-C2",
+      "criterion": "Extensión y setup usan fuente nativa existente bajo consentimiento.",
+      "case": "N-P1/VP-P2: dry-run/decline/conflict/stale/managed restriction y futura sesión existente autorizada con host-injected API real.",
+      "expected": "Solo native PC glue instalado con diff/consent; no replacement client/idle transporter/raw export/TLS bypass; observación efectiva versionada antes del claim, absent categories explícitas y run pending_not_run hasta permiso.",
+      "requirement_refs": [
+        "OBX-011",
+        "OBX-012",
+        "OBX-019",
+        "OBX-020",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "verification": "CHK-S5-SETUP + NATIVE-COPILOT: sentinels config/inventory y future native run metadata-only, Q-NATIVE/Q-LIGHT; fixture no certifica proveedor."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/4",
+    "tl_ref": "A4-W44-CANDIDATE-1-S5",
+    "content_ref": "sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556"
+  },
+  "status": "pending"
+}

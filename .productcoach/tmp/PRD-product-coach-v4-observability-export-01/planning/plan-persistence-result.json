@@ -1,0 +1,102 @@
+{
+  "record_kind": "W4.5_exact_joint_plan_persistence_result",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "date": "2026-12-11",
+  "actor": "A4",
+  "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "required_mode": "agent(tmp)",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "future_w5_w6_runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "persisted_at": "2026-12-11T10:48:41.980129+00:00",
+  "status": "W4.5_complete_pending_W4.6",
+  "source_candidate": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-candidate.json",
+    "sha256": "458388e4b895406d360d45dc6c57acd10928afda81aeb9389d9d98a8721a2555",
+    "bytes_unchanged": true,
+    "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5"
+  },
+  "product_owner_approval": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json",
+    "sha256": "097f8dacb6881bc84c99d386808bc08edfeb0ad9e92fdd85e6ddf715dff2e187",
+    "review_id": "A2-W44-CANDIDATE-1-REVIEW-20261211",
+    "verdict": "approve",
+    "approved_count": 10,
+    "required_changes": [],
+    "all_item_pointers_resolved_and_compared": true
+  },
+  "tech_lead_confirmation": {
+    "actor": "A4",
+    "scope": "Confirm all ten unchanged exact hash-bearing contents and shared contract/input/execution bundle for persistence after genuine A2 approval; no product test, native claim or stakeholder go-ahead.",
+    "tl_refs": ["A4-W44-CANDIDATE-1-S1","A4-W44-CANDIDATE-1-S2","A4-W44-CANDIDATE-1-S3","A4-W44-CANDIDATE-1-S4","A4-W44-CANDIDATE-1-S5","A4-W44-CANDIDATE-1-S6","A4-W44-CANDIDATE-1-S7","A4-W44-CANDIDATE-1-S8","A4-W44-CANDIDATE-1-S9","A4-W44-CANDIDATE-1-S10"],
+    "content_changes": "Only genuine planning_agreement and runtime status=pending added to story records. Removing those keys yields the exact candidate story object; real helper content_ref remains unchanged."
+  },
+  "execution_plan": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "preserved_exact_sections": ["inputs","input_integrity","shared_contracts","shared_quality_refs","execution_plan","oracle_registry","oracle_policy","requirement_ids","requirement_map","acceptance_map","use_case_map","standards_effective","story_facets","acceptance_milestones","manual_checks","permissions","review_and_verification","dependency_evaluation"],
+    "final_record_differences": "Operational persistence identity/status, source approval refs, true agreements, pending story runtime status and W4.6/permission status only. Candidate review request retained as historical candidate_po_review_request; candidate source untouched.",
+    "story_directory": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/"
+  },
+  "story_manifest": [
+    {"story_id":"S1","file":"S1.json","file_sha256":"5739e2cc45d6d80695466a3afa48396c2f05c3f323e7b2f6b506905ea4122101","content_ref":"sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90","po_item":0,"tl_ref":"A4-W44-CANDIDATE-1-S1"},
+    {"story_id":"S2","file":"S2.json","file_sha256":"238cb5103291323b2c12d4914924a2d47427dc8b49014598d7fd8cd6b67090be","content_ref":"sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e","po_item":1,"tl_ref":"A4-W44-CANDIDATE-1-S2"},
+    {"story_id":"S3","file":"S3.json","file_sha256":"d2e0991476c710bba39faa1d4e68923b9bd5b164ae89fb18a0dc7059ff3cbc5e","content_ref":"sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b","po_item":2,"tl_ref":"A4-W44-CANDIDATE-1-S3"},
+    {"story_id":"S4","file":"S4.json","file_sha256":"fdc87339d717e82fe44f20d697aaf5f63f74409e812328ea4429e42cdfb51530","content_ref":"sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67","po_item":3,"tl_ref":"A4-W44-CANDIDATE-1-S4"},
+    {"story_id":"S5","file":"S5.json","file_sha256":"d2a83e50cea76199caba9ef3c8c32df786e8e81e1abc4e222961650eba31e5b4","content_ref":"sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556","po_item":4,"tl_ref":"A4-W44-CANDIDATE-1-S5"},
+    {"story_id":"S6","file":"S6.json","file_sha256":"5f4430cc4da1cefa61ce392a8969edd73bec2fd4bb460f15541d79195758bb08","content_ref":"sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc","po_item":5,"tl_ref":"A4-W44-CANDIDATE-1-S6"},
+    {"story_id":"S7","file":"S7.json","file_sha256":"a4557c83404b0c93c87b26cde58af28b76d564ac3edc988290df1c0193aaff5f","content_ref":"sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f","po_item":6,"tl_ref":"A4-W44-CANDIDATE-1-S7"},
+    {"story_id":"S8","file":"S8.json","file_sha256":"6c7fd34955f9c1730b9ba5bab8314b972ff9156463888cbdb009222ce6722457","content_ref":"sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b","po_item":7,"tl_ref":"A4-W44-CANDIDATE-1-S8"},
+    {"story_id":"S9","file":"S9.json","file_sha256":"038d260eb088ee1dd5dda007782aceb2b778612bc7b812391a9d92d84f167c93","content_ref":"sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce","po_item":8,"tl_ref":"A4-W44-CANDIDATE-1-S9"},
+    {"story_id":"S10","file":"S10.json","file_sha256":"892bc783e5b8990620c4b24f17b6456d3de3d54715a610b72d5e5008edb9bc58","content_ref":"sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e","po_item":9,"tl_ref":"A4-W44-CANDIDATE-1-S10"}
+  ],
+  "strict_validation": {
+    "individual_command": "python3 -B tools/workflow_rules.py validate story .productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/Sn.json",
+    "individual_results": {"S1":"exit0 OK","S2":"exit0 OK","S3":"exit0 OK","S4":"exit0 OK","S5":"exit0 OK","S6":"exit0 OK","S7":"exit0 OK","S8":"exit0 OK","S9":"exit0 OK","S10":"exit0 OK"},
+    "plan_command": "python3 -B tools/delivery.py plan --input .productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "plan_exit_code": 0,
+    "plan_stdout": {"valid":true,"errors":[]},
+    "require_joint": "default true",
+    "legacy_flag_used": false,
+    "checks": ["strict story fields and genuine agreement/content_ref","criterion requirement containment","no duplicate complete product cases","requirement refs in canonical PRD","standards refs in exact effective entries","dependency DAG","pairwise parallel boundary disjointness","mandatory local planner and disjoint parallel non-git resources"],
+    "cross_file_checks": "Each story file equals the embedded plan story; each original approved object is recovered exactly after removing status/planning_agreement. All input/bundle/target hashes checked; canonical requirement and acceptance/use-case sets and map memberships checked."
+  },
+  "coverage": {"requirements":28,"canonical_acceptance_criteria":36,"use_cases":8,"effective_standards":61,"story_criteria":22,"independent_metric_oracle_rows":18,"status":"planning_coverage_not_product_validation"},
+  "reviewed_inputs": {
+    "prd_state": "READY",
+    "reviewed_definition_sha256": "fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+    "prd_full_file_sha256_after_PO_risk_note": "2f3ddb47e51cd61f8ae4c060c6596f235f139999fcc17b4beee0449ecb201ab0",
+    "architecture_sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740",
+    "resolution_sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "unchanged": true,
+    "freshness_W4_6": "not_performed_by_this_step"
+  },
+  "risk_and_dependency": {
+    "evaluation_status": "closed_with_scoped_risk_exception_for_planning",
+    "committee_adoption_status": "not_unanimous",
+    "decision": "continue-search",
+    "weighted_result": "2/3",
+    "unanimity_result": "fail",
+    "qa_vote": "reject",
+    "decision_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+    "accepted_scope": "Existing Docker without extra Engine/backend/effective-routing guard; configured 127.0.0.1/auth/genuine ownership/privacy/durability unchanged.",
+    "AC_006": "Configured-publication/listener evidence still future; effective isolation unverified/risk accepted, no whole-criterion PASS."
+  },
+  "authorization_and_next": {
+    "W4_4_content_agreement": "complete",
+    "W4_5_persistence": "complete",
+    "W4_6": "A2 freshness then A1 architecture/plan presentation and explicit go-ahead; pending, not executed here",
+    "W5": "not_authorized",
+    "needed_permissions": ["P-W5 implementation/live stdlib checks after go-ahead","P-STACK own scratch stack pull/build/start/fault/API tests","P-NATIVE per-harness approved scratch setup/discovery","P-PROVIDER observed provider/paid usage only with separate authority","P-MANUAL authorized interactive UI operator; automatic browser/E2E still not authorized","P-TREES future temporary branch/worktree/operational commit policy only after authority","P-DISTRIBUTION owned source/notices/package validation, never real home/global installation"],
+    "actual_execution": "Only operational persistence and strict metadata validators. No product tests, Docker/native/provider/browser, installation/config/global writes, git branches/worktrees/commits, PRD/PID/core or frozen-runtime modifications."
+  },
+  "telemetry": {
+    "span_id": "w45-a4-story-persistence-20261211-01",
+    "step_start_event_id": "bd6e5c38edad4c798971d4ad0e26b119",
+    "step_end_event_id": "edb6c45d695e4ed1ab8ce90235a254f5",
+    "outcome": "completed",
+    "token_usage_source": "unavailable",
+    "note": "Only actual W4.5 finalization span; no reconstructed start or usage counts. Completed is persistence, not W4.6 or implementation."
+  }
+}

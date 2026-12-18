@@ -1,18 +1,5 @@
-decision-logs/*
-!decision-logs/README.md
-!decision-logs/000-template.md
-
-exchanges/*
-!exchanges/README.md
-
-change-contracts/*
-!change-contracts/README.md
-!change-contracts/000-template.md
-
-metrics/*
-!metrics/README.md
-
-telemetry/
-
-tmp/*
-!tmp/.gitkeep
+# Working documents, decisions, telemetry and runtime pins are versioned for
+# cross-machine continuation. The sandbox contains local credentials and large
+# downloaded/generated artifacts: transfer its exact state in the encrypted
+# companion backup, never in the public Git repository.
+tmp/*/validation-sandbox/

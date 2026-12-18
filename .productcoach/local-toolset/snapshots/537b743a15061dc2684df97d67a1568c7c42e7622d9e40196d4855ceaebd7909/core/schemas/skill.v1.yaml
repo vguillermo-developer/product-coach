@@ -1,0 +1,13 @@
+# Frontmatter contract for skills/<slug>/SKILL.md
+schema: skill.v1
+owner_prd: PRD-product-coach-v4-architecture-split-01
+required_keys: [name, description, kind, status, used_by, loads]
+fields:
+  name: "kebab-case slug, equals the folder name"
+  description: "one-line purpose; used by harness skill discovery"
+  kind: "always 'skill'"
+  status: "migrated | stub | ready"
+  owner_prd: "required when status=stub: PRD that will define the skill"
+  used_by: "list of agent ids (A1..A8) or overlay names"
+  loads: "list of repo-relative files this skill needs beyond the agent's loads (may be empty: [])"
+  migrated_from: "list of v3 sources (optional)"

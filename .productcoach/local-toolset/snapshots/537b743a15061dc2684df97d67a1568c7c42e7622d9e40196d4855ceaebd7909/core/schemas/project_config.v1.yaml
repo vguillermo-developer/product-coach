@@ -1,0 +1,36 @@
+# Contract for <target-project>/.productcoach/config.yaml
+schema: project_config.v1
+owner_prd: PRD-product-coach-v4-architecture-split-01
+extended_by: [PRD-product-coach-v4-engineering-standards-01, PRD-product-coach-v4-agent-roster-01, PRD-product-coach-v4-project-kickoff-01]
+minimal: |
+  schema: project_config.v1
+  models:
+    profile: default
+example: |
+  schema: project_config.v1
+  standards:
+    path: docs/engineering/standards/   # default
+    inherit_defaults: true              # false disables all default standards
+  models:
+    profile: default                    # setup name recorded in telemetry
+    tiers:                              # optional: remap a tier per harness
+      balanced: { copilot: <model-id>, opencode: <provider/model>, codex: <model-id> }
+    agents:                             # optional: per agent or overlay
+      A4: { tier: deep-reasoning }
+      A5: { model: { copilot: <model-id> } }
+fields:
+  schema: "project_config.v1; required"
+  standards.path: "string; relative to the project root, inside it; default docs/engineering/standards/"
+  standards.inherit_defaults: "boolean; default true; false disables all default standards (standards/)"
+  models.profile: "string; default 'default'"
+  models.tiers: "map tier -> map harness -> model id (optional); the model id must be listed by adapters/<harness>/models.yaml"
+  models.agents: "map agent id (roster) or overlay -> {tier} and/or {model: map harness -> model id} (optional); the model id must be listed by adapters/<harness>/models.yaml"
+rules:
+  - "The file is mandatory: Intake & Discovery (W1) and Definition (W8.1) do not start without a valid configuration, and Product Coach (A1) routes to Project Kick-off (W0). Missing keys mean defaults. (Supersedes 'Missing file or missing keys mean defaults' of PRD-product-coach-v4-architecture-split-01; PRD-product-coach-v4-project-kickoff-01, Decision supersedes.)"
+  - "Unknown keys are errors at every level, so a typo is never treated as a default."
+  - "The minimal configuration (key minimal above) is written on the defaults path of W0; every omitted value inherits the Product Coach defaults."
+  - "Harnesses are copilot, opencode, codex. Tiers are deep-reasoning, balanced, fast (core/models.md). A concrete model id is valid only when adapters/<harness>/models.yaml exists and lists it; without that mapping only tiers can be configured for the harness."
+  - "standards.path, when set, must exist as a directory, and its project standard files must pass tools/standards.py validate."
+  - "Validated by tools/project_config.py validate [--project ROOT] (exit 0 when valid; each error names its key path)."
+  - "Standards precedence (standards/README.md, Project override): a same-name project file replaces the default file; a new file extends the set; a project rule with a default rule ID replaces it; level off with a rationale disables a rule. Missing config or project directory: defaults only. Resolved by tools/standards.py effective."
+  - "Model resolution order is defined in core/models.md."

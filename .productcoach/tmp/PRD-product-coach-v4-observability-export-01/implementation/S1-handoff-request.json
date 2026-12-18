@@ -1,0 +1,45 @@
+{
+  "record_kind": "pending_handoff_request",
+  "status": "awaiting_independent_A8_receiver_disposition",
+  "contract_ref": "core/schemas/handoff.v1.yaml",
+  "note": "The candidate intentionally has no result. Only the real A8 receiver may add accepted/rejected and its own rejection feedback when applicable. This is not a completed/validated handoff.",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "receiver_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "receiver_assignment_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/agent-assignments.json",
+  "handoff_candidate": {
+    "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-1",
+    "trace_id": "PRD-product-coach-v4-observability-export-01",
+    "work_id": "PRD-product-coach-v4-observability-export-01",
+    "from_workflow": "W5",
+    "to_workflow": "W5",
+    "from_step": "W5.1",
+    "to_step": "W5.2",
+    "sender": "A5",
+    "receiver": "A8",
+    "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "payload_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-diff.patch",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-telemetry.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json"
+    ],
+    "temporary_context_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json"
+    ],
+    "cleanup_condition": "Retain through independent review, required validation and accepted PRD closure under frozen durable-record rules.",
+    "expected_outputs": [
+      "Separate A8 explicitly accepts/rejects the handoff and temporary context; never reuse this producer as reviewer.",
+      "Review exact S1 source/diff, criteria, compatibility/privacy/durability/scope and effective standards with reusable fingerprinted evidence.",
+      "Return attributable verdict or actionable finding IDs/feedback; preserve baseline .gitignore and S2 inventory diagnostics, no false global/PG/native PASS."
+    ],
+    "attempt": 1,
+    "pending_events": []
+  }
+}

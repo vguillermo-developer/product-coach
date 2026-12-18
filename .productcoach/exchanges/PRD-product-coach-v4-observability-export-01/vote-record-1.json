@@ -1,0 +1,37 @@
+{
+  "vote_record_id": "vr-PRD-product-coach-v4-observability-export-01-readiness-1",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "readiness",
+  "iteration": 1,
+  "visual_slice": true,
+  "votes": [
+    {
+      "voter": "A2",
+      "role": "PO",
+      "vote": "approve",
+      "weight": 1,
+      "checklist_result": "PASS",
+      "rationale": "Product Owner (A2) approves without required definition changes: outcome, scope, 8 use cases, 28 requirements, 36 acceptance criteria, PID delta, privacy/durability, metric definitions and bounded uncertainty are complete. Backend selection and observed native verification remain later gates. Full attributable vote and checklist: readiness-vote-A2.json, context ses_da4e22dfcffe8V3I65O4fJHhRh. Reviewed definition SHA-256 fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68."
+    },
+    {
+      "voter": "A3",
+      "role": "UX",
+      "vote": "approve",
+      "weight": 1,
+      "checklist_result": "PASS",
+      "rationale": "UX (A3) approves the supplied wireframe and consolidated criteria AC-OBX-021..036 for definition. F-01..03 are resolved: visual evidence, numeric/cohort/filter semantics and no automatic not_filtering verdict. No implementation/accessibility observation is claimed; later visual reviews remain required. Full attributable vote and checklist: readiness-vote-A3.json, context ses_da4ef1109ffeYkEPWUMcyUuImg. Reviewed definition SHA-256 fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68."
+    },
+    {
+      "voter": "A4",
+      "role": "TL",
+      "vote": "approve",
+      "weight": 2,
+      "checklist_result": "PASS",
+      "rationale": "Tech Lead (A4) approves implementability without required definition changes: supported-source contracts, accounting/attribution, isolated native glue and stdlib helper, privacy, stable identity, durable atomic acknowledgment and bounded retry are concrete and verifiable. Backend/dependency choice, native conformance and delivery validation remain later gates. The preexisting repository standards mismatch is a W4 operational prerequisite, not a product-definition blocker or permission to repair it. Full attributable vote and checklist: readiness-vote-A4.json, context ses_da4ef63a6ffeCAJXpcLj0STp7w. Reviewed definition SHA-256 fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68."
+    }
+  ],
+  "weighted_result": "4/4",
+  "unanimity_result": "pass",
+  "decision": "READY",
+  "dissent_summary": "No dissent or product-definition blockers. All three voters verified the same candidate definition. Separate subagent role contexts, independence not required; no verified per-role model conformance, implementation, dependency adoption, native observation, or E2E is claimed."
+}

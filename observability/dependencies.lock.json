@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "aarch64-libcrypto3-3.5.10-r0.apk": "98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2",
+    "aarch64-libssl3-3.5.10-r0.apk": "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4",
+    "grafana-postgresql-datasource-14.1.0-amd64.zip": "7c1afcd550ba1887bd5de6d30674e3ce7ccd452c39639e2488db9a53b34d9d27",
+    "grafana-postgresql-datasource-14.1.0-arm64.zip": "f5a207aa40b516b25ee07d0f15986eedf95949c98776b8f056ca9968b90a914f",
+    "gunicorn-27.0.1-py3-none-any.whl": "378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10",
+    "opentelemetry_proto-1.46.1-py3-none-any.whl": "434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793",
+    "protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl": "368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c",
+    "protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl": "b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7",
+    "psycopg-3.3.10-py3-none-any.whl": "a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440",
+    "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "0ab32f513244d792440112e7b3b43e75de9acfb04cd2c2b6e590aaafe6530e92",
+    "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl": "e5760c06f67e009734b6c60dfe715ca5bc00779d9b9720cb272011de1837bed3",
+    "x86_64-libcrypto3-3.5.10-r0.apk": "4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817",
+    "x86_64-libssl3-3.5.10-r0.apk": "f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4"
+  },
+  "images": {
+    "grafana/grafana:13.4.0": {
+      "amd64": "39ea0b320e028714b493a24fe8b3fc6223bbced72c3af22016fa485e74c0d2f5",
+      "arm64": "29478ca8425f05ea44b0ddb1499d8fa856dcdbe272bf0ca2a225645d9436b1f9",
+      "index": "0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+    },
+    "postgres:18.7-bookworm": {
+      "amd64": "e7213419f07ddec4185ba84d357ab644cf19c52e7ef95ac59ff37cb6c8e1c763",
+      "arm64": "d7248351f1bd64a582662497b1a447f970d384fd386e095e44ef0b8170a69ed7",
+      "index": "e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35"
+    },
+    "python:3.14.11-slim-bookworm": {
+      "amd64": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "arm64": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "index": "b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7"
+    }
+  },
+  "pins_sha256": "3029d55f170a069eda44c029beb4ff433937894a8a38ca626bbca7b5cbd0ae29",
+  "recipe": "pc-grafana-13.4.0-r2",
+  "schema": "pc_observability_lock.v1",
+  "targets": {
+    "amd64": {
+      "packages": {
+        "gunicorn": "27.0.1",
+        "opentelemetry-proto": "1.46.1",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.10",
+        "psycopg-binary": "3.3.10"
+      },
+      "solver_report_sha256": "d88cfc1b46b91e24fd87b48e6f5706416e91770db51c4903e15462c25d63e461"
+    },
+    "arm64": {
+      "packages": {
+        "gunicorn": "27.0.1",
+        "opentelemetry-proto": "1.46.1",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.10",
+        "psycopg-binary": "3.3.10"
+      },
+      "solver_report_sha256": "87b8df0282ec0bf9df450c6f829175f98a8c8d6a3d5c47dcf0c72748dcf4fe90"
+    }
+  }
+}

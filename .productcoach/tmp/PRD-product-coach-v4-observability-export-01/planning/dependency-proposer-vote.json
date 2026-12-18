@@ -1,0 +1,72 @@
+{
+  "schema": "vote.v1",
+  "record_kind": "individual_vote_contribution",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "dependency",
+  "candidate_set_ref": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposal.md",
+    "section": "2 A-F; original candidate set, including @opencode/plugin@2.5.0",
+    "sha256": "3684435a49e0b65558a793d449961f2b123f58dfdae397f86b12401e6a29a118",
+    "architecture_sha256": "22b474d6203dbd5f31a8252e823f16a5789fde890ec7377cd66eee0f4c98870c"
+  },
+  "context_id": "ses_da4425682ffepUHHLtAlsePIyr",
+  "base_actor_id": "A5",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "iteration": 1,
+  "visual_slice": true,
+  "decision_recommendation": "continue-search",
+  "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposer-review.md",
+  "vote": {
+    "voter": "A5",
+    "role": "proposer_engineer",
+    "vote": "reject",
+    "weight": 1,
+    "checklist_result": "FAIL",
+    "rationale": "Rechazo el conjunto original identificado, no el PRD ni la topología de tres servicios. Imágenes, plugin PG y cierre de cinco distribuciones Python tienen versiones/hashes y compatibilidad documental contrastados sin instalación. El paquete npm OpenCode original carece de cierre transitivo; puede eliminarse por la interfaz nativa default {id, setup}, acreditada por docs/loader v2.5.0 y define identidad. Codex PostToolUse no trae thread_id y entrega Bash como string truncable, no objeto Code Mode; falta fijar aceptación del recibo y join emisor/PC-only. D1/D2 son correcciones finitas W4.2, no aprobación condicionada ni voto de TL/QA. Seguridad/licencias y pruebas nativas siguen con sus responsables.",
+    "rejection_feedback": {
+      "failed_criteria": [
+        "evaluate-dependency:official-evidence-and-version-compatibility",
+        "STD-DEP-002",
+        "OBX-013",
+        "OBX-021"
+      ],
+      "evidence": [
+        {
+          "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposal.md:214-238",
+          "observation": "Original propone @opencode/plugin@2.5.0 de runtime y deja su cierre/peers abiertos. Registry confirma siete direct deps y todos los UI peers opcionales, pero no aporta cierre transitivo revisado.",
+          "origin_step": "W4.2"
+        },
+        {
+          "ref": "https://registry.npmjs.org/@opencode/plugin/2.5.0",
+          "observation": "Metadata exacta contrastada y SRI del tarball calculado coincidente. No instalación ni npm resolver; optional peers no equivalen a lock transitivo."
+        },
+        {
+          "ref": "https://github.com/anomalyco/opencode/blob/v2.5.0/packages/plugin/src/promise/plugin.ts#L69-L76",
+          "observation": "define(plugin) retorna plugin sin transformación. Loader module.ts acepta default id/setup y docs V2 describen ese contrato: delta nativo sin npm runtime elimina el cierre innecesario."
+        },
+        {
+          "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md:701-709",
+          "observation": "Binding recibido como supuesto a validar; declara thread en PostToolUse y solo liga receipt a proyecto/productor. No fija aún wrapper ni prueba suficiente de emisor nativo; se detecta al evaluar integración en W4.2."
+        },
+        {
+          "ref": "https://github.com/openai/codex/blob/rust-v0.175.0/codex-rs/hooks/schema/generated/post-tool-use.command.input.schema.json",
+          "observation": "PostToolUse expone session/turn/tool_use y agent opcional, no thread_id. El model-request schema sí distingue thread/session."
+        },
+        {
+          "ref": "https://github.com/openai/codex/blob/rust-v0.175.0/codex-rs/core/src/tools/context.rs#L521-L579",
+          "observation": "Bash PostToolUse usa string truncable y omite post payload mientras proceso sigue vivo; objeto output/exit_code/session_id corresponde a Code Mode, no al hook."
+        }
+      ],
+      "required_change": "A4 debe consolidar D1 eliminando @opencode/plugin como dependencia npm de runtime y usando plugin local JS default {id, setup} con contrato host 2.5.0, o cerrar realmente su grafo si lo conserva. Incorporar D2: forma de recibo completo/validado y emisor esperado, rechazo de output arbitrario/truncado/remoto/replay cruzado, observer síncrono si requiere ordering, join explícito root/ThreadSpawn sin asumir thread_id en PostToolUse, coarse/excluded para hosted/mixed/ambiguous. Conservar pins/hashes Python e imágenes contrastados y alcance coarse Copilot; precisar errores Status OTLP y política Gunicorn. A7 resuelve seguridad/licencias por su propio voto. A4 presenta el conjunto consolidado exacto antes de adopción; no implementar ni convertir esta revisión en aprobación W4.6.",
+      "prior_attempts": [],
+      "rejection_category": "evidence_missing",
+      "detected_in_step": "W4.2",
+      "suspected_origin_step": "W4.2",
+      "self_check_result": {
+        "status": "own_step_ruled_out",
+        "notes": "Leídos PRD READY, arquitectura completa incluido §13, propuesta, aporte PO y estándares válidos. Contrastadas fuentes oficiales/tagged y archives en memoria, no main ni assumptions del TL. Hallazgos pertenecen al cierre de candidates solicitado en W4.2; no se atribuyen a W2/W3 ni a QA. Reanudación por usage limit no cuenta como intento previo/rechazo."
+      }
+    }
+  }
+}

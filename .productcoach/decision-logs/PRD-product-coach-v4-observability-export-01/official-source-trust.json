@@ -1,0 +1,40 @@
+{
+  "decision_id": "SD-OBX-OFFICIAL-SOURCE-TRUST-20261218",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-18T16:27:25Z",
+  "source_request_ref": "conversation-20261218-trust-official-docker-and-upstream-sources",
+  "normalization_status": "enabled",
+  "interaction_channel": "text",
+  "explicit": true,
+  "decision": "Trust official upstream sources for artifact provenance; do not independently reconstruct or verify binary-to-source/build correspondence for officially supplied artifacts.",
+  "scope": [
+    "An official Docker image or other artifact from its official upstream source may rely on that source's declared provenance.",
+    "Do not require independent ELF comparisons, exact native source-to-binary mapping, immutable upstream builder reconstruction or byte-for-byte source rebuilds as a prerequisite solely because the official artifact is consumed.",
+    "Do not continue B002 investigation, contact Grafana for this source/build proof or replace an official artifact merely to satisfy the superseded provenance approach."
+  ],
+  "decision_supersedes": {
+    "supersedes_decision_id": "S2 source/native closure disposition insofar as it demands independent binary/source/build provenance proof for official artifacts",
+    "new_evidence_refs": ["conversation-20261218-trust-official-docker-and-upstream-sources"],
+    "impact_assessment": "The missing independent source/build mapping in B002 must no longer gate official-image consumption. This is a changed verification policy, not newly discovered provenance, a passing old check, or a completed S2 prerequisite. A2/A4 must reconcile affected plan, packaging requirements and acceptance evidence before further implementation."
+  },
+  "preserved_controls": [
+    "Identify the genuine official upstream source and selected version/digest; do not silently substitute artifacts.",
+    "Keep applicable license/notice obligations distinct from independent binary provenance reconstruction; no legal compliance claim or legal waiver is created.",
+    "Retain functional, durability, privacy, ownership, authentication and configuration tests.",
+    "Retain independent code review, validation and stakeholder acceptance.",
+    "Preserve all historical failed/pending checks and evidence; never relabel them as PASS."
+  ],
+  "pause": {
+    "decision_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S2-stakeholder-pause.json",
+    "remains_in_effect": true,
+    "reason": "The new instruction changes the trust policy; it does not explicitly resume the paused implementation or authorize disposal of existing work."
+  },
+  "not_authorized": [
+    "Discarding code or evidence",
+    "External contact/publication",
+    "Automatic artifact/profile substitution or unreviewed deployment",
+    "Global/home installation, paid/native/provider runs, browser/E2E or host settings changes"
+  ],
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json"
+}

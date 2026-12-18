@@ -1,0 +1,348 @@
+{
+  "record_kind": "W4.4_product_owner_exact_content_review",
+  "review_id": "A2-W44-CANDIDATE-1-REVIEW-20261211",
+  "date": "2026-12-11",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "actor": "A2",
+  "role": "Product Owner",
+  "context_id": "ses_da4e22dfcffe8V3I65O4fJHhRh",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "mode": "plan",
+  "phase_lock": "definition",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "w4_source_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "future_w5_w6_runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "runtime_scope": "W4 live sources only. Future pinned runtime unchanged; no check, pin, bootstrap or refresh performed.",
+  "verdict": "approve",
+  "checklist_result": "PASS",
+  "scope": "PO approval of the ten exact proposed product slices and their acceptance, declared boundaries/interfaces/dependencies, shared contract bundle, coverage maps, independent-oracle policy and execution/evidence limitations. Not stakeholder plan approval, W4.6 go-ahead, technical implementation validation, dependency unanimity, QA or UX post-review.",
+  "review_target": {
+    "candidate_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-candidate.json",
+    "candidate_revision": 1,
+    "candidate_file_sha256": "458388e4b895406d360d45dc6c57acd10928afda81aeb9389d9d98a8721a2555",
+    "summary_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-summary.md",
+    "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5",
+    "bundle_keys": ["inputs", "input_integrity", "shared_contracts", "shared_quality_refs"],
+    "prd_path": "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+    "prd_state": "READY",
+    "prd_reviewed_definition_sha256": "fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+    "prd_full_file_sha256": "2f3ddb47e51cd61f8ae4c060c6596f235f139999fcc17b4beee0449ecb201ab0",
+    "hashes_recomputed": true,
+    "read_scope": "Read full candidate JSON and joint-plan-summary.md, not only TL contribution hashes. Reused accepted architecture/UX/dependency evidence; read A4 override disposition and relevant architecture interfaces/PO responses, story schema, decompose-stories and core/delivery joint-slicing rules.",
+    "binding_note": "Each approval below binds the story content_ref AND this shared bundle and complete reviewed candidate, including execution_plan, oracle_registry, maps, milestones, manual checks and permissions. A story_content_ref alone does not fingerprint referenced external files."
+  },
+  "integrity_validation": {
+    "helper": "tools/workflow_rules.py:story_content_ref, content_ref, check_plan",
+    "execution": "python3 -B, live project helper imported read-only; no bytecode, product tests, native calls or candidate writes",
+    "candidate_file_matches_supplied_sha256": true,
+    "shared_bundle_matches_supplied_ref": true,
+    "all_ten_tl_story_refs_match_real_helper": true,
+    "input_integrity": {
+      "product-acceptance-input.md": "match",
+      "docker-risk-override-product-disposition.md": "match",
+      "ui-preimplementation-review.md": "match",
+      "standards-effective.json": "match",
+      "dependency-override-disposition.md": "match",
+      "prd_full_file_after_PO_risk_note": "match",
+      "architecture.md": "match",
+      "dependency-resolution-v2.md": "match"
+    },
+    "canonical_id_sets_match": true,
+    "requirement_map_story_membership_and_acceptance_map_check_refs_valid": true,
+    "criterion_requirement_refs_contained_in_own_story": true,
+    "story_requirement_union_covers_all_prd_requirements": true,
+    "strict_original_candidate": {
+      "valid": false,
+      "error_count": 10,
+      "errors_only": "One missing planning_agreement for each of S1..S10; intentionally absent in the draft.",
+      "not_a_product_rejection": true
+    },
+    "strict_in_memory_agreement_probe": {
+      "valid": true,
+      "errors": [],
+      "method": "Deep-copy candidate in memory; add each exact po_ref below and existing tl_ref with real story_content_ref; call check_plan(require_joint=True, standards_effective=candidate.standards_effective, requirement_ids=canonical_ids).",
+      "scope": "Metadata/schema, criterion containment, standards refs, duplicate-case, dependency DAG, parallel boundary/resource checks. The unmodified draft exits validation early on missing agreements; the in-memory probe exercises the remaining strict checks.",
+      "not_persisted": true,
+      "does_not_prove_product_behavior": true
+    }
+  },
+  "coverage_review": {
+    "status": "complete_for_planning_not_execution",
+    "requirements": {"covered": 28, "total": 28, "map_ref": "joint-plan-candidate.json#/requirement_map"},
+    "canonical_acceptance_criteria": {"covered": 36, "total": 36, "map_ref": "joint-plan-candidate.json#/acceptance_map"},
+    "use_cases": {"covered": 8, "total": 8, "map_ref": "joint-plan-candidate.json#/use_case_map"},
+    "story_criteria": 22,
+    "metric_dictionary_oracles": 18,
+    "review": [
+      "Coverage is substantive by cases/expected/verification, not just ID presence: offline failure/replay, common durable query, each harness source, sizes/lifecycle, time/calls, process/results/consumption, provenance/cohorts and compatible import/continuity have explicit consumers and independent expectations.",
+      "F+V1 forms a genuine locally demonstrable enabling outcome in S1; S2 is explicitly a consultable basic service, not a claim that all six perspectives already exist.",
+      "S6-S9 each deliver report/query plus their own visible capability; M1 verifies composition of delivered capabilities, not a missing feature deferred to a final layer-only story.",
+      "Shared Q obligations are referenced once and exercised at affected surfaces. M2 is integrated review/regression, not an unowned implementation story.",
+      "AC-009/021 require all mapped story facets and real first-access evidence; partial S2 is insufficient. AC-012 requires each announced harness run, not all-unavailable fixtures. AC-008/034/035 retain real post-implementation/manual evidence.",
+      "AC-006 is covered as configured-publication checks plus the explicit accepted-risk/unverified isolation assurance; full technical compliance is not inferred."
+    ],
+    "uncovered_ids": [],
+    "required_product_deltas": [],
+    "stakeholder_questions": []
+  },
+  "joint_slicing_review": {
+    "value_and_priority": "Offline/local safety first, then real common query path, three source-specific capture verticals, context/time/process-token/history views and optional import/continuity. No artificial DB/API/UI story partition.",
+    "ownership": "Each story has one declared implementer role and owns its complete result within its boundaries. S2 assigns the complete service-query-base-UI vertical and its backend tests to A6; A5 consultation does not create concurrent writes. A2 retains acceptance, A3 visual verdict, A8 independent code review and fresh A7 validation.",
+    "shared_interface_readiness": "C1-C8 plus exact input revisions resolve schema/receipt/binding, helper CLI/setup inventory, OTLP durable store, typed query/report, Grafana navigation and packaging contracts at planning level. S1 and S2 realize and freeze those selected contracts before adapters; this is not delegating a missing product/interface choice to implementers.",
+    "parallelism": "Only S3/S4/S5 code/fixture work shares native group; pairwise boundaries and scratch registry/outbox/native-home resources are disjoint. No shared live daemon/ports/provider session during parallel fixture work. Actual native/provider/Docker/query runs and generated integration are serialized as specified.",
+    "serial_shared_files": "S2->S6->S7->S8->S9 serial ownership of SQL/metrics/report/UI and S10 later state/import changes contains shared-file work. Missing shared API or changed contract returns to A4 rather than unauthorized adapter edits.",
+    "barriers": "Code/fixture integration can unblock S6-S10 using their declared S2/contracts without fabricating acceptance of S3-S5. Native evidence pending stays attached to the same incomplete adapter story; it cannot be marked complete or AC-012 PASS for scheduling convenience.",
+    "findings": []
+  },
+  "items": [
+    {
+      "story_id": "S1",
+      "content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/0",
+      "review_id": "A2-W44-CANDIDATE-1-S1",
+      "tl_ref": "A4-W44-CANDIDATE-1-S1",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact F+V1 foundation content and S1-C1..C3 under the reviewed bundle; local record/reopen/status/replay value only.",
+      "product_review": {
+        "outcome": "A producer can preserve useful safe metadata without Docker, reopen it and inspect failures/pending before later delivery. Foundation has its own demonstrable result, not a promise of future UI.",
+        "cases_expected": "Concurrent semantic/direct/pending paths, unsafe fields and unknown native actor, duplicate/conflict, unavailable service/permissions, finite retry/partial/oversize and identity/OTLP namespaces have verifiable expected records, status and cursors.",
+        "containment": "Schemas, helper/state/telemetry, product invocation instrumentation and focused tests fit S1 boundaries; no store-final durability or native-support claim. Minimum identity and runtime provenance are not deferred to S10.",
+        "shared_facets": "C1/C2/C3/C8 and Q-PRIV/HONEST/LIGHT/DUR/COMPAT remain referenced obligations, without copying later full-service acceptance."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S1-CONTRACT", "CHK-S1-OFFLINE", "CHK-S1-IDENTITY-OTLP"],
+        "observable_result": "Complete valid semantic lines, safe provenance/errors, explicit unknown/pending, durable local reopen, ack-controlled cursor, no fake totals and namespaced stable IDs.",
+        "evidence_limit": "Contract receiver/fake clock proves local behavior, not PostgreSQL durability, Docker isolation, real provider capture or dashboard completion."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S2",
+      "content_ref": "sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/1",
+      "review_id": "A2-W44-CANDIDATE-1-S2",
+      "tl_ref": "A4-W44-CANDIDATE-1-S2",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact end-to-end common service/query/basic UI vertical, S2-C1..C3, pinned packaging and scoped Docker accepted-risk handling.",
+      "product_review": {
+        "outcome": "Two automatically associated projects become durable queryable observations visible through real SQL/Grafana overview, coverage and work detail. This is a useful partial milestone, not six-perspective first-access PASS.",
+        "cases_expected": "Concurrent project identity/start, COMMIT/lost-ack/restart/storage failures, bounded parser/auth/fake endpoint, packaging/legal inventory and base UI states have their own acceptance.",
+        "containment": "Receiver/DB/Compose/package, generic setup/build inventory and base UI have one accountable vertical owner with tests. S1 interfaces are consumed; later adapter directories remain separate.",
+        "shared_facets": "Exact C4/C7 security/package contracts and C5/C6 frames apply. The previously accepted Docker risk omits only the extra engine/routing guard, never auth/ownership, loopback configuration, privacy or durability."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S2-DURABLE-QUERY", "CHK-S2-PACKAGE-AUTH", "CHK-S2-BASE-UI"],
+        "observable_result": "200 only after atomic real-store commit/dedup; expected project IDs once in Grafana query frames after faults/restart; safe endpoint/errors, exact effective package inventory, working three base views.",
+        "evidence_limit": "Actual authorized stack/query/listener tests and real visual evidence remain future. Configured 127.0.0.1 is not verified effective isolation or full AC-006 PASS; S2 alone cannot satisfy AC-009/021."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S3",
+      "content_ref": "sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/2",
+      "review_id": "A2-W44-CANDIDATE-1-S3",
+      "tl_ref": "A4-W44-CANDIDATE-1-S3",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact OpenCode capture/setup vertical, S3-C1..C2 and its own native-observed evidence requirement.",
+      "product_review": {
+        "outcome": "PC-scoped OpenCode usage/context/lifecycle reaches the ledger/query path with honest accounting and dispatch binding instead of model self-report.",
+        "cases_expected": "Disjoint I1700/O280/T1980, source-defaulted/missing zeros, aggregates/deltas/replay/late usage, role switch/fork, mixed-PC exclusion and setup consent/preservation are specific and testable.",
+        "containment": "OpenCode directory/capability/template/tests are disjoint from S4/S5. Shared S1/S2 interfaces are consumed after freeze; no npm runtime, global host change or parallel builder ownership is hidden.",
+        "shared_facets": "Source-versioned fixtures plus N-P1 and VO-P2 retain privacy, scope, limitations and a run particular to this harness/API/provider."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S3-MAPPING", "CHK-S3-SETUP", "NATIVE-OC"],
+        "observable_result": "Expected normalized observations and replay-safe source identity; unrelated settings preserved; actual approved source evidence recorded before claiming native support.",
+        "evidence_limit": "Injected events/fixtures are not provider observations. Missing permission leaves native criterion and story acceptance pending, not all-unavailable PASS; native/query runs are serialized and separately authorized."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S4",
+      "content_ref": "sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/3",
+      "review_id": "A2-W44-CANDIDATE-1-S4",
+      "tl_ref": "A4-W44-CANDIDATE-1-S4",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact Codex issuer/receipt/model-hook vertical and S4-C1..C2, without interpreting shell output as native identity.",
+      "product_review": {
+        "outcome": "A Codex PC step has real issuer/request/attempt provenance or an explicit known-granularity limit, preserving native trust and late-attribution accuracy.",
+        "cases_expected": "Root/spawn/evidenced hosted issuer, whole result/commit/synchronous ack/next matching request, cross-issuer replay and ambiguity/order negatives have precise outcomes. Inclusive T1200 rather than1880, nullable use, discrepancies and retry count_basis are explicit.",
+        "containment": "Codex adapter/template/tests and its own narrow stdlib MCP helper fit S4 boundaries; no shared builder edits, arbitrary stdout/transcript parsing or missing future protocol choice is delegated.",
+        "shared_facets": "D2 and C1/C2/C3/C7/C8 remain exact technical dependencies; known local registration and host-injected IDs are not replaced by a model argument or session-to-thread inference."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S4-ISSUER", "CHK-S4-MAPPING-SETUP", "NATIVE-CODEX"],
+        "observable_result": "Only a committed unique matching issuer receipt activates the next evidenced request scope; earlier dispatch is not retrobound. Normalized counters, safe gaps and settings/trust preservation are observable.",
+        "evidence_limit": "MCP source fixtures prove adapter logic, not installed host/provider capture. Native trust/provider access remains a prerequisite to the pending run, never bypassed or simulated into AC-012 PASS."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S5",
+      "content_ref": "sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/4",
+      "review_id": "A2-W44-CANDIDATE-1-S5",
+      "tl_ref": "A4-W44-CANDIDATE-1-S5",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact Copilot CLI existing-session capture/setup vertical and S5-C1..C2 with source-granularity limitations intact.",
+      "product_review": {
+        "outcome": "Known PC-only Copilot usage reaches the shared observation path once, preserving coarse scope rather than manufacturing a usage-to-turn/actor join.",
+        "cases_expected": "Leaves1200+300 yield1500 once; forwarded/replay and parent1500 do not yield3000. No-turn usage, mixed sessions, auxiliary data and pre-ledger loss remain correctly qualified.",
+        "containment": "Copilot extension/descriptor/capability/template/tests are disjoint within the native group; no SDK replacement client/session, hidden global feature toggle or shared helper edit.",
+        "shared_facets": "Existing injected API/session and C1/C2/C3/C7/C8, privacy and shutdown budgets are preserved; native support cannot be inferred from schema names or chronological parentId."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S5-ACCOUNTING", "CHK-S5-SETUP", "NATIVE-COPILOT"],
+        "observable_result": "Accounting-origin dedup and explicit coverage gaps/coarse values, safe immediate selection, preserved configuration and versioned actual native evidence for claimed combinations.",
+        "evidence_limit": "Ephemeral omissions are capture gaps, not permission to recover precise roles by aggregate difference. Source fixtures/host-injected API references are not a native observed run."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S6",
+      "content_ref": "sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/5",
+      "review_id": "A2-W44-CANDIDATE-1-S6",
+      "tl_ref": "A4-W44-CANDIDATE-1-S6",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact context/handoff/lifecycle/trace analysis vertical and S6-C1..C2 over S2 normalized observations.",
+      "product_review": {
+        "outcome": "The stakeholder can inspect context entry, request snapshots, actual transferred envelope size and evidenced logical/physical relations in report, SQL and visible tables.",
+        "cases_expected": "Unicode6B/2codepoints with optional token-size1, subset scope, serialized refs/no dereference, distinct retry versus replay, same-ID role change versus resume/fork/recreation/compaction and unknown populations are testable.",
+        "containment": "This slice owns its report/metric/SQL/context/detail/coverage extensions serially; no raw source capture or later complete dashboard outcome is required to demonstrate it.",
+        "shared_facets": "C5/C6 frame scope/as-of, filters versus detail focus, provenance and table requirements are applied to this perspective. Independent size/lifecycle/coverage oracles prevent parity-only acceptance."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S6-SIZE", "CHK-S6-TRACE-UI", "OBX-ORACLE-sizes", "OBX-ORACLE-lifecycle", "OBX-ORACLE-coverage"],
+        "observable_result": "Numerically correct separate size/lifecycle values and queryable full-ID trace tables, no inferred edges/recreation, honest unknown/missing/source/scope with accessible visible detail.",
+        "evidence_limit": "Fixture observations are sufficient for formula/contract tests, not native capability certification or actual UI accessibility. Real query and A6 capture/A3/A7 manual evidence remain required."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S7",
+      "content_ref": "sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/6",
+      "review_id": "A2-W44-CANDIDATE-1-S7",
+      "tl_ref": "A4-W44-CANDIDATE-1-S7",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact time/wait/model-tool-call perspective with report/query and S7-C1..C2.",
+      "product_review": {
+        "outcome": "The stakeholder sees observed durations, waits, open work, retries and auxiliary calls without mistaking concurrency or unknown time for active computation.",
+        "cases_expected": "A/B durations10, union/wall15 versus request-seconds20, complete wait2/non-wait8, partial unclassified, invalid/open pairs, two dispatches/retry1, blocked proposals and coarse auxiliary counts have independent expected outcomes.",
+        "containment": "Serial report/metric/SQL/time/detail boundaries follow S6; this is a coherent visible capability, not a timing library promised to a later UI story.",
+        "shared_facets": "Source count_basis, per-observer clocks, null/missing populations and C5/C6 frame/navigation contracts remain qualified."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S7-TIME", "CHK-S7-TIME-UI", "OBX-ORACLE-duration", "OBX-ORACLE-wait", "OBX-ORACLE-calls", "OBX-ORACLE-aux"],
+        "observable_result": "Correct interval unions/counts/populations in extended report, SQL and time/detail tables; partial waits do not become measured CPU and coarse counts do not become invented request rows.",
+        "evidence_limit": "Clock/event fixtures test arithmetic and count semantics. Real visual/manual review and source-specific native evidence remain distinct and pending; no E2E authority follows."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S8",
+      "content_ref": "sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/7",
+      "review_id": "A2-W44-CANDIDATE-1-S8",
+      "tl_ref": "A4-W44-CANDIDATE-1-S8",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact process/results plus token comparison vertical and S8-C1..C2, including every assigned dictionary oracle and legacy/extended distinction.",
+      "product_review": {
+        "outcome": "Process/quality accompanies consumption, with transparent populations, correction classes, acceptance bases and source coverage for manual comparison.",
+        "cases_expected": "First-pass handoff2/3 versus delivery acceptance; escapes3/2 uncapped; starts/open/reclassification/repeated/W8/mode/model/independence; own1000+later correction200 by closure cutoff; global1800 versus actor1500+excluded300; inclusive/disjoint/native-estimate and missing/defaulted cases are explicit.",
+        "containment": "One serial owner extends report/SQL/metrics and process/tokens/overview together. Cohort cost/result semantics are delivered here rather than deferred as an unrelated history-layer obligation.",
+        "shared_facets": "All assigned independent oracles, C5/C6 frames, same-record legacy compatibility and Q-HONEST prevent double counting, silent filter ignoring or tautological SQL/report comparison."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S8-PROCESS-REPORT", "CHK-S8-USAGE-UI", "OBX-ORACLE-steps", "OBX-ORACLE-handoffs", "OBX-ORACLE-rejection", "OBX-ORACLE-escapes", "OBX-ORACLE-health", "OBX-ORACLE-models", "OBX-ORACLE-corrections", "OBX-ORACLE-post-done", "OBX-ORACLE-tokens-change", "OBX-ORACLE-rework", "OBX-ORACLE-consumption"],
+        "observable_result": "Expected n/N/null/missing/arithmetic by compatible observation set, cutoff and filter; legacy values stay compatible on identical records; descriptive views show no not_filtering verdict, efficiency ranking or causal claim.",
+        "evidence_limit": "Independent oracles are product expectations, not measured session consumption. Future SQL/Grafana query and manual rendering evidence remain necessary; equal outputs from two implementations alone do not prove correctness."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S9",
+      "content_ref": "sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/8",
+      "review_id": "A2-W44-CANDIDATE-1-S9",
+      "tl_ref": "A4-W44-CANDIDATE-1-S9",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact historical comparison/navigation vertical and S9-C1..C2 with M1 as composition evidence, not deferred implementation.",
+      "product_review": {
+        "outcome": "Historical perspective compares executing runtimes and compatible populations, and the supplied cross-view journey preserves effective scope.",
+        "cases_expected": "Consumer HEAD changes, loaded runtime versus recorder, late/revised data, v1/v2/unknown roles, closure/usage/correction provenance, unsupported dimensions and multivalue/filter/focus/back/reset/old-frame states have defined expected behavior.",
+        "containment": "History and overview plus serial report/SQL/metric/navigation tests contain its own new value; S2/S6/S7/S8 already own their complete useful perspectives. M1 validates the eight-view whole without supplying missing features.",
+        "shared_facets": "C6 navigation/timezone/all-history and C5 per-frame scope/as-of apply everywhere through their earlier producers, with integration verification here rather than a blanket grant to edit their files."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S9-PROVENANCE", "CHK-S9-NAVIGATION", "M1", "VIS-01", "VIS-04", "VIS-05", "VIS-06", "VIS-07"],
+        "observable_result": "Runtime/role provenance intact, compatible cohorts and applicable filters, eight real provisioned views with retained range/focus and accessible history; no current HEAD substitution or causal scoring.",
+        "evidence_limit": "M1 and manual checks must use implemented UI and real query data after authority. JSON/API/wireframes do not prove first-access usability, keyboard, contrast or reflow. No automatic browser/E2E authorization."
+      },
+      "required_changes": []
+    },
+    {
+      "story_id": "S10",
+      "content_ref": "sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/9",
+      "review_id": "A2-W44-CANDIDATE-1-S10",
+      "tl_ref": "A4-W44-CANDIDATE-1-S10",
+      "verdict": "approve",
+      "checklist_result": "PASS",
+      "scope": "Exact optional metadata import/continuity/retention vertical and S10-C1..C2 over previously delivered history/query capabilities.",
+      "product_review": {
+        "outcome": "Compatible historical metadata becomes queryable once without rewriting sources or provenance, and already ingested history survives supported moves and source removal.",
+        "cases_expected": "Explicit v1/observation JSONL/OTLP mapping, repeat/live collision, invalid neighbors/unknown major/unsafe extra fields, unknown roles/runtime, older-than30d/restart/removal and copied/ambiguous/denied identity have safe expected results.",
+        "containment": "Import/helper/state/history documentation and focused fixtures/tests are sequential after S9. Minimum identity and durable storage already belong to S1/S2, so they are not postponed as missing end-to-end foundations.",
+        "shared_facets": "C1/C3/C4/C5/C8 and Q-PRIV/DUR/COMPAT preserve allowlist-before-ledger, atomic accepted batches, no TTL/purge, known-as-of failures and original role contracts."
+      },
+      "validation_expected": {
+        "checks": ["CHK-S10-IMPORT", "CHK-S10-RETENTION"],
+        "observable_result": "Expected accepted/duplicate/invalid/unsupported/dropped/unresolved counts and IDs with unchanged source bytes, queryable retained history, correct project continuity or explicit provisional identity and no false storage ack.",
+        "evidence_limit": "Old timestamps alone do not prove retention policy; inspect effective retention and exercise authorized stack restart/removal. Future native source capture and actual UI evidence are not inferred from imported fixtures."
+      },
+      "required_changes": []
+    }
+  ],
+  "accepted_risk": {
+    "decision_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+    "decision_id": "SD-OBX-DOCKER-ISOLATION-RISK-20261210",
+    "operational_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md",
+    "product_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/docker-risk-override-product-disposition.md",
+    "treatment": "Accept the already authorized bounded omission of the additional Docker engine/backend/effective-routing guard. No new question or W2/W3, no guard implementation, no host changes and no verified isolation/whole AC-006 PASS.",
+    "committee": {"decision": "continue-search", "weighted_result": "2/3", "unanimity_result": "fail", "qa_vote": "reject"},
+    "unchanged_controls": "Configured loopback publication, genuine endpoint proof/ownership/generation, metadata-only privacy, durable local fallback, bounded delivery, retention, pins/mitigations/legal obligations and independent future evidence."
+  },
+  "execution_and_acceptance_limits": {
+    "product_tests": "not_run",
+    "stack_verified": "not_run",
+    "native_observed": "not_run",
+    "visual_review_approved": "not_run; pre-fit only is already delivered",
+    "permissions": "P-W5, P-STACK, P-NATIVE, P-PROVIDER, P-MANUAL, P-TREES and P-DISTRIBUTION remain as specified in the reviewed candidate. This PO content approval grants none of them.",
+    "evidence_policy": "Fixtures/emulated receivers may demonstrate only declared local/source logic; no emulated Docker, provider, configuration or UI becomes observed acceptance. Native/stack/manual prerequisites remain explicit future execution needs, not missing W4 product definitions.",
+    "no_authorization": ["W4.6 stakeholder go-ahead", "code implementation", "actual Docker/native/provider/browser execution", "home/global install", "provider/credential/trust/permission/configuration changes", "commits or pushes", "frozen-runtime refresh"]
+  },
+  "handoff_to_A4": {
+    "can_persist_W4_5_exact_approved_contents_without_product_changes": true,
+    "affected_stories_changes_pending": [],
+    "required_product_deltas": [],
+    "next_action": "A4 may persist these identical story contents in W4.5 with genuine planning_agreement using each po_ref above, existing exact tl_ref and content_ref. Keep the approved shared bundle, maps, oracles, execution/resource sequencing, permissions and risk disposition available by reference; run strict delivery plan validation after persistence.",
+    "formalization_not_product_delta": "Adding planning_agreement and operational final-record identity does not alter story_content_ref under the real helper. The final plan file will have its own full-file hash; do not claim it equals the draft file hash.",
+    "change_rule": "Changed scope/cases/expected/boundaries/dependencies/technical contracts or relevant shared inputs require recomputation and affected PO/TL confirmation. Status/worktree/branch exclusions from the helper are not permission to change the reviewed execution/resource policy silently.",
+    "no_advance_approval": "These are approvals after reading the exact ten contents, not approval of unreviewed future edits. Stakeholder architecture/plan presentation, freshness and go-ahead W4.6 remain next independent gates.",
+    "operational_record_scope": "Only this PO review JSON written. Candidate, TL files, final stories, PRD/PID/configuration, progress, telemetry and runtime untouched by this review."
+  }
+}

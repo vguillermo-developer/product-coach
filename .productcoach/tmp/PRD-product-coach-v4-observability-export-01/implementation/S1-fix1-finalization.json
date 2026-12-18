@@ -1,0 +1,58 @@
+{
+  "record_kind": "S1_fix1_submission_finalization",
+  "recorded_at": "2026-12-12T00:17:17.650410+00:00",
+  "actor": "A5",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "submission_attempt": 2,
+  "implementation_iteration": 2,
+  "new_attempt_started": false,
+  "code_writes": false,
+  "tests_rerun": false,
+  "current_product_files_match_final_snapshot": 15,
+  "fix_delta_sha256": "df1a83c22c3bcf69f78946c0d71ee81d1277de89be06c94996ba327e8a4b4525",
+  "checks": [
+    {
+      "check_id": "CHK-S1-FIX1-FOCUSED-v1",
+      "complete": true,
+      "recorded_exit_code": 0,
+      "content_ref": "sha256:a270fd1aaa9bee138b0682f85960bb2b26ad3ced08ea25dd9d6036d3e25f6a82",
+      "matches_current_inputs": true,
+      "rerun": false
+    },
+    {
+      "check_id": "CHK-S1-FIX1-LEGACY-v1",
+      "complete": true,
+      "recorded_exit_code": 1,
+      "content_ref": "sha256:57fb6fe608b31c816b198bf461060503eb5636d6eaef747852ac805b7eda2d2c",
+      "matches_current_inputs": true,
+      "rerun": false
+    },
+    {
+      "check_id": "CHK-S1-FIX1-WHITESPACE-v1",
+      "complete": true,
+      "recorded_exit_code": 0,
+      "content_ref": "sha256:fc2588caeb9e691b6b3739240fd0f97b4aba07780e77bc9d7ca20f8474c24d5a",
+      "matches_current_inputs": true,
+      "rerun": false
+    }
+  ],
+  "story_content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+  "current_plan_sha256": "95fb43513ce932a4598ea2d2db406e9ecb39f70d344a473dd3a80caac2cef601",
+  "plan_note": "Current PO/TL S2-only boundary amendment recognized; S1 approved content unchanged. No .gitignore or inventory implementation by A5.",
+  "attempt1_artifacts_preserved": true,
+  "protected_user_files_unchanged": true,
+  "handoff_request_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-handoff-request-2.json",
+  "all_payload_refs_exist": true,
+  "candidate_schema_fields_known": true,
+  "missing_receiver_result_is_intentional": true,
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "review_memory_revision_observed": 6,
+  "review_memory_written": false,
+  "telemetry_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-telemetry.json",
+  "step_start_ts": "2026-12-11T17:38:49.428560Z",
+  "step_end_ts": "2026-12-12T00:17:17.632752Z",
+  "ready_for_same_A8_attempt2": true
+}

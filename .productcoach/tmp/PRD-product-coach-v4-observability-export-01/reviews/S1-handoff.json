@@ -1,0 +1,74 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-1",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W5",
+  "to_workflow": "W5",
+  "from_step": "W5.1",
+  "to_step": "W5.2",
+  "sender": "A5",
+  "receiver": "A8",
+  "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "payload_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-diff.patch",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-telemetry.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+  ],
+  "temporary_context_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json"
+  ],
+  "cleanup_condition": "Temporary context accepted as usable and reviewed; retain through correction, independent review, required validation and accepted PRD closure under frozen durable-record rules. The implemented-story submission is rejected, not the usability of the temporary pack.",
+  "expected_outputs": [
+    "A5 corrects OBX-S1-F001 through OBX-S1-F004 inside S1 boundaries and supplies a concrete fix delta, change_rationale and focused regression evidence.",
+    "Resume the same persistent A8 context ses_d9b00838cffeafL90q7Q2OhKP1 and original S1/W5.2 loop; no S1 approval, S2 start or QA transition follows from accepting the context pack."
+  ],
+  "attempt": 1,
+  "pending_events": [],
+  "result": "rejected",
+  "rejection_feedback": {
+    "failed_criteria": [
+      "S1-C1",
+      "S1-C2",
+      "S1-C3"
+    ],
+    "evidence": [
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f001--fallback-ledger-continuity--high",
+        "observation": "Same stable semantic event across common and project fallback ledgers commits twice with the same project/measurement but different work/record IDs; v1 remains one line. Recovery selects empty common state without exposing the known fallback backlog. Code: observation_state.py:360-378,578-587; observability.py:264-306,314-337,575-589.",
+        "origin_step": "W5.1"
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f002--combined-binding-scope--high",
+        "observation": "A valid combined event for work A/W5 plus a binding for work B/W4 with the same invocation/project/actor/runtime returns a committed bind receipt for B, while its semantic projection is A/W5. Code: observability.py:279-285,338-347; observation_state.py:399-430.",
+        "origin_step": "W5.1"
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f003--http-full-ack-framing--high",
+        "observation": "Actual stdlib HTTPResponse parser receives authenticated 200 application/json declaring Content-Length 100 with only two body bytes {}; drain marks the record acked and advances source cursor to 7 despite truncated framing. Code: observability.py:418-436,511-514,529.",
+        "origin_step": "W5.1"
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f004--semantic-list-types--medium",
+        "observation": "A complete safe freshness_check with failing_operations=[1] passes the unchanged strict v1 validator with errors=[] but safe_semantic rejects invalid_identity because every list element is treated as a UUID. Code: observation_contract.py:307-317.",
+        "origin_step": "W5.1"
+      }
+    ],
+    "required_change": "Resolve all four stable findings within the existing S1 obligation: F001 preserve/reconcile semantic work/receipt identity and known pending fallback recovery across storage transitions; F002 validate combined event/binding work/workflow and supplied logical identity consistently before commits; F003 require complete supported HTTP response framing before full ack, retaining retryable uncertainty and unmoved cursors on truncation; F004 validate semantic list elements by schema-owned item type while retaining safe bounded integer lists and rejecting unsafe identity values. Add focused positive/negative, reopen/replay and regression checks described in S1-review.md. Preserve metadata-only selection, strict standalone v1, finite budgets and original risk dispositions. Send boundary needs to A4, never defer a missing S1 obligation to S2. Resubmit a concrete fix delta and change_rationale to the same persistent reviewer and loop.",
+    "prior_attempts": [],
+    "rejection_category": "code_defect",
+    "detected_in_step": "W5.2",
+    "suspected_origin_step": "W5.1",
+    "self_check_result": {
+      "status": "own_step_ruled_out",
+      "notes": "Independent nonproducing A8 read all delivered source/test files and exact architecture/PO/story contracts, verified submitted patch against all 15 current target files including untracked ones, and reproduced each defect through actual product APIs or the actual stdlib HTTPResponse parser in owned isolated fixtures. Matching producer focused evidence is retained but does not cover these failing cases. Known baseline ignore and S2 inventory diagnostics are separate and are not grounds for this rejection. No alternate reviewer, changed review target, new native permission, Docker guard or product scope is assumed."
+    }
+  }
+}

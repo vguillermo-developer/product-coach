@@ -1,0 +1,71 @@
+{
+  "record_kind": "A4_existing_obligation_technical_boundary_proposal",
+  "proposal_id": "OBX-S2-BASELINE-IGNORE-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "actor": "A4",
+  "status": "proposed_not_applied_pending_A2_exact_content_confirmation",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "operating_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "classification": "Existing telemetry-ignore/test-contract obligation; ordinary technical boundary reconciliation, not a new product requirement or risk waiver.",
+  "origin": {
+    "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-LEGACY-v1",
+    "related_check": "CHK-S1-LAYOUT-v1",
+    "HEAD": "2ee3e11a6174e57f81240abddd4dc2fbd685822e"
+  },
+  "base": {
+    "story_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S2.json",
+    "story_file_sha256": "238cb5103291323b2c12d4914924a2d47427dc8b49014598d7fd8cd6b67090be",
+    "story_content_ref": "sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e",
+    "approved_plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7"
+  },
+  "story_change": {
+    "story_id": "S2",
+    "owner_role": "A6",
+    "patch": [
+      {"op": "add", "path": "/boundaries/-", "value": ".gitignore"}
+    ],
+    "proposed_story_content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+    "unchanged": [
+      "description, product value, included/excluded behavior and technical contracts",
+      "all requirements and acceptance criteria",
+      "all implementation steps, dependencies, parallel groups and resource reservations",
+      "S1 boundaries, S1 reviewed code and S1 review loop"
+    ],
+    "agreement_handling": "Existing planning_agreement covers only the base content. After genuine A2 confirmation, A4 must persist the affected S2 agreement and embedded plan references for the proposed content and validate strict joint planning with the frozen helper. Preserve the original approval/go-ahead hash and amendment history; do not fabricate approval or silently reuse the old agreement for changed content."
+  },
+  "product_edit_after_confirmation_only": {
+    "path": ".gitignore",
+    "base_file_sha256": "9fba04d15e3db898b4f56ac6e05e8d5f1f8fa770b1c5049ff8844093947be17a",
+    "operation": "Append exactly one line; preserve every existing byte.",
+    "append_utf8": ".productcoach/telemetry/\n",
+    "expected_file_sha256": "56daded361424a2b5c4dd54ff070abe69ad0621fdbffe95da865c32311482f6c",
+    "expected_semantic_effect": "None on currently ignored paths; the existing broad .productcoach/ rule remains. Satisfies both existing literal assertions without weakening tests.",
+    "concurrent_change_policy": "Recheck the file immediately before editing. If changed, preserve it and reconcile the additive delta with A4; do not restore HEAD or overwrite user work."
+  },
+  "confirmation": {
+    "technical_recommendation": "A4 recommends this exact additive solution, not a test/checker rewrite.",
+    "po_actor": "A2",
+    "po_confirmation": null,
+    "required_binding": "Genuine A2 confirmation of this proposal and proposed_story_content_ref sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249 before plan persistence or product implementation.",
+    "new_stakeholder_decision_required": false,
+    "reason": "No new product behavior, acceptance criterion, dependency, permission or risk acceptance. Existing W5 go-ahead covers ordinary in-scope technical remediation."
+  },
+  "execution_prerequisites": [
+    "A8 ses_d9b00838cffeafL90q7Q2OhKP1 approves S1; A4 reconciles and freezes the approved S1 interface before S2 starts.",
+    "A2 confirms this exact technical delta; A4 persists and validates only the affected plan/agreement records.",
+    "A1 assigns the planned S2 owner A6; no producer context is invented here."
+  ],
+  "verification_after_edit": [
+    "python3 -B -m unittest tests.telemetry.test_telemetry.LayoutTest.test_gitignore",
+    "python3 -B tools/check_layout.py",
+    "python3 -B -m unittest tests.telemetry.test_telemetry",
+    "git check-ignore --no-index -v -- .productcoach/telemetry/PRD-product-coach-v4-observability-export-01/events.jsonl"
+  ],
+  "not_authorized_by_this_proposal": [
+    "implementation now, S1 review verdict, S2 start before S1 approval/interface freeze",
+    "removing broad ignores, weakening literal checks or changing product requirements",
+    "new story, PRD/PID amendment, full readiness/research cycle or review-loop reset",
+    "additional file boundaries, host/global/provider/native/browser changes"
+  ]
+}

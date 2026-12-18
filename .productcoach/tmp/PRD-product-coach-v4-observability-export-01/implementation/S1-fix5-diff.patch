@@ -1,0 +1,190 @@
+diff --git a/tools/observation_state.py b/tools/observation_state.py
+--- a/tools/observation_state.py
++++ b/tools/observation_state.py
+@@ -121,9 +121,7 @@
+     def coordinate(self, project_root):
+         """One explicit project checkpoint, never directory discovery or a daemon."""
+         project = Path(project_root).resolve()
+-        if self.path.name == "outbox.sqlite3" and self.path.parent.name == "observability" and \
+-                self.path.parent.parent.name == ".productcoach" and self.path.resolve().parents[2] != project:
+-            raise ContractError("binding_scope_conflict")
++        self._check_main_owner(project)
+         self.project_root = project
+         if self.peer_path is not None and self.peer_path != self.project_root / ".productcoach/observability/outbox.sqlite3":
+             self._detach()
+@@ -138,6 +136,23 @@
+             self.coverage_degraded = True
+             # A failed complementary checkpoint must not discard a usable main.
+             return False
++
++    def _check_main_owner(self, project):
++        """The existing physical checkpoint predicate, without coordination."""
++        if self.path.name == "outbox.sqlite3" and self.path.parent.name == "observability" and \
++                self.path.parent.parent.name == ".productcoach" and self.path.resolve().parents[2] != project:
++            raise ContractError("binding_scope_conflict")
++
++    def _semantic_main_identity(self, project):
++        self._check_main_owner(project)
++        main = next((Path(row[2]).resolve() for row in self.db.execute("PRAGMA database_list")
++                     if row[1] == "main"), None)
++        if main != self.path.resolve():
++            raise ContractError("binding_scope_conflict")
++        identity = self.db.execute("SELECT id FROM main.ledger_identity WHERE slot=1").fetchone()
++        if identity is None:
++            raise ContractError("storage_unavailable")
++        return self.db, main, identity[0]
+ 
+     def _detach(self):
+         if any(row[1] == "continuity" for row in self.db.execute("PRAGMA database_list")):
+@@ -495,6 +510,7 @@
+     def admit_semantic(self, project, resolve, reserve):
+         """Readonly resolution, locked read-set revalidation, one admitted commit."""
+         project = Path(project).resolve()
++        main_identity = self._semantic_main_identity(project)
+         try:
+             with self._recovery_budget() as deadline:
+                 with _SemanticReadSet(self, project, deadline) as view:
+@@ -520,6 +536,8 @@
+                 remaining = max(0, min(100, int((deadline - time.monotonic()) * 1000)))
+                 self.db.execute(f"PRAGMA busy_timeout={remaining}")
+                 with self.transaction():
++                    if self._semantic_main_identity(project) != main_identity:
++                        raise ContractError("binding_scope_conflict")
+                     with _SemanticReadSet(self, project, deadline, locked=True) as view:
+                         plan = resolve(view)
+                         if view.signature() != before:
+diff --git a/tests/observability/test_state.py b/tests/observability/test_state.py
+--- a/tests/observability/test_state.py
++++ b/tests/observability/test_state.py
+@@ -32,6 +32,131 @@
+ 
+ 
+ class StateTest(StateCase):
++    def physical_owner_fixture(self, base=None):
++        from observability import invoke
++        base = base or self.root
++        base.mkdir(parents=True, exist_ok=True)
++        common, a, b = base / "owner-common", base / "owner-A", base / "owner-B"
++        a.mkdir()
++        b.mkdir()
++        state, _ = open_state(common, a)
++        invoke(a, ROOT, state, harness="opencode")
++        state.close()
++        state, _ = open_state(common, b)
++        invocation = invoke(b, ROOT, state, harness="opencode")
++        state.close()
++        request = self.semantic_request(invocation)
++        request["event"]["ts"] = "2026-12-16T17:00:00Z"
++        return common, a, b, request
++
++    def owner_database_snapshot(self, *paths):
++        result = []
++        for path in paths:
++            with contextlib.closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
++                contents = list(db.iterdump())
++            result.append((path.read_bytes(), contents))
++        return result
++
++    def test_fix5_foreign_private_main_rejects_before_all_imports_and_v1(self):
++        from observability import semantic_record
++        import telemetry
++        common, a, b, request = self.physical_owner_fixture()
++        paths = [root / ".productcoach/observability/outbox.sqlite3" for root in (a, b)]
++        paths.append(common / "state.sqlite3")
++        state = State(paths[0])
++        before = self.owner_database_snapshot(*paths)
++        legacy = [telemetry.events_path(root, request["event"]["work_id"]) for root in (a, b)]
++        legacy_before = [path.read_bytes() if path.exists() else None for path in legacy]
++        changes, project_root, peer = state.db.total_changes, state.project_root, state.peer_path
++        try:
++            with mock.patch.object(state, "coordinate", side_effect=AssertionError("mutating guard")):
++                with self.assertRaises(ContractError) as caught:
++                    semantic_record(b, state, request)
++            self.assertEqual(str(caught.exception), "binding_scope_conflict")
++            self.assertEqual(state.db.total_changes, changes)
++            self.assertEqual((state.project_root, state.peer_path), (project_root, peer))
++            self.assertEqual(self.owner_database_snapshot(*paths), before)
++            self.assertEqual([path.read_bytes() if path.exists() else None for path in legacy], legacy_before)
++        finally:
++            state.close()
++
++    def test_fix5_correct_private_shared_common_and_rooted_cli_preserve_original(self):
++        from observability import semantic_record
++        import telemetry
++        common, a, b, request = self.physical_owner_fixture()
++        a_path, b_path = [root / ".productcoach/observability/outbox.sqlite3" for root in (a, b)]
++        a_before = self.owner_database_snapshot(a_path)
++        state = State(b_path)
++        try:
++            receipt = semantic_record(b, state, request)
++            self.assertEqual(receipt["outcome"], "committed")
++            original = json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0])
++            self.assertEqual(semantic_record(b, state, request), receipt)
++        finally:
++            state.close()
++        legacy = telemetry.events_path(b, request["event"]["work_id"])
++        legacy_bytes = legacy.read_bytes()
++        state = State(common / "state.sqlite3")
++        try:
++            self.assertEqual(semantic_record(b, state, request), receipt)
++            self.assertEqual(json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0]), original)
++        finally:
++            state.close()
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "semantic-record",
++                   "--project", str(b), "--runtime-root", str(ROOT), "--observability-root", str(common)]
++        for fallback in (False, True):
++            if fallback:
++                common.rename(self.root / "saved-owner-common")
++                common.write_text("offline")
++            result = subprocess.run(command, input=json.dumps(request), capture_output=True, text=True)
++            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
++            self.assertEqual(json.loads(result.stdout), receipt)
++            self.assertEqual(legacy.read_bytes(), legacy_bytes)
++            # CLI bootstrap may reopen an existing ledger; assert all its data,
++            # not SQLite's independent bootstrap header bookkeeping.
++            self.assertEqual(self.owner_database_snapshot(a_path)[0][1], a_before[0][1])
++
++    def test_fix5_main_identity_is_not_a_label_and_is_revalidated_under_lock(self):
++        from observability import semantic_record
++        import telemetry
++        for phase in ("entry_label", "locked_change"):
++            with self.subTest(phase=phase):
++                common, a, b, request = self.physical_owner_fixture(self.root / phase)
++                a_path, b_path = [root / ".productcoach/observability/outbox.sqlite3" for root in (a, b)]
++                state = State(a_path if phase == "entry_label" else b_path)
++                selected = state.path
++                before = self.owner_database_snapshot(a_path, b_path, common / "state.sqlite3")
++                legacy = [telemetry.events_path(root, request["event"]["work_id"]) for root in (a, b)]
++                legacy_before = [path.read_bytes() if path.exists() else None for path in legacy]
++                changes = state.db.total_changes
++                real_transaction = state.transaction
++
++                @contextlib.contextmanager
++                def change_declared_main_under_lock():
++                    with real_transaction():
++                        state.path = a_path
++                        try:
++                            yield
++                        finally:
++                            state.path = selected
++
++                try:
++                    if phase == "entry_label":
++                        # The actual connection still holds A; neither of these
++                        # mutable labels is proof that its main belongs to B.
++                        state.path, state.project_root = b_path, b
++                    with mock.patch.object(state, "transaction", change_declared_main_under_lock) \
++                            if phase == "locked_change" else contextlib.nullcontext():
++                        with self.assertRaises(ContractError) as caught:
++                            semantic_record(b, state, request)
++                    self.assertEqual(str(caught.exception), "binding_scope_conflict")
++                    self.assertEqual(state.db.total_changes, changes)
++                    self.assertEqual(self.owner_database_snapshot(a_path, b_path, common / "state.sqlite3"), before)
++                    self.assertEqual([path.read_bytes() if path.exists() else None for path in legacy], legacy_before)
++                finally:
++                    state.path = selected
++                    state.close()
++
+     def test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery(self):
+         self.canonical_admission_recovery_case()
+ 

@@ -1,0 +1,12 @@
+{
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "definition_planning_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root_w5_w6": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "pin": ".productcoach/local-toolset/pins/PRD-product-coach-v4-observability-export-01.json",
+  "verification": "manage.py bootstrap, pin and work-id check returned valid=true",
+  "operating_scope": "W4 uses project sources; W5/W6 and their closure use this verified frozen root throughout",
+  "installation_scope": "Private repository-local self-development setup only, not product distribution or global installation",
+  "refresh_during_work": false
+}

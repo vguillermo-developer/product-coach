@@ -17,6 +17,13 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+
+def setup_observability(runtime_root, project, observability_root, harness, *, apply=False, consent=None, decline=False):
+    """Separate approved integration transaction; never implicit in file copying."""
+    from observability import setup_integration
+    return setup_integration(runtime_root, project, observability_root, harness,
+                             apply=apply, consent=consent, decline=decline)
+
 if __package__:
     from . import adapter_build as builder
     from . import resolve_models

@@ -1,0 +1,129 @@
+{
+  "story_id": "S8",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Comparar proceso/resultados y tokens con fórmulas explicables y reporte compatible.",
+  "product_value": "El stakeholder ve calidad/proceso junto al consumo y puede reconciliar cifras con sus registros sin veredictos de eficiencia ni doble contabilización.",
+  "owner_role": "A6",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V4-P1/P2, process/tokens y overview completado con métrica/cohorte base",
+    "todas las filas de diccionario de proceso/consumo/corrección en SQL y extended, default legacy intacto",
+    "shares por sets compatibles, coarse exclusion superior-scope y parent reconciliation"
+  ],
+  "excluded_behavior": [
+    "No not_filtering/score/ranking/recomendación nueva o causalidad",
+    "No native+estimate/parent+child addition, porcentajes promediados o total de población no observada"
+  ],
+  "technical_contracts": [
+    "C1,C5,C6,C8 y Q-HONEST/COMPAT/VIS; dictionary PRD669-705 y oracle_registry de este candidato",
+    "Ratio suma n/N compatible, N0 null, p50legacy median vs nuevos nearest-rank; closure cutoff incluye correcciones posteriores y own/class/source subtotals",
+    "Backend/SQL y reporte se contrastan con expected independiente por cada fila, no copiando una implementación como oracle de la otra"
+  ],
+  "implementation_steps": [
+    "Completar fórmulas process/usage/cohorts, registry y fixtures PO con before/after query cutoff.",
+    "Implementar process/tokens y overview equilibrado; detail conserva logical/physical para drilldown.",
+    "Demostrar legacy same-record parity y nuevos expecteds completos; verificar safe errors/unknown/coarse/filter applicability."
+  ],
+  "escalate_when": [
+    "Un requisito de población/actor no puede honrarse y no se devuelve not-applicable.",
+    "Se propone ocultar faltantes, suavizar frames o cambiar reporte legacy para hacer coincidir números."
+  ],
+  "requirement_refs": [
+    "OBX-009",
+    "OBX-010",
+    "OBX-013",
+    "OBX-014",
+    "OBX-020",
+    "OBX-021",
+    "OBX-023",
+    "OBX-024",
+    "OBX-027"
+  ],
+  "boundaries": [
+    "tools/observation_report.py",
+    "observability/metrics.v1.json",
+    "observability/sql/002-analysis.sql",
+    "observability/grafana/dashboards/process.json",
+    "observability/grafana/dashboards/tokens.json",
+    "observability/grafana/dashboards/overview.json",
+    "tests/observability/test_process_analysis.py",
+    "tests/observability/test_usage_analysis.py",
+    "tests/observability/test_report_parity.py",
+    "tests/observability/fixtures/process",
+    "tests/observability/fixtures/usage"
+  ],
+  "depends_on": [
+    "S7"
+  ],
+  "parallel_group": "process-tokens",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "db:scratch-pc-serial",
+    "ports:scratch-serial",
+    "docker:approved-daemon-serialized"
+  ],
+  "review_family": "obx-analysis",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-SEC-001",
+    "STD-SEC-003",
+    "STD-FE-001",
+    "STD-FE-002",
+    "STD-FE-003",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S8-C1",
+      "criterion": "Diccionario de proceso y cohortes concuerda con oráculos, no tautología SQL/report.",
+      "case": "V4-P1/P2: starts abiertos, first-pass2/3, escapes3/2 y reclass, repeated missing, W8/mode/independence/model, closure con own1000+correction200 posterior vs anterior a cutoff.",
+      "expected": "Bases preservadas por cada fila del oracle_registry; escapes sin cap, N0 null; cohorte1 y tokens1200/1 vs1000/1, first-pass delivery0/1 vs1/1 si sin W7reject; corrección no duplicada con rework ni movida al activity window.",
+      "requirement_refs": [
+        "OBX-009",
+        "OBX-010",
+        "OBX-014",
+        "OBX-021",
+        "OBX-023",
+        "OBX-024"
+      ],
+      "verification": "CHK-S8-PROCESS-REPORT: unittest process/report parity con legacy report --format json sobre mismos registros; expected independientes OBX-ORACLE-* y query real /api/ds/query futura."
+    },
+    {
+      "id": "S8-C2",
+      "criterion": "Tokens y su cobertura no convierten missing en ahorro o coarse en actor.",
+      "case": "V4 y Q-HONEST: leaves1500+coarse300 no solapados, parent1500; actor/step filter y native/estimate misma medición, inclusive/disjoint source, default0/unknown.",
+      "expected": "Global known1800/actor1500 con300 excluidos calculados a scope superior; parent no suma; native preferido sin doble suma; shares I/O compatibles, fuente/coverage/reportedness/attribution simultáneos, no total comparable si semántica desconocida.",
+      "requirement_refs": [
+        "OBX-009",
+        "OBX-010",
+        "OBX-013",
+        "OBX-014",
+        "OBX-020",
+        "OBX-021",
+        "OBX-027"
+      ],
+      "verification": "CHK-S8-USAGE-UI: unittest test_usage_analysis y oracle consumption/shares; frames process/tokens/overview, marker/error checks; A6/A3/A7 VIS-02/05/06/07 pendientes."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/7",
+    "tl_ref": "A4-W44-CANDIDATE-1-S8",
+    "content_ref": "sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b"
+  },
+  "status": "pending"
+}

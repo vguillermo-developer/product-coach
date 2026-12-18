@@ -1,0 +1,29 @@
+{
+  "record_kind": "S1_fix5_own_recorded_interval",
+  "actor": "A5",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "span_id": "w51-a5-s1-fix5-06",
+  "implementation_iteration": 6,
+  "submission_attempt": 6,
+  "original_loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "authorization_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json",
+  "closure_retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "events": [
+    {
+      "event_id": "63976516bd56437f9e4a49381f99bf0d",
+      "event_type": "step_start",
+      "ts": "2026-12-16T17:17:19.389453Z"
+    },
+    {
+      "event_id": "7e14a4a9b0dc4061ad3fbbb537a55b15",
+      "event_type": "step_end",
+      "ts": "2026-12-16T17:24:19.732902Z"
+    }
+  ],
+  "complete": true,
+  "token_usage_source": "unavailable",
+  "note": "Actual own start/end persisted by the pinned frozen helper; no invented times/counts, receiver judgment or loop reset. Completed means producer implementation complete."
+}

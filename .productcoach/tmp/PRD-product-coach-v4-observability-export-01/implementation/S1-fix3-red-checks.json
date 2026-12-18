@@ -1,0 +1,33 @@
+{
+  "record_kind": "S1_fix3_red_regressions",
+  "before_production_edits": true,
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "tests.observability.test_state.StateTest.test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly",
+    "tests.observability.test_state.StateTest.test_fix3_cli_carries_safe_source_without_minting_uncertain_original",
+    "tests.observability.test_state.StateTest.test_fix3_fresh_fallback_reservation_and_partial_retry_stay_original",
+    "tests.observability.test_state.StateTest.test_fix3_other_work_original_does_not_certify_this_key",
+    "tests.observability.test_state.StateTest.test_f001_interrupted_intent_completes_offline_without_receipt_replacement",
+    "tests.observability.test_state.StateTest.test_durable_queue_failure_after_v1_append_reuses_original"
+  ],
+  "started_at": "2026-12-15T15:50:07.209335+00:00",
+  "ended_at": "2026-12-15T15:50:08.666513+00:00",
+  "complete": true,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly (tests.observability.test_state.StateTest.test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly) ... FAIL\ntest_fix3_cli_carries_safe_source_without_minting_uncertain_original (tests.observability.test_state.StateTest.test_fix3_cli_carries_safe_source_without_minting_uncertain_original) ... FAIL\ntest_fix3_fresh_fallback_reservation_and_partial_retry_stay_original (tests.observability.test_state.StateTest.test_fix3_fresh_fallback_reservation_and_partial_retry_stay_original) ... ok\ntest_fix3_other_work_original_does_not_certify_this_key (tests.observability.test_state.StateTest.test_fix3_other_work_original_does_not_certify_this_key) ... FAIL\ntest_f001_interrupted_intent_completes_offline_without_receipt_replacement (tests.observability.test_state.StateTest.test_f001_interrupted_intent_completes_offline_without_receipt_replacement) ... ok\ntest_durable_queue_failure_after_v1_append_reuses_original (tests.observability.test_state.StateTest.test_durable_queue_failure_after_v1_append_reuses_original) ... ok\n\n======================================================================\nFAIL: test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly (tests.observability.test_state.StateTest.test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/observability/test_state.py\", line 78, in test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly\n    with self.assertRaises(ContractError) as caught:\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ContractError not raised\n\n======================================================================\nFAIL: test_fix3_cli_carries_safe_source_without_minting_uncertain_original (tests.observability.test_state.StateTest.test_fix3_cli_carries_safe_source_without_minting_uncertain_original)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/observability/test_state.py\", line 109, in test_fix3_cli_carries_safe_source_without_minting_uncertain_original\n    self.assertEqual(result.returncode, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_fix3_other_work_original_does_not_certify_this_key (tests.observability.test_state.StateTest.test_fix3_other_work_original_does_not_certify_this_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/observability/test_state.py\", line 154, in test_fix3_other_work_original_does_not_certify_this_key\n    with self.assertRaises(ContractError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ContractError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 1.123s\n\nFAILED (failures=3)\n",
+  "input_sha256": {
+    "tools/observation_state.py": "ad2460b3c31bd5f2d3227ebaed9376a6bee844c954fa47b4618e32541ec38894",
+    "tools/observability.py": "e5298bd258673e0ffb14fd0aaafb429692f5e9bd7e549936e890dc204b565c24",
+    "tests/observability/test_state.py": "2dbeec6324babded9fffa1e335551fd33a0029b79ccaf3d968d95341864c10ad"
+  },
+  "positive_controls": [
+    "fresh fallback + partial retry",
+    "existing genuine partial checkpoint recovery",
+    "queue failure after legacy append"
+  ]
+}

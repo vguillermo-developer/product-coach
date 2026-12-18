@@ -1,0 +1,12 @@
+{
+  "expected_revision": 21,
+  "operation": "assign",
+  "family": "obx-shared",
+  "reviewer_id": "A8-obx",
+  "context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "producer_context_ids": [
+    "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "ses_d7b594e27ffeYvT3BZV44V8pRB"
+  ],
+  "execution_mode": "subagent"
+}

@@ -1,0 +1,125 @@
+{
+  "story_id": "S9",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Comparar versiones históricas y recorrer las ocho vistas con cohortes/procedencia y filtros conservados.",
+  "product_value": "La perspectiva histórica compara poblaciones compatibles con el runtime realmente ejecutado y completa el recorrido suministrado, sin confundir cierre, corrección y versión del exporter.",
+  "owner_role": "A6",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V4-P3 y V2-P2/P4 facetas historia/navegación; reporte histórico y dashboard history",
+    "unknown/legacy roles v1/v2 y runtime manifests inmutables, cierre/uso/correction provenance por separado",
+    "evidencia manual de historia y enlaces cross-view; M1 valida composición sin nueva feature oculta"
+  ],
+  "excluded_behavior": [
+    "No aplazar fórmulas o vistas faltantes a integración final",
+    "No support native/AC012 heredado de fixtures/version metadata"
+  ],
+  "technical_contracts": [
+    "C1,C5,C6,C8 y Q-HONEST/VIS; versión/commit desde loaded manifest S1, no consumer HEAD ni recorder actual",
+    "Tiempo por ocurrencia/fallback vs closure cohort con late corrections known-as-of; actor/model no aplicable explícito",
+    "S2/S6/S7/S8 ya entregan sus perspectivas útiles; esta vertical añade history, no implementa de golpe las demás"
+  ],
+  "implementation_steps": [
+    "Añadir comparative report/query por source/runtime/role contract compatible y casos cohort/as-of.",
+    "Implementar history y enlaces consistentes con all-history/unknown/reset; validar frames y limites antes de reducción.",
+    "Revisar con A3/A7 evidencia manual de esta superficie y preparar M1 sobre vistas ya entregadas."
+  ],
+  "escalate_when": [
+    "Un hash/manifest ausente se rellena con HEAD o se propone modernizar actores por fecha.",
+    "Comparación pide causalidad o un filtro se ignora en lugar de not-applicable."
+  ],
+  "requirement_refs": [
+    "OBX-004",
+    "OBX-009",
+    "OBX-010",
+    "OBX-014",
+    "OBX-016",
+    "OBX-021",
+    "OBX-023",
+    "OBX-025",
+    "OBX-027"
+  ],
+  "boundaries": [
+    "tools/observation_report.py",
+    "observability/metrics.v1.json",
+    "observability/sql/002-analysis.sql",
+    "observability/grafana/dashboards/history.json",
+    "observability/grafana/dashboards/overview.json",
+    "tests/observability/test_history_analysis.py",
+    "tests/observability/test_dashboard_navigation.py",
+    "tests/observability/fixtures/history"
+  ],
+  "depends_on": [
+    "S8"
+  ],
+  "parallel_group": "history",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "db:scratch-pc-serial",
+    "ports:scratch-serial",
+    "docker:approved-daemon-serialized"
+  ],
+  "review_family": "obx-analysis",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-SEC-001",
+    "STD-SEC-003",
+    "STD-FE-001",
+    "STD-FE-002",
+    "STD-FE-003",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S9-C1",
+      "criterion": "Versiones y cohortes históricas conservan procedencia y filtros aplicables.",
+      "case": "V4-P3: dos runtime manifests/commits y recorder distintos, cambio consumer HEAD, late/revised, roles v1/v2/unknown, closure version distinta de usage/correction y filtro actor/model no evidenciado.",
+      "expected": "Origen ejecutado intacto/unknown visible, muestras/coverage compatibles; own/correction/basis/class/time separados; no causal score ni actor/versión inventado; unsupported filter not-applicable.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-009",
+        "OBX-010",
+        "OBX-016",
+        "OBX-021",
+        "OBX-023",
+        "OBX-027"
+      ],
+      "verification": "CHK-S9-PROVENANCE: unittest test_history_analysis + loaded-manifest fixtures, expected V4-P2/P3 por query cutoff, report/SQL checked independently."
+    },
+    {
+      "id": "S9-C2",
+      "criterion": "Historia y navegación permiten volver sin perder alcance ni relabeling.",
+      "case": "V2-P4/V4-P3: initial30d UTC, >30d/all-history/absolute y multivalue/unknown; foco detalle distinto de filtros heredados, back/reset, refresh old values/loading/errors.",
+      "expected": "C6 en ocho UIDs con labels/scope de frame propios, inicio all-history por base temporal relevante no ingest-only, filtros inválidos visibles, tablas/estado/unidades accesibles; auto-refresh off y manual SELECT only.",
+      "requirement_refs": [
+        "OBX-014",
+        "OBX-021",
+        "OBX-023",
+        "OBX-025",
+        "OBX-027"
+      ],
+      "verification": "CHK-S9-NAVIGATION: unittest URLs/frames y dataset completo; A6 captures+A3 post-review/A7 VIS-01/04/05/06/07 pendientes. M1 separado cierra evidencia global, no JSON-only PASS."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/8",
+    "tl_ref": "A4-W44-CANDIDATE-1-S9",
+    "content_ref": "sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce"
+  },
+  "status": "pending"
+}

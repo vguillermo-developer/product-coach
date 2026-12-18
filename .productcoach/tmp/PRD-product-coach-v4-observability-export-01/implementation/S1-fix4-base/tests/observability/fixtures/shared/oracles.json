@@ -1,0 +1,8 @@
+{
+  "provenance": "Independently specified PO F/V1 and PRD arithmetic; not generated from implementation.",
+  "inclusive": {"input": 1000, "output": 200, "cache_read": 600, "reasoning": 80, "reported_total": 1200, "expected": {"input": 1000, "output": 200, "total": 1200}},
+  "disjoint": {"input": 1000, "output": 200, "cache_read": 600, "cache_write": 100, "reasoning": 80, "expected": {"input": 1700, "output": 280, "total": 1980}},
+  "utf8": {"text": "á🙂", "bytes": 6, "codepoints": 2, "estimate": 1},
+  "delivery": {"partialSuccess": "uncertain_partial", "400": "blocked", "403": "blocked", "429": "retry_due", "503": "retry_due", "200_empty": "acked", "200_unknown": "blocked"},
+  "labels": ["kind", "source_kind", "availability", "coverage", "attribution_scope"]
+}

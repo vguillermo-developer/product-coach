@@ -1,0 +1,170 @@
+{
+  "story_id": "S1",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Registrar evidencia segura offline, inspeccionar estado y recuperar pendientes sin bloquear trabajo (F + V1).",
+  "product_value": "Un productor PC conserva metadata útil aun sin Docker, puede reabrirla y demostrar replay seguro a receptor de contrato; habilita toda captura y consulta posterior con valor local verificable.",
+  "owner_role": "A5",
+  "slice_kind": "foundation",
+  "foundation_for": [
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10"
+  ],
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO F-P1..3 y V1-P1..3; identity mínima move/worktree/conflict/unresolved y provenance desde runtime cargado",
+    "schema separado, semantic-record/binding receipts, ledger/cursor/warning acknowledgment y estado/replay acotados",
+    "instrumentación canónica de invocación/recording sin medir mediante una llamada de modelo"
+  ],
+  "excluded_behavior": [
+    "No demuestra durabilidad PostgreSQL, captura nativa observada ni dashboard completo",
+    "No instala Docker ni copia este self-hosting fuera del repo"
+  ],
+  "technical_contracts": [
+    "C1,C2,C3,C8 y Q-PRIV/HONEST/LIGHT/DUR/COMPAT; arquitectura 4-7/13 PO-2, hashes en inputs",
+    "Congelar firmas CLI/schema/receipt, mapping OTLP namespaced y convenciones de fixtures antes de S2/adapters; root de prueba siempre explícito",
+    "SKILL.md y record-telemetry se instrumentan como producto live; operación futura sigue snapshot pin"
+  ],
+  "implementation_steps": [
+    "Crear contratos cerrados y fixtures PO con expected independientes antes del normalizador.",
+    "Implementar identidad/ledger/registro combinado y envelopes; preservar standalone telemetry.record y fallback pending.",
+    "Implementar límites, retry/status/warning/leases y receptor de contrato para demostrar reopen/replay sin Docker.",
+    "Añadir instrumentación mínima de invocación y regeneración documental aplicable sin cambiar instrucciones operativas congeladas."
+  ],
+  "escalate_when": [
+    "Se necesita campo libre, dependencia no stdlib o acceso a actividad ajena para completar metadata.",
+    "Se propone asociar actor/PC scope por cwd/tiempo o declarar durabilidad final por mock 200."
+  ],
+  "requirement_refs": [
+    "OBX-001",
+    "OBX-002",
+    "OBX-003",
+    "OBX-004",
+    "OBX-005",
+    "OBX-007",
+    "OBX-008",
+    "OBX-011",
+    "OBX-016",
+    "OBX-017",
+    "OBX-018",
+    "OBX-021",
+    "OBX-023",
+    "OBX-027"
+  ],
+  "boundaries": [
+    "core/schemas/pc_observation.v1.yaml",
+    "tools/observation_contract.py",
+    "tools/observation_state.py",
+    "tools/observability.py",
+    "tools/telemetry.py",
+    "SKILL.md",
+    "skills/record-telemetry/SKILL.md",
+    "tests/observability/__init__.py",
+    "tests/observability/adapters/__init__.py",
+    "tests/observability/test_contract.py",
+    "tests/observability/test_state.py",
+    "tests/observability/test_delivery.py",
+    "tests/observability/test_identity.py",
+    "tests/observability/fixtures/shared"
+  ],
+  "depends_on": [],
+  "parallel_group": "foundation",
+  "local_planner": "optional",
+  "shared_resources": [
+    "scratch:S1-local-registry-outbox"
+  ],
+  "review_family": "obx-shared",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-002",
+    "STD-ARC-004",
+    "STD-ARC-005",
+    "STD-STY-001",
+    "STD-STY-002",
+    "STD-ERR-001",
+    "STD-ERR-002",
+    "STD-ERR-005",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-API-003",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-OBS-002",
+    "STD-OBS-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-002",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S1-C1",
+      "criterion": "Evidencia semántica y nativa segura releíble con v1 intacto.",
+      "case": "F-P1/P2: dos writers concurrentes, pending/direct, replay idéntico/conflictivo, native sin actor y semantic sin actor; marcadores en campos legacy y custom IDs.",
+      "expected": "JSONL íntegro válido; replay no duplica, conflicto seguro; semantic exige actor, recorder no lo inventa; select allowlist antes de ambos appends; default validate/report sin cambio.",
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-003",
+        "OBX-004",
+        "OBX-005",
+        "OBX-021",
+        "OBX-027"
+      ],
+      "verification": "CHK-S1-CONTRACT: futuros unittest test_contract/test_state, subprocess concurrency y telemetry validate/report sobre fixture; inspección marker de queue/safe errors; Q-COMPAT/Q-PRIV."
+    },
+    {
+      "id": "S1-C2",
+      "criterion": "Trabajo offline y sync futuro acotado sin falsa entrega.",
+      "case": "V1-P1..3: Docker/servicio ausente/denegado, persistencia parcial denegada, lost ack de receptor de contrato, 429/partialSuccess/conflicto/singleton oversize y restart.",
+      "expected": "Trabajo continúa; registro local o pending explícito, warning confirmado quieto cross-session/project, backlog as-of; cursor solo tras ack válido; pending/uncertain/blocked distinguidos, sin sleeps/daemon y dentro de C3/Q-LIGHT.",
+      "requirement_refs": [
+        "OBX-002",
+        "OBX-005",
+        "OBX-007",
+        "OBX-011",
+        "OBX-017",
+        "OBX-018"
+      ],
+      "verification": "CHK-S1-OFFLINE: unittest test_delivery con fake clock/fault server/stdin budgets, reopen ledger y request/cursor counts; mock no prueba store final."
+    },
+    {
+      "id": "S1-C3",
+      "criterion": "Namespaces e identidad mínima no fusionan proyectos ni inventan contexto.",
+      "case": "F-P3/V5-P3 faceta base: homónimos/work repetido, worktree y move evidenciados, live copy/marker duplicado/denegación; mismo logical trace entre proyectos y revisión tardía.",
+      "expected": "UUID/checkout/invocation/provenance correctos o unresolved explícito; paths solo registry; trace/span no cero válidos 32/16 hex y replay estable; source measurement una vez, proyecciones no hojas extra.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-007",
+        "OBX-008",
+        "OBX-016",
+        "OBX-021",
+        "OBX-023",
+        "OBX-027"
+      ],
+      "verification": "CHK-S1-IDENTITY-OTLP: unittest test_identity/test_contract con filesystem aislado y expected IDs/allowed labels; nunca buscar transcripts."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/0",
+    "tl_ref": "A4-W44-CANDIDATE-1-S1",
+    "content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90"
+  },
+  "status": "approved"
+}

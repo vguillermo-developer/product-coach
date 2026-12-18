@@ -1,0 +1,29 @@
+{
+  "record_kind": "S1_fix5_red_regressions",
+  "before_production_edits": true,
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "tests.observability.test_state.StateTest.test_fix5_foreign_private_main_rejects_before_all_imports_and_v1",
+    "tests.observability.test_state.StateTest.test_fix5_correct_private_shared_common_and_rooted_cli_preserve_original",
+    "tests.observability.test_state.StateTest.test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery"
+  ],
+  "started_at": "2026-12-16T17:18:23.103752+00:00",
+  "ended_at": "2026-12-16T17:18:24.931657+00:00",
+  "complete": true,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_fix5_foreign_private_main_rejects_before_all_imports_and_v1 (tests.observability.test_state.StateTest.test_fix5_foreign_private_main_rejects_before_all_imports_and_v1) ... FAIL\ntest_fix5_correct_private_shared_common_and_rooted_cli_preserve_original (tests.observability.test_state.StateTest.test_fix5_correct_private_shared_common_and_rooted_cli_preserve_original) ... ok\ntest_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery (tests.observability.test_state.StateTest.test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery) ... ok\n\n======================================================================\nFAIL: test_fix5_foreign_private_main_rejects_before_all_imports_and_v1 (tests.observability.test_state.StateTest.test_fix5_foreign_private_main_rejects_before_all_imports_and_v1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/observability/test_state.py\", line 71, in test_fix5_foreign_private_main_rejects_before_all_imports_and_v1\n    with self.assertRaises(ContractError) as caught:\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ContractError not raised\n\n----------------------------------------------------------------------\nRan 3 tests in 1.483s\n\nFAILED (failures=1)\n",
+  "input_sha256": {
+    "tools/observation_state.py": "15a8e4fc9c6da5cfa926241c6f99184cc26ae23d06ed61c97a7ce8e1cfc6065f",
+    "tools/observability.py": "479517c6136360c0bad8594168c3ee5200c95e811d635131b23255413b0bd711",
+    "tests/observability/test_state.py": "5cc42320ee3c8d64393a9c9ae22374997ebb924cdcc446b757fd0071e244904e"
+  },
+  "positive_controls": [
+    "B private/shared-common/CLI original replay",
+    "exact canonical unknown/recovery remains fixed"
+  ]
+}

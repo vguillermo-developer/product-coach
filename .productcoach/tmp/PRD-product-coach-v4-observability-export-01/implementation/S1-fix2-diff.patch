@@ -1,0 +1,1034 @@
+diff --git a/tools/observation_state.py b/tools/observation_state.py
+--- a/tools/observation_state.py
++++ b/tools/observation_state.py
+@@ -41,14 +41,19 @@
+ 
+ 
+ class State:
+-    def __init__(self, path: Path, *, clock=time.time, jitter=None):
++    def __init__(self, path: Path, *, clock=time.time, jitter=None, existing_only=False):
+         self.path = Path(path)
+         self.clock = clock
+         self.jitter = jitter or (lambda: random.uniform(0.8, 1.2))
+         self.peer_path = None
++        self.project_root = None
++        self.coverage_degraded = False
++        self.failed_peers = set()
+         try:
+-            self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+-            self.db = sqlite3.connect(self.path, timeout=0.1, isolation_level=None)
++            if not existing_only:
++                self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
++            self.db = sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw" if existing_only else self.path,
++                                      uri=existing_only, timeout=0.1, isolation_level=None)
+             os.chmod(self.path, 0o600)
+             self.db.row_factory = sqlite3.Row
+             self.db.execute("PRAGMA synchronous=FULL")
+@@ -100,10 +105,12 @@
+             """)
+             self.db.execute("INSERT OR IGNORE INTO ledger_identity VALUES(1,?)", (new_id(),))
+             self.ledger_id = self.db.execute("SELECT id FROM ledger_identity WHERE slot=1").fetchone()[0]
+-        except (OSError, sqlite3.Error):
++        except (OSError, sqlite3.Error, ContractError) as exc:
+             if hasattr(self, "db"):
+                 self.db.close()
+-            raise ContractError("storage_unavailable") from None
++            if isinstance(exc, ContractError):
++                raise
++            raise ContractError("storage_busy" if "locked" in str(exc) else "storage_unavailable") from None
+ 
+     def close(self):
+         self.db.close()
+@@ -113,13 +120,34 @@
+ 
+     def coordinate(self, project_root):
+         """One explicit project checkpoint, never directory discovery or a daemon."""
++        project = Path(project_root).resolve()
++        if self.path.name == "outbox.sqlite3" and self.path.parent.name == "observability" and \
++                self.path.parent.parent.name == ".productcoach" and self.path.resolve().parents[2] != project:
++            raise ContractError("binding_scope_conflict")
++        self.project_root = project
++        if self.peer_path is not None and self.peer_path != self.project_root / ".productcoach/observability/outbox.sqlite3":
++            self._detach()
+         try:
++            if project / ".productcoach/observability/outbox.sqlite3" in self.failed_peers:
++                return False
+             return self._coordinate(project_root)
+-        except (OSError, sqlite3.Error):
+-            raise ContractError("storage_unavailable") from None
++        except (OSError, sqlite3.Error, ContractError) as exc:
++            if isinstance(exc, ContractError) and str(exc) not in ("storage_busy", "storage_unavailable"):
++                raise
++            self._detach()
++            self.coverage_degraded = True
++            # A failed complementary checkpoint must not discard a usable main.
++            return False
++
++    def _detach(self):
++        if any(row[1] == "continuity" for row in self.db.execute("PRAGMA database_list")):
++            self.db.execute("DETACH DATABASE continuity")
++        self.peer_path = None
+ 
+     def _coordinate(self, project_root):
+         project = Path(project_root).resolve()
++        if not project.is_dir():
++            raise ContractError("storage_unavailable")
+         peer_path = project / ".productcoach/observability/outbox.sqlite3"
+         if self.path.resolve() == peer_path:
+             return
+@@ -145,9 +173,7 @@
+                     peer.db.execute("UPDATE ledger_identity SET id=? WHERE slot=1", (peer_id,))
+         finally:
+             peer.close()
+-        if self.peer_path is not None:
+-            self.db.execute("DETACH DATABASE continuity")
+-        self.peer_path = None
++        self._detach()
+         self.db.execute("ATTACH DATABASE ? AS continuity", (str(peer_path),))
+         self.db.execute("PRAGMA continuity.synchronous=FULL")
+         self.peer_path = peer_path
+@@ -155,6 +181,100 @@
+             self.db.execute("""INSERT INTO known_ledgers(id,path,project_anchor) VALUES(?,?,?)
+                 ON CONFLICT(id) DO UPDATE SET path=excluded.path,project_anchor=excluded.project_anchor""",
+                             (peer_id, str(peer_path), str(project)))
++            if self.peer_path is not None:
++                # Private upstream evidence: fallback cannot treat an inaccessible
++                # common-only original as an absent fact on a new admission.
++                self.db.execute("""INSERT INTO continuity.known_ledgers(id,path,project_anchor) VALUES(?,?,'')
++                    ON CONFLICT(id) DO UPDATE SET path=excluded.path""",
++                                (self.ledger_id, str(self.path.resolve())))
++        return self.peer_path is not None
++
++    def _invocation_anchor(self, identity):
++        rows = [self.db.execute(f"SELECT project_anchor FROM {schema}.invocations WHERE id=?",
++                                (identity,)).fetchone() for schema in self.schemas()]
++        anchors = {row[0] for row in rows if row}
++        if len(anchors) > 1:
++            raise ContractError("identity_conflict")
++        if not anchors:
++            return None
++        anchor = Path(next(iter(anchors))).resolve()
++        if self.project_root is not None and anchor != self.project_root:
++            checkpoint = self.project_root / ".productcoach/observability/outbox.sqlite3"
++            schema = "main" if self.path.resolve() == checkpoint else (
++                "continuity" if self.peer_path == checkpoint else None)
++            # An explicitly selected physical checkpoint retaining this original
++            # invocation plus a proven-absent old root is move evidence. A live
++            # copy or inaccessible old root is not. Never recreate the old root.
++            if schema and self.db.execute(f"SELECT 1 FROM {schema}.invocations WHERE id=?",
++                                           (identity,)).fetchone():
++                try:
++                    anchor.stat()
++                except FileNotFoundError:
++                    return self.project_root
++                except OSError:
++                    pass
++        return anchor
++
++    def select_invocation(self, identity):
++        """Select a proven operation owner, never a recovery-selected location."""
++        anchor = self._invocation_anchor(identity)
++        if anchor is not None:
++            self.coordinate(anchor)
++
++    def _select_namespace(self, namespace):
++        anchors = set()
++        for row in self.db.execute("""SELECT id FROM invocations WHERE
++                json_extract(body,'$.project_id')=? OR json_extract(body,'$.unresolved_invocation_id')=?
++                OR json_extract(body,'$.source_instance_id')=?""", (namespace,) * 3):
++            anchors.add(self._invocation_anchor(row[0]))
++        for row in self.db.execute("SELECT body FROM bindings WHERE json_extract(body,'$.native_source_instance_id')=?",
++                                   (namespace,)):
++            anchor = self._invocation_anchor(json.loads(row["body"])["invocation_id"])
++            if anchor:
++                anchors.add(anchor)
++        if self.project_root in anchors:
++            return
++        if len(anchors) == 1:
++            self.coordinate(next(iter(anchors)))
++        elif anchors:
++            raise ContractError("identity_conflict")
++
++    def _owns_namespace(self, namespace):
++        namespace = namespace.split("/")[0]
++        for schema in self.schemas():
++            for row in self.db.execute(f"""SELECT id FROM {schema}.invocations
++                    WHERE json_extract(body,'$.project_id')=? OR json_extract(body,'$.unresolved_invocation_id')=?
++                    OR json_extract(body,'$.source_instance_id')=?""", (namespace,) * 3):
++                if self._invocation_anchor(row["id"]) == self.project_root:
++                    return True
++            for row in self.db.execute(f"""SELECT body FROM {schema}.bindings
++                    WHERE json_extract(body,'$.native_source_instance_id')=?""", (namespace,)):
++                if self._invocation_anchor(json.loads(row["body"])["invocation_id"]) == self.project_root:
++                    return True
++        return False  # an unregistered native namespace is not ownership evidence
++
++    def _owned(self, table, row):
++        """Checkpoint only rows belonging to the explicitly selected checkout."""
++        if self.project_root is None:
++            return False
++        if table == "invocations":
++            return self._invocation_anchor(row["id"]) == self.project_root
++        if table == "checkouts":
++            return Path(row["anchor"]).resolve() == self.project_root
++        if table == "projects":
++            if row["anchor"] and Path(row["anchor"]).resolve() == self.project_root:
++                return True
++            # Git worktrees share a project anchor but not checkpoint ownership.
++            return any(json.loads(item["body"]).get("project_id") == row["project_id"] and
++                       Path(item["project_anchor"]).resolve() == self.project_root
++                       for item in self.db.execute("SELECT body,project_anchor FROM invocations"))
++        if table == "mappings":
++            return self._owns_namespace(row["namespace"])
++        value = json.loads(row["body"])
++        if table == "semantics":
++            value = json.loads(row["receipt"])
++        anchor = self._invocation_anchor(value["invocation_id"])
++        return anchor == self.project_root if anchor is not None else table == "observations"
+ 
+     def shared_get(self, table, **criteria):
+         """Immutable shared lookup/checkpoint within the same FULL transaction."""
+@@ -167,6 +287,8 @@
+         where = " AND ".join(key + " IS ?" for key in criteria)
+         rows = [self.db.execute(f"SELECT * FROM {schema}.{table} WHERE {where}",
+                                tuple(criteria.values())).fetchone() for schema in self.schemas()]
++        rows = [row if schema == "main" or row is None or self._owned(table, row) else None
++                for schema, row in zip(self.schemas(), rows)]
+         present = [dict(row) for row in rows if row is not None]
+         if not present:
+             return None
+@@ -227,20 +349,31 @@
+         statement = (f"({','.join(columns)}) VALUES({','.join('?' for _ in columns)}) "
+                      f"ON CONFLICT({','.join(keys)}) DO UPDATE SET {updates}")
+         for schema in self.schemas():
+-            if table == "invocations" and schema == "continuity" and \
+-                    Path(row["project_anchor"]).resolve() != self.peer_path.parents[2]:
+-                continue  # never copy another checkout's private anchor into this checkpoint
++            if schema == "continuity" and not self._owned(table, row):
++                continue
+             self.db.execute(f"INSERT INTO {schema}.{table}" + statement, tuple(row[key] for key in columns))
+ 
+     @contextlib.contextmanager
+     def transaction(self):
+         try:
+-            self.db.execute("BEGIN IMMEDIATE")
++            try:
++                self.db.execute("BEGIN IMMEDIATE")
++            except sqlite3.Error:
++                if self.peer_path is None:
++                    raise
++                # No body has executed: discard the failed coordination only.
++                self._detach()
++                self.coverage_degraded = True
++                self.db.execute("BEGIN IMMEDIATE")
+             yield
+             self.db.execute("COMMIT")
+         except sqlite3.Error as exc:
+             if self.db.in_transaction:
+                 self.db.execute("ROLLBACK")
++            if self.peer_path is not None:
++                self.failed_peers.add(self.peer_path)
++                self._detach()
++                self.coverage_degraded = True
+             code = "storage_busy" if "locked" in str(exc) else "storage_unavailable"
+             raise ContractError(code) from None
+         except Exception:
+@@ -262,6 +395,7 @@
+     def enqueue(self, value, *, source_key=None, cursor=None):
+         """Return persisted original receipt on replay, BEFORE generating new facts."""
+         validate(value)
++        self.select_invocation(value["invocation_id"])
+         namespace = self.dedup_namespace(value)
+         if source_key is not None:
+             opaque(source_key)
+@@ -277,6 +411,13 @@
+         comparison = canonical({k: v for k, v in value.items() if k not in ("observed_at", "record_id")})
+         revision = value.get("source_revision")
+         with self.transaction():
++            if self.peer_path is not None:
++                rows = self.db.execute("""SELECT * FROM continuity.observations WHERE namespace=? AND
++                    (record_id=? OR measurement_id=? OR (source_key IS NOT NULL AND source_key=?)) LIMIT 100""",
++                    (namespace, value["record_id"], value["measurement_id"], source_key)).fetchall()
++                for row in rows:
++                    if self._owned("observations", row):
++                        self._copy_observation(dict(row), "main")
+             old = self.db.execute(
+                 "SELECT * FROM observations WHERE namespace=? AND record_id=?", (namespace, value["record_id"])
+             ).fetchone()
+@@ -318,6 +459,31 @@
+                 if not old or old["measurement_id"] != value["measurement_id"] or revision is None or \
+                         old["revision"] is None or revision <= old["revision"]:
+                     raise ContractError("invalid_revision")
++            for upstream in self.db.execute("SELECT path FROM known_ledgers WHERE project_anchor=''"):
++                proof = self.db.execute("SELECT receipt FROM semantics WHERE event_id=?",
++                                        (value["measurement_id"],)).fetchall()
++                if any(json.loads(row["receipt"])["receipt_id"] == value["record_id"] for row in proof):
++                    continue  # the original pending intent already allocated this identity
++                connection = None
++                try:
++                    connection = sqlite3.connect(Path(upstream["path"]).as_uri() + "?mode=ro",
++                                                 uri=True, timeout=0.1)
++                    connection.row_factory = sqlite3.Row
++                    original = connection.execute("""SELECT * FROM observations WHERE namespace=?
++                        AND (record_id=? OR measurement_id=? OR (source_key IS NOT NULL AND source_key=?))
++                        AND revision IS ? LIMIT 1""",
++                        (namespace, value["record_id"], value["measurement_id"], source_key, revision)).fetchone()
++                    if original:
++                        if original["compare_body"] != comparison:
++                            raise ContractError("source_conflict")
++                        self._copy_observation(dict(original), "main")
++                        return json.loads(original["body"])
++                except (OSError, sqlite3.Error):
++                    # Inaccessible is not absent. Keep the candidate pending.
++                    raise ContractError("storage_unavailable") from None
++                finally:
++                    if connection is not None:
++                        connection.close()
+             self.db.execute("""
+                 INSERT INTO observations(namespace,record_id,measurement_id,revision,body,compare_body,
+                     source_key,state,cursor_source,cursor_seq) VALUES(?,?,?,?,?,?,?,?,?,?)
+@@ -332,6 +498,8 @@
+ 
+     def _copy_observation(self, row, target):
+         """Only identical facts may share a receipt; retain actual origin delivery state."""
++        if target == "continuity" and not self._owned("observations", row):
++            return
+         old = self.db.execute(f"SELECT * FROM {target}.observations WHERE namespace=? AND record_id=?",
+                               (row["namespace"], row["record_id"])).fetchone()
+         if old is not None:
+@@ -347,7 +515,8 @@
+                 chosen = max(acked, key=lambda item: item["ack_at"])
+             else:
+                 rank = {"pending": 0, "retry_due": 1, "in_flight": 2, "blocked": 3, "uncertain_partial": 4}
+-                chosen = max(candidates, key=lambda item: (rank[item["state"]], item["lease_until"] or 0))
++                chosen = max(candidates, key=lambda item: (item["attempts"], rank[item["state"]],
++                                                           item["lease_until"] or 0))
+             merged = {**chosen, "attempts": max(item["attempts"] for item in candidates),
+                       "due": max(item["due"] for item in candidates)}
+             self.db.execute(f"UPDATE {target}.observations SET state=?,attempts=?,due=?,lease_id=?,"
+@@ -365,7 +534,8 @@
+         for source, target in (("main", "continuity"), ("continuity", "main")):
+             for row in self.db.execute(f"SELECT * FROM {source}.observations "
+                     "WHERE namespace=? AND measurement_id=? LIMIT 100", (namespace, measurement_id)).fetchall():
+-                self._copy_observation(dict(row), target)
++                if self._owned("observations", row):
++                    self._copy_observation(dict(row), target)
+ 
+     @contextlib.contextmanager
+     def _recovery_budget(self):
+@@ -384,23 +554,62 @@
+         """Recover one registered location, at most one bounded record batch."""
+         if type(limit) is not int or not 1 <= limit <= 100:
+             raise ContractError("invalid_budget")
+-        known = self.db.execute("SELECT * FROM known_ledgers ORDER BY recovery_order,id LIMIT 1").fetchone()
++        known = self.db.execute("SELECT * FROM known_ledgers WHERE project_anchor!='' "
++                               "ORDER BY recovery_order,id LIMIT 1").fetchone()
+         if known is None:
+             return {"copied": 0, "remaining": 0}
+         if not Path(known["path"]).is_file():
+             with self.transaction():
+                 self._touch_location(known["id"])
+             return {"copied": 0, "remaining": None, "reason": "storage_unavailable"}
++        worker = None
+         try:
+-            self.coordinate(Path(known["project_anchor"]))
+-        except ContractError as exc:
++            # Recovery owns a distinct connection and attachment for its entire
++            # finite lifetime. It cannot replace this operation's B checkpoint.
++            worker = State(self.path, clock=self.clock, jitter=self.jitter, existing_only=True)
++            worker.project_root = Path(known["project_anchor"]).resolve()
++            peer = State(Path(known["path"]), existing_only=True)
++            try:
++                if peer.ledger_id != known["id"]:
++                    raise ContractError("identity_conflict")
++            finally:
++                peer.close()
++            worker.db.execute("ATTACH DATABASE ? AS continuity", (str(known["path"]),))
++            worker.db.execute("PRAGMA continuity.synchronous=FULL")
++            worker.peer_path = Path(known["path"])
++            return worker._recover_selected(known, limit)
++        except (ContractError, sqlite3.Error) as exc:
+             if str(exc) not in ("storage_busy", "storage_unavailable"):
+-                raise
++                if isinstance(exc, ContractError):
++                    raise
+             with self.transaction():
+                 self._touch_location(known["id"])
+-            return {"copied": 0, "remaining": None, "reason": str(exc)}
++            self.coverage_degraded = True
++            return {"copied": 0, "remaining": None,
++                    "reason": "storage_busy" if "locked" in str(exc) or str(exc) == "storage_busy"
++                              else "storage_unavailable"}
++        finally:
++            if worker is not None:
++                worker.close()
++
++    def _recover_selected(self, known, limit):
+         copied = 0
++        if any(self.db.execute(f"PRAGMA {schema}.journal_mode").fetchone()[0] != "delete"
++               for schema in self.schemas()):
++            raise ContractError("state_revision_unsupported")
+         with self._recovery_budget() as deadline, self.transaction():
++            if self.peer_path is None:
++                raise ContractError("storage_busy")
++            # Metadata has the same owner as its invocation, not the opener.
++            for table in ("invocations", "projects", "checkouts", "mappings", "bindings", "snapshots", "semantics"):
++                keys = SHARED_KEYS[table]
++                candidates = self.db.execute(
++                    f"SELECT p.* FROM continuity.{table} p LEFT JOIN main.{table} m ON " +
++                    " AND ".join("p." + key + "=m." + key for key in keys) +
++                    " WHERE m." + keys[0] + " IS NULL LIMIT ?", (limit,)).fetchall()
++                for row in candidates:
++                    if self._owned(table, row):
++                        self.shared_get(table, **{key: row[key] for key in keys})
+             # Validate bounded alias/intent candidates before admitting queued facts.
+             for table, keys in (("mappings", ("namespace", "kind", "logical_id")),
+                                 ("semantics", ("namespace", "event_id"))):
+@@ -410,7 +619,8 @@
+                     " WHERE " + " OR ".join("p." + col + " IS NOT m." + col for col in SHARED_COLUMNS[table]) +
+                     " LIMIT ?", (limit,)).fetchall()
+                 for row in different:
+-                    self.shared_get(table, **{key: row[key] for key in keys})
++                    if self._owned(table, row):
++                        self.shared_get(table, **{key: row[key] for key in keys})
+             rows = self.db.execute("""SELECT p.* FROM continuity.observations p
+                 LEFT JOIN main.observations m ON p.namespace=m.namespace AND p.record_id=m.record_id
+                 WHERE m.record_id IS NULL OR m.body!=p.body OR m.state IS NOT p.state
+@@ -421,6 +631,8 @@
+             for row in rows:
+                 if time.monotonic() >= deadline:
+                     raise ContractError("storage_busy")
++                if not self._owned("observations", row):
++                    continue
+                 self._copy_observation(dict(row), "main")
+                 selected = self.db.execute("SELECT * FROM main.observations WHERE namespace=? AND record_id=?",
+                                             (row["namespace"], row["record_id"])).fetchone()
+@@ -447,6 +659,10 @@
+         if not 1 <= limit <= 100 or not 0 < lease_seconds <= 30:
+             raise ContractError("invalid_budget")
+         now, lease = self.clock(), new_id()
++        candidates = self.db.execute("""SELECT * FROM observations WHERE
++            (state IN ('pending','retry_due') AND due<=?) OR (state='in_flight' AND lease_until<=?)
++            ORDER BY rowid LIMIT ?""", (now, now, limit)).fetchall()
++        self._checkpoint_delivery(candidates, refresh=True)
+         with self.transaction():
+             self.db.execute("""UPDATE observations SET state='retry_due',due=?,lease_id=NULL,lease_until=NULL
+                 WHERE state='in_flight' AND lease_until<=?""", (now, now))
+@@ -459,7 +675,9 @@
+                 self.db.executemany("""UPDATE continuity.observations SET state='in_flight',
+                     lease_id=?,lease_until=? WHERE namespace=? AND record_id=? AND body=?""",
+                     [(lease, now + lease_seconds, row["namespace"], row["record_id"], row["body"]) for row in rows])
+-        return {"lease_id": lease, "records": [json.loads(row["body"]) for row in rows]}
++        self._checkpoint_delivery(rows)
++        return {"lease_id": lease, "records": [json.loads(row["body"]) for row in self.db.execute(
++            "SELECT body FROM observations WHERE lease_id=? AND state='in_flight'", (lease,))]}
+ 
+     def release_tail(self, lease_id, keep):
+         """Return unsent batch tail unchanged; oversize singleton is handled by finish."""
+@@ -475,6 +693,7 @@
+                     self.db.execute("""UPDATE continuity.observations SET state='pending',
+                         lease_id=NULL,lease_until=NULL WHERE namespace=? AND record_id=? AND body=? AND lease_id=?""",
+                         (row["namespace"], row["record_id"], row["body"], lease_id))
++        self._checkpoint_delivery(rows[keep:])
+ 
+     def finish(self, lease_id, state, *, reason="none", retry_after=0):
+         opaque(lease_id)
+@@ -502,16 +721,94 @@
+                         WHERE namespace=? AND record_id=? AND body=?""",
+                         (state, attempts, now + delay, reason, now if state == "acked" else None,
+                          row["namespace"], row["record_id"], row["body"]))
+-            # Advance a source watermark only through acknowledged queued records.
+-            if state == "acked":
+-                self._advance_sources({row["cursor_source"] for row in rows if row["cursor_source"]})
++        # The main ack is durable first. Each row then checkpoints only its own
++        # ledger; a failed/unknown owner never licenses a source watermark.
++        self._checkpoint_delivery(rows, advance=state == "acked")
++
++    def _checkpoint_delivery(self, rows, *, advance=False, refresh=False):
++        deadline = time.monotonic() + 0.1
++        groups = {}
++        for row in rows:
++            value = json.loads(row["body"])
++            anchor = self._invocation_anchor(value["invocation_id"]) or self.project_root
++            groups.setdefault(anchor, []).append(row)
++        for anchor, group in groups.items():
++            worker = None
++            try:
++                if time.monotonic() >= deadline:
++                    raise ContractError("storage_busy")
++                if anchor is None or self.path.resolve() == anchor / ".productcoach/observability/outbox.sqlite3":
++                    with self.transaction():
++                        if advance:
++                            self._advance_sources({row["cursor_source"] for row in group if "cursor_source" in row.keys()
++                                                   and row["cursor_source"]})
++                    continue
++                # Never create a missing registered owner as a side effect of sync.
++                worker = State(self.path, clock=self.clock, jitter=self.jitter, existing_only=True)
++                worker.project_root = anchor
++                path = anchor / ".productcoach/observability/outbox.sqlite3"
++                if not path.is_file():
++                    raise ContractError("storage_unavailable")
++                worker.db.execute("ATTACH DATABASE ? AS continuity", (path.as_uri() + "?mode=rw",))
++                worker.db.execute("PRAGMA continuity.synchronous=FULL")
++                worker.peer_path = path
++                if any(worker.db.execute(f"PRAGMA {schema}.journal_mode").fetchone()[0] != "delete"
++                       for schema in worker.schemas()):
++                    raise ContractError("state_revision_unsupported")
++                if time.monotonic() >= deadline:
++                    raise ContractError("storage_busy")
++                remaining = max(1, int((deadline - time.monotonic()) * 1000))
++                worker.db.execute(f"PRAGMA busy_timeout={min(100, remaining)}")
++                worker.db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
++                with worker.transaction():
++                    if worker.peer_path is None:
++                        raise ContractError("storage_busy")
++                    sources = set()
++                    for row in group:
++                        selected = worker.db.execute("SELECT * FROM main.observations WHERE namespace=? AND record_id=?",
++                                                     (row["namespace"], row["record_id"])).fetchone()
++                        if not worker._owned("observations", selected):
++                            raise ContractError("identity_conflict")
++                        previous = worker.db.execute(
++                            "SELECT * FROM continuity.observations WHERE namespace=? AND record_id=?",
++                            (row["namespace"], row["record_id"])).fetchone()
++                        if refresh and previous:
++                            worker._copy_observation(dict(previous), "main")
++                            selected = worker.db.execute(
++                                "SELECT * FROM main.observations WHERE namespace=? AND record_id=?",
++                                (row["namespace"], row["record_id"])).fetchone()
++                        if previous and previous["state"] == "acked" and selected["state"] != "acked":
++                            worker._copy_observation(dict(previous), "main")
++                        else:
++                            worker._copy_observation(dict(selected), "continuity")
++                            # Main is authoritative after its durable mutation.
++                            worker.db.execute("""UPDATE continuity.observations SET state=?,attempts=?,due=?,
++                                lease_id=?,lease_until=?,ack_at=?,reason=? WHERE namespace=? AND record_id=?""",
++                                tuple(selected[key] for key in ("state", "attempts", "due", "lease_id", "lease_until",
++                                                                "ack_at", "reason", "namespace", "record_id")))
++                        if selected["cursor_source"]:
++                            sources.add(selected["cursor_source"])
++                    if advance:
++                        worker._advance_sources(sources)
++            except (OSError, sqlite3.Error, ContractError) as exc:
++                if isinstance(exc, ContractError) and str(exc) not in ("storage_busy", "storage_unavailable"):
++                    raise
++                self.coverage_degraded = True
++            finally:
++                if worker is not None:
++                    worker.close()
+ 
+     def _advance_sources(self, sources):
++        if self.db.execute("SELECT 1 FROM known_ledgers WHERE project_anchor='' LIMIT 1").fetchone():
++            return  # fallback has receipts, but not proof of upstream source coverage
+         for source in sources:
+             missing = [self.db.execute(f"SELECT MIN(cursor_seq) FROM {schema}.observations "
+                 "WHERE cursor_source=? AND state!='acked'", (source,)).fetchone()[0] for schema in self.schemas()]
+             pending = min((value for value in missing if value is not None), default=None)
+             for schema in self.schemas():
++                if schema == "continuity" and not self.db.execute(
++                        "SELECT 1 FROM continuity.observations WHERE cursor_source=? LIMIT 1", (source,)).fetchone():
++                    continue
+                 maximum = self.db.execute(f"SELECT MAX(cursor_seq) FROM {schema}.observations "
+                     "WHERE cursor_source=? AND state='acked' AND ack_at IS NOT NULL "
+                     "AND (? IS NULL OR cursor_seq<?)", (source, pending, pending)).fetchone()[0]
+@@ -532,7 +829,7 @@
+         counts.update({row["state"]: row["n"] for row in self.db.execute(
+             "SELECT state,COUNT(*) AS n FROM observations GROUP BY state")})
+         locations, additional, earlier_paths = [], 0, []
+-        for location in self.db.execute("SELECT * FROM known_ledgers ORDER BY id LIMIT 8").fetchall():
++        for location in self.db.execute("SELECT * FROM known_ledgers WHERE project_anchor!='' ORDER BY id LIMIT 8").fetchall():
+             connection = None
+             try:
+                 connection = sqlite3.connect(Path(location["path"]).as_uri() + "?mode=ro", uri=True, timeout=0.1)
+@@ -566,7 +863,9 @@
+                 "known_locations": locations,
+                 "known_locations_remaining": max(0, self.db.execute(
+                     "SELECT COUNT(*) FROM known_ledgers").fetchone()[0] - len(locations)),
+-                "backlog_complete": all(location["pending"] is not None for location in locations) and
++                "backlog_complete": not self.coverage_degraded and not self.db.execute(
++                    "SELECT 1 FROM known_ledgers WHERE project_anchor='' LIMIT 1").fetchone() and
++                    all(location["pending"] is not None for location in locations) and
+                     self.db.execute("SELECT COUNT(*) FROM known_ledgers").fetchone()[0] <= len(locations),
+                 "pending_semantics": self.db.execute(
+                     "SELECT COUNT(*) FROM semantics WHERE complete=0").fetchone()[0],
+@@ -625,6 +924,7 @@
+         opaque(namespace)
+         opaque(logical_trace)
+         opaque(logical_span)
++        self._select_namespace(namespace)
+         result = {}
+         with self.transaction():
+             for kind, logical, width in (("trace", logical_trace, 32), ("span", logical_span, 16)):
+@@ -652,6 +952,7 @@
+         Unknown custom shapes need an explicit producer-owned opaque receipt.
+         """
+         opaque(source_instance_id)
++        self._select_namespace(source_instance_id)
+         if kind not in ("session", "thread", "agent", "request", "attempt", "context", "event", "call"):
+             raise ContractError("invalid_identity")
+         if not isinstance(native_id, str) or not re.fullmatch(
+@@ -673,6 +974,7 @@
+     def register_work(self, project_namespace, work_id, project_root):
+         """Resolve only an explicitly named canonical PRD, never scan directories."""
+         import uuid
++        self.coordinate(project_root)
+         opaque(project_namespace)
+         if not isinstance(work_id, str):
+             raise ContractError("unregistered_identity")
+@@ -700,7 +1002,7 @@
+         row = self.shared_get("invocations", id=identity)
+         if row is None:
+             raise ContractError("invocation_unknown")
+-        return Path(row["project_anchor"])
++        return self._invocation_anchor(identity)
+ 
+     def invocation(self, identity):
+         opaque(identity)
+@@ -711,6 +1013,7 @@
+ 
+     def bind(self, value, *, event_id=None):
+         validate_binding(value)
++        self.select_invocation(value["invocation_id"])
+         if event_id is not None:
+             opaque(event_id)
+         invocation = self.invocation(value["invocation_id"])
+@@ -740,6 +1043,10 @@
+             validate_receipt(receipt)
+             self.shared_write("bindings", dict(id=value["binding_id"], body=body, receipt=canonical(receipt),
+                                                ended_at=value.get("effective_end"), acknowledged=0))
++            # Aliases registered before dispatch acquire an owner only now.
++            for alias in self.db.execute("SELECT * FROM mappings WHERE namespace=? LIMIT 100",
++                                         (value["native_source_instance_id"],)).fetchall():
++                self.shared_write("mappings", dict(alias))
+         return receipt
+ 
+     def acknowledge_binding(self, receipt, issuer):
+@@ -749,6 +1056,7 @@
+         S4 must establish the approved local channel before calling this method.
+         """
+         validate_receipt(receipt)
++        self.select_invocation(receipt["invocation_id"])
+         if receipt.get("operation") != "bind" or "binding_id" not in receipt:
+             raise ContractError("receipt_conflict")
+         keys = ("native_source_instance_id", "native_session_id", "native_thread_id",
+@@ -770,6 +1078,9 @@
+         from observation_contract import timestamp, time_ns
+         opaque(binding_id)
+         timestamp(effective_end)
++        known = self.db.execute("SELECT body FROM bindings WHERE id=?", (binding_id,)).fetchone()
++        if known:
++            self.select_invocation(json.loads(known["body"])["invocation_id"])
+         with self.transaction():
+             row = self.shared_get("bindings", id=binding_id)
+             if not row:
+@@ -786,6 +1097,9 @@
+         from observation_contract import time_ns
+         opaque(binding_id)
+         opaque(request_id)
++        known = self.db.execute("SELECT body FROM bindings WHERE id=?", (binding_id,)).fetchone()
++        if known:
++            self.select_invocation(json.loads(known["body"])["invocation_id"])
+         if type(attempt) is not int or attempt < 1:
+             raise ContractError("invalid_attempt")
+         if dispatched_at is not None:
+@@ -903,6 +1217,6 @@
+                 raise
+             return state, scope
+         except ContractError as exc:
+-            if str(exc) != "storage_unavailable":
++            if str(exc) not in ("storage_unavailable", "storage_busy"):
+                 raise
+     raise ContractError("storage_unavailable")
+diff --git a/tools/observability.py b/tools/observability.py
+--- a/tools/observability.py
++++ b/tools/observability.py
+@@ -294,12 +294,14 @@
+             "workflow_id": event["workflow_id"],
+             "step_execution_id": event["span_id"] if event["event_type"] in ("step_start", "step_end")
+                                  else event.get("parent_span_id"),
+-            "logical_context_id": event.get("agent_context_id"),
+             "role_identity_contract": invocation["runtime_provenance"]["role_identity_contract"],
+             "runtime_provenance": invocation["runtime_provenance"],
+         }
+         if any(binding[key] != value for key, value in logical_facts.items() if key in binding):
+             raise ContractError("binding_scope_conflict")
++        registered = state.shared_get("bindings", id=binding["binding_id"])
++        if registered and registered["body"] != canonical(binding):
++            raise ContractError("binding_conflict")
+     body = canonical({"event": event, "legacy_event": legacy_event, "binding": binding})
+     semantic_key = State.namespace(invocation) + "/" + event["work_id"]
+     with state.transaction():
+@@ -564,6 +566,7 @@
+ 
+ def observe(state, value, *, cursor=None, source_key=None):
+     validate(value)
++    state.select_invocation(value["invocation_id"])
+     invocation = state.invocation(value["invocation_id"])
+     if State.namespace(value) != State.namespace(invocation) or \
+             value["project_identity_status"] != invocation["project_identity_status"]:
+diff --git a/tests/observability/test_state.py b/tests/observability/test_state.py
+--- a/tests/observability/test_state.py
++++ b/tests/observability/test_state.py
+@@ -1,5 +1,6 @@
+ """S1-C1/C2: durable receipts, revisions, warnings and bounded lock semantics."""
+ import json
++import contextlib
+ import shutil
+ import sqlite3
+ import tempfile
+@@ -31,6 +32,276 @@
+ 
+ 
+ class StateTest(StateCase):
++    def native_fixture(self, state, project):
++        from observability import invoke
++        invocation = invoke(project, ROOT, state, harness="opencode")
++        binding = {"schema": "pc_binding.v1", "binding_id": str(uuid.uuid4()),
++                   "invocation_id": invocation["invocation_id"], "project_id": invocation["project_id"],
++                   "native_source_instance_id": str(uuid.uuid4()), "native_session_id": str(uuid.uuid4()),
++                   "effective_start": "2026-12-11T11:00:00Z", "binding_basis": "exclusive_pc_scope",
++                   "runtime_provenance": invocation["runtime_provenance"]}
++        receipt = state.bind(binding)
++        value = observation(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()),
++                            invocation_id=invocation["invocation_id"], project_id=invocation["project_id"],
++                            source_instance_id=binding["native_source_instance_id"],
++                            binding_id=binding["binding_id"], native_session_id=binding["native_session_id"])
++        return binding, receipt, value
++
++    def test_fix2_native_owner_survives_other_project_recovery_and_outage(self):
++        from observability import invoke, observe
++        common, a, b = self.root / "common", self.root / "A", self.root / "B"
++        a.mkdir()
++        b.mkdir()
++        state, _ = open_state(common, a)
++        invoke(a, ROOT, state, harness="opencode")
++        state.close()
++        state, _ = open_state(common, b)
++        binding, receipt, value = self.native_fixture(state, b)
++        alias = state.register_native_id(binding["native_source_instance_id"], "session", "ses_12345678ABCDEF")
++        request_id = str(uuid.uuid4())
++        snapshot = state.snapshot(binding["binding_id"], request_id, 1)
++        state.close()
++        state, _ = open_state(common, b)
++        try:
++            # Deterministic rotation selects A, independently of generated UUID ordering.
++            state.db.execute("UPDATE known_ledgers SET recovery_order=CASE WHEN project_anchor=? THEN -1 ELSE 10 END",
++                             (str(a),))
++            state.recover_known()
++            original = observe(state, value, source_key=value["measurement_id"])
++        finally:
++            state.close()
++        for project, expected in ((a, 0), (b, 1)):
++            with contextlib.closing(sqlite3.connect(project / ".productcoach/observability/outbox.sqlite3")) as db:
++                self.assertEqual(db.execute("SELECT COUNT(*) FROM observations WHERE namespace LIKE ?",
++                                            (value["project_id"] + "/%",)).fetchone()[0], expected)
++                self.assertEqual(db.execute("SELECT COUNT(*) FROM bindings WHERE id=?",
++                                            (binding["binding_id"],)).fetchone()[0], expected)
++                self.assertEqual(db.execute("SELECT COUNT(*) FROM snapshots WHERE request_id=?",
++                                            (request_id,)).fetchone()[0], expected)
++                self.assertEqual(db.execute("SELECT COUNT(*) FROM mappings WHERE namespace=?",
++                                            (binding["native_source_instance_id"],)).fetchone()[0], expected)
++        common.rename(self.root / "saved-common")
++        common.write_text("offline")
++        state, scope = open_state(common, b)
++        try:
++            self.assertEqual(scope, "project_fallback")
++            replay = {**value, "record_id": str(uuid.uuid4()), "observed_at": "2026-12-12T12:00:00Z"}
++            self.assertEqual(observe(state, replay, source_key=value["measurement_id"]), original)
++            self.assertEqual(state.bind(binding), receipt)
++            self.assertEqual(state.snapshot(binding["binding_id"], request_id, 1), snapshot)
++            self.assertEqual(state.register_native_id(binding["native_source_instance_id"], "session",
++                                                     "ses_12345678ABCDEF"), alias)
++            self.assertEqual(state.cursors(), {})
++        finally:
++            state.close()
++        common.unlink()
++        (self.root / "saved-common").rename(common)
++        state, _ = open_state(common, b)
++        try:
++            self.assertEqual(observe(state, replay, source_key=value["measurement_id"]), original)
++            self.assertEqual(state.status()["observations"], 1)
++            self.assertEqual(state.bind(binding), receipt)
++        finally:
++            state.close()
++
++    def test_fix2_common_only_keeps_pending_intent_when_project_storage_denied(self):
++        from observability import invoke, semantic_record
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        (project / ".productcoach").write_text("blocked")
++        state, scope = open_state(common, project)
++        try:
++            self.assertEqual(scope, "global")
++            invocation = invoke(project, ROOT, state, harness="opencode")
++            request = self.semantic_request(invocation)
++            result = semantic_record(project, state, request)
++            self.assertEqual(result["outcome"], "pending")
++            self.assertEqual(state.status()["pending_semantics"], 1)
++            self.assertEqual(semantic_record(project, state, request), result)
++            self.assertEqual(state.status()["observations"], 0)
++            self.assertFalse(state.status()["backlog_complete"])
++        finally:
++            state.close()
++
++    def test_fix2_common_only_native_and_unprovable_fallback_never_replace_original(self):
++        from observability import observe
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        binding, receipt, value = self.native_fixture(state, project)
++        state.close()
++        storage = project / ".productcoach/observability"
++        storage.rename(project / ".productcoach/saved-observability")
++        storage.write_text("checkpoint unavailable")
++        state, scope = open_state(common, project)
++        try:
++            self.assertEqual(scope, "global")
++            original = observe(state, value, source_key=value["measurement_id"])
++            self.assertFalse(state.status()["backlog_complete"])
++        finally:
++            state.close()
++        storage.unlink()
++        (project / ".productcoach/saved-observability").rename(storage)
++        common.rename(self.root / "saved-common")
++        common.write_text("offline")
++        state, scope = open_state(common, project)
++        replay = {**value, "record_id": str(uuid.uuid4()), "observed_at": "2026-12-12T12:00:00Z"}
++        try:
++            self.assertEqual(scope, "project_fallback")
++            with self.assertRaises(ContractError) as caught:
++                observe(state, replay, source_key=value["measurement_id"])
++            self.assertEqual(str(caught.exception), "storage_unavailable")
++            self.assertEqual(state.status()["observations"], 0)
++            self.assertEqual(state.bind(binding), receipt)
++        finally:
++            state.close()
++        common.unlink()
++        (self.root / "saved-common").rename(common)
++        state, _ = open_state(common, project)
++        try:
++            self.assertEqual(observe(state, replay, source_key=value["measurement_id"]), original)
++            self.assertEqual(state.status()["observations"], 1)
++        finally:
++            state.close()
++
++    def test_fix2_failed_coordinated_write_rolls_back_then_retains_viable_main(self):
++        from observability import observe
++        project = self.root / "project"
++        project.mkdir()
++        _, _, value = self.native_fixture(self.state, project)
++        self.state.db.set_authorizer(lambda action, table, column, database, source:
++            sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_INSERT and
++            table == "observations" and database == "continuity" else sqlite3.SQLITE_OK)
++        try:
++            with self.assertRaises(ContractError):
++                observe(self.state, value, source_key=value["measurement_id"])
++            self.assertEqual(self.state.status()["observations"], 0)
++        finally:
++            self.state.db.set_authorizer(None)
++        self.assertEqual(observe(self.state, value, source_key=value["measurement_id"]), value)
++        self.assertEqual(self.state.status()["observations"], 1)
++        self.assertIsNone(self.state.peer_path)
++        self.assertFalse(self.state.status()["backlog_complete"])
++
++    def test_fix2_busy_owner_checkpoint_does_not_discard_writable_common(self):
++        from observability import observe
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        _, _, value = self.native_fixture(state, project)
++        state.close()
++        lock = sqlite3.connect(project / ".productcoach/observability/outbox.sqlite3")
++        try:
++            lock.execute("BEGIN EXCLUSIVE")
++            state, scope = open_state(common, project)
++            try:
++                self.assertEqual(scope, "global")
++                self.assertEqual(observe(state, value, source_key=value["measurement_id"]), value)
++                self.assertFalse(state.status()["backlog_complete"])
++            finally:
++                state.close()
++        finally:
++            lock.rollback()
++            lock.close()
++
++    def test_fix2_proven_checkpoint_move_keeps_original_owner_without_recreating_old_root(self):
++        from observability import observe
++        project, moved, common = self.root / "project", self.root / "moved", self.root / "common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        binding, receipt, value = self.native_fixture(state, project)
++        original = observe(state, value, source_key=value["measurement_id"])
++        state.close()
++        project.rename(moved)
++        state, _ = open_state(common, moved)
++        try:
++            self.assertEqual(observe(state, value, source_key=value["measurement_id"]), original)
++            self.assertEqual(state.bind(binding), receipt)
++            self.assertFalse(project.exists())
++        finally:
++            state.close()
++        common.rename(self.root / "saved-common")
++        common.write_text("offline")
++        state, scope = open_state(common, moved)
++        try:
++            self.assertEqual(scope, "project_fallback")
++            replay = {**value, "record_id": str(uuid.uuid4()), "observed_at": "2026-12-12T12:00:00Z"}
++            self.assertEqual(observe(state, replay, source_key=value["measurement_id"]), original)
++            self.assertFalse(project.exists())
++        finally:
++            state.close()
++
++    def test_fix2_error_after_real_commit_reconciles_exact_original(self):
++        from observability import observe
++        project = self.root / "project"
++        project.mkdir()
++        _, _, value = self.native_fixture(self.state, project)
++        real_transaction = self.state.transaction
++
++        @contextlib.contextmanager
++        def lose_result():
++            with real_transaction():
++                yield
++            raise ContractError("storage_unavailable")
++
++        # Scope has already been proved; inject ambiguity only around the actual
++        # queue commit, not around the earlier read/check transactions.
++        with mock.patch.object(self.state, "transaction", lose_result):
++            with self.assertRaises(ContractError):
++                self.state.enqueue(value, source_key=value["measurement_id"])
++        replay = {**value, "record_id": str(uuid.uuid4()), "observed_at": "2026-12-12T12:00:00Z"}
++        self.assertEqual(observe(self.state, replay, source_key=value["measurement_id"]), value)
++        self.assertEqual(self.state.status()["observations"], 1)
++
++    def test_fix2_recovery_missing_busy_and_interrupted_never_changes_write_owner(self):
++        from observability import invoke, observe
++        for failure in ("missing", "busy", "interrupted"):
++            with self.subTest(failure=failure):
++                base = self.root / failure
++                a, b, common = base / "A", base / "B", base / "common"
++                a.mkdir(parents=True)
++                b.mkdir()
++                state, _ = open_state(common, a)
++                _, _, a_value = self.native_fixture(state, a)
++                state.close()
++                peer = State(a / ".productcoach/observability/outbox.sqlite3")
++                try:
++                    peer.enqueue(a_value, source_key=a_value["measurement_id"])
++                finally:
++                    peer.close()
++                state, _ = open_state(common, b)
++                _, _, value = self.native_fixture(state, b)
++                state.db.execute("DELETE FROM observations WHERE namespace LIKE ?",
++                                 (a_value["project_id"] + "/%",))
++                state.db.execute("UPDATE known_ledgers SET recovery_order=CASE WHEN project_anchor=? THEN -1 ELSE 10 END",
++                                 (str(a),))
++                lock = None
++                try:
++                    if failure == "missing":
++                        a.rename(base / "saved-A")
++                    elif failure == "busy":
++                        lock = sqlite3.connect(a / ".productcoach/observability/outbox.sqlite3")
++                        lock.execute("BEGIN EXCLUSIVE")
++                    with mock.patch("observation_state.time.monotonic",
++                                    side_effect=range(100000)) if failure == "interrupted" else contextlib.nullcontext():
++                        try:
++                            result = state.recover_known()
++                            if failure == "interrupted":
++                                self.assertIn(result.get("reason"), ("storage_busy", "storage_unavailable"))
++                        except ContractError as exc:
++                            self.assertIn(str(exc), ("storage_busy", "storage_unavailable"))
++                    observe(state, value, source_key=value["measurement_id"])
++                    self.assertEqual(state.peer_path, b / ".productcoach/observability/outbox.sqlite3")
++                    if failure == "missing":
++                        self.assertFalse(a.exists())
++                finally:
++                    if lock:
++                        lock.rollback()
++                        lock.close()
++                    state.close()
++                with contextlib.closing(sqlite3.connect(b / ".productcoach/observability/outbox.sqlite3")) as db:
++                    self.assertEqual(db.execute("SELECT COUNT(*) FROM observations").fetchone()[0], 1)
++
+     def test_f001_common_fallback_restoration_preserves_original_semantic_receipt(self):
+         from observability import invoke, semantic_record
+         import telemetry
+@@ -294,10 +565,9 @@
+             "native_source_instance_id": str(uuid.uuid4()), "native_session_id": str(uuid.uuid4()),
+             "effective_start": "2026-12-11T12:00:00Z", "binding_basis": "explicit_dispatch",
+             "runtime_provenance": invocation["runtime_provenance"]}
+-        request["event"]["agent_context_id"] = binding["logical_context_id"]
++        request["event"]["agent_context_id"] = str(uuid.uuid4())
+         for changed in ({"work_id": str(uuid.uuid4())}, {"workflow_id": "W4"},
+                         {"step_execution_id": str(uuid.uuid4())},
+-                        {"logical_context_id": str(uuid.uuid4())},
+                         {"role_identity_contract": "v1"}, {"actor_id": "A4"},
+                         {"runtime_provenance": {**invocation["runtime_provenance"], "version": "2"}}):
+             with self.subTest(changed=changed):
+@@ -309,9 +579,29 @@
+         receipt = semantic_record(project, self.state, {**request, "binding": binding})
+         self.assertEqual(receipt["outcome"], "committed")
+         self.assertEqual(receipt, semantic_record(project, self.state, {**request, "binding": binding}))
++        stored = json.loads(self.state.db.execute("SELECT body FROM semantics").fetchone()[0])
++        self.assertEqual(stored["event"]["agent_context_id"], request["event"]["agent_context_id"])
++        self.assertEqual(stored["binding"]["logical_context_id"], binding["logical_context_id"])
++        self.assertEqual(len({binding["logical_context_id"], request["event"]["agent_context_id"],
++                              binding["native_session_id"]}), 3)
++        for changed in ("logical_context_id", "native_session_id"):
++            with self.assertRaises(ContractError):
++                semantic_record(project, self.state, {**request, "binding": {**binding, changed: str(uuid.uuid4())}})
++            before = self.state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0]
++            with self.assertRaises(ContractError):
++                semantic_record(project, self.state, {
++                    **request, "event": {**request["event"], "event_id": str(uuid.uuid4())},
++                    "binding": {**binding, changed: str(uuid.uuid4())}})
++            self.assertEqual(self.state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], before)
++        with self.assertRaises(ContractError):
++            semantic_record(project, self.state, {**request, "binding": binding,
++                "event": {**request["event"], "agent_context_id": str(uuid.uuid4())}})
+         self.state.close()
+         self.state = State(self.root / "state.sqlite3")
+         self.assertEqual(receipt, semantic_record(project, self.state, {**request, "binding": binding}))
++        stored = json.loads(self.state.db.execute("SELECT body FROM semantics").fetchone()[0])
++        self.assertEqual(stored["event"]["agent_context_id"], request["event"]["agent_context_id"])
++        self.assertEqual(json.loads(self.state.db.execute("SELECT body FROM bindings").fetchone()[0]), binding)
+ 
+     def test_f002_nonstep_binding_uses_parent_execution_and_registered_work(self):
+         from observability import invoke, semantic_record
+diff --git a/tests/observability/test_delivery.py b/tests/observability/test_delivery.py
+--- a/tests/observability/test_delivery.py
++++ b/tests/observability/test_delivery.py
+@@ -37,6 +37,33 @@
+ 
+ 
+ class DeliveryTest(StateCase):
++    def test_fix2_mixed_project_delivery_updates_only_each_owner_checkpoint(self):
++        from observability import invoke, observe
++        from tests.observability.test_state import StateTest
++        originals = []
++        for name in ("A", "B"):
++            project = self.root / name
++            project.mkdir()
++            binding, receipt, value = StateTest.native_fixture(self, self.state, project)
++            source = value["source_instance_id"]
++            original = observe(self.state, value, source_key=value["measurement_id"],
++                               cursor={"source_id": source, "sequence": 7})
++            originals.append((project, original, binding, receipt))
++        drain(self.state, FakeTransport(), clock=lambda: self.clock[0])
++        for project, original, binding, receipt in originals:
++            checkpoint = State(project / ".productcoach/observability/outbox.sqlite3")
++            try:
++                self.assertEqual(checkpoint.record_state(original["record_id"]), "acked")
++                self.assertEqual(checkpoint.cursors(), {original["source_instance_id"]: 7})
++                self.assertEqual(checkpoint.db.execute("SELECT COUNT(*) FROM observations").fetchone()[0], 1)
++                self.assertEqual(checkpoint.bind(binding), receipt)
++                other = next(x for x in originals if x[0] != project)
++                self.assertIsNone(checkpoint.record_state(other[1]["record_id"]))
++                self.assertIsNone(checkpoint.db.execute("SELECT 1 FROM bindings WHERE id=?",
++                                                        (other[2]["binding_id"],)).fetchone())
++            finally:
++                checkpoint.close()
++
+     def test_f003_real_parser_requires_complete_unambiguous_response_framing(self):
+         cases = [
+             (b"Content-Length: 2\r\n", b"{}", "acked"),

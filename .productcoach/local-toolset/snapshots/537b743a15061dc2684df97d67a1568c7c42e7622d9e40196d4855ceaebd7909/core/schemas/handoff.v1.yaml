@@ -1,0 +1,56 @@
+# Structured handoff record used at every workflow boundary (PID "Handoff contract", FR-018..FR-020).
+# Extended by PRD-product-coach-v4-interaction-modes-01: pending_events persistence (HO-006).
+# Validated by tools/workflow_rules.py (generic field rules below + the rule ids listed in `rules`).
+schema: handoff.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: One record per boundary crossing; the receiver states an explicit result.
+required_keys: [handoff_id, trace_id, from_workflow, to_workflow, sender, receiver, payload_refs, expected_outputs, attempt, result]
+fields:
+  handoff_id: {type: string, description: "unique id, e.g. ho-<work-id>-<from>-<to>-<attempt>"}
+  trace_id: {type: string, description: "trace of the work item (PRD id, the increment PRD id in W8), shared with telemetry"}
+  work_id: {type: string, description: "optional; PRD id"}
+  from_workflow: {type: string, pattern: "^W[0-8]$"}
+  to_workflow: {type: string, pattern: "^W[0-8]$", description: "equal to from_workflow for in-workflow boundaries (e.g. W5 implementer -> A8)"}
+  from_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$'}
+  to_step: {type: string, pattern: '^W[0-8](\.[0-9]+)?$'}
+  sender: {type: enum, values: [A1, A2, A3, A4, A5, A6, A7, A8, committee_member, proposer_engineer, qa_security]}
+  receiver: {type: enum, values: [A1, A2, A3, A4, A5, A6, A7, A8, committee_member, proposer_engineer, qa_security]}
+  payload_refs: {type: list, items: string, min_items: 1, description: "repo-relative paths or artifact ids; never raw stakeholder text"}
+  expected_outputs: {type: list, items: string, min_items: 1}
+  attempt: {type: integer, min: 1, description: "1 for the first submission over this boundary; +1 per retry"}
+  change_rationale: {type: string, required_when: "attempt > 1", description: "how this attempt differs from the rejected one"}
+  temporary_context_refs: {type: list, items: string, description: "optional; .productcoach/tmp/<work-id>/... bundles the receiver must accept or reject"}
+  cleanup_condition: {type: string, required_when: "temporary_context_refs is_non_empty"}
+  sender_context_id: {type: string, description: "optional; agent_context_id of the execution that produced the payload; a receiver step with independence: required runs in a different context (RED-007)"}
+  pending_events: {type: list, items: object, description: "telemetry event objects (or temporary writes) blocked by the harness; persisted by the next step that can write (core/modes.md, Operational writes)"}
+  pending_events_persisted: {type: list, items: string, description: "handoff_ids of earlier handoffs whose pending_events this step persisted"}
+  pending_events_carried: {type: list, items: string, description: "handoff_ids of earlier handoffs whose pending_events this step could not persist either and carries in its own pending_events"}
+  result: {type: enum, values: [accepted, rejected]}
+  rejection_feedback: {type: object, schema: rejection_feedback.v1, required_when: "result == rejected", forbidden_when: "result == accepted"}
+rules:
+- id: HO-001
+  text: "result=rejected requires a valid rejection_feedback.v1; otherwise the orchestrator rejects the rejection and records handoff_incomplete for the rejecting step."
+- id: HO-002
+  text: "attempt > 1 requires a non-empty change_rationale."
+- id: HO-003
+  text: "Within one loop (same boundary and loop key), attempt increases by exactly 1 per retry and rejection_feedback.prior_attempts lists every earlier attempt."
+- id: HO-004
+  text: "A rejection with the same rejection_category and overlapping failed_criteria as an earlier rejection in the same loop sets repeated_failure=true and escalates immediately (core/limits.md, Escalation)."
+- id: HO-005
+  text: "Accepted handoffs go to a workflow in the sender workflow's accept_targets; rejected work returns to a workflow in the receiver workflow's reject_targets (workflow.v1)."
+- id: HO-006
+  text: "A handoff with non-empty pending_events is not complete until a later handoff lists its handoff_id in pending_events_persisted (or in pending_events_carried, which moves the obligation to the carrying handoff). A handoff never lists itself, nor the same handoff in both lists. Outstanding pending_events are reported, never dropped (pending_events_outstanding in tools/workflow_rules.py)."
+example: |
+  handoff_id: ho-PRD-x-01-W2-W3-2
+  trace_id: PRD-x-01
+  from_workflow: W2
+  to_workflow: W3
+  sender: A2
+  receiver: A1
+  payload_refs: [docs/product/v4/PRDs/PRD-x-01.md]
+  expected_outputs: [vote_record, readiness_decision]
+  attempt: 2
+  change_rationale: "AC-3 rewritten as a verifiable criterion"
+  result: accepted

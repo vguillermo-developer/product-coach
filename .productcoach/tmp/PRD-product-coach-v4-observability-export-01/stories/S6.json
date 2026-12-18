@@ -1,0 +1,122 @@
+{
+  "story_id": "S6",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Inspeccionar contexto/handoff y traza lógica/física desde reporte explícito y vistas consultables.",
+  "product_value": "El stakeholder distingue consumo, entrada al paso, snapshots y transferencias, y puede seguir relaciones evidenciadas sin leer contenido.",
+  "owner_role": "A6",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V3-P1/P3: cálculo stdlib, SQL y UI contextos/detail/coverage",
+    "pc_extended_report.v1 explícito inicia facetas size/lifecycle; definiciones/oráculos por filas del diccionario",
+    "tablas lógicas/físicas y lifecycle con unknown/epoch; navegación C6"
+  ],
+  "excluded_behavior": [
+    "No contexto completo donde solo pc_pack_subset, tokenizer obligatorio o grafo/plugin extra",
+    "No require native integrations terminadas para fixture; no certificar native desde fixture"
+  ],
+  "technical_contracts": [
+    "C1,C2,C5,C6,C8 y Q-PRIV/HONEST/VIS; arquitectura 13 PO-4",
+    "Serializer real de handoff bytes incluyendo refs sin dereference; replay mismo attempt no transfiere dos veces, retry distinto sí",
+    "SQL y Python consumen contrato común, expected numéricos de PO independiente; títulos/frame conservan scope/query_as_of propios"
+  ],
+  "implementation_steps": [
+    "Implementar extended report tipado y fórmulas context/lifecycle/edges con expected sets independientes.",
+    "Añadir views/panel SQL de contextos y tablas detalladas sin parentage por coexistencia.",
+    "Probar igualdad contra oráculos, filtros/nulos/errores y recorrido manual propio."
+  ],
+  "escalate_when": [
+    "Hace falta persistir fragmentos para calcular tamaño o inferir contexto nativo por cambio de rol.",
+    "Panel native no presenta datos/estado legibles: volver A3/A2, no rebajar AC ni añadir plugin."
+  ],
+  "requirement_refs": [
+    "OBX-004",
+    "OBX-008",
+    "OBX-010",
+    "OBX-014",
+    "OBX-021",
+    "OBX-022",
+    "OBX-027"
+  ],
+  "boundaries": [
+    "tools/observation_report.py",
+    "observability/metrics.v1.json",
+    "observability/sql/002-analysis.sql",
+    "observability/grafana/dashboards/contexts.json",
+    "observability/grafana/dashboards/work-detail.json",
+    "observability/grafana/dashboards/coverage.json",
+    "tests/observability/test_context_analysis.py",
+    "tests/observability/test_trace_queries.py",
+    "tests/observability/fixtures/contexts"
+  ],
+  "depends_on": [
+    "S2"
+  ],
+  "parallel_group": "contexts",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "db:scratch-pc-serial",
+    "ports:scratch-serial",
+    "docker:approved-daemon-serialized"
+  ],
+  "review_family": "obx-analysis",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-SEC-001",
+    "STD-SEC-003",
+    "STD-FE-001",
+    "STD-FE-002",
+    "STD-FE-003",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S6-C1",
+      "criterion": "Tamaños/lifecycle no se confunden con consumo o rol.",
+      "case": "V3-P1: á🙂, envelope con refs, dos request snapshots; role switch mismo ID, resume/fork/replacement/compaction evidenciados y unknown.",
+      "expected": "6 B/2codepoints; optional char_div_4=1 token-size no consumo; entry/request/handoff separados, pc_pack_subset explícito; lifecycle/epoch solo por evidencia, reuse denominator conocido y unknown aparte.",
+      "requirement_refs": [
+        "OBX-010",
+        "OBX-021",
+        "OBX-022",
+        "OBX-027"
+      ],
+      "verification": "CHK-S6-SIZE: unittest test_context_analysis con serializer real y expected PO, SQL/extended oracle OBX-ORACLE-sizes/lifecycle; marker absent al persistir."
+    },
+    {
+      "id": "S6-C2",
+      "criterion": "Contextos y relaciones son consultables sin inferir edges.",
+      "case": "V3-P3: coexistencia sin handoff, edge explícito, native partial/unattributed, N no observado; filtros heredados y foco detalle distinto, old frame refresh.",
+      "expected": "Tablas logical/physical con full IDs/evidence/source/recorder/time/base/size/status; sin arista inventada; context panel + detalle conservan C5-C6, applicability/unknown visibles.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-008",
+        "OBX-014",
+        "OBX-021",
+        "OBX-022",
+        "OBX-027"
+      ],
+      "verification": "CHK-S6-TRACE-UI: unittest test_trace_queries/frame/URL y query real futura; A6 captura, A3/A7 VIS-03/05/06/07 sobre superficie implementada."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/5",
+    "tl_ref": "A4-W44-CANDIDATE-1-S6",
+    "content_ref": "sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc"
+  },
+  "status": "pending"
+}

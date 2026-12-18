@@ -1,0 +1,37 @@
+schema: adapter_models.v1
+harness: codex
+tiers:
+  deep-reasoning: gpt-6-astra
+  balanced: gpt-6.1-sol
+  fast: gpt-6-luna
+verification:
+  deep-reasoning:
+    model_id: gpt-6-astra
+    status: verified
+    release_status: stable
+    availability_scope: Official current Codex CLI model; access remains plan, workspace and provider dependent; not proof of a successful native run.
+    evidence:
+      model:
+        url: https://developers.openai.com/codex/models.md
+        date: '2026-11-20'
+        detail: Current recommended models section lists gpt-6-astra with Codex CLI availability true, separate from retired/deprecated models.
+  balanced:
+    model_id: gpt-6.1-sol
+    status: verified
+    release_status: stable
+    availability_scope: Official current Codex CLI model; access remains plan, workspace and provider dependent; not proof of a successful native run.
+    evidence:
+      model:
+        url: https://developers.openai.com/codex/models.md
+        date: '2026-11-20'
+        detail: Current recommended models section lists gpt-6.1-sol with Codex CLI availability true, separate from retired/deprecated models.
+  fast:
+    model_id: gpt-6-luna
+    status: verified
+    release_status: stable
+    availability_scope: Official current Codex CLI model; access remains plan, workspace and provider dependent; not proof of a successful native run.
+    evidence:
+      model:
+        url: https://developers.openai.com/codex/models.md
+        date: '2026-11-20'
+        detail: Current recommended models section lists gpt-6-luna with Codex CLI availability true, separate from retired/deprecated models.

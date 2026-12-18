@@ -1,0 +1,126 @@
+{
+  "story_id": "S10",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Importar metadata histórica opcional sin duplicados y conservar continuidad/historia tras moves y eliminación de fuentes.",
+  "product_value": "El usuario recupera historia compatible consultable con provenance original y missing explícito, sin leer transcripts ni perder datos ya ingeridos.",
+  "owner_role": "A5",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V5-P1/P2/P3: import explícito streaming, identity edge cases y >30d/restart/removal",
+    "reutiliza report/history y rutas durables ya entregadas; diagnóstico safe counts/line numbers",
+    "migraciones explícitas conservan historia, sin TTL/stop delete"
+  ],
+  "excluded_behavior": [
+    "No escaneo recursivo/transcripts/archives/v3/Markdown ni ejecución de herramientas antiguas",
+    "No runtime/actor/token reconstruction o DB/WAL import"
+  ],
+  "technical_contracts": [
+    "C1,C3,C4,C5,C8 y Q-PRIV/DUR/COMPAT; legacy dedup key project/work/event común con live projection",
+    "Import valid neighbors independientes en batches atómicos; selected/dropped campos antes de ledger/transporte; fuente bytes inmutables",
+    "Continuity básica S1 ya existe; aquí se amplían casos históricos y fuente ausente sin mudar UUID por nombre/remote"
+  ],
+  "implementation_steps": [
+    "Implementar import selector/streaming y counts con mapping versionado, no raw error.",
+    "Extender identidad/move/copy/denied fixtures y validar datos históricos usando query/report existentes.",
+    "Probar replay/import+live/source removal/storage failures y documentar garantías/límites sin purga."
+  ],
+  "escalate_when": [
+    "Formato requiere raw transcript o metadata fuera de allowlist.",
+    "Migración/cleanup eliminaría historia o cambiaría provenance antigua; volver A4/A2 antes de escribir."
+  ],
+  "requirement_refs": [
+    "OBX-004",
+    "OBX-007",
+    "OBX-016",
+    "OBX-018",
+    "OBX-023",
+    "OBX-025",
+    "OBX-026",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "boundaries": [
+    "tools/observability.py",
+    "tools/observation_state.py",
+    "observability/README.md",
+    "tests/observability/test_import.py",
+    "tests/observability/test_identity.py",
+    "tests/observability/test_history_retention.py",
+    "tests/observability/fixtures/import"
+  ],
+  "depends_on": [
+    "S9"
+  ],
+  "parallel_group": "import-retention",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "db:scratch-pc-serial",
+    "ports:scratch-serial",
+    "docker:approved-daemon-serialized",
+    "registry:scratch-serial"
+  ],
+  "review_family": "obx-shared",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S10-C1",
+      "criterion": "Import explícito es idempotente y no reescribe fuentes/provenance.",
+      "case": "V5-P2: v1 JSONL y pc_observation JSONL/OTLP conocido, repeat+live collision, invalid neighbor/unknown major/extra marker y sin role/runtime.",
+      "expected": "Una observación válida por key; counts accepted/duplicate/invalid/unsupported/dropped/unresolved y safe line numbers; source inmutable, no raw retained, missing y contratos legacy preservados; cada batch aceptado atómico.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-007",
+        "OBX-023",
+        "OBX-026",
+        "OBX-027"
+      ],
+      "verification": "CHK-S10-IMPORT: unittest test_import con expected IDs/counts y before/after bytes; query/reporte histórico y marker scan, no parser de transcript."
+    },
+    {
+      "id": "S10-C2",
+      "criterion": "Historia continúa tras movimiento de proyecto y eliminación de fuente ya ingerida.",
+      "case": "V5-P1/P3: >30d, stop/start, source deleted, live copy/ambiguous inaccessible origin/worktree/denied marker; storage full/read-only.",
+      "expected": "Datos ingeridos consultables por all-history sin reimport; UUID/checkout distinto o provisional explícito; no TTL/volumes delete ni ack falso; storage/backlog known-as-of con crecimiento/fallo visible.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-007",
+        "OBX-016",
+        "OBX-018",
+        "OBX-023",
+        "OBX-025",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "verification": "CHK-S10-RETENTION: unittest identity/retention, authorized stack restart/removal de fixtures y config retention inspection; report/SQL expected; UI history se revisa por impacto, no repetir toda campaña."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/9",
+    "tl_ref": "A4-W44-CANDIDATE-1-S10",
+    "content_ref": "sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e"
+  },
+  "status": "pending"
+}

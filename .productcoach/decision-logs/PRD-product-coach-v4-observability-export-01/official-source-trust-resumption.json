@@ -1,0 +1,37 @@
+{
+  "decision_id": "SD-OBX-OFFICIAL-TRUST-PERSIST-RESUME-20261218",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "source_request_ref": "conversation-20261218-persist-official-source-trust-and-resume",
+  "normalization_status": "enabled",
+  "interaction_channel": "text",
+  "explicit": true,
+  "normalized_summary": "Persist the instruction to trust official upstream sources so the harness does not repeat binary-verification loops, and resume the existing work.",
+  "approved": [
+    "Add the official-source trust instruction to repository AGENTS.md and carry it explicitly in role handoffs.",
+    "Resume the work previously paused by S2-stakeholder-pause.json.",
+    "Reconcile the affected product/technical plan with official-source-trust.json and the preference for official Grafana plus configuration, dashboards and volumes before resumed code execution."
+  ],
+  "decision_supersedes": {
+    "supersedes_decision_id": "SD-OBX-S2-PAUSE-20261218",
+    "new_evidence_refs": ["conversation-20261218-persist-official-source-trust-and-resume"],
+    "impact_assessment": "The stakeholder explicitly lifted the execution pause. Earlier B002 evidence remains historical, not PASS; its independent binary/source/build proof requirement is superseded by the trust policy. A2/A4 must reconcile affected plans/checks before producer changes."
+  },
+  "scope": {
+    "immediate_persistent_harness_note": "AGENTS.md, repository-local only, explicitly authorized separately from S2 product boundaries",
+    "frozen_runtime": "Unchanged; existing installed root remains pinned and verified",
+    "generic_product_harness_guidance": "A2 assesses the explicit request for generic guidance under normal definition/scope gates; do not silently export repository self-hosting instructions or bypass product review.",
+    "implementation": "Preserve reusable S1/S2 implementation; no discard or global installation is authorized."
+  },
+  "authority_refs": [
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/official-source-trust.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json"
+  ],
+  "unchanged_limits": [
+    "No external contact/publication or native/provider paid runs.",
+    "No global/home installation, host Docker/settings/credentials/permission changes or browser/E2E.",
+    "No commits on stakeholder branches or pushes; no runtime refresh/bootstrap.",
+    "Retain independent review/validation and evidence; no blanket security, licensing or functional waiver."
+  ]
+}

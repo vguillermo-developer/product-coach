@@ -1,0 +1,41 @@
+{
+  "decision_id": "SD-OBX-S1-IDENTITY-ADMISSION-CONTINUATION-20261216",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S1",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-16T09:49:25Z",
+  "decision": "authorized_bounded_continuation_after_escalation",
+  "source_request_ref": "conversation-20261216-S1-unified-identity-admission-approval",
+  "interaction_channel": "native_ui",
+  "selected_option": "Corregir y revisar",
+  "explicit": true,
+  "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "original_rejections": 4,
+  "repeated_failure": true,
+  "reset_loop": false,
+  "review_memory_revision_at_escalation": 17,
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "technical_strategy_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-4-technical.md",
+  "product_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-4-product.md",
+  "prior_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md",
+  "prior_authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+  "authorized": [
+    "One unified correction of F001 within S1: readonly identity resolution, evidence-based admission, then joint persistence of admitted dependent assignments",
+    "Do not persist a competing canonical work/trace/intent identity while the possible original is inaccessible",
+    "Reconcile exact original work identity, receipt and observation after restoration",
+    "Verify the precise canonical-work fault sequence and UUID, pre-registered canonical, fresh fallback, common-only, partial-intent, concurrent-writer and transactional-fault controls",
+    "Review the concrete correction delta with the same independent A8 and preserve all prior rejections, findings and authorities"
+  ],
+  "preserved_resolutions": ["OBX-S1-F002", "OBX-S1-F003", "OBX-S1-F004", "OBX-S1-F005"],
+  "next_review_attempt": 5,
+  "not_authorized": [
+    "Accepting F001 as a product risk or claiming success without actual evidence",
+    "Changing requirements, widening boundaries, adding dependencies, weakening genuine conflict checks or overwriting conflicting historical evidence",
+    "Resetting the loop, replacing actors to evade its history or granting unlimited retries",
+    "Starting S2 without actual S1 approval and interface freeze",
+    "Global/home installation, host/provider/security changes, actual native/provider paid runs, browser/E2E automation, stakeholder-branch commits or pushes"
+  ],
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "on_remaining_blocker": "Preserve the same loop and apply frozen escalation/limit rules; no further automatic retry is granted."
+}

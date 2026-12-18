@@ -1,0 +1,460 @@
+{
+  "editable": false,
+  "links": [
+    {
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Back to global overview",
+      "type": "link",
+      "url": "/d/pc-overview"
+    },
+    {
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Coverage and status",
+      "type": "link",
+      "url": "/d/pc-coverage"
+    },
+    {
+      "includeVars": false,
+      "keepTime": false,
+      "title": "Reset \u00b7 All / last 30 days UTC",
+      "type": "link",
+      "url": "/d/pc-coverage?from=now-30d&to=now&timezone=utc&var-project=__all&var-work=__all&var-workflow=__all&var-step=__all&var-actor=__all&var-harness=__all&var-model=__all&var-profile=__all&var-runtime=__all&var-commit=__all&var-focus_project=unknown&var-focus_work=unknown&var-focus_step=unknown"
+    },
+    {
+      "includeVars": true,
+      "keepTime": false,
+      "title": "All stored history \u00b7 source/observed time",
+      "type": "link",
+      "url": "/d/pc-coverage?from=${first_occurrence_ms}&to=now&timezone=utc"
+    }
+  ],
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pc-observations"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto",
+            "inspect": true
+          },
+          "noValue": "Unavailable"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "md",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pc-observations"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,h.stored_records,(SELECT count(*) FROM selected) AS selected_records,CASE WHEN h.stored_records=0 THEN 'empty_store: no metadata ingested; local work may continue' WHEN NOT EXISTS(SELECT 1 FROM selected) THEN 'empty_selection: check filters or range' ELSE 'stored_metadata: coverage applies only to observed scope' END AS state,h.first_occurrence,h.last_occurrence,h.last_ingested,'No freshness SLA; late arrivals may revise history' AS freshness FROM params p CROSS JOIN pc_read.history_extent h",
+          "refId": "A"
+        }
+      ],
+      "title": "Returned population / times / empty-state",
+      "type": "table"
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "content": "Base views only: overview, coverage and work detail. Remaining perspectives are not yet delivered.\n\nRefresh runs SELECT only; automatic refresh is off. Loading and query errors use native indicators. Previous values retain their returned query date, range and filters while refreshing; they are not new results. Unknown is not zero. Source, reportedness, coverage and attribution are independent. If all-history start is unavailable, use an absolute range. Full IDs and definitions are in tables. Selector lists are bounded to 1001 options; use URL IDs for an omitted value, never assume completeness. Local Product Coach status diagnoses an unreachable stack; this dashboard cannot show its own outage.",
+        "mode": "markdown"
+      },
+      "title": "Scope, states and delivery limits",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pc-observations"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto",
+            "inspect": true
+          },
+          "noValue": "Unavailable"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "md",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pc-observations"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,o.source_kind,o.source_version,o.harness,o.recorder_id,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason,count(*) AS observed_records,'Observed population only; total unobserved activity unknown' AS definition FROM selected o CROSS JOIN params p GROUP BY p.range_from,p.range_to,p.filters,o.source_kind,o.source_version,o.harness,o.recorder_id,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason ORDER BY o.source_kind LIMIT 501",
+          "refId": "A"
+        }
+      ],
+      "title": "Measurement source / coverage / reportedness / attribution",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pc-observations"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto",
+            "inspect": true
+          },
+          "noValue": "Unavailable"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "md",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pc-observations"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT clock_timestamp() AS query_as_of,'latest known per source; analysis range NOT applied' AS population,'project/harness applicable; other dimensions not applicable to status' AS filter_applicability,${scope:sqlstring}::jsonb::text AS requested_filters,project_id,source_kind,harness,observed_at AS status_observed_at,source_at,ingested_at,payload->>'status' AS capture_status,payload->>'scope' AS known_scope,payload->>'backlog' AS last_known_backlog,'Missing status/backlog/storage is unknown, not zero' AS definition FROM pc_read.latest_capture_status WHERE pc_read.matches(project_id::text,${scope:sqlstring}::jsonb,'project') AND pc_read.matches(harness,${scope:sqlstring}::jsonb,'harness') LIMIT 501",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest known capture status \u00b7 separate from analysis time",
+      "type": "table"
+    },
+    {
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 60
+      },
+      "id": 9,
+      "options": {
+        "content": "Detail/group tables are capped at 501 returned rows. The population table counts the full selection before limits; 501 rows means potentially truncated detail, not a complete list. Backlog is last known metadata only; host storage capacity and unobserved queues remain unknown.",
+        "mode": "markdown"
+      },
+      "title": "Result bounds",
+      "type": "text"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 41,
+  "tags": [
+    "product-coach",
+    "base"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter project",
+        "multi": true,
+        "name": "project",
+        "query": "SELECT DISTINCT COALESCE(project_id::text,'unknown') AS __text,COALESCE(project_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter work",
+        "multi": true,
+        "name": "work",
+        "query": "SELECT DISTINCT COALESCE(work_id::text,'unknown') AS __text,COALESCE(work_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter workflow",
+        "multi": true,
+        "name": "workflow",
+        "query": "SELECT DISTINCT COALESCE(workflow_id,'unknown') AS __text,COALESCE(workflow_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter step",
+        "multi": true,
+        "name": "step",
+        "query": "SELECT DISTINCT COALESCE(step_id,'unknown') AS __text,COALESCE(step_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter actor",
+        "multi": true,
+        "name": "actor",
+        "query": "SELECT DISTINCT COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __text,COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter harness",
+        "multi": true,
+        "name": "harness",
+        "query": "SELECT DISTINCT COALESCE(harness,'unknown') AS __text,COALESCE(harness,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter model",
+        "multi": true,
+        "name": "model",
+        "query": "SELECT DISTINCT COALESCE(model_id,'unknown') AS __text,COALESCE(model_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter profile",
+        "multi": true,
+        "name": "profile",
+        "query": "SELECT DISTINCT COALESCE(model_profile,'unknown') AS __text,COALESCE(model_profile,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter runtime",
+        "multi": true,
+        "name": "runtime",
+        "query": "SELECT DISTINCT COALESCE(runtime_version,'unknown') AS __text,COALESCE(runtime_version,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "includeAll": true,
+        "label": "Filter commit",
+        "multi": true,
+        "name": "commit",
+        "query": "SELECT DISTINCT COALESCE(runtime_commit,'unknown') AS __text,COALESCE(runtime_commit,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "All",
+          "value": "{\"project\":[\"__all\"],\"work\":[\"__all\"],\"workflow\":[\"__all\"],\"step\":[\"__all\"],\"actor\":[\"__all\"],\"harness\":[\"__all\"],\"model\":[\"__all\"],\"profile\":[\"__all\"],\"runtime\":[\"__all\"],\"commit\":[\"__all\"]}"
+        },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "hide": 2,
+        "name": "scope",
+        "query": "SELECT (jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __text,(jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __value",
+        "refresh": 1,
+        "type": "query"
+      },
+      {
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "pc-observations"
+        },
+        "hide": 2,
+        "name": "first_occurrence_ms",
+        "query": "SELECT (extract(epoch FROM first_occurrence)*1000)::bigint::text FROM pc_read.history_extent",
+        "refresh": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "unknown",
+          "value": "unknown"
+        },
+        "label": "focus project",
+        "name": "focus_project",
+        "query": "unknown",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "unknown",
+          "value": "unknown"
+        },
+        "label": "focus work",
+        "name": "focus_work",
+        "query": "unknown",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "unknown",
+          "value": "unknown"
+        },
+        "label": "focus step",
+        "name": "focus_step",
+        "query": "unknown",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "Product Coach \u00b7 Coverage and last known status",
+  "uid": "pc-coverage",
+  "version": 1
+}

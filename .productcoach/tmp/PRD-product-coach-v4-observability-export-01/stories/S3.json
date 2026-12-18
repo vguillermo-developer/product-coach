@@ -1,0 +1,136 @@
+{
+  "story_id": "S3",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Capturar actividad PC OpenCode por plugin ESM nativo y verla como observaciones con límites verificables.",
+  "product_value": "Una sesión PC OpenCode produce uso/contexto/lifecycle trazables al ledger y store, sin SDK/npm ni captura ajena; capacidades reales se anuncian solo tras run autorizado.",
+  "owner_role": "A5",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO VO-P1/P2 + N-P1, setup dry-run/consent por revisión y preservation",
+    "OpenCode target2.5.0 default id/setup, ctx propio, tool/dispatch snapshots y sanitización antes del helper",
+    "source-version fixtures y evidencia native observada propia pendiente de permiso"
+  ],
+  "excluded_behavior": [
+    "No imports npm/runtime lock/typecheck deps ni upgrade del host",
+    "No claim billing raw/perfil universal o bootstrap request retroatribuido"
+  ],
+  "technical_contracts": [
+    "C1,C2,C3,C7,C8; resolución D1 y arquitectura 7/13 PO-2; shared setup/inventory API de S2 solo se consume",
+    "session.step keyed/session.usage.recorded separados de aggregate updates; normalized/disjoint con defaulted zeros cualificados; PC registration, cleanup/abort y no global event dumps",
+    "Inputs host ctx seleccionados en memoria; capabilities own descriptor packageado por builder generado, no dist hand edits"
+  ],
+  "implementation_steps": [
+    "Crear plugin y descriptor/native diff en carpeta OpenCode, usando solo interfaces congeladas S1/S2.",
+    "Implementar binding/accounting/context/lifecycle selector y persistencia continua en fronteras con cleanup.",
+    "Ejecutar fixture mapping/preservation/privacy y preparar evidencia metadata-only del run nativo autorizado propio."
+  ],
+  "escalate_when": [
+    "Host no expone contrato esperado o se requiere import/dependency distinta.",
+    "Precisión requiere asociar uso por llegada/rol actual o inspeccionar sesiones no PC.",
+    "No existe autoridad/provider para VO-P2: mantener AC-012 pending, no all-unavailable PASS."
+  ],
+  "requirement_refs": [
+    "OBX-001",
+    "OBX-002",
+    "OBX-004",
+    "OBX-011",
+    "OBX-012",
+    "OBX-013",
+    "OBX-019",
+    "OBX-020",
+    "OBX-021",
+    "OBX-022",
+    "OBX-023",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "boundaries": [
+    "adapters/opencode/observability",
+    "adapters/opencode/capabilities.yaml",
+    "adapters/opencode/README.md",
+    "adapters/opencode/templates/agent.md.tmpl",
+    "tests/observability/adapters/opencode"
+  ],
+  "depends_on": [
+    "S1",
+    "S2"
+  ],
+  "parallel_group": "native",
+  "local_planner": "mandatory",
+  "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S3",
+  "branch": "pc/PRD-product-coach-v4-observability-export-01/S3",
+  "shared_resources": [
+    "scratch:S3-opencode-home",
+    "registry:S3",
+    "outbox:S3"
+  ],
+  "review_family": "obx-native",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-API-003",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-DEP-001",
+    "STD-DEP-002",
+    "STD-DEP-004",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S3-C1",
+      "criterion": "Uso OpenCode conserva accounting y dispatch/PC scope.",
+      "case": "VO-P1: input1000/read600/write100/output200/reasoning80, aggregate+deltas/replay/late/default0/failed, fork y role switch mismo ID; marcadores/mixed-PC.",
+      "expected": "I1700/O280/T1980 cualificado una vez; snapshot original en late usage, no aggregate sum ni PC/non-PC; native missing y defaulted0 distintos; bytes/lifecycle con fuente sin contenido ni recreación por rol.",
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-013",
+        "OBX-020",
+        "OBX-021",
+        "OBX-022",
+        "OBX-023",
+        "OBX-027"
+      ],
+      "verification": "CHK-S3-MAPPING: source-version fixtures y unittest adapters/opencode, expected PO VO-P1 independientes, sanitization/receipt/replay y ledger->query consumer checks."
+    },
+    {
+      "id": "S3-C2",
+      "criterion": "Setup y soporte anunciado requieren fuente real propia.",
+      "case": "N-P1/VO-P2: dry-run/decline/stale consent/conflicts/unsupported y futura sesión PC autorizada sobre host/API/provider/model identificados.",
+      "expected": "Settings protegidos/unrelated intactos; solo componentes PC, no npm/upgrade/idle transporter. Native observed evidence con IDs/counters/bounds reales antes de soporte; ausencia de permiso deja pending_not_run, no PASS de fixture.",
+      "requirement_refs": [
+        "OBX-011",
+        "OBX-012",
+        "OBX-019",
+        "OBX-020",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "verification": "CHK-S3-SETUP + NATIVE-OC: config diff sentinels, generated inventory, fixture y run native posterior autorizado, consulta propia aislada/serializada; Q-NATIVE/Q-LIGHT."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/2",
+    "tl_ref": "A4-W44-CANDIDATE-1-S3",
+    "content_ref": "sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b"
+  },
+  "status": "pending"
+}

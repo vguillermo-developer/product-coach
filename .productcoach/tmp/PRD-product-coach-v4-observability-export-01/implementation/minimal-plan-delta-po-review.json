@@ -1,0 +1,109 @@
+{
+  "record_kind": "A2_existing_obligation_exact_boundary_delta_confirmation",
+  "proposal_id": "OBX-S2-BASELINE-IGNORE-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "actor": "A2",
+  "context_id": "ses_da4e22dfcffe8V3I65O4fJHhRh",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "mode": "plan",
+  "checked_at": "2026-12-11T17:18:44.026946+00:00",
+  "continuity": "Resumption of the same finite PO confirmation after usage interruption; no new plan, review loop, iteration or stakeholder question.",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "operating_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "operating_instructions": "Frozen SKILL, Product Owner role and loads, delivery, decompose-stories and schema. Live SKILL/record-telemetry and implementation sources are product, not operating rules. Existing pin verified valid before interruption and reported rechecked valid by A1 on resumption; no ACTIVE selection or refresh.",
+  "decision": "approve",
+  "checklist_result": "PASS",
+  "classification": "ordinary_in_scope_technical_boundary_correction",
+  "proposal": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-proposal.json",
+    "actual_file_sha256": "1f1288f6ff21a068787eb34af926f704dd7734689a43d8b69c0b5bd2a053dfb0",
+    "matches_A4_disposition_hash": true,
+    "disposition_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/baseline-integration-disposition.md",
+    "base_plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "base_S2_file_sha256": "238cb5103291323b2c12d4914924a2d47427dc8b49014598d7fd8cd6b67090be",
+    "base_S2_content_ref": "sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e"
+  },
+  "approval": {
+    "story_id": "S2",
+    "owner_role": "A6",
+    "verdict": "approve",
+    "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json#/approval",
+    "scope": "Exact proposed S2 object obtained by appending only .gitignore to the existing boundaries list, plus the proposal's exact one-line additive remediation. All hash-bearing fields except boundaries are identical to the approved base.",
+    "patch": [
+      {"op": "add", "path": "/boundaries/-", "value": ".gitignore"}
+    ],
+    "requirements_and_acceptance_criteria": "unchanged",
+    "required_changes": []
+  },
+  "rationale": [
+    "The telemetry ignore obligation and literal assertions already exist. The broad .productcoach/ rule covers the path, while the existing test/checker require an explicit .productcoach/telemetry/ line. Adding that line preserves effective ignore behavior and satisfies the existing contract without weakening either check.",
+    "This reconciles technical ownership for an existing obligation, not a feature, acceptance-criteria change, dependency, new risk acceptance or PRD amendment. Frozen core/delivery.md permits ordinary in-scope correction and technical replan when an obligation crosses boundaries.",
+    "S2 already owns package/build/setup/inventory and the relevant builder/install/manifest files and tests. The new schema/helpers inventory integration needs no further requirement, story or boundary change.",
+    "No S1 review or implementation acceptance follows from this classification. The baseline ignore mismatch and pending inventory integration remain open until their assigned correction is implemented and verified."
+  ],
+  "actual_checks": {
+    "helper_path": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909/tools/workflow_rules.py",
+    "helper_origin_asserted_frozen": true,
+    "method": "python3 -B; import the real frozen workflow_rules helper, explicit frozen Repo and real-project data paths; read-only hashing/comparison and an in-memory prospective plan.",
+    "proposal_file_hash_matches": true,
+    "base_story_file_and_content_hashes_match": true,
+    "base_plan_file_hash_matches_original_go_ahead": true,
+    "new_S2_content_ref_matches_frozen_story_content_ref": true,
+    "changed_story_keys_before_agreement_replacement": ["boundaries"],
+    "S2_acceptance_criteria_byte_equivalent_JSON_values": true,
+    "other_nine_plan_and_story_file_content_refs_match_original_PO_approvals": true,
+    "gitignore_equals_HEAD_and_index": true,
+    "literal_assertions_read": ["tests/telemetry/test_telemetry.py:543-544", "tools/check_layout.py:194,900-903"],
+    "prospective_strict_plan": {
+      "valid": true,
+      "errors": [],
+      "require_joint": true,
+      "legacy": false,
+      "note": "Checked in memory with the exact proposed S2 boundary, this approval pointer and A4's proposal confirmation reference. No new agreement, story or plan persisted; A4 must record its final TL confirmation and validate persisted contents."
+    },
+    "product_tests_executed": false,
+    "reviewer_polled_or_duplicated": false
+  },
+  "exact_implementation_limit": {
+    "path": ".gitignore",
+    "base_sha256": "9fba04d15e3db898b4f56ac6e05e8d5f1f8fa770b1c5049ff8844093947be17a",
+    "append_utf8": ".productcoach/telemetry/\n",
+    "computed_proposed_sha256": "56daded361424a2b5c4dd54ff070abe69ad0621fdbffe95da865c32311482f6c",
+    "preserve": "Every existing byte, including broad .productcoach/ ignore; existing test/checker and their assertions unchanged.",
+    "concurrent_change_policy": "A6 must recheck the file immediately before the future edit; preserve and reconcile changed user work with A4, never restore or overwrite it.",
+    "edit_performed_by_A2": false
+  },
+  "unaffected_story_content_refs": {
+    "S1": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+    "S3": "sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b",
+    "S4": "sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67",
+    "S5": "sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556",
+    "S6": "sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc",
+    "S7": "sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f",
+    "S8": "sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b",
+    "S9": "sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce",
+    "S10": "sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e"
+  },
+  "agreement_and_authority": {
+    "new_stakeholder_decision_required_for_this_delta": false,
+    "existing_go_ahead_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+    "original_approval_history": "Retain the original S2 PO/TL agreement, plan hash and stakeholder go-ahead as history. They do not themselves approve the new S2 hash; this exact PO confirmation supplies that affected agreement.",
+    "A4_next": "Persist only the affected S2 boundary/agreement and embedded plan/audit references after this PO confirmation, record the new final-plan hash and strict frozen-helper result. Preserve the other nine approvals, original go-ahead and loop history; no whole-plan reapproval or fabricated new stakeholder decision.",
+    "S2_execution_prerequisites": ["A8 approval of S1 and A4 reconciliation/freeze of its approved interface", "A4 persistence and strict validation of this exact affected agreement", "A1 assignment of the planned A6 owner"],
+    "S1_reviewer_context": "ses_d9b00838cffeafL90q7Q2OhKP1",
+    "S1_gate": "Pending per coordination; not queried or decided by A2.",
+    "Docker_risk": "Previously accepted scoped risk unchanged; no extra guard, verified-isolation claim, AC-006 PASS or repeated risk question.",
+    "no_authorization_extension": "No PRD/PID amendment, W2/W3 repeat, new requirement/story, extra boundaries, host/global/provider/native/browser permission or independent-review waiver."
+  },
+  "verification_and_current_status": {
+    "status": "PO exact delta approved; A4 persistence pending; S1 independent gate and S2 execution remain separate",
+    "future_ignore_checks": "Proposal verification_after_edit: focused test_gitignore, check_layout, full legacy telemetry suite and git check-ignore. Results must be actual; none rerun for this PO scope confirmation.",
+    "inventory_follow_up": "Existing S2 setup/inventory checks plus generated build --check after integration; do not broaden discovery, omit required resources or hand-edit generated outputs.",
+    "global_diagnostics": "Still failed/pending integration until actual fixes and applicable focused/consumer/global evidence; no known-fail waiver or global PASS.",
+    "writes_this_action": ["implementation/minimal-plan-delta-po-review.json"],
+    "unchanged_this_action": ["proposal/disposition", "stories/execution plan", ".gitignore", "source/tests/checker", "PRD/PID/configuration", "global/home state", "frozen runtime"],
+    "telemetry": "No own telemetry span was created for this finite resumed confirmation; none reconstructed or reset. This action writes only the expressly scoped PO record."
+  }
+}

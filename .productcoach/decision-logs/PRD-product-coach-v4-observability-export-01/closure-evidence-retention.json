@@ -1,0 +1,25 @@
+{
+  "decision_id": "SD-OBX-PRESERVE-CLOSURE-EVIDENCE-20261215",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "source_request_ref": "conversation-20261215-preserve-working-memory-and-telemetry-for-analysis",
+  "explicit": true,
+  "decision": "preserve_working_evidence_at_closure",
+  "purpose": "The stakeholder wants a later analytical report using this PRD's working memory and telemetry.",
+  "preserve_after_acceptance_and_DONE": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/",
+    ".productcoach/telemetry/PRD-product-coach-v4-observability-export-01/"
+  ],
+  "cleanup_disposition": "Do not run the normal PRD temporary-memory, exchange or decision-evidence purge at closure. Preserve review history, plans, check results, handoffs, context/working records and telemetry for the requested report.",
+  "telemetry": "Never purge; this confirms the existing telemetry retention rule.",
+  "scope": "Explicit stakeholder exception for this work item only. Not a change to distributed Product Coach behavior, project behavior memory or the frozen toolset.",
+  "unchanged": [
+    "No permission to alter, fabricate, reconstruct missing telemetry or claim unknown token usage as measured",
+    "No automatic export, global installation or expansion of observability collection to conversation content",
+    "No product acceptance, QA/DONE transition or permission to skip remaining implementation/review/validation",
+    "Temporary parallel git worktree/branch cleanup may still follow its existing approved integration policy; never discard uncommitted work"
+  ],
+  "follow_up": "Keep these artifacts available after closure for the stakeholder's requested analytical report; use only observed evidence and distinguish gaps and interruptions."
+}

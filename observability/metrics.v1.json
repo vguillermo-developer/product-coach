@@ -1,0 +1,11 @@
+{
+  "schema": "pc_metric_registry.v1",
+  "revision": 1,
+  "delivery_stage": "S2-base-only",
+  "metrics": [
+    {"id": "stored_observations", "unit": "records", "population": "deduplicated final-store observations", "null_rule": "count zero describes this observed store, never missing token usage", "sql": "pc_read.history_extent", "oracle": "CHK-S2-DURABLE-QUERY"},
+    {"id": "selected_observations", "unit": "records", "population": "current measurements within explicit occurrence range and filters; ordering_unknown rows separately qualified", "null_rule": "empty selected population is not zero consumption", "sql": "pc_read.filtered", "oracle": "CHK-S2-BASE-UI"}
+  ],
+  "remaining_analysis": "Context/time/process/token/cohort definitions and their independent oracles belong to subsequent approved analysis stories. No complete-perspectives claim.",
+  "metric_label_allowlist": ["kind", "source_kind", "availability", "coverage", "attribution_scope"]
+}

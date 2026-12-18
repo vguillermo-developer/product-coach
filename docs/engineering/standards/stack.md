@@ -3,7 +3,7 @@ id: STD-STK
 kind: standard
 title: Product Coach tooling stack
 version: 1
-applies_to: [A4, A5, A7, A8]
+applies_to: [A4, A5, A6, A8]
 stack: python-markdown-yaml
 ---
 

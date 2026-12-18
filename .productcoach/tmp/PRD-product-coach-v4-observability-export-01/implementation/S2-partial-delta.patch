@@ -1,0 +1,3910 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,4 @@
+ .idea/
+ .productcoach/
+ __pycache__/
++.productcoach/telemetry/
+--- /dev/null
++++ b/observability/compose.yaml
+@@ -0,0 +1,85 @@
++# Immutable definition. Explicit private PC_ROOT and local image identities only.
++name: ${PC_COMPOSE_PROJECT:?explicit project required}
++services:
++  postgres:
++    image: postgres:18.7-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
++    pull_policy: never
++    environment:
++      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
++    secrets: [admin_password]
++    volumes:
++      - ${PC_ROOT:?explicit root required}/data/postgres:/var/lib/postgresql
++    command: [postgres, -c, fsync=on, -c, synchronous_commit=on, -c, full_page_writes=on, -c, log_statement=none, -c, log_min_error_statement=panic, -c, log_parameter_max_length=0, -c, log_parameter_max_length_on_error=0]
++    labels:
++      pc.instance: ${PC_INSTANCE_ID}
++      pc.definition: ${PC_DEFINITION_ID}
++    networks: [private]
++  receiver:
++    image: ${PC_RECEIVER_IMAGE:?approved local image required}
++    user: ${PC_OWNER_UID:?nonroot owner required}:${PC_OWNER_GID:?owner group required}
++    pull_policy: never
++    read_only: true
++    cap_drop: [ALL]
++    security_opt: [no-new-privileges:true]
++    tmpfs: ["/tmp:size=8m,noexec,nosuid"]
++    environment:
++      PC_INSTANCE_ID: ${PC_INSTANCE_ID}
++      PC_DEFINITION_ID: ${PC_DEFINITION_ID}
++      PC_EXPECTED_HOST: 127.0.0.1:${PC_RECEIVER_PORT}
++    ports:
++      - 127.0.0.1:${PC_RECEIVER_PORT}:4318
++    secrets: [proof_key, ingest_key, writer_password]
++    volumes:
++      - ${PC_RELEASE:?explicit release required}:/opt/pc-release:ro
++    labels:
++      pc.instance: ${PC_INSTANCE_ID}
++      pc.definition: ${PC_DEFINITION_ID}
++      pc.definition-sha256: ${PC_DEFINITION_SHA256}
++    depends_on: [postgres]
++    networks: [private]
++  grafana:
++    image: ${PC_GRAFANA_IMAGE:?approved local image required}
++    user: ${PC_OWNER_UID:?nonroot owner required}:${PC_OWNER_GID:?owner group required}
++    pull_policy: never
++    restart: on-failure:3
++    cap_drop: [ALL]
++    security_opt: [no-new-privileges:true]
++    environment:
++      GF_DATABASE_TYPE: postgres
++      GF_DATABASE_HOST: postgres:5432
++      GF_DATABASE_NAME: pc_grafana
++      GF_DATABASE_USER: pc_grafana
++      GF_DATABASE_PASSWORD__FILE: /run/secrets/grafana_db_password
++      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
++      PC_READER_PASSWORD__FILE: /run/secrets/reader_password
++      GF_LOG_LEVEL: error
++      GF_LOG_FILTERS: sqlstore:error
++    ports:
++      - 127.0.0.1:${PC_GRAFANA_PORT}:3000
++    secrets: [reader_password, grafana_db_password, grafana_admin_password]
++    volumes:
++      - ${PC_ROOT}/data/grafana:/var/lib/grafana
++      - ${PC_RELEASE}/grafana/provisioning:/etc/grafana/provisioning:ro
++      - ${PC_RELEASE}/grafana/dashboards:/var/lib/grafana/dashboards:ro
++    depends_on: [postgres]
++    labels:
++      pc.instance: ${PC_INSTANCE_ID}
++      pc.definition: ${PC_DEFINITION_ID}
++    networks: [private]
++networks:
++  private: {}
++secrets:
++  admin_password:
++    file: ${PC_ROOT}/secrets/admin_password
++  writer_password:
++    file: ${PC_ROOT}/secrets/writer_password
++  reader_password:
++    file: ${PC_ROOT}/secrets/reader_password
++  grafana_db_password:
++    file: ${PC_ROOT}/secrets/grafana_db_password
++  grafana_admin_password:
++    file: ${PC_ROOT}/secrets/grafana_admin_password
++  proof_key:
++    file: ${PC_ROOT}/secrets/proof_key
++  ingest_key:
++    file: ${PC_ROOT}/secrets/ingest_key
+--- /dev/null
++++ b/observability/dependencies.lock.json
+@@ -0,0 +1,59 @@
++{
++  "artifacts": {
++    "aarch64-libcrypto3-3.5.10-r0.apk": "98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2",
++    "aarch64-libssl3-3.5.10-r0.apk": "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4",
++    "grafana-postgresql-datasource-14.1.0-amd64.zip": "7c1afcd550ba1887bd5de6d30674e3ce7ccd452c39639e2488db9a53b34d9d27",
++    "grafana-postgresql-datasource-14.1.0-arm64.zip": "f5a207aa40b516b25ee07d0f15986eedf95949c98776b8f056ca9968b90a914f",
++    "gunicorn-27.0.1-py3-none-any.whl": "378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10",
++    "opentelemetry_proto-1.46.1-py3-none-any.whl": "434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793",
++    "protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl": "368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c",
++    "protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl": "b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7",
++    "psycopg-3.3.10-py3-none-any.whl": "a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440",
++    "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "0ab32f513244d792440112e7b3b43e75de9acfb04cd2c2b6e590aaafe6530e92",
++    "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl": "e5760c06f67e009734b6c60dfe715ca5bc00779d9b9720cb272011de1837bed3",
++    "x86_64-libcrypto3-3.5.10-r0.apk": "4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817",
++    "x86_64-libssl3-3.5.10-r0.apk": "f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4"
++  },
++  "images": {
++    "grafana/grafana:13.4.0": {
++      "amd64": "39ea0b320e028714b493a24fe8b3fc6223bbced72c3af22016fa485e74c0d2f5",
++      "arm64": "29478ca8425f05ea44b0ddb1499d8fa856dcdbe272bf0ca2a225645d9436b1f9",
++      "index": "0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
++    },
++    "postgres:18.7-bookworm": {
++      "amd64": "e7213419f07ddec4185ba84d357ab644cf19c52e7ef95ac59ff37cb6c8e1c763",
++      "arm64": "d7248351f1bd64a582662497b1a447f970d384fd386e095e44ef0b8170a69ed7",
++      "index": "e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35"
++    },
++    "python:3.14.11-slim-bookworm": {
++      "amd64": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
++      "arm64": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
++      "index": "b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7"
++    }
++  },
++  "pins_sha256": "3029d55f170a069eda44c029beb4ff433937894a8a38ca626bbca7b5cbd0ae29",
++  "recipe": "pc-grafana-13.4.0-r2",
++  "schema": "pc_observability_lock.v1",
++  "targets": {
++    "amd64": {
++      "packages": {
++        "gunicorn": "27.0.1",
++        "opentelemetry-proto": "1.46.1",
++        "protobuf": "7.37.0",
++        "psycopg": "3.3.10",
++        "psycopg-binary": "3.3.10"
++      },
++      "solver_report_sha256": "d88cfc1b46b91e24fd87b48e6f5706416e91770db51c4903e15462c25d63e461"
++    },
++    "arm64": {
++      "packages": {
++        "gunicorn": "27.0.1",
++        "opentelemetry-proto": "1.46.1",
++        "protobuf": "7.37.0",
++        "psycopg": "3.3.10",
++        "psycopg-binary": "3.3.10"
++      },
++      "solver_report_sha256": "87b8df0282ec0bf9df450c6f829175f98a8c8d6a3d5c47dcf0c72748dcf4fe90"
++    }
++  }
++}
+--- /dev/null
++++ b/observability/grafana/Dockerfile
+@@ -0,0 +1,28 @@
++ARG BASE_IMAGE=grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
++FROM ${BASE_IMAGE}
++ARG TARGETARCH
++USER root
++COPY apk/ /build/apk/
++RUN --network=none set -eu; \
++    arch="$(apk --print-arch)"; \
++    apk info -v > /build/base-os.txt; \
++    apk verify /build/apk/${arch}/libssl3-3.5.10-r0.apk /build/apk/${arch}/libcrypto3-3.5.10-r0.apk; \
++    apk --no-network add /build/apk/${arch}/libssl3-3.5.10-r0.apk /build/apk/${arch}/libcrypto3-3.5.10-r0.apk; \
++    apk info -v > /build/effective-os.txt; \
++    sed -e 's/^libcrypto3-3.5.9-r0$/libcrypto3-3.5.10-r0/' -e 's/^libssl3-3.5.9-r0$/libssl3-3.5.10-r0/' /build/base-os.txt > /build/expected-os.txt; \
++    cmp /build/expected-os.txt /build/effective-os.txt; \
++    apk info -v | grep -qx libssl3-3.5.10-r0; \
++    apk info -v | grep -qx libcrypto3-3.5.10-r0; \
++    rm -rf /usr/share/grafana/data/plugins-bundled/jaeger /usr/share/grafana/data/plugins-bundled/grafana-assistant-app /usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource
++COPY plugin/${TARGETARCH}/ /usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource/
++ENV GF_PLUGINS_DISABLE_PLUGINS=jaeger,grafana-assistant-app \
++    GF_PLUGINS_PREINSTALL_DISABLED=true GF_PLUGINS_PREINSTALL_AUTO_UPDATE=false \
++    GF_PLUGINS_PREINSTALL="" GF_PLUGINS_PREINSTALL_SYNC="" \
++    GF_PLUGINS_PLUGIN_ADMIN_ENABLED=false GF_PLUGINS_PLUGIN_ADMIN_EXTERNAL_MANAGE_ENABLED=false \
++    GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS="" \
++    GF_ANALYTICS_REPORTING_ENABLED=false GF_ANALYTICS_CHECK_FOR_UPDATES=false \
++    GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false GF_CLOUD_MIGRATION_ENABLED=false \
++    GF_ANALYTICS_FEEDBACK_LINKS_ENABLED=false GF_ANALYTICS_INSTRUMENTATION_ENABLED=false \
++    GF_AUTH_ANONYMOUS_ENABLED=false GF_USERS_ALLOW_SIGN_UP=false GF_USERS_ALLOW_ORG_CREATE=false
++USER grafana
++ENTRYPOINT ["/bin/sh", "-c", "export PC_READER_PASSWORD=\"$(cat /run/secrets/reader_password)\"; exec /run.sh"]
+--- /dev/null
++++ b/observability/grafana/dashboards/coverage.json
+@@ -0,0 +1,460 @@
++{
++  "editable": false,
++  "links": [
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Back to global overview",
++      "type": "link",
++      "url": "/d/pc-overview"
++    },
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Coverage and status",
++      "type": "link",
++      "url": "/d/pc-coverage"
++    },
++    {
++      "includeVars": false,
++      "keepTime": false,
++      "title": "Reset \u00b7 All / last 30 days UTC",
++      "type": "link",
++      "url": "/d/pc-coverage?from=now-30d&to=now&timezone=utc&var-project=__all&var-work=__all&var-workflow=__all&var-step=__all&var-actor=__all&var-harness=__all&var-model=__all&var-profile=__all&var-runtime=__all&var-commit=__all&var-focus_project=unknown&var-focus_work=unknown&var-focus_step=unknown"
++    },
++    {
++      "includeVars": true,
++      "keepTime": false,
++      "title": "All stored history \u00b7 source/observed time",
++      "type": "link",
++      "url": "/d/pc-coverage?from=${first_occurrence_ms}&to=now&timezone=utc"
++    }
++  ],
++  "panels": [
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 8,
++        "w": 24,
++        "x": 0,
++        "y": 0
++      },
++      "id": 1,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,h.stored_records,(SELECT count(*) FROM selected) AS selected_records,CASE WHEN h.stored_records=0 THEN 'empty_store: no metadata ingested; local work may continue' WHEN NOT EXISTS(SELECT 1 FROM selected) THEN 'empty_selection: check filters or range' ELSE 'stored_metadata: coverage applies only to observed scope' END AS state,h.first_occurrence,h.last_occurrence,h.last_ingested,'No freshness SLA; late arrivals may revise history' AS freshness FROM params p CROSS JOIN pc_read.history_extent h",
++          "refId": "A"
++        }
++      ],
++      "title": "Returned population / times / empty-state",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 5,
++        "w": 24,
++        "x": 0,
++        "y": 8
++      },
++      "id": 2,
++      "options": {
++        "content": "Base views only: overview, coverage and work detail. Remaining perspectives are not yet delivered.\n\nRefresh runs SELECT only; automatic refresh is off. Loading and query errors use native indicators. Previous values retain their returned query date, range and filters while refreshing; they are not new results. Unknown is not zero. Source, reportedness, coverage and attribution are independent. If all-history start is unavailable, use an absolute range. Full IDs and definitions are in tables. Selector lists are bounded to 1001 options; use URL IDs for an omitted value, never assume completeness. Local Product Coach status diagnoses an unreachable stack; this dashboard cannot show its own outage.",
++        "mode": "markdown"
++      },
++      "title": "Scope, states and delivery limits",
++      "type": "text"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 9,
++        "w": 24,
++        "x": 0,
++        "y": 13
++      },
++      "id": 3,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,o.source_kind,o.source_version,o.harness,o.recorder_id,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason,count(*) AS observed_records,'Observed population only; total unobserved activity unknown' AS definition FROM selected o CROSS JOIN params p GROUP BY p.range_from,p.range_to,p.filters,o.source_kind,o.source_version,o.harness,o.recorder_id,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason ORDER BY o.source_kind LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Measurement source / coverage / reportedness / attribution",
++      "type": "table"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 9,
++        "w": 24,
++        "x": 0,
++        "y": 22
++      },
++      "id": 4,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "SELECT clock_timestamp() AS query_as_of,'latest known per source; analysis range NOT applied' AS population,'project/harness applicable; other dimensions not applicable to status' AS filter_applicability,${scope:sqlstring}::jsonb::text AS requested_filters,project_id,source_kind,harness,observed_at AS status_observed_at,source_at,ingested_at,payload->>'status' AS capture_status,payload->>'scope' AS known_scope,payload->>'backlog' AS last_known_backlog,'Missing status/backlog/storage is unknown, not zero' AS definition FROM pc_read.latest_capture_status WHERE pc_read.matches(project_id::text,${scope:sqlstring}::jsonb,'project') AND pc_read.matches(harness,${scope:sqlstring}::jsonb,'harness') LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Latest known capture status \u00b7 separate from analysis time",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 3,
++        "w": 24,
++        "x": 0,
++        "y": 60
++      },
++      "id": 9,
++      "options": {
++        "content": "Detail/group tables are capped at 501 returned rows. The population table counts the full selection before limits; 501 rows means potentially truncated detail, not a complete list. Backlog is last known metadata only; host storage capacity and unobserved queues remain unknown.",
++        "mode": "markdown"
++      },
++      "title": "Result bounds",
++      "type": "text"
++    }
++  ],
++  "refresh": "",
++  "schemaVersion": 41,
++  "tags": [
++    "product-coach",
++    "base"
++  ],
++  "templating": {
++    "list": [
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter project",
++        "multi": true,
++        "name": "project",
++        "query": "SELECT DISTINCT COALESCE(project_id::text,'unknown') AS __text,COALESCE(project_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter work",
++        "multi": true,
++        "name": "work",
++        "query": "SELECT DISTINCT COALESCE(work_id::text,'unknown') AS __text,COALESCE(work_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter workflow",
++        "multi": true,
++        "name": "workflow",
++        "query": "SELECT DISTINCT COALESCE(workflow_id,'unknown') AS __text,COALESCE(workflow_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter step",
++        "multi": true,
++        "name": "step",
++        "query": "SELECT DISTINCT COALESCE(step_id,'unknown') AS __text,COALESCE(step_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter actor",
++        "multi": true,
++        "name": "actor",
++        "query": "SELECT DISTINCT COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __text,COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter harness",
++        "multi": true,
++        "name": "harness",
++        "query": "SELECT DISTINCT COALESCE(harness,'unknown') AS __text,COALESCE(harness,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter model",
++        "multi": true,
++        "name": "model",
++        "query": "SELECT DISTINCT COALESCE(model_id,'unknown') AS __text,COALESCE(model_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter profile",
++        "multi": true,
++        "name": "profile",
++        "query": "SELECT DISTINCT COALESCE(model_profile,'unknown') AS __text,COALESCE(model_profile,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter runtime",
++        "multi": true,
++        "name": "runtime",
++        "query": "SELECT DISTINCT COALESCE(runtime_version,'unknown') AS __text,COALESCE(runtime_version,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter commit",
++        "multi": true,
++        "name": "commit",
++        "query": "SELECT DISTINCT COALESCE(runtime_commit,'unknown') AS __text,COALESCE(runtime_commit,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "All",
++          "value": "{\"project\":[\"__all\"],\"work\":[\"__all\"],\"workflow\":[\"__all\"],\"step\":[\"__all\"],\"actor\":[\"__all\"],\"harness\":[\"__all\"],\"model\":[\"__all\"],\"profile\":[\"__all\"],\"runtime\":[\"__all\"],\"commit\":[\"__all\"]}"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "scope",
++        "query": "SELECT (jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __text,(jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __value",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "first_occurrence_ms",
++        "query": "SELECT (extract(epoch FROM first_occurrence)*1000)::bigint::text FROM pc_read.history_extent",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus project",
++        "name": "focus_project",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus work",
++        "name": "focus_work",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus step",
++        "name": "focus_step",
++        "query": "unknown",
++        "type": "textbox"
++      }
++    ]
++  },
++  "time": {
++    "from": "now-30d",
++    "to": "now"
++  },
++  "timezone": "utc",
++  "title": "Product Coach \u00b7 Coverage and last known status",
++  "uid": "pc-coverage",
++  "version": 1
++}
+--- /dev/null
++++ b/observability/grafana/dashboards/overview.json
+@@ -0,0 +1,436 @@
++{
++  "editable": false,
++  "links": [
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Back to global overview",
++      "type": "link",
++      "url": "/d/pc-overview"
++    },
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Coverage and status",
++      "type": "link",
++      "url": "/d/pc-coverage"
++    },
++    {
++      "includeVars": false,
++      "keepTime": false,
++      "title": "Reset \u00b7 All / last 30 days UTC",
++      "type": "link",
++      "url": "/d/pc-overview?from=now-30d&to=now&timezone=utc&var-project=__all&var-work=__all&var-workflow=__all&var-step=__all&var-actor=__all&var-harness=__all&var-model=__all&var-profile=__all&var-runtime=__all&var-commit=__all&var-focus_project=unknown&var-focus_work=unknown&var-focus_step=unknown"
++    },
++    {
++      "includeVars": true,
++      "keepTime": false,
++      "title": "All stored history \u00b7 source/observed time",
++      "type": "link",
++      "url": "/d/pc-overview?from=${first_occurrence_ms}&to=now&timezone=utc"
++    }
++  ],
++  "panels": [
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 8,
++        "w": 24,
++        "x": 0,
++        "y": 0
++      },
++      "id": 1,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,h.stored_records,(SELECT count(*) FROM selected) AS selected_records,CASE WHEN h.stored_records=0 THEN 'empty_store: no metadata ingested; local work may continue' WHEN NOT EXISTS(SELECT 1 FROM selected) THEN 'empty_selection: check filters or range' ELSE 'stored_metadata: coverage applies only to observed scope' END AS state,h.first_occurrence,h.last_occurrence,h.last_ingested,'No freshness SLA; late arrivals may revise history' AS freshness FROM params p CROSS JOIN pc_read.history_extent h",
++          "refId": "A"
++        }
++      ],
++      "title": "Returned population / times / empty-state",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 5,
++        "w": 24,
++        "x": 0,
++        "y": 8
++      },
++      "id": 2,
++      "options": {
++        "content": "Base views only: overview, coverage and work detail. Remaining perspectives are not yet delivered.\n\nRefresh runs SELECT only; automatic refresh is off. Loading and query errors use native indicators. Previous values retain their returned query date, range and filters while refreshing; they are not new results. Unknown is not zero. Source, reportedness, coverage and attribution are independent. If all-history start is unavailable, use an absolute range. Full IDs and definitions are in tables. Selector lists are bounded to 1001 options; use URL IDs for an omitted value, never assume completeness. Local Product Coach status diagnoses an unreachable stack; this dashboard cannot show its own outage.",
++        "mode": "markdown"
++      },
++      "title": "Scope, states and delivery limits",
++      "type": "text"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": [
++          {
++            "matcher": {
++              "id": "byName",
++              "options": "work_id"
++            },
++            "properties": [
++              {
++                "id": "links",
++                "value": [
++                  {
++                    "targetBlank": false,
++                    "title": "Open work and trace",
++                    "url": "/d/pc-work-detail?${__all_variables}&${__url_time_range}&timezone=${__timezone}&var-focus_project=${__data.fields.project_id}&var-focus_work=${__data.fields.work_id}"
++                  }
++                ]
++              }
++            ]
++          }
++        ]
++      },
++      "gridPos": {
++        "h": 9,
++        "w": 24,
++        "x": 0,
++        "y": 13
++      },
++      "id": 3,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,o.project_id,o.work_id,o.runtime_version,o.runtime_commit,count(*) FILTER(WHERE kind='semantic_projection') AS semantic_observations,count(*) FILTER(WHERE kind='usage') AS usage_observations,count(*) FILTER(WHERE availability='unavailable') AS unavailable_observations,count(*) AS selected_observations,'observations, not calls/tokens/accepted changes; formulas land in analysis stories' AS definition FROM selected o CROSS JOIN params p GROUP BY p.range_from,p.range_to,p.filters,o.project_id,o.work_id,o.runtime_version,o.runtime_commit ORDER BY o.project_id,o.work_id LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Projects and works \u00b7 process alongside measurement coverage",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 3,
++        "w": 24,
++        "x": 0,
++        "y": 60
++      },
++      "id": 9,
++      "options": {
++        "content": "Detail/group tables are capped at 501 returned rows. The population table counts the full selection before limits; 501 rows means potentially truncated detail, not a complete list. Backlog is last known metadata only; host storage capacity and unobserved queues remain unknown.",
++        "mode": "markdown"
++      },
++      "title": "Result bounds",
++      "type": "text"
++    }
++  ],
++  "refresh": "",
++  "schemaVersion": 41,
++  "tags": [
++    "product-coach",
++    "base"
++  ],
++  "templating": {
++    "list": [
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter project",
++        "multi": true,
++        "name": "project",
++        "query": "SELECT DISTINCT COALESCE(project_id::text,'unknown') AS __text,COALESCE(project_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter work",
++        "multi": true,
++        "name": "work",
++        "query": "SELECT DISTINCT COALESCE(work_id::text,'unknown') AS __text,COALESCE(work_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter workflow",
++        "multi": true,
++        "name": "workflow",
++        "query": "SELECT DISTINCT COALESCE(workflow_id,'unknown') AS __text,COALESCE(workflow_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter step",
++        "multi": true,
++        "name": "step",
++        "query": "SELECT DISTINCT COALESCE(step_id,'unknown') AS __text,COALESCE(step_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter actor",
++        "multi": true,
++        "name": "actor",
++        "query": "SELECT DISTINCT COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __text,COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter harness",
++        "multi": true,
++        "name": "harness",
++        "query": "SELECT DISTINCT COALESCE(harness,'unknown') AS __text,COALESCE(harness,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter model",
++        "multi": true,
++        "name": "model",
++        "query": "SELECT DISTINCT COALESCE(model_id,'unknown') AS __text,COALESCE(model_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter profile",
++        "multi": true,
++        "name": "profile",
++        "query": "SELECT DISTINCT COALESCE(model_profile,'unknown') AS __text,COALESCE(model_profile,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter runtime",
++        "multi": true,
++        "name": "runtime",
++        "query": "SELECT DISTINCT COALESCE(runtime_version,'unknown') AS __text,COALESCE(runtime_version,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter commit",
++        "multi": true,
++        "name": "commit",
++        "query": "SELECT DISTINCT COALESCE(runtime_commit,'unknown') AS __text,COALESCE(runtime_commit,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "All",
++          "value": "{\"project\":[\"__all\"],\"work\":[\"__all\"],\"workflow\":[\"__all\"],\"step\":[\"__all\"],\"actor\":[\"__all\"],\"harness\":[\"__all\"],\"model\":[\"__all\"],\"profile\":[\"__all\"],\"runtime\":[\"__all\"],\"commit\":[\"__all\"]}"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "scope",
++        "query": "SELECT (jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __text,(jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __value",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "first_occurrence_ms",
++        "query": "SELECT (extract(epoch FROM first_occurrence)*1000)::bigint::text FROM pc_read.history_extent",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus project",
++        "name": "focus_project",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus work",
++        "name": "focus_work",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus step",
++        "name": "focus_step",
++        "query": "unknown",
++        "type": "textbox"
++      }
++    ]
++  },
++  "time": {
++    "from": "now-30d",
++    "to": "now"
++  },
++  "timezone": "utc",
++  "title": "Product Coach \u00b7 Global overview",
++  "uid": "pc-overview",
++  "version": 1
++}
+--- /dev/null
++++ b/observability/grafana/dashboards/work-detail.json
+@@ -0,0 +1,503 @@
++{
++  "editable": false,
++  "links": [
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Back to global overview",
++      "type": "link",
++      "url": "/d/pc-overview"
++    },
++    {
++      "includeVars": true,
++      "keepTime": true,
++      "targetBlank": false,
++      "title": "Coverage and status",
++      "type": "link",
++      "url": "/d/pc-coverage"
++    },
++    {
++      "includeVars": false,
++      "keepTime": false,
++      "title": "Reset \u00b7 All / last 30 days UTC",
++      "type": "link",
++      "url": "/d/pc-work-detail?from=now-30d&to=now&timezone=utc&var-project=__all&var-work=__all&var-workflow=__all&var-step=__all&var-actor=__all&var-harness=__all&var-model=__all&var-profile=__all&var-runtime=__all&var-commit=__all&var-focus_project=unknown&var-focus_work=unknown&var-focus_step=unknown"
++    },
++    {
++      "includeVars": true,
++      "keepTime": false,
++      "title": "All stored history \u00b7 source/observed time",
++      "type": "link",
++      "url": "/d/pc-work-detail?from=${first_occurrence_ms}&to=now&timezone=utc"
++    }
++  ],
++  "panels": [
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 8,
++        "w": 24,
++        "x": 0,
++        "y": 0
++      },
++      "id": 1,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,h.stored_records,(SELECT count(*) FROM selected) AS selected_records,CASE WHEN h.stored_records=0 THEN 'empty_store: no metadata ingested; local work may continue' WHEN NOT EXISTS(SELECT 1 FROM selected) THEN 'empty_selection: check filters or range' ELSE 'stored_metadata: coverage applies only to observed scope' END AS state,h.first_occurrence,h.last_occurrence,h.last_ingested,'No freshness SLA; late arrivals may revise history' AS freshness FROM params p CROSS JOIN pc_read.history_extent h",
++          "refId": "A"
++        }
++      ],
++      "title": "Returned population / times / empty-state",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 5,
++        "w": 24,
++        "x": 0,
++        "y": 8
++      },
++      "id": 2,
++      "options": {
++        "content": "Base views only: overview, coverage and work detail. Remaining perspectives are not yet delivered.\n\nRefresh runs SELECT only; automatic refresh is off. Loading and query errors use native indicators. Previous values retain their returned query date, range and filters while refreshing; they are not new results. Unknown is not zero. Source, reportedness, coverage and attribution are independent. If all-history start is unavailable, use an absolute range. Full IDs and definitions are in tables. Selector lists are bounded to 1001 options; use URL IDs for an omitted value, never assume completeness. Local Product Coach status diagnoses an unreachable stack; this dashboard cannot show its own outage.",
++        "mode": "markdown"
++      },
++      "title": "Scope, states and delivery limits",
++      "type": "text"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 12,
++        "w": 24,
++        "x": 0,
++        "y": 13
++      },
++      "id": 3,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,${focus_project:sqlstring} AS focus_project,${focus_work:sqlstring} AS focus_work,${focus_step:sqlstring} AS focus_step,o.record_id,o.project_id,o.work_id,o.step_execution_id,o.kind,o.source_at,o.observed_at,o.ingested_at,o.time_basis,o.actor_id,o.role_identity_contract,o.source_kind,o.recorder_id,o.runtime_version,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason,o.ordering_status FROM selected o CROSS JOIN params p WHERE ('unknown'=${focus_project:sqlstring} OR o.project_id::text=${focus_project:sqlstring}) AND ('unknown'=${focus_work:sqlstring} OR o.work_id::text=${focus_work:sqlstring}) AND ('unknown'=${focus_step:sqlstring} OR o.step_execution_id::text=${focus_step:sqlstring}) ORDER BY o.occurrence_at,o.record_id LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Selected work metadata \u00b7 actor is not recorder",
++      "type": "table"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 9,
++        "w": 24,
++        "x": 0,
++        "y": 25
++      },
++      "id": 4,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,o.record_id,o.source_at,o.observed_at,o.time_basis,o.project_id,o.work_id,o.step_execution_id,o.actor_id,o.role_identity_contract,o.source_kind,o.recorder_id,o.payload->>'layer' AS layer,o.payload->>'relation' AS relation,o.payload->>'source_id' AS source_id,o.payload->>'target_id' AS target_id,o.payload->>'evidence_id' AS evidence_id,o.attribution_scope,o.reason FROM selected o CROSS JOIN params p WHERE ('unknown'=${focus_project:sqlstring} OR o.project_id::text=${focus_project:sqlstring}) AND ('unknown'=${focus_work:sqlstring} OR o.work_id::text=${focus_work:sqlstring}) AND ('unknown'=${focus_step:sqlstring} OR o.step_execution_id::text=${focus_step:sqlstring}) AND o.kind='correlation' AND o.payload->>'layer'='logical' ORDER BY o.occurrence_at LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Logical relations \u00b7 evidence only",
++      "type": "table"
++    },
++    {
++      "datasource": {
++        "type": "grafana-postgresql-datasource",
++        "uid": "pc-observations"
++      },
++      "fieldConfig": {
++        "defaults": {
++          "custom": {
++            "align": "auto",
++            "displayMode": "auto",
++            "inspect": true
++          },
++          "noValue": "Unavailable"
++        },
++        "overrides": []
++      },
++      "gridPos": {
++        "h": 9,
++        "w": 24,
++        "x": 0,
++        "y": 34
++      },
++      "id": 5,
++      "options": {
++        "cellHeight": "md",
++        "showHeader": true,
++        "sortBy": []
++      },
++      "targets": [
++        {
++          "datasource": {
++            "type": "grafana-postgresql-datasource",
++            "uid": "pc-observations"
++          },
++          "format": "table",
++          "rawQuery": true,
++          "rawSql": "WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL pc_read.filtered(p.range_from,p.range_to,p.filters) f) SELECT clock_timestamp() AS query_as_of,p.range_from,p.range_to,p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,'applied' AS filter_applicability,o.record_id,o.source_at,o.observed_at,o.time_basis,o.project_id,o.work_id,o.step_execution_id,o.actor_id,o.role_identity_contract,o.source_kind,o.recorder_id,o.payload->>'layer' AS layer,o.payload->>'relation' AS relation,o.payload->>'source_id' AS source_id,o.payload->>'target_id' AS target_id,o.payload->>'evidence_id' AS evidence_id,o.attribution_scope,o.reason FROM selected o CROSS JOIN params p WHERE ('unknown'=${focus_project:sqlstring} OR o.project_id::text=${focus_project:sqlstring}) AND ('unknown'=${focus_work:sqlstring} OR o.work_id::text=${focus_work:sqlstring}) AND ('unknown'=${focus_step:sqlstring} OR o.step_execution_id::text=${focus_step:sqlstring}) AND o.kind='correlation' AND o.payload->>'layer'='physical' ORDER BY o.occurrence_at LIMIT 501",
++          "refId": "A"
++        }
++      ],
++      "title": "Physical relations \u00b7 evidence only",
++      "type": "table"
++    },
++    {
++      "gridPos": {
++        "h": 3,
++        "w": 24,
++        "x": 0,
++        "y": 60
++      },
++      "id": 9,
++      "options": {
++        "content": "Detail/group tables are capped at 501 returned rows. The population table counts the full selection before limits; 501 rows means potentially truncated detail, not a complete list. Backlog is last known metadata only; host storage capacity and unobserved queues remain unknown.",
++        "mode": "markdown"
++      },
++      "title": "Result bounds",
++      "type": "text"
++    }
++  ],
++  "refresh": "",
++  "schemaVersion": 41,
++  "tags": [
++    "product-coach",
++    "base"
++  ],
++  "templating": {
++    "list": [
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter project",
++        "multi": true,
++        "name": "project",
++        "query": "SELECT DISTINCT COALESCE(project_id::text,'unknown') AS __text,COALESCE(project_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter work",
++        "multi": true,
++        "name": "work",
++        "query": "SELECT DISTINCT COALESCE(work_id::text,'unknown') AS __text,COALESCE(work_id::text,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter workflow",
++        "multi": true,
++        "name": "workflow",
++        "query": "SELECT DISTINCT COALESCE(workflow_id,'unknown') AS __text,COALESCE(workflow_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter step",
++        "multi": true,
++        "name": "step",
++        "query": "SELECT DISTINCT COALESCE(step_id,'unknown') AS __text,COALESCE(step_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter actor",
++        "multi": true,
++        "name": "actor",
++        "query": "SELECT DISTINCT COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __text,COALESCE(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter harness",
++        "multi": true,
++        "name": "harness",
++        "query": "SELECT DISTINCT COALESCE(harness,'unknown') AS __text,COALESCE(harness,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter model",
++        "multi": true,
++        "name": "model",
++        "query": "SELECT DISTINCT COALESCE(model_id,'unknown') AS __text,COALESCE(model_id,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter profile",
++        "multi": true,
++        "name": "profile",
++        "query": "SELECT DISTINCT COALESCE(model_profile,'unknown') AS __text,COALESCE(model_profile,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter runtime",
++        "multi": true,
++        "name": "runtime",
++        "query": "SELECT DISTINCT COALESCE(runtime_version,'unknown') AS __text,COALESCE(runtime_version,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "allValue": "__all",
++        "current": {
++          "text": "All",
++          "value": "$__all"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "includeAll": true,
++        "label": "Filter commit",
++        "multi": true,
++        "name": "commit",
++        "query": "SELECT DISTINCT COALESCE(runtime_commit,'unknown') AS __text,COALESCE(runtime_commit,'unknown') AS __value FROM pc_read.base_observations ORDER BY 1 LIMIT 1001",
++        "refresh": 1,
++        "sort": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "All",
++          "value": "{\"project\":[\"__all\"],\"work\":[\"__all\"],\"workflow\":[\"__all\"],\"step\":[\"__all\"],\"actor\":[\"__all\"],\"harness\":[\"__all\"],\"model\":[\"__all\"],\"profile\":[\"__all\"],\"runtime\":[\"__all\"],\"commit\":[\"__all\"]}"
++        },
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "scope",
++        "query": "SELECT (jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __text,(jsonb_build_object('project',to_jsonb(ARRAY[${project:sqlstring}]::text[]),'work',to_jsonb(ARRAY[${work:sqlstring}]::text[]),'workflow',to_jsonb(ARRAY[${workflow:sqlstring}]::text[]),'step',to_jsonb(ARRAY[${step:sqlstring}]::text[]),'actor',to_jsonb(ARRAY[${actor:sqlstring}]::text[]),'harness',to_jsonb(ARRAY[${harness:sqlstring}]::text[]),'model',to_jsonb(ARRAY[${model:sqlstring}]::text[]),'profile',to_jsonb(ARRAY[${profile:sqlstring}]::text[]),'runtime',to_jsonb(ARRAY[${runtime:sqlstring}]::text[]),'commit',to_jsonb(ARRAY[${commit:sqlstring}]::text[])))::text AS __value",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "datasource": {
++          "type": "grafana-postgresql-datasource",
++          "uid": "pc-observations"
++        },
++        "hide": 2,
++        "name": "first_occurrence_ms",
++        "query": "SELECT (extract(epoch FROM first_occurrence)*1000)::bigint::text FROM pc_read.history_extent",
++        "refresh": 1,
++        "type": "query"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus project",
++        "name": "focus_project",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus work",
++        "name": "focus_work",
++        "query": "unknown",
++        "type": "textbox"
++      },
++      {
++        "current": {
++          "text": "unknown",
++          "value": "unknown"
++        },
++        "label": "focus step",
++        "name": "focus_step",
++        "query": "unknown",
++        "type": "textbox"
++      }
++    ]
++  },
++  "time": {
++    "from": "now-30d",
++    "to": "now"
++  },
++  "timezone": "utc",
++  "title": "Product Coach \u00b7 Work / step detail",
++  "uid": "pc-work-detail",
++  "version": 1
++}
+--- /dev/null
++++ b/observability/grafana/provisioning/dashboards/productcoach.yaml
+@@ -0,0 +1,12 @@
++apiVersion: 1
++providers:
++  - name: Product Coach
++    orgId: 1
++    folder: Product Coach
++    type: file
++    disableDeletion: true
++    updateIntervalSeconds: 30
++    allowUiUpdates: false
++    options:
++      path: /var/lib/grafana/dashboards
++      foldersFromFilesStructure: false
+--- /dev/null
++++ b/observability/grafana/provisioning/datasources/productcoach.yaml
+@@ -0,0 +1,21 @@
++apiVersion: 1
++prune: false
++datasources:
++  - name: Product Coach observations
++    uid: pc-observations
++    type: grafana-postgresql-datasource
++    access: proxy
++    url: postgres:5432
++    user: pc_reader
++    isDefault: true
++    editable: false
++    jsonData:
++      database: pc_observations
++      sslmode: disable
++      postgresVersion: 1800
++      maxOpenConns: 2
++      maxIdleConns: 1
++      connMaxLifetime: 300
++      timescaledb: false
++    secureJsonData:
++      password: $PC_READER_PASSWORD
+--- /dev/null
++++ b/observability/metrics.v1.json
+@@ -0,0 +1,11 @@
++{
++  "schema": "pc_metric_registry.v1",
++  "revision": 1,
++  "delivery_stage": "S2-base-only",
++  "metrics": [
++    {"id": "stored_observations", "unit": "records", "population": "deduplicated final-store observations", "null_rule": "count zero describes this observed store, never missing token usage", "sql": "pc_read.history_extent", "oracle": "CHK-S2-DURABLE-QUERY"},
++    {"id": "selected_observations", "unit": "records", "population": "current measurements within explicit occurrence range and filters; ordering_unknown rows separately qualified", "null_rule": "empty selected population is not zero consumption", "sql": "pc_read.filtered", "oracle": "CHK-S2-BASE-UI"}
++  ],
++  "remaining_analysis": "Context/time/process/token/cohort definitions and their independent oracles belong to subsequent approved analysis stories. No complete-perspectives claim.",
++  "metric_label_allowlist": ["kind", "source_kind", "availability", "coverage", "attribution_scope"]
++}
+--- /dev/null
++++ b/observability/receiver/Dockerfile
+@@ -0,0 +1,12 @@
++ARG BASE_IMAGE=python:3.14.11-slim-bookworm@sha256:b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7
++FROM ${BASE_IMAGE}
++ARG TARGETARCH
++ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/productcoach/tools
++COPY wheels/ /wheels/
++COPY requirements-amd64.lock requirements-arm64.lock /build/
++RUN --network=none python -m pip install --no-cache-dir --no-index --require-hashes --find-links=/wheels -r /build/requirements-${TARGETARCH}.lock
++COPY productcoach/ /opt/productcoach/
++COPY receiver/ /opt/receiver/
++WORKDIR /opt/receiver
++USER 65532:65532
++CMD ["gunicorn", "-c", "gunicorn.conf.py", "app:application"]
+--- /dev/null
++++ b/observability/receiver/app.py
+@@ -0,0 +1,97 @@
++"""Authenticated, bounded WSGI endpoint. Never log/refelect request material."""
++import hashlib
++import hmac
++import os
++import re
++from pathlib import Path
++
++from observation_contract import ContractError, MAX_BYTES, canonical, now_utc, parse_json
++import otlp
++import store
++
++STATUS = {200: "OK", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden",
++          404: "Not Found", 405: "Method Not Allowed", 413: "Content Too Large",
++          415: "Unsupported Media Type", 503: "Service Unavailable", 500: "Internal Server Error"}
++
++
++def reply(start_response, status, value):
++    body = canonical(value).encode("utf-8")
++    headers = [("Content-Type", "application/json"), ("Content-Length", str(len(body))),
++               ("Cache-Control", "no-store")]
++    if status == 503:
++        headers.append(("Retry-After", "1"))
++    start_response(str(status) + " " + STATUS[status], headers)
++    return [body]
++
++
++def read_body(environ, maximum):
++    length = environ.get("CONTENT_LENGTH", "")
++    if environ.get("HTTP_TRANSFER_ENCODING") or not re.fullmatch("[0-9]{1,6}", length):
++        raise ValueError("invalid_request")
++    count = int(length)
++    if count > maximum:
++        raise ValueError("payload_too_large")
++    if count < 1:
++        raise ValueError("invalid_request")
++    output = bytearray()
++    while len(output) < count:
++        chunk = environ["wsgi.input"].read(min(8192, count - len(output)))
++        if not chunk:
++            raise ValueError("invalid_request")
++        output.extend(chunk)
++    return bytes(output)
++
++
++def application(environ, start_response):
++    try:
++        instance = os.environ["PC_INSTANCE_ID"]
++        definition = os.environ["PC_DEFINITION_ID"]
++        path, method = environ.get("PATH_INFO"), environ.get("REQUEST_METHOD")
++        if environ.get("HTTP_ORIGIN") is not None:
++            return reply(start_response, 403, {"message": "forbidden_origin"})
++        if environ.get("HTTP_HOST") != os.environ["PC_EXPECTED_HOST"] or environ.get("QUERY_STRING"):
++            return reply(start_response, 400, {"message": "invalid_request"})
++        if path not in ("/healthz", "/pc/challenge", "/v1/logs"):
++            return reply(start_response, 404, {"message": "not_found"})
++        if method != ("GET" if path == "/healthz" else "POST"):
++            return reply(start_response, 405, {"message": "method_not_allowed"})
++        if path == "/healthz":
++            persistent = store.ready(instance, definition)
++            return reply(start_response, 200 if persistent else 503, {
++                "instance_id": instance, "contract": "pc-ingest.v1",
++                "schemas": ["pc_observation.v1"], "ingestion_path": "/v1/logs",
++                "persistent_ready": persistent, "observed_at": now_utc()})
++        if path == "/v1/logs":
++            key = Path("/run/secrets/ingest_key").read_text().strip()
++            if not hmac.compare_digest(environ.get("HTTP_AUTHORIZATION", ""), "Bearer " + key):
++                return reply(start_response, 401, {"message": "unauthorized"})
++        if environ.get("CONTENT_TYPE", "").lower() != "application/json":
++            return reply(start_response, 415, {"message": "unsupported_media"})
++        encoding = environ.get("HTTP_CONTENT_ENCODING", "identity").lower()
++        if encoding not in ("identity", "gzip") or (path == "/pc/challenge" and encoding != "identity"):
++            return reply(start_response, 415, {"message": "unsupported_media"})
++        raw = read_body(environ, 256 if path == "/pc/challenge" else MAX_BYTES)
++        if path == "/pc/challenge":
++            value = parse_json(raw)
++            if not isinstance(value, dict) or set(value) != {"nonce"} or \
++                    not isinstance(value["nonce"], str) or not re.fullmatch("[a-f0-9]{64}", value["nonce"]):
++                raise ValueError("invalid_request")
++            proof = Path("/run/secrets/proof_key").read_bytes()
++            mac = hmac.new(proof, canonical([
++                "pc-server-proof.v1", value["nonce"], instance, definition, "pc-ingest.v1"
++            ]).encode(), hashlib.sha256).hexdigest()
++            return reply(start_response, 200, {
++                "nonce": value["nonce"], "instance_id": instance, "definition_id": definition,
++                "contract": "pc-ingest.v1", "mac": mac})
++        records = otlp.observations(raw, encoding)
++        store.commit(records)
++        return reply(start_response, 200, {})
++    except store.StoreUnavailable:
++        return reply(start_response, 503, {"message": "store_unavailable"})
++    except (ValueError, ContractError) as error:
++        code = str(error)
++        status = 413 if code == "payload_too_large" else 400
++        message = code if code in ("payload_too_large", "record_conflict") else "invalid_request"
++        return reply(start_response, status, {"message": message})
++    except Exception:
++        return reply(start_response, 500, {"message": "internal_error"})
+--- /dev/null
++++ b/observability/receiver/dashboard_source.py
+@@ -0,0 +1,171 @@
++"""Canonical S2 base dashboard definitions, generated by build_adapters.py.
++
++No custom panel, transport action, metric evaluator or script injection. Frames
++carry evaluated scope/as-of alongside values, not just changing panel titles.
++"""
++import json
++
++DIMENSIONS = {
++    "project": "project_id::text", "work": "work_id::text", "workflow": "workflow_id",
++    "step": "step_id",
++    "actor": "COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown')",
++    "harness": "harness", "model": "model_id", "profile": "model_profile",
++    "runtime": "runtime_version", "commit": "runtime_commit",
++}
++DS = {"type": "grafana-postgresql-datasource", "uid": "pc-observations"}
++SCOPE = "jsonb_build_object(" + ",".join(
++    "'" + name + "',to_jsonb(ARRAY[${" + name + ":sqlstring}]::text[])"
++    for name in DIMENSIONS) + ")"
++PARAMS = ("WITH params AS (SELECT $__timeFrom()::timestamptz AS range_from,"
++          "$__timeTo()::timestamptz AS range_to,${scope:sqlstring}::jsonb AS filters),"
++          "selected AS (SELECT f.* FROM params p CROSS JOIN LATERAL "
++          "pc_read.filtered(p.range_from,p.range_to,p.filters) f) ")
++LABELS = ("clock_timestamp() AS query_as_of,p.range_from,p.range_to,"
++          "p.filters::text AS effective_filters,'occurrence/source-or-observed-fallback' AS population,"
++          "'applied' AS filter_applicability")
++RESET = ("?from=now-30d&to=now&timezone=utc&" +
++         "&".join("var-" + name + "=__all" for name in DIMENSIONS) +
++         "&var-focus_project=unknown&var-focus_work=unknown&var-focus_step=unknown")
++
++
++def variables():
++    result = []
++    for name, column in DIMENSIONS.items():
++        query = ("SELECT DISTINCT COALESCE(" + column + ",'unknown') AS __text,"
++                 "COALESCE(" + column + ",'unknown') AS __value FROM pc_read.base_observations "
++                 "ORDER BY 1 LIMIT 1001")
++        # Independent selectors preserve incompatible selections instead of a
++        # chained query silently resetting to the first option.
++        result.append({"name": name, "label": "Filter " + name, "type": "query",
++                       "datasource": DS, "query": query, "refresh": 1, "sort": 1,
++                       "multi": True, "includeAll": True, "allValue": "__all",
++                       "current": {"text": "All", "value": "$__all"}})
++    result.append({"name": "scope", "type": "query", "hide": 2, "datasource": DS,
++                   "query": "SELECT (" + SCOPE + ")::text AS __text,(" + SCOPE + ")::text AS __value",
++                   "refresh": 1, "current": {"text": "All", "value": json.dumps(
++                       {key: ["__all"] for key in DIMENSIONS}, separators=(",", ":"))}})
++    result.append({"name": "first_occurrence_ms", "type": "query", "hide": 2, "datasource": DS,
++                   "query": "SELECT (extract(epoch FROM first_occurrence)*1000)::bigint::text FROM pc_read.history_extent",
++                   "refresh": 1})
++    for name in ("focus_project", "focus_work", "focus_step"):
++        result.append({"name": name, "label": name.replace("_", " "), "type": "textbox",
++                       "query": "unknown", "current": {"text": "unknown", "value": "unknown"}})
++    return result
++
++
++def table(panel_id, title, query, y, height=9):
++    return {"id": panel_id, "type": "table", "title": title, "datasource": DS,
++            "gridPos": {"x": 0, "y": y, "w": 24, "h": height},
++            "targets": [{"refId": "A", "format": "table", "rawQuery": True, "rawSql": query,
++                         "datasource": DS}],
++            "options": {"showHeader": True, "cellHeight": "md", "sortBy": []},
++            "fieldConfig": {"defaults": {"noValue": "Unavailable", "custom": {
++                "align": "auto", "displayMode": "auto", "inspect": True}},
++                            "overrides": []}}
++
++
++def dashboards():
++    state_query = PARAMS + (
++        "SELECT " + LABELS + ",h.stored_records,(SELECT count(*) FROM selected) AS selected_records,"
++        "CASE WHEN h.stored_records=0 THEN 'empty_store: no metadata ingested; local work may continue' "
++        "WHEN NOT EXISTS(SELECT 1 FROM selected) THEN 'empty_selection: check filters or range' "
++        "ELSE 'stored_metadata: coverage applies only to observed scope' END AS state,"
++        "h.first_occurrence,h.last_occurrence,h.last_ingested,"
++        "'No freshness SLA; late arrivals may revise history' AS freshness "
++        "FROM params p CROSS JOIN pc_read.history_extent h")
++    help_panel = {"id": 2, "type": "text", "title": "Scope, states and delivery limits",
++                  "gridPos": {"x": 0, "y": 8, "w": 24, "h": 5},
++                  "options": {"mode": "markdown", "content":
++                      "Base views only: overview, coverage and work detail. Remaining perspectives are not yet delivered.\n\n"
++                      "Refresh runs SELECT only; automatic refresh is off. Loading and query errors use native indicators. "
++                      "Previous values retain their returned query date, range and filters while refreshing; they are not new results. "
++                      "Unknown is not zero. Source, reportedness, coverage and attribution are independent. "
++                      "If all-history start is unavailable, use an absolute range. Full IDs and definitions are in tables. "
++                      "Selector lists are bounded to 1001 options; use URL IDs for an omitted value, never assume completeness. "
++                      "Local Product Coach status diagnoses an unreachable stack; this dashboard cannot show its own outage."}}
++    outputs = {}
++    for name, title in (("overview", "Global overview"), ("coverage", "Coverage and last known status"),
++                        ("work-detail", "Work / step detail")):
++        panels = [table(1, "Returned population / times / empty-state", state_query, 0, 8),
++                  help_panel]
++        if name == "overview":
++            query = PARAMS + (
++                "SELECT " + LABELS + ",o.project_id,o.work_id,o.runtime_version,o.runtime_commit,"
++                "count(*) FILTER(WHERE kind='semantic_projection') AS semantic_observations,"
++                "count(*) FILTER(WHERE kind='usage') AS usage_observations,"
++                "count(*) FILTER(WHERE availability='unavailable') AS unavailable_observations,"
++                "count(*) AS selected_observations,"
++                "'observations, not calls/tokens/accepted changes; formulas land in analysis stories' AS definition "
++                "FROM selected o CROSS JOIN params p GROUP BY p.range_from,p.range_to,p.filters,"
++                "o.project_id,o.work_id,o.runtime_version,o.runtime_commit "
++                "ORDER BY o.project_id,o.work_id LIMIT 501")
++            panel = table(3, "Projects and works · process alongside measurement coverage", query, 13)
++            panel["fieldConfig"]["overrides"].append({
++                "matcher": {"id": "byName", "options": "work_id"},
++                "properties": [{"id": "links", "value": [{
++                    "title": "Open work and trace", "targetBlank": False,
++                    "url": "/d/pc-work-detail?${__all_variables}&${__url_time_range}&timezone=${__timezone}"
++                           "&var-focus_project=${__data.fields.project_id}"
++                           "&var-focus_work=${__data.fields.work_id}"}]}]})
++            panels.append(panel)
++        elif name == "coverage":
++            panels.append(table(3, "Measurement source / coverage / reportedness / attribution", PARAMS +
++                "SELECT " + LABELS + ",o.source_kind,o.source_version,o.harness,o.recorder_id,"
++                "o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason,"
++                "count(*) AS observed_records,'Observed population only; total unobserved activity unknown' AS definition "
++                "FROM selected o CROSS JOIN params p GROUP BY p.range_from,p.range_to,p.filters,"
++                "o.source_kind,o.source_version,o.harness,o.recorder_id,o.availability,o.coverage,"
++                "o.reportedness,o.attribution_scope,o.reason ORDER BY o.source_kind LIMIT 501", 13))
++            panels.append(table(4, "Latest known capture status · separate from analysis time", (
++                "SELECT clock_timestamp() AS query_as_of,'latest known per source; analysis range NOT applied' AS population,"
++                "'project/harness applicable; other dimensions not applicable to status' AS filter_applicability,"
++                "${scope:sqlstring}::jsonb::text AS requested_filters,project_id,source_kind,harness,"
++                "observed_at AS status_observed_at,source_at,ingested_at,payload->>'status' AS capture_status,"
++                "payload->>'scope' AS known_scope,payload->>'backlog' AS last_known_backlog,"
++                "'Missing status/backlog/storage is unknown, not zero' AS definition "
++                "FROM pc_read.latest_capture_status WHERE pc_read.matches(project_id::text,${scope:sqlstring}::jsonb,'project') "
++                "AND pc_read.matches(harness,${scope:sqlstring}::jsonb,'harness') LIMIT 501"), 22))
++        else:
++            focus = (" WHERE ('unknown'=${focus_project:sqlstring} OR o.project_id::text=${focus_project:sqlstring})"
++                     " AND ('unknown'=${focus_work:sqlstring} OR o.work_id::text=${focus_work:sqlstring})"
++                     " AND ('unknown'=${focus_step:sqlstring} OR o.step_execution_id::text=${focus_step:sqlstring})")
++            panels.append(table(3, "Selected work metadata · actor is not recorder", PARAMS +
++                "SELECT " + LABELS + ",${focus_project:sqlstring} AS focus_project,"
++                "${focus_work:sqlstring} AS focus_work,${focus_step:sqlstring} AS focus_step,"
++                "o.record_id,o.project_id,o.work_id,o.step_execution_id,o.kind,o.source_at,o.observed_at,"
++                "o.ingested_at,o.time_basis,o.actor_id,o.role_identity_contract,o.source_kind,o.recorder_id,"
++                "o.runtime_version,o.availability,o.coverage,o.reportedness,o.attribution_scope,o.reason,"
++                "o.ordering_status FROM selected o CROSS JOIN params p" + focus +
++                " ORDER BY o.occurrence_at,o.record_id LIMIT 501", 13, 12))
++            for number, layer in ((4, "logical"), (5, "physical")):
++                panels.append(table(number, layer.title() + " relations · evidence only", PARAMS +
++                    "SELECT " + LABELS + ",o.record_id,o.source_at,o.observed_at,o.time_basis,"
++                    "o.project_id,o.work_id,o.step_execution_id,o.actor_id,o.role_identity_contract,"
++                    "o.source_kind,o.recorder_id,o.payload->>'layer' AS layer,o.payload->>'relation' AS relation,"
++                    "o.payload->>'source_id' AS source_id,o.payload->>'target_id' AS target_id,"
++                    "o.payload->>'evidence_id' AS evidence_id,o.attribution_scope,o.reason "
++                    "FROM selected o CROSS JOIN params p" + focus + " AND o.kind='correlation' "
++                    "AND o.payload->>'layer'='" + layer + "' ORDER BY o.occurrence_at LIMIT 501",
++                    25 + (number - 4) * 9))
++        panels.append({"id": 9, "type": "text", "title": "Result bounds",
++                       "gridPos": {"x": 0, "y": 60, "w": 24, "h": 3},
++                       "options": {"mode": "markdown", "content":
++                           "Detail/group tables are capped at 501 returned rows. The population table counts the full selection "
++                           "before limits; 501 rows means potentially truncated detail, not a complete list. "
++                           "Backlog is last known metadata only; host storage capacity and unobserved queues remain unknown."}})
++        dashboard = {"uid": "pc-" + name, "title": "Product Coach · " + title, "schemaVersion": 41,
++                     "version": 1, "editable": False, "timezone": "utc", "refresh": "",
++                     "time": {"from": "now-30d", "to": "now"}, "tags": ["product-coach", "base"],
++                     "templating": {"list": variables()}, "panels": panels, "links": [
++                         {"type": "link", "title": label, "url": "/d/pc-" + target,
++                          "includeVars": True, "keepTime": True, "targetBlank": False}
++                         for target, label in (("overview", "Back to global overview"),
++                                               ("coverage", "Coverage and status"))] + [
++                         {"type": "link", "title": "Reset · All / last 30 days UTC",
++                          "url": "/d/pc-" + name + RESET, "includeVars": False, "keepTime": False},
++                         {"type": "link", "title": "All stored history · source/observed time",
++                          "url": "/d/pc-" + name + "?from=${first_occurrence_ms}&to=now&timezone=utc",
++                          "includeVars": True, "keepTime": False}]}
++        outputs["observability/grafana/dashboards/" + name + ".json"] = (
++            json.dumps(dashboard, sort_keys=True, indent=2) + "\n").encode()
++    return outputs
+--- /dev/null
++++ b/observability/receiver/gunicorn.conf.py
+@@ -0,0 +1,45 @@
++"""Frozen sync occupancy profile; safe logging never forwards arbitrary messages."""
++import logging
++import resource
++
++from gunicorn.glogging import Logger
++
++bind = "0.0.0.0:4318"  # Container only; host publication is explicitly127.0.0.1.
++worker_class = "sync"
++workers = 2
++threads = 1
++timeout = 5
++graceful_timeout = 5
++backlog = 8
++keepalive = 0
++limit_request_line = 2048
++limit_request_fields = 16
++limit_request_field_size = 2048
++forwarded_allow_ips = ""
++accesslog = None
++disable_redirect_access_to_syslog = True
++preload_app = False
++
++
++class SafeSink(logging.Handler):
++    def emit(self, record):
++        # Intentionally do not stringify message, args or exc_info. Even parser
++        # diagnostics may contain untrusted header/body fragments.
++        import sys
++        sys.stderr.write("receiver_event\n")
++
++
++class SafeLogger(Logger):
++    def setup(self, cfg):
++        self.error_log.handlers = [SafeSink()]
++        self.error_log.propagate = False
++        self.error_log.setLevel(logging.INFO)
++        self.access_log.handlers = [logging.NullHandler()]
++        self.access_log.propagate = False
++
++
++logger_class = SafeLogger
++
++
++def post_fork(server, worker):
++    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+--- /dev/null
++++ b/observability/receiver/migrate.py
+@@ -0,0 +1,50 @@
++"""Explicit setup only: separate roles, credentials, migrations and instance."""
++import argparse
++import os
++from pathlib import Path
++
++import psycopg
++from psycopg import sql
++from observation_contract import opaque
++
++
++def migrate(sql_root, instance_id, definition_id):
++    opaque(instance_id)
++    opaque(definition_id)
++    with psycopg.connect(host="postgres", dbname="postgres", user="postgres",
++                         password=Path("/run/secrets/admin_password").read_text().strip(),
++                         connect_timeout=1, autocommit=True) as db:
++        for role, filename in (("pc_writer", "writer_password"), ("pc_reader", "reader_password"),
++                               ("pc_grafana", "grafana_db_password")):
++            if not db.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone():
++                db.execute(sql.SQL("CREATE ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION").format(
++                    sql.Identifier(role)))
++            password = Path("/run/secrets/" + filename).read_text().strip()
++            db.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
++        for database, owner in (("pc_observations", "postgres"), ("pc_grafana", "pc_grafana")):
++            if not db.execute("SELECT 1 FROM pg_database WHERE datname=%s", (database,)).fetchone():
++                db.execute(sql.SQL("CREATE DATABASE {} OWNER {}").format(
++                    sql.Identifier(database), sql.Identifier(owner)))
++            db.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(database)))
++        db.execute("GRANT CONNECT ON DATABASE pc_observations TO pc_writer,pc_reader")
++    with psycopg.connect(host="postgres", dbname="pc_observations", user="postgres",
++                         password=Path("/run/secrets/admin_password").read_text().strip(),
++                         connect_timeout=1) as db:
++        # Schema, views, roles' grants and instance identity become visible
++        # together. A failed second file must not strand a "migrated" store.
++        db.execute("SELECT pg_advisory_xact_lock(1487136621)")
++        if db.execute("SELECT to_regclass('pc_store.schema_revision')").fetchone()[0] is None:
++            db.execute((sql_root / "001-observations.sql").read_text())
++            db.execute((sql_root / "002-analysis.sql").read_text())
++            db.execute("INSERT INTO pc_store.instance VALUES (%s,%s,1)", (instance_id, definition_id))
++        else:
++            row = db.execute("SELECT instance_id::text,definition_id::text,revision FROM pc_store.instance").fetchone()
++            if row != (instance_id, definition_id, 1):
++                raise ValueError("explicit_migration_required")
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--sql-root", type=Path, required=True)
++    args = parser.parse_args()
++    migrate(args.sql_root, os.environ["PC_INSTANCE_ID"], os.environ["PC_DEFINITION_ID"])
+--- /dev/null
++++ b/observability/receiver/otlp.py
+@@ -0,0 +1,98 @@
++"""The bounded PC OTLP/HTTP JSON logs profile, not a general Collector."""
++import base64
++import re
++import zlib
++
++from google.protobuf.json_format import ParseDict
++from opentelemetry.proto.collector.logs.v1.logs_service_pb2 import ExportLogsServiceRequest
++
++from observation_contract import (
++    MAX_BYTES, MAX_RECORDS, parse_json, time_ns, validate,
++)
++
++
++def decode_body(raw, encoding):
++    if encoding == "identity":
++        return raw
++    if encoding != "gzip":
++        raise ValueError("unsupported_media")
++    try:
++        decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
++        body = decoder.decompress(raw, MAX_BYTES + 1)
++        if len(body) > MAX_BYTES or decoder.unconsumed_tail:
++            raise ValueError("payload_too_large")
++        if not decoder.eof or decoder.unused_data:
++            raise ValueError("invalid_request")
++        return body
++    except zlib.error:
++        raise ValueError("invalid_request") from None
++
++
++def observations(raw, encoding="identity"):
++    value = parse_json(decode_body(raw, encoding))
++    if not isinstance(value, dict):
++        raise ValueError("invalid_request")
++    resources = value.get("resourceLogs")
++    if not isinstance(resources, list) or not 1 <= len(resources) <= 8:
++        raise ValueError("invalid_request")
++    selected, sanitized = [], {"resourceLogs": []}
++    for resource in resources:
++        if not isinstance(resource, dict):
++            raise ValueError("invalid_request")
++        scopes = resource.get("scopeLogs")
++        if not isinstance(scopes, list) or not 1 <= len(scopes) <= 8:
++            raise ValueError("invalid_request")
++        attrs = resource.get("resource", {}).get("attributes", [])
++        if attrs != [{"key": "service.name", "value": {"stringValue": "product-coach"}}]:
++            raise ValueError("invalid_request")
++        safe_resource = {"resource": {"attributes": attrs}, "scopeLogs": []}
++        sanitized["resourceLogs"].append(safe_resource)
++        for scope in scopes:
++            if not isinstance(scope, dict) or scope.get("scope") != {
++                    "name": "productcoach.observability", "version": "1"}:
++                raise ValueError("invalid_request")
++            logs = scope.get("logRecords")
++            if not isinstance(logs, list) or not logs or len(logs) > MAX_RECORDS:
++                raise ValueError("invalid_request")
++            safe_scope = {"scope": scope["scope"], "logRecords": []}
++            safe_resource["scopeLogs"].append(safe_scope)
++            for log in logs:
++                if not isinstance(log, dict) or not isinstance(log.get("body"), dict) or \
++                        set(log["body"]) != {"stringValue"} or \
++                        not isinstance(log["body"]["stringValue"], str):
++                    raise ValueError("invalid_request")
++                observation = validate(parse_json(log["body"]["stringValue"].encode("utf-8")))
++                safe = {"body": log["body"]}
++                for field, stamp in (("timeUnixNano", observation.get("source_at", observation["observed_at"])),
++                                     ("observedTimeUnixNano", observation["observed_at"])):
++                    if log.get(field) != str(time_ns(stamp)):
++                        raise ValueError("invalid_request")
++                    safe[field] = log[field]
++                for field, canonical_field, size in (("traceId", "trace_id", 32), ("spanId", "span_id", 16)):
++                    if field in log:
++                        identifier = log[field]
++                        if not isinstance(identifier, str) or not re.fullmatch(
++                                "[a-f0-9]{" + str(size) + "}", identifier) or \
++                                int(identifier, 16) == 0 or identifier != observation.get(canonical_field):
++                            raise ValueError("invalid_request")
++                        # OTLP JSON uses hex; generic protobuf JSON expects base64.
++                        safe[field] = base64.b64encode(bytes.fromhex(identifier)).decode("ascii")
++                    elif canonical_field in observation:
++                        raise ValueError("invalid_request")
++                # Numeric enums only. Unknown envelope fields were budgeted by
++                # parse_json but are deliberately discarded, never persisted.
++                if "severityNumber" in log:
++                    severity = log["severityNumber"]
++                    if type(severity) is not int or not 0 <= severity <= 24:
++                        raise ValueError("invalid_request")
++                    safe["severityNumber"] = severity
++                safe_scope["logRecords"].append(safe)
++                selected.append(observation)
++                if len(selected) > MAX_RECORDS:
++                    raise ValueError("invalid_request")
++    try:
++        ParseDict(sanitized, ExportLogsServiceRequest(), ignore_unknown_fields=False)
++    except Exception:
++        # Generated-parser diagnostics can contain source text.
++        raise ValueError("invalid_request") from None
++    return selected
+--- /dev/null
++++ b/observability/receiver/package.py
+@@ -0,0 +1,99 @@
++#!/usr/bin/env python3
++"""Verify approved inputs and generate manager-backed locks. No downloads/startup.
++
++Run on the source tree with explicit acquired input directory and pip --report
++files produced inside the exact per-target Python image. Generated locks are
++never edited by hand. This helper is build-time only, not a host runtime dep.
++"""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++from urllib.parse import unquote, urlsplit
++import zipfile
++
++
++def digest(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def generate(root, inputs, reports):
++    pins_path = root / "observability/receiver/pins.json"
++    pins = json.loads(pins_path.read_text())
++    artifacts = {}
++    for group in ("wheels", "apk"):
++        for name, expected in pins[group].items():
++            path = inputs / name
++            if path.is_symlink() or digest(path.read_bytes()) != expected:
++                raise ValueError("package_input_hash_mismatch")
++            artifacts[name] = expected
++    expected_packages = {"gunicorn": "27.0.1", "psycopg": "3.3.10",
++                         "psycopg-binary": "3.3.10", "opentelemetry-proto": "1.46.1",
++                         "protobuf": "7.37.0"}
++    targets = {}
++    outputs = {}
++    for arch in ("amd64", "arm64"):
++        report = json.loads(reports[arch].read_text())
++        environment = report["environment"]
++        if environment["python_version"] != "3.14" or environment["sys_platform"] != "linux" or \
++                environment["platform_machine"] != {"amd64": "x86_64", "arm64": "aarch64"}[arch] or \
++                environment["implementation_name"] != "cpython":
++            raise ValueError("solver_target_mismatch")
++        packages = {}
++        locked = []
++        for entry in report["install"]:
++            name, version = entry["metadata"]["name"].lower().replace("_", "-"), entry["metadata"]["version"]
++            file = Path(unquote(urlsplit(entry["download_info"]["url"]).path)).name
++            sha = entry["download_info"]["archive_info"]["hashes"]["sha256"]
++            if file not in pins["wheels"] or sha != pins["wheels"][file] or name in packages:
++                raise ValueError("solver_inventory_mismatch")
++            packages[name] = version
++            locked.append(f"{name}=={version} --hash=sha256:{sha}")
++        if packages != expected_packages:
++            raise ValueError("solver_inventory_mismatch")
++        outputs[f"observability/receiver/requirements-{arch}.lock"] = (
++            "# Generated by package.py from the exact image's pip --report; do not edit.\n"
++            + "\n".join(sorted(locked)) + "\n").encode()
++        targets[arch] = {"packages": packages, "solver_report_sha256": digest(reports[arch].read_bytes())}
++        plugin_name = f"grafana-postgresql-datasource-14.1.0-{arch}.zip"
++        plugin_bytes = (inputs / plugin_name).read_bytes()
++        if digest(plugin_bytes) != pins["plugin"][arch]:
++            raise ValueError("plugin_hash_mismatch")
++        with zipfile.ZipFile(inputs / plugin_name) as archive:
++            manifests = [n for n in archive.namelist() if n.endswith("/plugin.json")]
++            if len(manifests) != 1:
++                raise ValueError("plugin_inventory_mismatch")
++            manifest = json.loads(archive.read(manifests[0]))
++            if manifest["id"] != pins["plugin"]["id"] or manifest["info"]["version"] != "14.1.0" or \
++                    not any(n.endswith("/MANIFEST.txt") for n in archive.namelist()):
++                raise ValueError("plugin_inventory_mismatch")
++        artifacts[plugin_name] = pins["plugin"][arch]
++    outputs["observability/dependencies.lock.json"] = (
++        json.dumps({"schema": "pc_observability_lock.v1", "pins_sha256": digest(pins_path.read_bytes()),
++                    "recipe": pins["recipe"], "images": pins["images"],
++                    "artifacts": artifacts, "targets": targets}, sort_keys=True, indent=2) + "\n"
++    ).encode()
++    return outputs
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--root", type=Path, required=True)
++    parser.add_argument("--inputs", type=Path, required=True)
++    parser.add_argument("--report-amd64", type=Path, required=True)
++    parser.add_argument("--report-arm64", type=Path, required=True)
++    parser.add_argument("--check", action="store_true")
++    args = parser.parse_args()
++    outputs = generate(args.root, args.inputs, {"amd64": args.report_amd64, "arm64": args.report_arm64})
++    for rel, raw in outputs.items():
++        path = args.root / rel
++        if args.check:
++            if not path.is_file() or path.read_bytes() != raw:
++                raise ValueError("generated_lock_drift")
++        else:
++            path.write_bytes(raw)
++    print(json.dumps({"generated": sorted(outputs), "checked": args.check}))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/observability/receiver/pins.json
+@@ -0,0 +1,43 @@
++{
++  "schema": "pc_observability_package_inputs.v1",
++  "recipe": "pc-grafana-13.4.0-r2",
++  "images": {
++    "grafana/grafana:13.4.0": {
++      "index": "0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
++      "amd64": "39ea0b320e028714b493a24fe8b3fc6223bbced72c3af22016fa485e74c0d2f5",
++      "arm64": "29478ca8425f05ea44b0ddb1499d8fa856dcdbe272bf0ca2a225645d9436b1f9"
++    },
++    "postgres:18.7-bookworm": {
++      "index": "e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35",
++      "amd64": "e7213419f07ddec4185ba84d357ab644cf19c52e7ef95ac59ff37cb6c8e1c763",
++      "arm64": "d7248351f1bd64a582662497b1a447f970d384fd386e095e44ef0b8170a69ed7"
++    },
++    "python:3.14.11-slim-bookworm": {
++      "index": "b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7",
++      "amd64": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
++      "arm64": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc"
++    }
++  },
++  "wheels": {
++    "gunicorn-27.0.1-py3-none-any.whl": "378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10",
++    "psycopg-3.3.10-py3-none-any.whl": "a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440",
++    "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "0ab32f513244d792440112e7b3b43e75de9acfb04cd2c2b6e590aaafe6530e92",
++    "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl": "e5760c06f67e009734b6c60dfe715ca5bc00779d9b9720cb272011de1837bed3",
++    "opentelemetry_proto-1.46.1-py3-none-any.whl": "434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793",
++    "protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl": "b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7",
++    "protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl": "368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c"
++  },
++  "apk": {
++    "x86_64-libssl3-3.5.10-r0.apk": "f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4",
++    "x86_64-libcrypto3-3.5.10-r0.apk": "4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817",
++    "aarch64-libssl3-3.5.10-r0.apk": "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4",
++    "aarch64-libcrypto3-3.5.10-r0.apk": "98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2"
++  },
++  "plugin": {
++    "id": "grafana-postgresql-datasource",
++    "version": "14.1.0",
++    "source_commit": "d9af7e6f377b2fc002334b6a841d49c45c4b43d2",
++    "amd64": "7c1afcd550ba1887bd5de6d30674e3ce7ccd452c39639e2488db9a53b34d9d27",
++    "arm64": "f5a207aa40b516b25ee07d0f15986eedf95949c98776b8f056ca9968b90a914f"
++  }
++}
+--- /dev/null
++++ b/observability/receiver/prepare.py
+@@ -0,0 +1,75 @@
++#!/usr/bin/env python3
++"""Prepare ONLY declared build inputs in a new explicit package directory.
++
++No whole-project Docker context, native setup, installation, network or host
++settings. Downloaded inputs and resulting sources/evidence remain caller-owned.
++"""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import sys
++import zipfile
++
++
++def prepare(root, inputs, target):
++    root, inputs, target = root.resolve(), inputs.resolve(), target.absolute()
++    if target.exists() or target.is_symlink() or target == root or root in target.parents and \
++            not target.is_relative_to(root / ".productcoach/tmp"):
++        raise ValueError("package_target_must_be_new_explicit_scratch")
++    sys.path.insert(0, str(root / "tools"))
++    import adapter_build
++    expected = adapter_build.render_build(root, "opencode")
++    lock = json.loads((root / "observability/dependencies.lock.json").read_text())
++    target.mkdir(parents=True)
++    receipts = {}
++
++    def put(rel, raw):
++        destination = target / rel
++        destination.parent.mkdir(parents=True, exist_ok=True)
++        destination.write_bytes(raw)
++        receipts[rel] = hashlib.sha256(raw).hexdigest()
++
++    for rel, expected_hash in lock["artifacts"].items():
++        path = inputs / rel
++        raw = path.read_bytes()
++        if path.is_symlink() or hashlib.sha256(raw).hexdigest() != expected_hash:
++            raise ValueError("package_input_hash_mismatch")
++        if rel.endswith(".whl"):
++            put("receiver/wheels/" + rel, raw)
++        elif rel.endswith(".apk"):
++            arch = rel.split("-", 1)[0]
++            put("grafana/apk/" + arch + "/" + rel[len(arch) + 1:], raw)
++        elif rel.endswith(".zip"):
++            arch = rel.removesuffix(".zip").rsplit("-", 1)[1]
++            with zipfile.ZipFile(path) as archive:
++                for name in archive.namelist():
++                    if name.endswith("/"):
++                        continue
++                    parts = Path(name).parts
++                    if not parts or parts[0] != "grafana-postgresql-datasource" or \
++                            ".." in parts or Path(name).is_absolute():
++                        raise ValueError("plugin_path_mismatch")
++                    put("grafana/plugin/" + arch + "/" + "/".join(parts[1:]), archive.read(name))
++                    mode = archive.getinfo(name).external_attr >> 16
++                    if mode & 0o111:
++                        (target / ("grafana/plugin/" + arch + "/" + "/".join(parts[1:]))).chmod(0o755)
++    for rel, raw in expected.items():
++        prefix = "dist/opencode/skills/product-coach/"
++        if rel.startswith(prefix):
++            put("receiver/productcoach/" + rel[len(prefix):], raw)
++    for name in ("app.py", "store.py", "otlp.py", "gunicorn.conf.py", "migrate.py"):
++        put("receiver/receiver/" + name, (root / "observability/receiver" / name).read_bytes())
++    for name in ("Dockerfile", "requirements-amd64.lock", "requirements-arm64.lock"):
++        put("receiver/" + name, (root / "observability/receiver" / name).read_bytes())
++    put("grafana/Dockerfile", (root / "observability/grafana/Dockerfile").read_bytes())
++    put("package-input-manifest.json", (json.dumps(receipts, sort_keys=True, indent=2) + "\n").encode())
++    return receipts
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    for name in ("root", "inputs", "target"):
++        parser.add_argument("--" + name, type=Path, required=True)
++    args = parser.parse_args()
++    print(json.dumps({"files": len(prepare(args.root, args.inputs, args.target))}))
+--- /dev/null
++++ b/observability/receiver/requirements-amd64.lock
+@@ -0,0 +1,6 @@
++# Generated by package.py from the exact image's pip --report; do not edit.
++gunicorn==27.0.1 --hash=sha256:378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10
++opentelemetry-proto==1.46.1 --hash=sha256:434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793
++protobuf==7.37.0 --hash=sha256:b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7
++psycopg-binary==3.3.10 --hash=sha256:0ab32f513244d792440112e7b3b43e75de9acfb04cd2c2b6e590aaafe6530e92
++psycopg==3.3.10 --hash=sha256:a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440
+--- /dev/null
++++ b/observability/receiver/requirements-arm64.lock
+@@ -0,0 +1,6 @@
++# Generated by package.py from the exact image's pip --report; do not edit.
++gunicorn==27.0.1 --hash=sha256:378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10
++opentelemetry-proto==1.46.1 --hash=sha256:434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793
++protobuf==7.37.0 --hash=sha256:368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c
++psycopg-binary==3.3.10 --hash=sha256:e5760c06f67e009734b6c60dfe715ca5bc00779d9b9720cb272011de1837bed3
++psycopg==3.3.10 --hash=sha256:a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440
+--- /dev/null
++++ b/observability/receiver/requirements.in
+@@ -0,0 +1,4 @@
++gunicorn==27.0.1
++psycopg[binary]==3.3.10
++opentelemetry-proto==1.46.1
++protobuf==7.37.0
+--- /dev/null
++++ b/observability/receiver/store.py
+@@ -0,0 +1,83 @@
++"""Post-fork bounded connections; final-store transaction owns the full ack."""
++from pathlib import Path
++
++import psycopg
++
++from observation_contract import ContractError, canonical
++from observation_state import State
++
++
++class StoreUnavailable(Exception):
++    pass
++
++
++def connection():
++    """No connection exists at import/fork; no arbitrary payload DSN."""
++    password = Path("/run/secrets/writer_password").read_text().strip()
++    return psycopg.connect(
++        host="postgres", dbname="pc_observations", user="pc_writer", password=password,
++        connect_timeout=1, application_name="pc-receiver",
++        options="-c statement_timeout=2000 -c lock_timeout=250 "
++                "-c idle_in_transaction_session_timeout=3000 -c transaction_timeout=3000",
++    )
++
++
++def ready(instance_id, definition_id):
++    try:
++        with connection() as db:
++            row = db.execute(
++                "SELECT instance_id::text, definition_id::text, revision FROM pc_store.instance"
++            ).fetchone()
++            return row == (instance_id, definition_id, 1)
++    except (OSError, psycopg.Error):
++        return False
++
++
++def commit(records):
++    """All-or-nothing equality against the committed canonical metadata.
++
++    The primary unique index is the dedup store, updated in the SAME WAL
++    transaction as observations. ON CONFLICT acquires the concurrent row lock;
++    equality is checked on its returned committed row, not inferred from a
++    skipped insert. No 200 is possible before exiting the connection context.
++    """
++    try:
++        with connection() as db:
++            # Stable order prevents opposite-order batches deadlocking their
++            # measurement locks (timeouts remain a safe retry, never an ack).
++            namespaces = {(State.dedup_namespace(v), v["measurement_id"]) for v in records}
++            for namespace, measurement in sorted(namespaces):
++                db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
++                           (namespace + "/" + measurement,))
++            for value in records:
++                namespace = State.dedup_namespace(value)
++                body = canonical(value)
++                row = db.execute(
++                    """INSERT INTO pc_store.observations
++                       (dedup_namespace,record_id,project_id,invocation_id,kind,
++                        source_at,observed_at,time_basis,measurement_id,source_revision,
++                        work_id,step_execution_id,canonical)
++                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
++                       ON CONFLICT (dedup_namespace,record_id)
++                       DO UPDATE SET record_id=EXCLUDED.record_id
++                       RETURNING canonical""",
++                    (namespace, value["record_id"], value.get("project_id"),
++                     value["invocation_id"], value["kind"], value.get("source_at"),
++                     value["observed_at"], value["time_basis"], value["measurement_id"],
++                     value.get("source_revision"), value.get("work_id"),
++                     value.get("step_execution_id"), body),
++                ).fetchone()
++                if row[0] != value:
++                    raise ContractError("record_conflict")
++                if "source_revision" in value:
++                    peers = db.execute(
++                        """SELECT canonical FROM pc_store.observations
++                           WHERE dedup_namespace=%s AND measurement_id=%s
++                             AND source_revision=%s AND record_id<>%s""",
++                        (namespace, value["measurement_id"], value["source_revision"], value["record_id"]),
++                    ).fetchall()
++                    if any(peer[0] != value for peer in peers):
++                        raise ContractError("record_conflict")
++        # Context-manager COMMIT has succeeded, including synchronous WAL flush.
++    except (OSError, psycopg.Error):
++        raise StoreUnavailable() from None
+--- /dev/null
++++ b/observability/sql/001-observations.sql
+@@ -0,0 +1,42 @@
++-- Explicit setup migration, never run by an ingestion request or normal start.
++-- The explicit migration runner owns one transaction across both SQL files.
++REVOKE CREATE ON SCHEMA public FROM PUBLIC;
++CREATE SCHEMA pc_store;
++CREATE SCHEMA pc_read;
++CREATE TABLE pc_store.schema_revision (revision integer PRIMARY KEY CHECK (revision=1));
++INSERT INTO pc_store.schema_revision VALUES (1);
++CREATE TABLE pc_store.instance (
++    instance_id uuid PRIMARY KEY, definition_id uuid NOT NULL,
++    revision integer NOT NULL REFERENCES pc_store.schema_revision
++);
++CREATE TABLE pc_store.observations (
++    dedup_namespace text NOT NULL,
++    record_id uuid NOT NULL,
++    project_id uuid,
++    invocation_id uuid NOT NULL,
++    kind text NOT NULL,
++    source_at timestamptz,
++    observed_at timestamptz NOT NULL,
++    ingested_at timestamptz NOT NULL DEFAULT clock_timestamp(),
++    time_basis text NOT NULL CHECK (time_basis IN ('source','observed')),
++    measurement_id uuid NOT NULL,
++    source_revision bigint CHECK (source_revision>=0),
++    work_id uuid,
++    step_execution_id uuid,
++    canonical jsonb NOT NULL,
++    PRIMARY KEY (dedup_namespace,record_id)
++);
++CREATE INDEX observations_project_work ON pc_store.observations(project_id,work_id);
++CREATE INDEX observations_source ON pc_store.observations(COALESCE(source_at,observed_at));
++CREATE INDEX observations_measurement ON pc_store.observations(dedup_namespace,measurement_id,source_revision);
++-- These roles are provisioned with generated secrets by the explicit setup job.
++GRANT USAGE ON SCHEMA pc_store TO pc_writer;
++GRANT SELECT, INSERT ON pc_store.observations TO pc_writer;
++GRANT UPDATE(record_id) ON pc_store.observations TO pc_writer;
++GRANT SELECT ON pc_store.instance, pc_store.schema_revision TO pc_writer;
++GRANT USAGE ON SCHEMA pc_read TO pc_reader;
++ALTER ROLE pc_reader SET default_transaction_read_only=on;
++ALTER ROLE pc_reader SET statement_timeout='2s';
++ALTER ROLE pc_reader SET lock_timeout='250ms';
++ALTER ROLE pc_reader SET idle_in_transaction_session_timeout='3s';
++ALTER ROLE pc_reader SET transaction_timeout='3s';
+--- /dev/null
++++ b/observability/sql/002-analysis.sql
+@@ -0,0 +1,89 @@
++-- Base query contracts. Later analysis stories extend, not replace these views.
++-- The explicit migration runner owns one transaction across both SQL files.
++CREATE VIEW pc_read.base_observations AS
++SELECT dedup_namespace, record_id, project_id, invocation_id, kind,
++       source_at, observed_at, ingested_at, time_basis,
++       COALESCE(source_at,observed_at) AS occurrence_at,
++       measurement_id,source_revision,work_id,step_execution_id,
++       canonical->>'workflow_id' AS workflow_id, canonical->>'step_id' AS step_id,
++       canonical->>'actor_id' AS actor_id,
++       canonical->>'role_identity_contract' AS role_identity_contract,
++       canonical->>'source_kind' AS source_kind,
++       canonical->>'source_version' AS source_version,
++       canonical->>'recorder_id' AS recorder_id,
++       canonical->>'recorder_version' AS recorder_version,
++       canonical->>'availability' AS availability,
++       canonical->>'coverage' AS coverage,
++       canonical->>'reportedness' AS reportedness,
++       canonical->>'attribution_scope' AS attribution_scope,
++       canonical->>'reason' AS reason,
++       canonical->>'harness' AS harness,
++       canonical->>'model_id' AS model_id,
++       canonical->>'model_profile' AS model_profile,
++       canonical->'runtime_provenance'->>'version' AS runtime_version,
++       canonical->'runtime_provenance'->>'source_commit' AS runtime_commit,
++       canonical->'payload' AS payload
++FROM pc_store.observations;
++
++CREATE VIEW pc_read.current_measurements AS
++WITH revisions AS (
++    SELECT o.*,
++           count(*) OVER (PARTITION BY dedup_namespace,measurement_id) AS revision_count,
++           count(source_revision) OVER (PARTITION BY dedup_namespace,measurement_id) AS ordered_count,
++           max(source_revision) OVER (PARTITION BY dedup_namespace,measurement_id) AS latest_revision
++    FROM pc_read.base_observations o
++)
++SELECT *, CASE WHEN revision_count>1 AND ordered_count<>revision_count
++               THEN 'ordering_unknown' ELSE 'known' END AS ordering_status
++FROM revisions
++WHERE revision_count=1 OR ordered_count<>revision_count OR source_revision=latest_revision;
++
++CREATE VIEW pc_read.semantic_events AS
++SELECT *,payload->>'event_type' AS event_type,payload->'event' AS event
++FROM pc_read.current_measurements WHERE kind='semantic_projection';
++CREATE VIEW pc_read.steps AS SELECT * FROM pc_read.semantic_events WHERE event_type IN ('step_start','step_end');
++CREATE VIEW pc_read.handoffs AS SELECT * FROM pc_read.semantic_events WHERE event_type='handoff';
++CREATE VIEW pc_read.usage_leaf AS
++SELECT * FROM pc_read.current_measurements
++WHERE kind='usage' AND payload->>'accounting_scope' IN ('leaf','coarse');
++CREATE VIEW pc_read.usage_reconciliation AS
++SELECT * FROM pc_read.current_measurements
++WHERE kind='usage' AND payload->>'accounting_scope' IN ('parent_reconciliation','aggregate','excluded');
++CREATE VIEW pc_read.context_snapshots AS SELECT * FROM pc_read.current_measurements WHERE kind='context';
++CREATE VIEW pc_read.context_lifecycle AS SELECT * FROM pc_read.current_measurements WHERE kind='lifecycle';
++CREATE VIEW pc_read.calls AS SELECT * FROM pc_read.current_measurements WHERE kind='call';
++CREATE VIEW pc_read.observed_edges AS
++SELECT * FROM pc_read.current_measurements WHERE kind='correlation';
++CREATE VIEW pc_read.work_closures AS SELECT * FROM pc_read.semantic_events WHERE event_type='closure';
++CREATE VIEW pc_read.corrections AS SELECT * FROM pc_read.semantic_events WHERE event_type='correction';
++CREATE VIEW pc_read.latest_capture_status AS
++SELECT DISTINCT ON (dedup_namespace) * FROM pc_read.base_observations
++WHERE kind='capture_status' ORDER BY dedup_namespace,occurrence_at DESC,observed_at DESC,record_id;
++CREATE VIEW pc_read.history_extent AS
++SELECT min(occurrence_at) AS first_occurrence,max(occurrence_at) AS last_occurrence,
++       max(ingested_at) AS last_ingested,count(*) AS stored_records
++FROM pc_read.base_observations;
++
++CREATE FUNCTION pc_read.matches(value text,filters jsonb,dimension text)
++RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
++    SELECT COALESCE(filters->dimension ? '__all',false) OR
++           COALESCE(filters->dimension ? COALESCE(value,'unknown'),false)
++$$;
++CREATE FUNCTION pc_read.filtered(range_from timestamptz,range_to timestamptz,filters jsonb)
++RETURNS SETOF pc_read.current_measurements LANGUAGE sql STABLE AS $$
++SELECT * FROM pc_read.current_measurements o
++WHERE occurrence_at BETWEEN range_from AND range_to
++ AND pc_read.matches(project_id::text,filters,'project')
++ AND pc_read.matches(work_id::text,filters,'work')
++ AND pc_read.matches(workflow_id,filters,'workflow')
++ AND pc_read.matches(step_id,filters,'step')
++ AND pc_read.matches(COALESCE(role_identity_contract,'unknown')||':'||COALESCE(actor_id,'unknown'),filters,'actor')
++ AND pc_read.matches(harness,filters,'harness')
++ AND pc_read.matches(model_id,filters,'model')
++ AND pc_read.matches(model_profile,filters,'profile')
++ AND pc_read.matches(runtime_version,filters,'runtime')
++ AND pc_read.matches(runtime_commit,filters,'commit')
++$$;
++GRANT SELECT ON ALL TABLES IN SCHEMA pc_read TO pc_reader;
++REVOKE ALL ON ALL FUNCTIONS IN SCHEMA pc_read FROM PUBLIC;
++GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pc_read TO pc_reader;
+--- /dev/null
++++ b/observability/tests/test_stack.py
+@@ -0,0 +1,335 @@
++#!/usr/bin/env python3
++"""Opt-in real S2 stack checks. No browser, native/provider run or host changes.
++
++Requires the explicitly owned repository sandbox already prepared by approved
++packaging/setup. Every Docker action checks own instance/project labels first.
++All SQL/API frames, source fingerprints and test data are retained. SQLSTATE
++53100 injection is labelled as such, never called a physically full host disk.
++"""
++import argparse
++import base64
++import contextlib
++import copy
++import hashlib
++import hmac
++import http.client
++import json
++import selectors
++import socket
++import subprocess
++import sys
++import time
++import unittest
++import uuid
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++from observation_contract import canonical, otlp_logs
++from observation_state import State
++from observability import Stack, Transport, drain, invoke, observe
++
++
++class RealStackTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.sandbox = OPTIONS.sandbox.resolve()
++        approved = ROOT / ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2"
++        if not cls.sandbox.is_relative_to(approved.resolve()):
++            raise RuntimeError("test_root_outside_owned_sandbox")
++        cls.common = cls.sandbox / "common"
++        cls.env = dict(line.split("=", 1) for line in (cls.common / "stack.env").read_text().splitlines())
++        if cls.env["PC_COMPOSE_PROJECT"] != "pc-obx-s2-d7b594e2":
++            raise RuntimeError("foreign_compose_project")
++        cls.project_name = cls.env["PC_COMPOSE_PROJECT"]
++        cls.instance = cls.env["PC_INSTANCE_ID"]
++        cls.definition = cls.env["PC_DEFINITION_ID"]
++        cls.release = Path(cls.env["PC_RELEASE"])
++        cls.evidence = cls.sandbox / "evidence" / ("stack-run-" + uuid.uuid4().hex)
++        cls.evidence.mkdir()
++        cls.records = []
++        cls.clock = [time.time()]
++        cls.state = State(cls.common / "state.sqlite3", clock=lambda: cls.clock[0], jitter=lambda: 1)
++        receiver = cls.owned("receiver")
++        if OPTIONS.register_owned_candidate:
++            if (cls.common / "registry.json").exists():
++                raise RuntimeError("registry_exists_do_not_overwrite")
++            files = {path.relative_to(cls.release).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
++                     for path in cls.release.rglob("*") if path.is_file()}
++            registry = {
++                "schema": "pc_stack.v1", "instance_id": cls.instance, "definition_id": cls.definition,
++                "definition_sha256": files["compose.yaml"],
++                "endpoint": "http://127.0.0.1:" + cls.env["PC_RECEIVER_PORT"],
++                "grafana_endpoint": "http://127.0.0.1:" + cls.env["PC_GRAFANA_PORT"],
++                "compose_project": cls.project_name, "receiver_container_id": receiver["Id"],
++                "receiver_generation": receiver["State"]["StartedAt"], "receiver_image": receiver["Image"],
++                "env_sha256": hashlib.sha256((cls.common / "stack.env").read_bytes()).hexdigest(),
++                "release_files": files,
++            }
++            path = cls.common / "registry.json"
++            with path.open("x") as handle:
++                path.chmod(0o600)
++                handle.write(canonical(registry))
++        cls.stack = Stack(cls.common, cls.state)
++        cls.stack.inspect()
++        cls.password = (cls.common / "secrets/grafana_admin_password").read_text()
++
++    @classmethod
++    def owned(cls, service):
++        name = cls.project_name + "-" + service + "-1"
++        value = json.loads(subprocess.check_output(["docker", "inspect", name], timeout=10))[0]
++        labels = value["Config"]["Labels"]
++        if labels.get("pc.instance") != cls.instance or labels.get("pc.definition") != cls.definition or \
++                labels.get("com.docker.compose.project") != cls.project_name:
++            raise RuntimeError("foreign_container")
++        return value
++
++    @classmethod
++    def docker(cls, action, service):
++        value = cls.owned(service)
++        result = subprocess.run(["docker", action, value["Id"]], capture_output=True, text=True, timeout=20)
++        if result.returncode:
++            raise RuntimeError("owned_docker_action_failed")
++        cls.records.append({"action": action, "service": service, "container_id": value["Id"],
++                            "exit_code": result.returncode})
++
++    @classmethod
++    def admin(cls, sql):
++        container = cls.owned("postgres")["Id"]
++        result = subprocess.run(
++            ["docker", "exec", container, "psql", "-U", "postgres", "-d", "pc_observations",
++             "-v", "ON_ERROR_STOP=1", "-qAt", "-c", sql], capture_output=True, text=True, timeout=10)
++        if result.returncode:
++            raise RuntimeError("owned_admin_sql_failed")
++        return result.stdout.strip()
++
++    @classmethod
++    def query(cls, sql, *, expected_status=200):
++        payload = {"from": "0", "to": str(int(time.time() * 1000)), "queries": [{
++            "refId": "A", "datasource": {"uid": "pc-observations", "type": "grafana-postgresql-datasource"},
++            "rawSql": sql, "rawQuery": True, "format": "table"}]}
++        auth = "Basic " + base64.b64encode(("admin:" + cls.password).encode()).decode()
++        conn = http.client.HTTPConnection("127.0.0.1", int(cls.env["PC_GRAFANA_PORT"]), timeout=5)
++        try:
++            conn.request("POST", "/api/ds/query", canonical(payload).encode(),
++                         {"Authorization": auth, "Content-Type": "application/json"})
++            response = conn.getresponse()
++            body = json.loads(response.read(1048576))
++        finally:
++            conn.close()
++        cls.records.append({"query": sql, "http_status": response.status, "frames": body})
++        if response.status != expected_status:
++            raise AssertionError(("query_status", response.status, body))
++        return body["results"]["A"]
++
++    @classmethod
++    def count_id(cls, record):
++        # UUID shape comes from the same closed validator; no arbitrary identifier.
++        identity = str(uuid.UUID(record["record_id"]))
++        result = cls.query("SELECT count(*) AS records FROM pc_read.base_observations "
++                           "WHERE record_id='" + identity + "'::uuid")
++        return result["frames"][0]["data"]["values"][0][0]
++
++    @classmethod
++    def fixture(cls, suffix):
++        project = cls.sandbox / "projects" / suffix / "same-name"
++        project.mkdir(parents=True, exist_ok=True)
++        invocation = invoke(project, ROOT, cls.state, harness="opencode")
++        binding = {
++            "schema": "pc_binding.v1", "binding_id": str(uuid.uuid4()),
++            "invocation_id": invocation["invocation_id"], "project_id": invocation["project_id"],
++            "native_source_instance_id": str(uuid.uuid4()), "native_session_id": str(uuid.uuid4()),
++            "work_id": "00000000-0000-4000-8000-000000000201",
++            "effective_start": "2026-12-11T11:00:00Z", "binding_basis": "exclusive_pc_scope",
++            "runtime_provenance": invocation["runtime_provenance"]}
++        cls.state.bind(binding)
++        value = json.loads((ROOT / "tests/observability/fixtures/shared/observation.json").read_text())
++        value.update(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()),
++                     invocation_id=invocation["invocation_id"], project_id=invocation["project_id"],
++                     source_instance_id=binding["native_source_instance_id"], binding_id=binding["binding_id"],
++                     native_session_id=binding["native_session_id"],
++                     work_id="00000000-0000-4000-8000-000000000201")
++        original = observe(cls.state, value, source_key=value["measurement_id"],
++                           cursor={"source_id": value["source_instance_id"], "sequence": 1})
++        (cls.evidence / (original["record_id"] + ".json")).write_text(canonical(original))
++        return original
++
++    @classmethod
++    def send(cls, records):
++        return cls.stack.transport().send(canonical(otlp_logs(records)).encode(), deadline=time.monotonic() + 1)
++
++    @classmethod
++    def socket_send_without_full_ack(cls, records, *, read_prefix):
++        body = canonical(otlp_logs(records)).encode()
++        r = cls.stack.registry
++        with cls.stack.ownership() as owner:
++            client = cls.stack.transport()
++            nonce = uuid.uuid4().hex + uuid.uuid4().hex
++            status, _, proof = client._request("/pc/challenge", canonical({"nonce": nonce}).encode(),
++                                               deadline=time.monotonic() + 1, cap=1024)
++            expected = hmac.new(client.proof_key, canonical(
++                ["pc-server-proof.v1", nonce, r["instance_id"], r["definition_id"], "pc-ingest.v1"]
++            ).encode(), hashlib.sha256).hexdigest()
++            if status != 200 or proof.get("nonce") != nonce or not hmac.compare_digest(proof["mac"], expected) or \
++                    owner["verify"]() is not True:
++                raise RuntimeError("proof_or_ownership_failed")
++            connection = socket.create_connection(("127.0.0.1", client.port), timeout=1)
++            wire = (f"POST /v1/logs HTTP/1.1\r\nHost: 127.0.0.1:{client.port}\r\n"
++                    f"Authorization: Bearer {client.ingest_key}\r\nContent-Type: application/json\r\n"
++                    f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n").encode() + body
++            connection.sendall(wire)
++            prefix = connection.recv(1) if read_prefix else b""
++            if read_prefix:
++                connection.close()
++                cls.records.append({"lost_ack": "closed after one response byte; no full framed ack",
++                                    "prefix_bytes": len(prefix), "record_ids": [v["record_id"] for v in records]})
++                return None
++            return connection
++
++    def test_01_two_projects_concurrent_replay_and_real_frames(self):
++        first, second = self.fixture("a"), self.fixture("b")
++        self.assertNotEqual(first["project_id"], second["project_id"])
++        self.assertEqual(first["work_id"], second["work_id"])
++        with self.stack.ownership() as owner:
++            @contextlib.contextmanager
++            def same_held_lease():
++                yield owner
++
++            def send():
++                client = self.stack.transport()
++                client.ownership = same_held_lease
++                return client.send(canonical(otlp_logs([first, second])).encode(), deadline=time.monotonic() + 1)
++            with ThreadPoolExecutor(max_workers=2) as pool:
++                results = list(pool.map(lambda _: send(), range(2)))
++        self.assertEqual([x[0] for x in results], [200, 200])
++        self.assertEqual([x[2] for x in results], [{}, {}])
++        self.assertEqual((self.count_id(first), self.count_id(second)), (1, 1))
++        drain(self.state, self.stack.transport())
++        self.assertEqual(self.state.record_state(first["record_id"]), "acked")
++        self.assertEqual(self.state.cursors()[second["source_instance_id"]], 1)
++        self.__class__.first = first
++
++    def test_02_lost_full_ack_replays_after_commit(self):
++        value = self.fixture("lost-ack")
++        self.socket_send_without_full_ack([value], read_prefix=True)
++        self.assertEqual(self.count_id(value), 1)
++        self.assertEqual(self.state.record_state(value["record_id"]), "pending")
++        drain(self.state, self.stack.transport())
++        self.assertEqual(self.count_id(value), 1)
++        self.assertEqual(self.state.record_state(value["record_id"]), "acked")
++
++    def test_03_conflict_rolls_back_whole_batch(self):
++        original = self.fixture("conflict")
++        self.assertEqual(self.send([original])[0], 200)
++        drain(self.state, self.stack.transport())
++        fresh = copy.deepcopy(original)
++        fresh.update(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()))
++        conflict = copy.deepcopy(original)
++        conflict["reason"] = "incomplete"
++        status, _, body = self.send([fresh, conflict])
++        self.assertEqual((status, body), (400, {"message": "record_conflict"}))
++        self.assertEqual(self.count_id(fresh), 0)
++        self.assertEqual(self.count_id(original), 1)
++
++    def test_04_read_only_and_disk_full_sqlstate_never_ack(self):
++        for fault in ("read_only", "disk_full_sqlstate"):
++            value = self.fixture(fault)
++            if fault == "read_only":
++                self.admin("ALTER ROLE pc_writer SET default_transaction_read_only=on")
++            else:
++                self.admin("""CREATE FUNCTION pc_store.pc_test_disk_full() RETURNS trigger LANGUAGE plpgsql
++                    AS $$ BEGIN RAISE EXCEPTION USING ERRCODE='53100',MESSAGE='pc_test_disk_full'; END $$;
++                    CREATE TRIGGER pc_test_disk_full BEFORE INSERT ON pc_store.observations
++                    FOR EACH ROW EXECUTE FUNCTION pc_store.pc_test_disk_full()""")
++            try:
++                result = drain(self.state, self.stack.transport())
++                self.assertEqual(self.state.record_state(value["record_id"]), "retry_due")
++                self.assertEqual(self.count_id(value), 0)
++                self.records.append({"fault": fault, "expected": "no ack; retained retry_due; store count0",
++                                     "observed": result, "physical_disk_full_claim": False})
++            finally:
++                if fault == "read_only":
++                    self.admin("ALTER ROLE pc_writer RESET default_transaction_read_only")
++                else:
++                    self.admin("DROP TRIGGER pc_test_disk_full ON pc_store.observations; "
++                               "DROP FUNCTION pc_store.pc_test_disk_full()")
++            self.clock[0] += 10
++            drain(self.state, self.stack.transport())
++            self.assertEqual(self.count_id(value), 1)
++            self.assertEqual(self.state.record_state(value["record_id"]), "acked")
++
++    def test_05_receiver_kill_before_commit_and_restart(self):
++        value = self.fixture("before-commit")
++        container = self.owned("postgres")["Id"]
++        process = subprocess.Popen(
++            ["docker", "exec", "-i", container, "psql", "-U", "postgres", "-d", "pc_observations", "-qAt"],
++            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        try:
++            process.stdin.write(b"BEGIN;\nLOCK TABLE pc_store.observations IN ACCESS EXCLUSIVE MODE;\nSELECT 'lock-ready';\n")
++            process.stdin.flush()
++            with selectors.DefaultSelector() as selector:
++                selector.register(process.stdout, selectors.EVENT_READ)
++                if not selector.select(3) or process.stdout.readline().strip() != b"lock-ready":
++                    raise RuntimeError("owned_fault_lock_not_ready")
++            connection = self.socket_send_without_full_ack([value], read_prefix=False)
++            self.docker("kill", "receiver")  # COMMIT impossible while test owns table lock.
++            connection.close()
++        finally:
++            process.stdin.write(b"COMMIT;\n")
++            process.stdin.close()
++            process.wait(timeout=5)
++            process.stdout.close()
++            process.stderr.close()
++        self.assertEqual(self.count_id(value), 0)
++        self.assertEqual(self.state.record_state(value["record_id"]), "pending")
++        self.assertEqual(self.stack.start_now(), "starting")
++        deadline = time.monotonic() + 5
++        attempts = 0
++        ready = False
++        while attempts < 10 and time.monotonic() < deadline:
++            attempts += 1
++            try:
++                if self.stack.health(deadline=min(deadline, time.monotonic() + 0.25)):
++                    ready = True
++                    break
++            except (OSError, http.client.HTTPException):
++                pass
++            # Test-only bounded readiness interval, not a production idle poller.
++            time.sleep(min(0.2, max(0, deadline - time.monotonic())))
++        self.records.append({"test_only_start_readiness_attempts": attempts})
++        self.assertTrue(ready)
++        self.records.append({"restart_drain": drain(self.state, self.stack.transport())})
++        self.assertEqual(self.count_id(value), 1)
++
++    def test_06_reader_role_and_error_surfaces(self):
++        result = self.query("SELECT current_user, current_setting('default_transaction_read_only') AS read_only")
++        self.assertEqual(result["frames"][0]["data"]["values"], [["pc_reader"], ["on"]])
++        for sql in ("SELECT * FROM pc_store.observations", "CREATE TABLE pc_read.forbidden(id int)",
++                    "UPDATE pc_store.observations SET canonical='{}'::jsonb",
++                    "SELECT pg_read_file('/run/secrets/ingest_key')"):
++            result = self.query(sql, expected_status=400)
++            self.assertTrue(result.get("error"))
++            self.assertFalse(any(frame["data"]["values"] for frame in result.get("frames", [])))
++
++    @classmethod
++    def tearDownClass(cls):
++        if hasattr(cls, "state"):
++            cls.state.close()
++        if hasattr(cls, "evidence"):
++            report = {"record_kind": "S2_actual_stack_checks", "tests": cls.records,
++                      "native_observed": False, "visual_evidence": "not_provided",
++                      "isolation": "unverified_accepted_risk",
++                      "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
++                                       for p in (ROOT / "observability").rglob("*") if p.is_file()},
++                      "meaning": "Selected actual evidence only; no producer/QA/product approval"}
++            (cls.evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
++            print("retained_evidence=" + str(cls.evidence))
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--sandbox", type=Path, required=True)
++    parser.add_argument("--register-owned-candidate", action="store_true")
++    OPTIONS, remaining = parser.parse_known_args()
++    unittest.main(argv=[sys.argv[0], *remaining])
+--- /dev/null
++++ b/tests/observability/test_dashboard_base.py
+@@ -0,0 +1,76 @@
++"""S2 structural/SQL/URL contracts only. Never visual/UI approval."""
++import importlib.util
++import json
++from pathlib import Path
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++spec = importlib.util.spec_from_file_location("base_dashboard_source",
++                                            ROOT / "observability/receiver/dashboard_source.py")
++source = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(source)
++
++
++class BaseDashboardTest(unittest.TestCase):
++    def setUp(self):
++        self.outputs = source.dashboards()
++
++    def test_generated_sources_match_three_fixed_uids(self):
++        self.assertEqual(len(self.outputs), 3)
++        for rel, raw in self.outputs.items():
++            self.assertEqual((ROOT / rel).read_bytes(), raw)
++            dashboard = json.loads(raw)
++            self.assertIn(dashboard["uid"], ("pc-overview", "pc-coverage", "pc-work-detail"))
++            self.assertEqual(dashboard["refresh"], "")
++            self.assertEqual(dashboard["timezone"], "utc")
++            self.assertEqual(dashboard["time"], {"from": "now-30d", "to": "now"})
++
++    def test_frame_queries_keep_returned_scope_and_asof(self):
++        for raw in self.outputs.values():
++            dashboard = json.loads(raw)
++            for panel in dashboard["panels"]:
++                for query in panel.get("targets", []):
++                    sql = query["rawSql"]
++                    self.assertIn("query_as_of", sql)
++                    self.assertTrue("effective_filters" in sql or "requested_filters" in sql)
++                    self.assertNotIn(":raw", sql)
++                    self.assertNotIn("fill(0)", sql)
++                    self.assertNotIn("DELETE ", sql)
++            state = dashboard["panels"][0]["targets"][0]["rawSql"]
++            self.assertIn("empty_store", state)
++            self.assertIn("empty_selection", state)
++            self.assertIn("stored_records", state)
++
++    def test_global_selectors_focus_reset_and_history(self):
++        for raw in self.outputs.values():
++            dashboard = json.loads(raw)
++            variables = {x["name"]: x for x in dashboard["templating"]["list"]}
++            for name in source.DIMENSIONS:
++                self.assertEqual(variables[name]["current"]["value"], "$__all")
++                self.assertEqual(variables[name]["allValue"], "__all")
++                self.assertTrue(variables[name]["multi"])
++            self.assertTrue({"focus_project", "focus_work", "focus_step"} <= set(variables))
++            self.assertIn("first_occurrence", variables["first_occurrence_ms"]["query"])
++            reset = next(link for link in dashboard["links"] if link["title"].startswith("Reset"))
++            self.assertFalse(reset["includeVars"])
++            self.assertIn("from=now-30d", reset["url"])
++            self.assertIn("timezone=utc", reset["url"])
++            for link in dashboard["links"][:2]:
++                self.assertTrue(link["includeVars"])
++                self.assertTrue(link["keepTime"])
++
++    def test_trace_tables_do_not_infer_edges(self):
++        dashboard = json.loads(next(raw for rel, raw in self.outputs.items() if rel.endswith("work-detail.json")))
++        queries = [target["rawSql"] for panel in dashboard["panels"] for target in panel.get("targets", [])]
++        traces = [query for query in queries if "o.kind='correlation'" in query]
++        self.assertEqual(len(traces), 2)
++        for query in traces:
++            self.assertIn("evidence_id", query)
++            self.assertIn("source_id", query)
++            self.assertIn("target_id", query)
++            self.assertNotIn(" JOIN pc_read.steps", query)
++        self.assertIn("o.actor_id,o.role_identity_contract,o.source_kind,o.recorder_id", queries[1])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/tests/observability/test_setup_inventory.py
+@@ -0,0 +1,155 @@
++"""S2 generic descriptor/setup inventory; fixtures are not native conformance."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++import tempfile
++import tomllib
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++import adapter_build
++from observation_contract import ContractError
++from observability import integration_descriptor, setup_integration
++
++
++class SetupInventoryTest(unittest.TestCase):
++    def setUp(self):
++        base = ROOT / ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/unit-data"
++        base.mkdir(parents=True, exist_ok=True)
++        self.root = Path(tempfile.mkdtemp(prefix="setup-", dir=base))
++        self.runtime, self.project = self.root / "runtime", self.root / "project"
++        self.runtime.mkdir()
++        self.project.mkdir()
++
++    def descriptor(self, harness):
++        directory = self.runtime / "adapters" / harness / "observability"
++        directory.mkdir(parents=True)
++        source = {"opencode": {"index.js": b"export default {id:'pc',setup(){}};\n"},
++                  "copilot": {"extension.mjs": b"export {};\n"},
++                  "codex": {
++                      "hooks.json": json.dumps({"hooks": {"SessionStart": [{"hooks": [{
++                          "type": "command",
++                          "command": "{{python}} -B {{runtime_root}}/tools/observability.py status",
++                          "timeout": 1}]}]}}).encode(),
++                      "mcp-registration.json": json.dumps({"transport": "stdio", "command": "{{python}}",
++                          "args": ["-B", "{{runtime_root}}/tools/codex_observability_mcp.py"]}).encode()
++                  }}[harness]
++        kinds = {"index.js": "plugin", "extension.mjs": "extension", "hooks.json": "hooks",
++                 "mcp-registration.json": "mcp"}
++        artifacts = []
++        for name, raw in source.items():
++            path = directory / name
++            path.write_bytes(raw)
++            artifacts.append({"path": path.relative_to(self.runtime).as_posix(),
++                              "sha256": hashlib.sha256(raw).hexdigest(), "target_kind": kinds[name]})
++        if harness == "codex":
++            path = self.runtime / "tools/codex_observability_mcp.py"
++            path.parent.mkdir()
++            path.write_bytes(b"# controlled fixture; never executed\n")
++            artifacts.append({"path": "tools/codex_observability_mcp.py",
++                              "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "target_kind": "support"})
++        value = {"integration_id": "00000000-0000-4000-8000-000000000101",
++                 "revision": "00000000-0000-4000-8000-000000000102",
++                 "host_capability_target": "fixture-only", "capabilities": {}, "artifacts": artifacts,
++                 "native_setup": {"source": artifacts[0]["path"],
++                                  "consent_revision": "00000000-0000-4000-8000-000000000102"}}
++        (directory / "capabilities.json").write_text(json.dumps(value))
++        return directory, value
++
++    def test_explicit_s1_inventory_and_private_resources_excluded(self):
++        self.assertIn("core/schemas/pc_observation.v1.yaml", adapter_build.CANONICAL_RESOURCES)
++        self.assertTrue({"observability.py", "observation_contract.py", "observation_state.py"}
++                        <= set(adapter_build.RUNTIME_TOOLS))
++        rendered = adapter_build.render_build(ROOT, "opencode")
++        payload = [path for path in rendered if path.startswith("dist/opencode/")]
++        self.assertTrue(any(path.endswith("/tools/observability.py") for path in payload))
++        self.assertFalse(any("/.productcoach/" in path or "/AGENTS.md" in path or
++                             "/docs/product/" in path or "/local-toolset/" in path for path in payload))
++
++    def test_absence_does_not_invent_assets(self):
++        self.assertIsNone(integration_descriptor(self.runtime, "opencode"))
++        self.assertEqual(setup_integration(self.runtime, self.project, self.root / "state", "opencode")["status"],
++                         "unsupported")
++        self.assertEqual(list(self.project.iterdir()), [])
++
++    def test_hash_unknown_source_and_traversal_fail_closed(self):
++        directory, value = self.descriptor("opencode")
++        (directory / "private.txt").write_text("do not package")
++        with self.assertRaises(ContractError):
++            integration_descriptor(self.runtime, "opencode")
++        # Retain this negative fixture; use a different harness for hash mismatch.
++        directory, value = self.descriptor("copilot")
++        (directory / "extension.mjs").write_text("changed")
++        with self.assertRaises(ContractError):
++            integration_descriptor(self.runtime, "copilot")
++        value["artifacts"][0]["path"] = "../outside"
++        (directory / "capabilities.json").write_text(json.dumps(value))
++        with self.assertRaises(ContractError):
++            integration_descriptor(self.runtime, "copilot")
++        self.assertEqual(list(self.project.iterdir()), [])
++
++    def test_plan_decline_stale_consent_and_apply_preserve_unrelated(self):
++        self.descriptor("opencode")
++        sentinel = self.project / "opencode.jsonc"
++        sentinel.write_bytes(b'{"providers":{"private":"DO_NOT_DISPLAY"},"permissions":{"*":"ask"}}\n')
++        before = sentinel.read_bytes()
++        plan = setup_integration(self.runtime, self.project, self.root / "state", "opencode")
++        self.assertEqual(plan["status"], "planned")
++        self.assertNotIn("DO_NOT_DISPLAY", json.dumps(plan))
++        self.assertEqual(setup_integration(self.runtime, self.project, self.root / "state",
++                                          "opencode", decline=True)["status"], "declined")
++        self.assertFalse((self.project / ".opencode").exists())
++        with self.assertRaises(ContractError):
++            setup_integration(self.runtime, self.project, self.root / "state", "opencode",
++                              apply=True, consent="stale")
++        result = setup_integration(self.runtime, self.project, self.root / "state", "opencode",
++                                   apply=True, consent=plan["consent"])
++        self.assertEqual(result["status"], "files_applied_native_trust_pending")
++        self.assertEqual(sentinel.read_bytes(), before)
++        self.assertTrue((self.project / ".opencode/plugins/productcoach-observability/index.js").is_file())
++
++    def test_changed_target_invalidates_exact_consent(self):
++        self.descriptor("copilot")
++        plan = setup_integration(self.runtime, self.project, self.root / "state", "copilot")
++        target = self.project / ".github/extensions/productcoach-observability/extension.mjs"
++        target.parent.mkdir(parents=True)
++        target.write_bytes(b"existing unrelated extension")
++        with self.assertRaises(ContractError):
++            setup_integration(self.runtime, self.project, self.root / "state", "copilot",
++                              apply=True, consent=plan["consent"])
++        self.assertEqual(target.read_bytes(), b"existing unrelated extension")
++
++    def test_codex_merges_only_own_hooks_and_appends_local_stdio(self):
++        self.descriptor("codex")
++        directory = self.project / ".codex"
++        directory.mkdir()
++        config = b'# unchanged prefix\nmodel="existing"\n[mcp_servers.other]\ncommand="sentinel"\n'
++        (directory / "config.toml").write_bytes(config)
++        existing_hook = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "existing"}]}]}}
++        (directory / "hooks.json").write_text(json.dumps(existing_hook))
++        plan = setup_integration(self.runtime, self.project, self.root / "state", "codex")
++        setup_integration(self.runtime, self.project, self.root / "state", "codex",
++                          apply=True, consent=plan["consent"])
++        self.assertTrue((directory / "config.toml").read_bytes().startswith(config))
++        actual = tomllib.loads((directory / "config.toml").read_text())
++        self.assertEqual(actual["mcp_servers"]["other"], {"command": "sentinel"})
++        self.assertEqual(actual["mcp_servers"]["productcoach-observability"]["command"], sys.executable)
++        self.assertEqual(json.loads((directory / "hooks.json").read_text())["hooks"]["Stop"],
++                         existing_hook["hooks"]["Stop"])
++
++    def test_native_disabled_policy_is_never_enabled(self):
++        self.descriptor("codex")
++        directory = self.project / ".codex"
++        directory.mkdir()
++        before = b"[features]\nhooks=false\n"
++        (directory / "config.toml").write_bytes(before)
++        result = setup_integration(self.runtime, self.project, self.root / "state", "codex", apply=True)
++        self.assertEqual(result["status"], "disabled")
++        self.assertEqual((directory / "config.toml").read_bytes(), before)
++        self.assertFalse((directory / "hooks.json").exists())
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/tools/adapter_build.py
++++ b/tools/adapter_build.py
+@@ -35,6 +35,7 @@
+ RUNTIME_TOOLS = (
+     'project_config.py', 'resolve_models.py', 'standards.py', 'yaml_subset.py',
+     'workflow_rules.py', 'pid_freshness.py', 'telemetry.py', 'delivery.py',
++    'observation_contract.py', 'observation_state.py', 'observability.py',
+ )
+ SUPPORT_TREES = ('core', 'agents', 'workflows', 'standards', 'skills')
+ BUILD_REL = 'dist/BUILD.json'
+@@ -50,7 +51,7 @@
+     + [f'core/schemas/{name}.v1.yaml' for name in (
+         'agent', 'handoff', 'intake_packet', 'progress', 'project_config',
+         'rejection_feedback', 'review_memory', 'scope_change', 'skill', 'stakeholder_brief', 'story', 'telemetry_event',
+-        'vote', 'workflow')]
++        'vote', 'workflow', 'pc_observation')]
+     + [f'agents/{name}.md' for name in (
+         'code-reviewer', 'frontend-engineer', 'overlays', 'product-coach',
+         'product-owner', 'qa-engineer', 'software-engineer', 'tech-lead', 'ux')]
+@@ -672,6 +673,20 @@
+     sources[INDEX_REL] = rewrite_refs(index.decode('utf-8'), INDEX_REL, destinations=destinations).encode('utf-8')
+     for tool in RUNTIME_TOOLS:
+         sources[f'tools/{tool}'] = source(f'tools/{tool}')
++    # Optional own integration descriptors are absent until their adapter story
++    # supplies them. The generic API rejects unknown paths/hashes before copying.
++    from observability import integration_descriptor
++    integrations = {}
++    for name in sorted(resolve_models.HARNESSES):
++        try:
++            loaded = integration_descriptor(root, name)
++        except Exception as exc:
++            raise AdapterBuildError(f'{name}: invalid own observability integration inventory') from exc
++        if loaded is not None:
++            descriptor, files = loaded
++            integrations[name] = (descriptor, files)
++            for rel, raw in files.items():
++                provenance[rel] = digest(raw)
+     for tool in ('adapter_build.py', 'build_adapters.py'):
+         source(f'tools/{tool}')  # Build provenance only; never runtime payload.
+     adapters = {}
+@@ -706,6 +721,10 @@
+         local_provenance = dict(provenance)
+         local_provenance[template_rel] = digest(read_source(root, template_rel))
+         payload = {f'skills/product-coach/{rel}': raw for rel, raw in sources.items()}
++        if name in integrations:
++            descriptor, files = integrations[name]
++            for rel, raw in files.items():
++                payload[f'skills/product-coach/{rel}'] = raw
+         payload['skills/product-coach/SKILL.md'] = entry_with_adapter_context(sources['SKILL.md'])
+         payload[f'skills/product-coach/{ADAPTER_CONTEXT_REL}'] = render_adapter_context(adapter)
+         if name == 'codex':
+@@ -730,6 +749,10 @@
+                 'primary_session_switch': 'not_guaranteed', 'permissions_emitted': False},
+             'provenance': local_provenance,
+         }
++        if name in integrations:
++            manifest['observability_integration'] = {
++                'integration_id': descriptor['integration_id'], 'revision': descriptor['revision'],
++                'native_trust': 'separate', 'native_observed': False}
+         payload['manifest.json'] = json_bytes(manifest)
+         for rel, raw in payload.items():
+             expected[f'dist/{name}/{rel}'] = raw
+--- a/tools/adapter_install.py
++++ b/tools/adapter_install.py
+@@ -16,6 +16,13 @@
+ import unicodedata
+ from dataclasses import dataclass
+ from pathlib import Path, PurePosixPath
++
++
++def setup_observability(runtime_root, project, observability_root, harness, *, apply=False, consent=None, decline=False):
++    """Separate approved integration transaction; never implicit in file copying."""
++    from observability import setup_integration
++    return setup_integration(runtime_root, project, observability_root, harness,
++                             apply=apply, consent=consent, decline=decline)
+ 
+ if __package__:
+     from . import adapter_build as builder
+--- a/tools/build_adapters.py
++++ b/tools/build_adapters.py
+@@ -16,6 +16,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import importlib.util
+ import sys
+ import tempfile
+ from pathlib import Path
+@@ -120,6 +121,9 @@
+     install.add_argument("--apply", action="store_true")
+     install.add_argument("--overwrite", action="store_true", help="confirm differing files; requires --apply")
+     install.add_argument("--root", type=Path, default=argparse.SUPPRESS)
++    base = sub.add_parser("observability-base", help="generate the three declared S2 base dashboards")
++    base.add_argument("--root", type=Path, default=argparse.SUPPRESS)
++    base.add_argument("--check", action="store_true", default=argparse.SUPPRESS)
+     args = parser.parse_args(argv)
+     # Lazy import avoids changing the legacy roster APIs or runtime dependencies.
+     if __package__:
+@@ -128,6 +132,26 @@
+         import adapter_build
+     root = args.root.absolute()
+     try:
++        if args.command == "observability-base":
++            source = root / "observability/receiver/dashboard_source.py"
++            adapter_build.safe_path(root, "observability/receiver/dashboard_source.py")
++            spec = importlib.util.spec_from_file_location("pc_dashboard_source", source)
++            module = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(module)
++            expected = module.dashboards()
++            for rel, raw in expected.items():
++                if rel not in {f"observability/grafana/dashboards/{name}.json"
++                               for name in ("overview", "coverage", "work-detail")}:
++                    raise ValueError("dashboard generation outside declared boundaries")
++                path = adapter_build.safe_path(root, rel)
++                if args.check:
++                    if not path.is_file() or path.read_bytes() != raw:
++                        raise ValueError(f"{rel}: generated dashboard drift")
++                else:
++                    path.parent.mkdir(parents=True, exist_ok=True)
++                    path.write_bytes(raw)
++            print("OK: S2 base dashboards " + ("checked" if args.check else "generated"))
++            return 0
+         if args.command == "install":
+             if args.check or args.project:
+                 parser.error("install does not accept --check or --project")
+--- a/tools/observability.py
++++ b/tools/observability.py
+@@ -8,6 +8,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import contextlib
+ import hashlib
+ import hmac
+ import http.client
+@@ -16,12 +17,15 @@
+ import re
+ import secrets
+ import selectors
++import shlex
+ import socket
+ import sqlite3
+ import subprocess
+ import sys
+ import time
+ import threading
++import tempfile
++import tomllib
+ import uuid
+ from email.utils import parsedate_to_datetime
+ from pathlib import Path
+@@ -485,7 +489,7 @@
+         self.proof_key, self.ingest_key = proof_key, ingest_key
+         self.ownership, self.clock = ownership, clock
+ 
+-    def _request(self, path, body, *, deadline, cap, authorization=None):
++    def _request(self, path, body, *, deadline, cap, authorization=None, method="POST"):
+         remaining = deadline - self.clock()
+         if remaining <= 0:
+             raise TimeoutError("transport_deadline")
+@@ -513,7 +517,7 @@
+             headers = {"Content-Type": "application/json", "Content-Length": str(len(body))}
+             if authorization:
+                 headers["Authorization"] = "Bearer " + authorization
+-            connection.request("POST", path, body=body, headers=headers)
++            connection.request(method, path, body=body, headers=headers)
+             response = connection.getresponse()
+             lengths = response.headers.get_all("Content-Length", [])
+             # This fixed PC response profile supports exactly one explicit
+@@ -660,10 +664,481 @@
+         self.exit(2, canonical({"status": "degraded", "reason": "usage_error"}) + "\n")
+ 
+ 
++class Stack:
++    """Installed immutable definition and genuine current publication provider.
++
++    Registry creation is an explicit setup transaction, never inferred from
++    health/port occupancy. Same-UID/Docker-admin control is outside this trust
++    boundary; publication metadata is NOT effective network-isolation proof.
++    """
++    FIELDS = {"schema", "instance_id", "definition_id", "definition_sha256",
++              "endpoint", "grafana_endpoint", "compose_project", "receiver_container_id",
++              "receiver_generation", "receiver_image", "env_sha256", "release_files"}
++
++    def __init__(self, root, state):
++        self.root, self.state = Path(root).resolve(), state
++        if state.path.resolve() != self.root / "state.sqlite3":
++            raise ContractError("ownership_unknown")
++        self.registry = _read_json(self.root / "registry.json", max_bytes=65536)
++        r = self.registry
++        if not isinstance(r, dict) or set(r) != self.FIELDS or r["schema"] != "pc_stack.v1":
++            raise ContractError("ownership_unknown")
++        opaque(r["instance_id"])
++        opaque(r["definition_id"])
++        for field in ("definition_sha256", "receiver_container_id", "env_sha256"):
++            if not isinstance(r[field], str) or not re.fullmatch("[a-f0-9]{64}", r[field]):
++                raise ContractError("ownership_unknown")
++        if not re.fullmatch("sha256:[a-f0-9]{64}", r["receiver_image"]) or \
++                not re.fullmatch("[a-z0-9][a-z0-9_-]{1,63}", r["compose_project"]):
++            raise ContractError("ownership_unknown")
++        for endpoint in ("endpoint", "grafana_endpoint"):
++            parsed = urlsplit(r[endpoint])
++            if parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port or \
++                    parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
++                raise ContractError("invalid_endpoint")
++        self.release = self.root / "releases" / r["definition_id"]
++        allowed = {"compose.yaml", "sql/001-observations.sql", "sql/002-analysis.sql",
++                   "grafana/provisioning/datasources/productcoach.yaml",
++                   "grafana/provisioning/dashboards/productcoach.yaml",
++                   "grafana/dashboards/overview.json", "grafana/dashboards/coverage.json",
++                   "grafana/dashboards/work-detail.json"}
++        if not isinstance(r["release_files"], dict) or set(r["release_files"]) != allowed:
++            raise ContractError("ownership_unknown")
++        for rel, expected in r["release_files"].items():
++            path = self.release / rel
++            if any(part.is_symlink() for part in (path, *path.parents)) or \
++                    hashlib.sha256(path.read_bytes()).hexdigest() != expected:
++                raise ContractError("ownership_unknown")
++        if r["definition_sha256"] != r["release_files"]["compose.yaml"] or \
++                hashlib.sha256((self.root / "stack.env").read_bytes()).hexdigest() != r["env_sha256"]:
++            raise ContractError("ownership_unknown")
++
++    def inspect(self, *, timeout=0.25, running=True):
++        r = self.registry
++        # Restrict output to ownership material; never dump container Env/secrets.
++        template = ('{"id":{{json .Id}},"image":{{json .Image}},'
++                    '"state":{{json .State}},"labels":{{json .Config.Labels}},'
++                    '"mounts":{{json .Mounts}},"ports":{{json .NetworkSettings.Ports}}}')
++        result = subprocess.run(["docker", "inspect", "--format", template, r["receiver_container_id"]],
++                                capture_output=True, timeout=timeout, check=False)
++        if result.returncode or len(result.stdout) > 65536:
++            raise ContractError("ownership_unknown")
++        value = parse_json(result.stdout.strip())
++        labels = value["labels"]
++        expected_port = str(urlsplit(r["endpoint"]).port)
++        port = value["ports"].get("4318/tcp")
++        valid_mount = any(m["Destination"] == "/opt/pc-release" and
++                          Path(m["Source"]).resolve() == self.release and not m["RW"]
++                          for m in value["mounts"])
++        if value["id"] != r["receiver_container_id"] or value["image"] != r["receiver_image"] or \
++                labels.get("pc.instance") != r["instance_id"] or \
++                labels.get("pc.definition") != r["definition_id"] or \
++                labels.get("pc.definition-sha256") != r["definition_sha256"] or \
++                labels.get("com.docker.compose.project") != r["compose_project"] or not valid_mount:
++            raise ContractError("ownership_unknown")
++        if running and (not value["state"]["Running"] or value["state"]["StartedAt"] != r["receiver_generation"] or
++                        port != [{"HostIp": "127.0.0.1", "HostPort": expected_port}]):
++            raise ContractError("ownership_unknown")
++        return value
++
++    def health(self, *, deadline):
++        r = self.registry
++        client = Transport(r["endpoint"], instance_id=r["instance_id"], definition_id=r["definition_id"])
++        status, _, value = client._request("/healthz", b"", deadline=deadline, cap=1024, method="GET")
++        return status == 200 and isinstance(value, dict) and \
++            value.get("instance_id") == r["instance_id"] and value.get("contract") == "pc-ingest.v1" and \
++            value.get("schemas") == ["pc_observation.v1"] and value.get("ingestion_path") == "/v1/logs" and \
++            value.get("persistent_ready") is True
++
++    @contextlib.contextmanager
++    def ownership(self):
++        with self.state.lease("lifecycle", seconds=2):
++            self.inspect()
++            generation = self.registry["receiver_container_id"] + "/" + self.registry["receiver_generation"]
++
++            def verify():
++                try:
++                    self.inspect()
++                    return True
++                except (OSError, ContractError, subprocess.TimeoutExpired, ValueError, KeyError):
++                    return False
++            yield {"generation": generation, "verify": verify}
++
++    def transport(self):
++        r = self.registry
++        return Transport(r["endpoint"], instance_id=r["instance_id"], definition_id=r["definition_id"],
++                         proof_key=(self.root / "secrets/proof_key").read_bytes(),
++                         ingest_key=(self.root / "secrets/ingest_key").read_text().strip(),
++                         ownership=self.ownership)
++
++    def command(self):
++        return ["docker", "compose", "--project-name", self.registry["compose_project"],
++                "--env-file", str(self.root / "stack.env"), "-f", str(self.release / "compose.yaml")]
++
++    def inspect_services(self, *, timeout=1):
++        """Check every existing service before any stack-wide lifecycle action."""
++        r = self.registry
++        result = subprocess.run(
++            ["docker", "ps", "--all", "--quiet", "--filter",
++             "label=com.docker.compose.project=" + r["compose_project"]],
++            capture_output=True, timeout=timeout, check=False)
++        identifiers = result.stdout.decode("ascii").split()
++        if result.returncode or len(identifiers) != 3 or any(
++                not re.fullmatch("[a-f0-9]{12,64}", identity) for identity in identifiers):
++            raise ContractError("ownership_unknown")
++        template = ('{"id":{{json .Id}},"labels":{{json .Config.Labels}},'
++                    '"mounts":{{json .Mounts}}}')
++        result = subprocess.run(["docker", "inspect", "--format", template, *identifiers],
++                                capture_output=True, timeout=timeout, check=False)
++        if result.returncode or len(result.stdout) > 65536:
++            raise ContractError("ownership_unknown")
++        services = {}
++        for line in result.stdout.splitlines():
++            value = parse_json(line)
++            labels = value["labels"]
++            service = labels.get("com.docker.compose.service")
++            if service not in ("postgres", "receiver", "grafana") or service in services or \
++                    labels.get("pc.instance") != r["instance_id"] or \
++                    labels.get("pc.definition") != r["definition_id"] or \
++                    labels.get("com.docker.compose.project") != r["compose_project"]:
++                raise ContractError("ownership_unknown")
++            if service == "receiver" and value["id"] != r["receiver_container_id"]:
++                raise ContractError("ownership_unknown")
++            if service != "receiver":
++                destination = "/var/lib/postgresql" if service == "postgres" else "/var/lib/grafana"
++                if not any(m["Destination"] == destination and m["RW"] and
++                           Path(m["Source"]).resolve() == self.root / "data" / service
++                           for m in value["mounts"]):
++                    raise ContractError("ownership_unknown")
++            services[service] = value["id"]
++        if set(services) != {"postgres", "receiver", "grafana"}:
++            raise ContractError("ownership_unknown")
++        return services
++
++    def persist_generation(self, generation):
++        self.registry["receiver_generation"] = generation
++        raw = canonical(self.registry).encode()
++        with tempfile.NamedTemporaryFile(dir=self.root, delete=False) as handle:
++            path = Path(handle.name)
++            os.fchmod(handle.fileno(), 0o600)
++            handle.write(raw)
++            handle.flush()
++            os.fsync(handle.fileno())
++        path.replace(self.root / "registry.json")
++        fd = os.open(self.root, os.O_RDONLY)
++        try:
++            os.fsync(fd)
++        finally:
++            os.close(fd)
++
++    def start_now(self, *, timeout=10):
++        with self.state.lease("lifecycle", seconds=timeout):
++            self.inspect(running=False)  # Known exact stopped container, not a foreign occupant.
++            self.inspect_services()
++            # Start only already registered containers; never recreate a
++            # changed definition, pull/build, or adopt an unregistered service.
++            result = subprocess.run(self.command() + ["start"],
++                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
++            if result.returncode:
++                return "service_unavailable"
++            value = self.inspect(running=False)
++            if not value["state"]["Running"]:
++                return "service_unavailable"
++            self.persist_generation(value["state"]["StartedAt"])
++            self.inspect()
++            return "starting"  # Start is real, but not a fabricated readiness wait.
++
++    def stop(self):
++        with self.state.lease("lifecycle", seconds=10):
++            self.inspect(running=False)
++            self.inspect_services()
++            result = subprocess.run(self.command() + ["stop", "--timeout", "5"],
++                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
++            return "stopped" if result.returncode == 0 else "service_unavailable"
++
++    def check_start(self, *, timeout, startup_budget, lease_owner):
++        deadline = time.monotonic() + timeout
++        try:
++            value = self.inspect(timeout=timeout, running=False)
++            if value["state"]["Running"]:
++                # Do not let a changed generation donate a prior proof.
++                port = str(urlsplit(self.registry["endpoint"]).port)
++                if value["state"]["StartedAt"] != self.registry["receiver_generation"] or \
++                        value["ports"].get("4318/tcp") != [{"HostIp": "127.0.0.1", "HostPort": port}]:
++                    return "service_unavailable"
++                return "ready" if self.health(deadline=deadline) else "service_unavailable"
++            # One-shot startup only; no telemetry transporter, pulls or build.
++            subprocess.Popen(
++                [sys.executable, "-B", str(Path(__file__).resolve()), "_startup",
++                 "--project", str(self.state.project_root or self.root),
++                 "--runtime-root", str(Path(__file__).resolve().parents[1]),
++                 "--observability-root", str(self.root), "--lease-owner", lease_owner],
++                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++                start_new_session=True,
++            )
++            return "starting"
++        except FileNotFoundError:
++            return "docker_unavailable"
++        except PermissionError:
++            return "permission_denied"
++        except (OSError, ContractError, subprocess.TimeoutExpired, ValueError, KeyError, http.client.HTTPException):
++            return "service_unavailable"
++
++
++def installed_stack(root, state):
++    try:
++        return Stack(root, state)
++    except (OSError, ContractError, ValueError, KeyError):
++        return None  # Absence/incompatibility is explicitly degraded, never a successful no-op.
++
++
++INTEGRATION_FILES = {
++    "opencode": {"index.js": "plugin", "package.json": "support"},
++    "codex": {"hooks.json": "hooks", "mcp-registration.json": "mcp"},
++    "copilot": {"extension.mjs": "extension", "README.md": "support"},
++}
++
++
++def integration_descriptor(runtime_root, harness):
++    """One bounded own-adapter descriptor/API; no discovery or arbitrary copy.
++
++    Asset paths are relative to the ProductCoach root, not user destinations.
++    Absent optional descriptors remain absent, never invented inventory entries.
++    """
++    root = Path(runtime_root).resolve()
++    if harness not in INTEGRATION_FILES:
++        raise ContractError("invalid_harness")
++    prefix = f"adapters/{harness}/observability/"
++    descriptor_path = root / prefix / "capabilities.json"
++    if not descriptor_path.exists():
++        if descriptor_path.parent.exists() and any(descriptor_path.parent.iterdir()):
++            raise ContractError("ownership_unknown")
++        return None
++
++    def own_file(relative):
++        path = root / relative
++        if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
++            raise ContractError("ownership_unknown")
++        raw = path.read_bytes()
++        if len(raw) > MAX_BYTES:
++            raise ContractError("payload_too_large")
++        return raw
++
++    raw = own_file(prefix + "capabilities.json")
++    value = parse_json(raw)
++    if not isinstance(value, dict) or set(value) != {
++            "integration_id", "revision", "host_capability_target", "capabilities", "artifacts", "native_setup"}:
++        raise ContractError("invalid_field")
++    opaque(value["integration_id"])
++    opaque(value["revision"])
++    if not isinstance(value["capabilities"], dict) or not isinstance(value["host_capability_target"], str) or \
++            not re.fullmatch(r"[A-Za-z0-9._ -]{1,120}", value["host_capability_target"]):
++        raise ContractError("invalid_field")
++    native = value["native_setup"]
++    if not isinstance(native, dict) or set(native) != {"source", "consent_revision"} or \
++            native["consent_revision"] != value["revision"]:
++        raise ContractError("invalid_field")
++    artifacts, selected = value["artifacts"], {prefix + "capabilities.json": raw}
++    if not isinstance(artifacts, list) or not 1 <= len(artifacts) <= 5:
++        raise ContractError("invalid_field")
++    for artifact in artifacts:
++        if not isinstance(artifact, dict) or set(artifact) != {"path", "sha256", "target_kind"}:
++            raise ContractError("invalid_field")
++        relative = artifact["path"]
++        allowed = {prefix + file: kind for file, kind in INTEGRATION_FILES[harness].items()}
++        if harness == "codex":
++            allowed["tools/codex_observability_mcp.py"] = "support"
++        if relative not in allowed or artifact["target_kind"] != allowed[relative] or relative in selected:
++            raise ContractError("ownership_unknown")
++        asset = own_file(relative)
++        if hashlib.sha256(asset).hexdigest() != artifact["sha256"]:
++            raise ContractError("ownership_unknown")
++        selected[relative] = asset
++    if native["source"] not in selected or native["source"] == prefix + "capabilities.json":
++        raise ContractError("invalid_field")
++    required = {"opencode": "index.js", "codex": "hooks.json", "copilot": "extension.mjs"}[harness]
++    if prefix + required not in selected:
++        raise ContractError("invalid_field")
++    if harness == "codex" and prefix + "mcp-registration.json" not in selected:
++        raise ContractError("invalid_field")
++    directory = root / prefix
++    if any(path.name not in {"capabilities.json", *INTEGRATION_FILES[harness]} or path.is_symlink()
++           for path in directory.iterdir()):
++        raise ContractError("ownership_unknown")
++    return value, selected
++
++
++def setup_integration(runtime_root, project, observability_root, harness, *, apply=False, consent=None, decline=False):
++    """Plan/diff/fresh-consent fixed project-native handlers; never execute them.
++
++    Native trust is still required. No providers, permissions, credentials,
++    feature toggles, user HOME, shell execution or native support claim.
++    """
++    root, project = Path(runtime_root).resolve(), Path(project).absolute()
++    loaded = integration_descriptor(root, harness)
++    if loaded is None:
++        return {"status": "unsupported", "reason": "descriptor_absent", "changes": []}
++    descriptor, files = loaded
++    if decline:
++        if apply:
++            raise ContractError("invalid_field")
++        return {"status": "declined", "integration_id": descriptor["integration_id"],
++                "revision": descriptor["revision"], "changes": [], "native_observed": False}
++    prefix = f"adapters/{harness}/observability/"
++    changes = {}
++
++    def read_target(relative):
++        path = project / relative
++        if any(p.is_symlink() for p in (path, *path.parents)):
++            raise ContractError("ownership_unknown")
++        if path.exists() and not path.is_file():
++            raise ContractError("ownership_unknown")
++        raw = path.read_bytes() if path.exists() else None
++        if raw is not None and len(raw) > MAX_BYTES:
++            raise ContractError("payload_too_large")
++        return raw
++
++    def change(relative, raw):
++        before = read_target(relative)
++        changes[relative] = (before, raw)
++
++    def expanded(value, *, shell=False):
++        replacements = {"runtime_root": str(root), "project_root": str(project),
++                        "observability_root": str(Path(observability_root).resolve()), "python": sys.executable}
++        for key, replacement in replacements.items():
++            value = value.replace("{{" + key + "}}", shlex.quote(replacement) if shell else replacement)
++        if "{{" in value or "}}" in value:
++            raise ContractError("invalid_field")
++        return value
++
++    if harness in ("opencode", "copilot"):
++        directory = ".opencode/plugins/productcoach-observability" if harness == "opencode" else \
++            ".github/extensions/productcoach-observability"
++        for source, raw in files.items():
++            if source.endswith("/capabilities.json"):
++                continue
++            destination = directory + "/" + Path(source).name
++            before = read_target(destination)
++            if before is not None and before != raw:
++                # Never replace an unrelated occupant; explicit update must
++                # first reconcile its exact ownership/revision with the caller.
++                raise ContractError("ownership_unknown")
++            change(destination, raw)
++    else:
++        config_rel = ".codex/config.toml"
++        before_config = read_target(config_rel)
++        config = tomllib.loads((before_config or b"").decode())
++        if config.get("features", {}).get("hooks") is False or config.get("features", {}).get("codex_hooks") is False:
++            return {"status": "disabled", "reason": "native_policy_preserved", "changes": []}
++        hook_source = parse_json(files[prefix + "hooks.json"])
++        if not isinstance(hook_source, dict) or set(hook_source) != {"hooks"} or \
++                not isinstance(hook_source["hooks"], dict):
++            raise ContractError("invalid_field")
++        hook_rel = ".codex/hooks.json"
++        before_hooks = read_target(hook_rel)
++        current = parse_json(before_hooks) if before_hooks is not None else {"hooks": {}}
++        if not isinstance(current, dict) or not isinstance(current.get("hooks", {}), dict):
++            raise ContractError("invalid_field")
++        current.setdefault("hooks", {})
++        for event, groups in hook_source["hooks"].items():
++            if event not in {"SessionStart", "SubagentStart", "PreModelRequest", "PostModelRequest",
++                             "PostToolUse", "Stop", "SubagentStop", "SessionEnd", "PostCompact"} or \
++                    not isinstance(groups, list) or len(groups) > 8:
++                raise ContractError("invalid_field")
++            for group in groups:
++                if not isinstance(group, dict) or set(group) - {"matcher", "hooks"} or \
++                        not isinstance(group.get("hooks"), list):
++                    raise ContractError("invalid_field")
++                for handler in group["hooks"]:
++                    if not isinstance(handler, dict) or set(handler) - {"type", "command", "timeout"} or \
++                            handler.get("type") != "command" or not isinstance(handler.get("command"), str) or \
++                            type(handler.get("timeout")) is not int or not 1 <= handler["timeout"] <= 3:
++                        raise ContractError("invalid_field")
++                    handler["command"] = expanded(handler["command"], shell=True)
++                    tokens = shlex.split(handler["command"])
++                    if len(tokens) < 3 or tokens[:2] != [sys.executable, "-B"] or tokens[2] not in (
++                            str(root / "tools/observability.py"), str(root / "tools/codex_observability_mcp.py")):
++                        raise ContractError("ownership_unknown")
++                existing = current["hooks"].setdefault(event, [])
++                if not isinstance(existing, list):
++                    raise ContractError("invalid_field")
++                if group not in existing:
++                    existing.append(group)
++        change(hook_rel, (json.dumps(current, indent=2, ensure_ascii=False) + "\n").encode())
++        mcp = parse_json(files[prefix + "mcp-registration.json"])
++        if not isinstance(mcp, dict) or set(mcp) != {"transport", "command", "args"} or \
++                mcp["transport"] != "stdio" or mcp["command"] != "{{python}}" or \
++                not isinstance(mcp["args"], list) or not all(isinstance(x, str) for x in mcp["args"]):
++            raise ContractError("invalid_field")
++        arguments = [expanded(x) for x in mcp["args"]]
++        if arguments[:2] != ["-B", str(root / "tools/codex_observability_mcp.py")] or \
++                "tools/codex_observability_mcp.py" not in files:
++            raise ContractError("ownership_unknown")
++        desired = {"command": sys.executable, "args": arguments}
++        existing = config.get("mcp_servers", {}).get("productcoach-observability")
++        if existing is not None and existing != desired:
++            raise ContractError("ownership_unknown")
++        if existing is None:
++            addition = ("\n[mcp_servers.productcoach-observability]\ncommand = " +
++                        json.dumps(sys.executable) + "\nargs = " + json.dumps(arguments) + "\n").encode()
++            candidate = (before_config or b"") + addition
++            parsed = tomllib.loads(candidate.decode())
++            expected = json.loads(json.dumps(config))
++            expected.setdefault("mcp_servers", {})["productcoach-observability"] = desired
++            if parsed != expected:
++                raise ContractError("ownership_unknown")
++            change(config_rel, candidate)
++    summary = [{"path": rel, "action": "unchanged" if before == after else ("create" if before is None else "merge"),
++                "before_sha256": hashlib.sha256(before).hexdigest() if before is not None else None,
++                "after_sha256": hashlib.sha256(after).hexdigest()}
++               for rel, (before, after) in sorted(changes.items())]
++    plan_id = hashlib.sha256(canonical({
++        "integration_id": descriptor["integration_id"], "revision": descriptor["revision"],
++        "descriptor": hashlib.sha256(files[prefix + "capabilities.json"]).hexdigest(),
++        "project": str(project), "changes": summary}).encode()).hexdigest()
++    result = {"status": "planned", "integration_id": descriptor["integration_id"],
++              "revision": descriptor["revision"], "consent": plan_id, "changes": summary,
++              "native_trust": "not_granted_by_setup", "native_observed": False}
++    if not apply:
++        return result
++    if consent != plan_id:
++        raise ContractError("receipt_conflict")
++    for relative, (before, after) in changes.items():
++        if read_target(relative) != before:
++            raise ContractError("receipt_conflict")
++    # Prepare every output before publication; publication is per-file atomic,
++    # not a fictitious cross-file transaction. Stale consent never writes.
++    staged = []
++    try:
++        for relative, (before, after) in changes.items():
++            if before == after:
++                continue
++            path = project / relative
++            path.parent.mkdir(parents=True, exist_ok=True)
++            read_target(relative)
++            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
++                temp = Path(handle.name)
++                os.fchmod(handle.fileno(), 0o600)
++                handle.write(after)
++                handle.flush()
++                os.fsync(handle.fileno())
++            staged.append((relative, temp))
++        for relative, temp in staged:
++            if read_target(relative) != changes[relative][0]:
++                raise ContractError("receipt_conflict")
++            temp.replace(project / relative)
++        result["status"] = "files_applied_native_trust_pending"
++        return result
++    finally:
++        for _, temp in staged:
++            if temp.exists():
++                temp.unlink()  # Only this call's unpublished staging file.
++
++
+ def main(argv=None):
+     parser = MetadataParser(description=__doc__)
+     parser.add_argument("command", choices=["invoke", "semantic-record", "bind", "unbind", "observe",
+-                                           "sync", "status", "start", "stop", "ack-warning"])
++                                           "sync", "status", "start", "stop", "ack-warning", "_startup", "setup"])
+     parser.add_argument("code", nargs="?")
+     parser.add_argument("--project", type=Path, required=True)
+     parser.add_argument("--runtime-root", type=Path, required=True)
+@@ -675,32 +1150,60 @@
+     parser.add_argument("--source-key")
+     parser.add_argument("--cursor-source")
+     parser.add_argument("--cursor-sequence", type=int)
++    parser.add_argument("--lease-owner")
++    parser.add_argument("--dry-run", action="store_true")
++    parser.add_argument("--apply", action="store_true")
++    parser.add_argument("--consent")
++    parser.add_argument("--decline", action="store_true")
+     args = parser.parse_args(argv)
+     state, value = None, None
+     try:
++        if args.command == "setup":
++            if args.dry_run and args.apply:
++                raise ContractError("invalid_field")
++            print(canonical(setup_integration(args.runtime_root, args.project, args.observability_root,
++                                             args.harness, apply=args.apply, consent=args.consent,
++                                             decline=args.decline)))
++            return 0
+         if args.command in ("semantic-record", "bind", "unbind", "observe"):
+             value = read_input() if args.input == "-" else _read_json(args.input)
++        if args.command == "_startup":
++            opaque(args.lease_owner)
++            state = State(args.observability_root / "state.sqlite3", existing_only=True)
++            try:
++                result = {"status": Stack(args.observability_root, state).start_now(timeout=9)}
++            finally:
++                state.release_lease("startup", args.lease_owner)
++            print(canonical(result))
++            return 0
+         state, scope = open_state(args.observability_root, args.project)
++        stack = installed_stack(args.observability_root, state)
+         if args.command == "invoke":
+             result = invoke(args.project, args.runtime_root, state, harness=args.harness,
+-                            explicit_id=args.project_id)
++                            explicit_id=args.project_id, lifecycle=stack)
+             result["storage_scope"] = scope
+         elif args.command == "status":
+-            result = {**state.status(), "storage_scope": scope, "service": "unverified"}
++            try:
++                ready = stack is not None and bool(stack.inspect())
++            except (OSError, ContractError, subprocess.TimeoutExpired, KeyError, ValueError):
++                ready = False
++            result = {**state.status(), "storage_scope": scope, "service": "running_owned" if ready else "unverified",
++                      "grafana": "unverified", "isolation": "unverified_accepted_risk"}
+         elif args.command == "ack-warning":
+             if scope != "global":
+                 raise ContractError("global_ack_unavailable")
+             state.ack_warning(args.code)
+             result = {"acknowledged": args.code}
+         elif args.command in ("start", "stop"):
+-            # Intentional S2 boundary: never claim absent lifecycle code did work.
+-            result = {"status": "degraded", "reason": "service_unavailable",
+-                      "warning": state.warn("service_unavailable")}
++            if stack is None:
++                result = {"status": "degraded", "reason": "service_unavailable",
++                          "warning": state.warn("service_unavailable")}
++            else:
++                result = {"status": stack.start_now() if args.command == "start" else stack.stop()}
+         elif args.command == "sync":
+-            # S2 resolves the installed descriptor/ownership provider here. With
+-            # no verified installation, retain retryable work, not invented IDs.
+             recovery = state.recover_known()
+-            result = {**drain(state, None, budget_seconds=args.budget_seconds), "recovery": recovery}
++            result = {**drain(state, stack.transport() if stack else None,
++                              budget_seconds=args.budget_seconds), "recovery": recovery}
+         else:
+             if args.command == "semantic-record":
+                 result = semantic_record(args.project, state, value)

@@ -1,0 +1,34 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A8-A4-1",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W5",
+  "to_workflow": "W5",
+  "from_step": "W5.2",
+  "to_step": "W5.1",
+  "sender": "A8",
+  "receiver": "A4",
+  "sender_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "payload_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-6.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-interface-freeze.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-producer-handoff.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-approved-S2-continuation.json"
+  ],
+  "temporary_context_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md"
+  ],
+  "cleanup_condition": "A4 accepts the actual approved review pack and its temporary context. Preserve all work-local tmp/exchanges/decisions/telemetry/source bases/histories/conflicting evidence even after acceptance/DONE under closure-evidence-retention.json; no ordinary purge.",
+  "expected_outputs": [
+    "A4 verifies exact approved fingerprints and freezes S1 shared CLI/schema/receipt/namespaced OTLP/fixtures plus reconciled correction supplements.",
+    "A4 prepares planned sequential S2 context for A1 to assign A6. No producer dispatch or A6 acceptance is asserted.",
+    "Retain the same independent A8, memory21, all five historical rejected reviews and authorities; no new review or PRD/QA/global/native/PG/UI/product acceptance."
+  ],
+  "attempt": 1,
+  "pending_events": [],
+  "result": "accepted"
+}

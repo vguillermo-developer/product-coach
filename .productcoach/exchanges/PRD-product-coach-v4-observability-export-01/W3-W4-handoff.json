@@ -1,0 +1,23 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-W3-W4-1",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W3",
+  "from_step": "W3.3",
+  "to_workflow": "W4",
+  "to_step": "W4.1",
+  "sender": "A2",
+  "receiver": "A4",
+  "sender_context_id": "ses_da56d661bffe4BAkBjMCYF2Jp3",
+  "attempt": 1,
+  "payload_refs": [
+    "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/vote-record-1.json",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/ui-review-pack.md",
+    ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/dashboard-wireframe.md"
+  ],
+  "expected_outputs": [
+    "architecture_and_plan_after_operational_prerequisites"
+  ],
+  "result": "accepted"
+}

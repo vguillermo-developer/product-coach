@@ -1,0 +1,42 @@
+{
+  "schema": "vote.v1",
+  "record_kind": "individual_vote_contribution",
+  "record_scope": "A4 TL vote item only; not a complete committee vote.v1 record or adoption decision",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "dependency",
+  "iteration": 2,
+  "visual_slice": true,
+  "date": "2026-12-10",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "future_w5_w6_runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "base_actor_id": "A4",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "candidate_set_ref": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+    "section": "2 Exact candidate-set-v2, including mandatory profiles in sections 3-8 and architecture",
+    "candidate_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266",
+    "canonicalization": "Parse the section 2 JSON block; UTF-8 json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False), without terminal newline; SHA256",
+    "resolution_sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "architecture_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md",
+    "architecture_sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740",
+    "hash_verification": "All three hashes recalculated from local review-target bytes before emitting this contribution; exact match"
+  },
+  "vote": {
+    "voter": "A4",
+    "role": "TL",
+    "vote": "approve",
+    "weight": 1,
+    "checklist_result": "PASS",
+    "rationale": "Apruebo como TL exclusivamente el candidato v2 y sus perfiles obligatorios identificados por los tres hashes recalculados. La topologia receiver aislado -> PostgreSQL -> Grafana mantiene consulta SQL real y ack solo tras COMMIT durable atomico con dedup; helpers stdlib y cierre de cinco distribuciones Python quedan separados. D1 elimina la adopcion npm/lock de OpenCode y selecciona ESM nativo default id/setup con target host 2.5.0. D2 fija sender MCP stdio local aprobado, issuer desde metadata nativa call/session/thread, recibo unico completo cotejado con ledger y registro, PostToolUse sin thread inventado, verificacion sincrona y snapshot del siguiente PreModelRequest; root/spawn/hosted y negativos quedan delimitados sin shell/transcripts ni mezcla PC/non-PC. Copilot conserva coarse cuando falta join demostrable. SEC-DEP-01 concreta ausencia/carga deshabilitada de jaeger, catalogo/admin/preinstall runtime deshabilitados y delta Alpine SSL/crypto 3.5.10-r0 con hashes, sin atribuir fixes inexistentes ni scan limpio. SEC-HTTP-04 define workers sync y limites de ocupacion/parser/DB, errores OTLP seguros y autenticacion previa a secretos/observaciones con challenge y propiedad/generacion de stack; explicita limites frente a flood continuo y actores con control del mismo UID/Docker. La distribucion AGPL/LGPL tiene ruta concreta de fuentes/notices/reemplazo. Las precisiones A3 de ocho vistas, filtros/foco, as-of, coarse, estados y tablas preservan validacion manual posterior. No identifico un bloqueo tecnico de definicion pendiente en este target para emitir mi voto favorable. Esta es aprobacion documental de propuesta, no prueba de realizacion: locks/firmas/inventario derivado, durabilidad/privacidad/query real, captura nativa y UI manual conservan sus gates W5/W6. No voto por A5/QA ni cierro adopcion, historias, acuerdos PO o W4.4/W4.6."
+  },
+  "decision_recommendation": "continue-search",
+  "aggregation_status": "Open; await attributable A5 and qa_security delta votes and complete committee consolidation. This own approve item does not assert unanimity.",
+  "continuity": {
+    "original_candidate_sha256": "3684435a49e0b65558a793d449961f2b123f58dfdae397f86b12401e6a29a118",
+    "original_rejection_iteration": 1,
+    "notes": "Iteration 2 identifies the existing correction after the original rejection, not a new iteration, replan or evidence round caused by this contribution or usage-limit resumption. Original proposal, participant votes and feedback remain intact; no reviewer polling."
+  },
+  "write_scope": "Only this operational own-vote artifact; review-target documents, product/configuration, future frozen runtime and telemetry remain unchanged in this contribution"
+}

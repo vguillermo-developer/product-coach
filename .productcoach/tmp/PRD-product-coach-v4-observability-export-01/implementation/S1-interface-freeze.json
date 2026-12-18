@@ -1,0 +1,114 @@
+{
+  "record_kind": "A4_reviewed_shared_interface_freeze",
+  "freeze_id": "obx-S1-6731b0a4c2684dbd",
+  "freeze_ref": "sha256:6731b0a4c2684dbd1c4561e2e51f5bdf20bcd1d459844c94aed7b351fa7ae08d",
+  "identity_rule": "Frozen workflow_rules.content_ref(identity_payload); excludes timestamps and this record's own hash. All product/fixture bytes, cumulative contract documents and actual accepted review are bound below.",
+  "actor": "A4",
+  "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "recorded_at": "2026-12-17T15:29:03.754234+00:00",
+  "status": "frozen_for_S2_consumption",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "identity_payload": {
+    "work_id": "PRD-product-coach-v4-observability-export-01",
+    "runtime_content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+    "plan_sha256": "95fb43513ce932a4598ea2d2db406e9ecb39f70d344a473dd3a80caac2cef601",
+    "story_content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+    "source_sha256": {
+      "core/schemas/pc_observation.v1.yaml": "0282ad043edd2394cda269ecab83bb158360e53929e7ee6ed335f20bc3da8dcf",
+      "tools/observation_contract.py": "46619596fe5f4e4bf1498cbe81f13eadd99b595c35ccd1abd745de89cadf5753",
+      "tools/observation_state.py": "a607b3e6c950ce1319f126cf51187e03075166d27d9252c87eddad0d24c6f962",
+      "tools/observability.py": "479517c6136360c0bad8594168c3ee5200c95e811d635131b23255413b0bd711",
+      "tools/telemetry.py": "8214ad7f27235665e7bfbcd5b1e8ca13cbc6b1675d41e997bea2b46ffc4282ae",
+      "SKILL.md": "4707e0bf8fef4eea9b72032d5697a7fa63cf348c3bc2c04e050301d13303094f",
+      "skills/record-telemetry/SKILL.md": "150031dd1f1c1a0973840612afd6ad487432f65d7ae783e459a1ce955a1535c6",
+      "tests/observability/__init__.py": "8b461104e4dbfb9e81cc1b86c0e552e87c483f577e99634d968aaf3024d11079",
+      "tests/observability/adapters/__init__.py": "90ce6959ac61fa571fb21b814836f193842ffb328a9b8a6ffec44d33738c0486",
+      "tests/observability/test_contract.py": "44423870b00abbaf94bcc5b66af87277ac149bd7e89d27bfaf9f798d3447d394",
+      "tests/observability/test_state.py": "c282a04a62d039cedfde5c315610c98322002d3ac2f297419ee82b6f10ca9049",
+      "tests/observability/test_delivery.py": "3396b9fa6cfe52dc6edaed288b5bf559cfac4ed9c734311dd3c7059472c770eb",
+      "tests/observability/test_identity.py": "71f98b2caee33e2b8d919ceb01eee07590acee4ea1995e26907b09954caee31c",
+      "tests/observability/fixtures/shared/oracles.json": "72bd23cd9270619aac36a4bd0364658741e5f173b650a89d46403b8fe48e0300",
+      "tests/observability/fixtures/shared/observation.json": "5548440ce871ae3874ac3ea5171ca50e3c141798c67c24a4d33bd86cca58658a"
+    },
+    "contract_documents_sha256": {
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md": "5d8e052e43132e74ef78ffe8b5d4a10d7bd222b846b97981a1832ca034a199eb",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md": "730cb581211fbaa67a93827f281be37b83acee1afdf8719092ca3fb5ff443dd4",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-contract-delta.md": "f36ff7cb66652e1cab1bd5dc64c916dfcc6401df0e57b615f723043fc13996d6",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md": "61ff88209ed4eb52372e0c91f3b3dccbf278fd95da4f993fb5e583f0dd72f82e",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-contract-delta.md": "c94fda6c0d91d047944ae0b34299fee4f7fbf05a8f51d6e7ed9f3368f70964cc",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md": "d3d8fdfac6aacfa89aa01df4664f82fc5d1282d90c8c9d4e1db861d46f668b9a"
+    },
+    "review_sha256": {
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md": "19ff7c5c6dfe1bbe43bed19c0f17e13a2c356364a105652e842f5afe362d5528",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-6.json": "32957124aef7240feced97f6a17e2b23d11a8b4bb69e5108d1a322d7c9dea846"
+    }
+  },
+  "receiver_disposition": {
+    "receiver": "A4",
+    "structured_acceptance_ref": ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/S1-review-A4-acceptance.json",
+    "received_pack": "S1 accepted independent review attempt6 and its referenced temporary context",
+    "result": "accepted",
+    "code_review_owner": "A8-obx",
+    "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+    "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "review_memory_revision": 21,
+    "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+    "historical_rejections": 5,
+    "findings": "F001-F005 resolved by A8; no pending finding. No independent code review repeated or overridden by A4.",
+    "authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-approved-S2-continuation.json"
+  },
+  "frozen_contract": {
+    "precedence": "Current exact approved source/schema/fixtures and review6 are the reconciled baseline. Original map plus fix1..fix5 are cumulative history, not six simultaneous implementations. Fix2 supersedes fix1 L=E and mutable recovery-peer behavior; fix3/4 replace circular semantic proof and premature canonical alias writes; fix5 restores the pure physical-main guard. Historical producer pending/failed-gate wording stays dated evidence.",
+    "CLI": {
+      "source": "tools/observability.py:main",
+      "commands": ["invoke", "semantic-record", "bind", "unbind", "observe", "sync", "status", "start", "stop", "ack-warning"],
+      "required_options": ["--project", "--runtime-root", "--observability-root"],
+      "other_options": ["--harness", "--project-id", "--input", "--budget-seconds", "--source-key", "--cursor-source", "--cursor-sequence"],
+      "input": "Selected safe JSON through --input - or explicit metadata file; stdin EOF <=250ms, no input/path reflection.",
+      "semantic_request": "Exactly schema pc_semantic_record.v1, invocation_id, event and optional binding; actor belongs to semantic producer, never recorder inference."
+    },
+    "schema_receipts": "Closed pc_observation.v1 union, pc_binding.v1, pc_binding_receipt.v1 and pc_runtime.v1 in the hashed schema; safe UUID/enum/count selection before v1/outbox/HTTP. Pending is not activation/delivery. Native issuer ack and immutable dispatch snapshot remain adapter obligations. Logical pack, executor and native session are distinct domains.",
+    "OTLP": "observation_contract.otlp_logs: fixed OTLP/HTTP JSON logs, service.name=product-coach, scope productcoach.observability/version1, canonical selected observation in body.stringValue, decimal-string nanosecond time; namespaced persistent nonzero 32/16 lowercase-hex trace/span mappings. No fabricated native causal edges; IDs remain detail, not metric labels.",
+    "identity_recovery": "Readonly owner/original resolution precedes every dependent allocation; original/admissible absence/unknown/conflict remain distinct. Work/trace/span/reservation/intent reserve jointly after locked read-set revalidation. Unknown upstream produces safe pending, never rival alias/receipt. Legitimate fresh common/fallback and proof-backed partials stay usable. Physical private main owner is checked against actual connection/main/ledger before effects and under lock; B through A rejects with zero writes.",
+    "storage_delivery": "Explicit common state.sqlite3 or permitted project outbox; FULL/DELETE local transactions, no JSONL/SQLite cross-file atomicity claim. Native source keys and semantic namespace/work/event retain original record/time/receipt. Bounded known-location recovery, no scan/delete; per-owner checkpoints, lease/backoff and valid durable ack before cursor, no skipped pending source or global warning-ack from fallback.",
+    "bounds": "Existing 100ms lock/admission/recovery progress budgets, <=8 known upstream paths per admission, <=100-record batch; ordinary inline <=2s, health/connect<=250ms, send/challenge<=1s, startup<=10s off-path, explicit sync default30s. One batch; no idle daemon/sleeps/inference.",
+    "fixtures": "Hashed shared/oracles.json and observation.json plus four test modules and initializers. Independent expected values and full source fingerprints are frozen; fixtures are not observed native/PG/UI evidence.",
+    "legacy": "Strict telemetry_event.v1 and standalone telemetry/default report stay compatible. Common-only append failure leaves admitted intent pending; no raw metadata bags, errors or content hashes."
+  },
+  "S2_integration_seams": [
+    "tools/observability.py is an approved S2 write boundary for real lifecycle/setup wiring, not permission to change these shared contracts silently. Reconcile contract changes with A4 and refresh affected review/evidence only; the hashed S1 freeze remains a historical baseline, not a live-sync target.",
+    "lifecycle.check_start(timeout=0.25,startup_budget=10,lease_owner=<UUID>) returns within health budget; bounded startup off-path retains durable owner until release/expiry. No ordinary invocation pull/build/readiness wait.",
+    "Transport(endpoint,*,instance_id,definition_id,proof_key,ingest_key,ownership,clock) consumes an ownership context manager yielding immutable generation plus verify(). Verify current registered own container, definition and exact loopback publication before/after nonce challenge while retaining lifecycle ownership through send.",
+    "POST /pc/challenge sends nonce only; exact nonce/instance_id/definition_id/contract/mac response, contract pc-ingest.v1, HMAC-SHA256 of canonical list [pc-server-proof.v1,nonce,instance_id,definition_id,pc-ingest.v1]. Proof before secret/observation; no proxy/redirect. Then authenticated POST /v1/logs.",
+    "Full ack is only complete fixed-length HTTP200 application/json {} after final-store COMMIT. S2 responses need one correct Content-Length and no ambiguous TE/CL framing. S1 contract fixture is not PostgreSQL durability.",
+    "S2 must add explicit approved schema/runtime helpers to package inventories and generic setup; generate derived payloads, never export local self-hosting AGENTS/bootstrap/local-toolset or consumer artifacts."
+  ],
+  "verification": {
+    "checks_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+    "checks_sha256": "67b5b732d763f8165d6c97c1ac485edae7ff1297ebbabab5729c95077466dbd7",
+    "actual_current_fingerprints": {
+      "CHK-S1-FIX5-FOCUSED-v1": "sha256:8e8a4011b1db8065e5c2c4456df49490d61b2ef355d2384064dd419fe027be05",
+      "CHK-S1-FIX5-DELTA-REVERSE-v1": "sha256:3fb62be0218b9d33b58488419b03da89a24681b53dbd16e4127074aa6b1dd4af",
+      "CHK-S1-FIX5-DELTA-BASE-v1": "sha256:e10d0c56f1514a0b21ecb041ac2b6c8a14f8bc1cd97d2211f76a15613bfad663"
+    },
+    "method": "Read-only SHA256 comparison of15 current product files,58 historical artifacts and3 protected user files; recompute3 delivery.fingerprint results from the absolute frozen module, and the known failed legacy input fingerprint. Strict frozen handoff/plan validation, S2 file/embedded equality, memory21 resolutions and approved architecture/dependency hashes matched.",
+    "product_tests_rerun": false,
+    "strict_A4_receiver_handoff": "Frozen workflow_rules validate handoff returned exit0 OK.",
+    "progress_resume": {"errors":[],"workflow":"W5","step":"W5.1","skip":[],"meaning":"S2 ready for A1 assignment, not started; S1 approved review history retained"},
+    "legacy_result": "Retained39/40 baseline literal-ignore failure; not PASS or waived. Fix assigned to S2.",
+    "global_inventory": "Still pending S2 integration and applicable final checks.",
+    "entry_blockers": []
+  },
+  "scope": "A4 exact interface freeze after independent S1 approval only. No PRD/QA/global/native/PG/UI/product acceptance, no code changes or runtime refresh.",
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "telemetry_span": "w51-a4-s1-freeze-s2-handoff-20261217-01",
+  "own_telemetry": {
+    "step_start_event_id": "f3ee0d1bc8be4110ac93ac530df06a44",
+    "handoff_event_id": "2011b453e4124025920c30f39a1d95e2",
+    "step_end_event_id": "17f3922f0d314af4b30804f6ea0ee3c8",
+    "outcome": "completed",
+    "usage": "unavailable; no token counts invented",
+    "timing": "Actual frozen-helper event timestamps only. No freeze output/span existed on recovery; interval begins on this resumption without reconstructing the earlier interruption."
+  }
+}

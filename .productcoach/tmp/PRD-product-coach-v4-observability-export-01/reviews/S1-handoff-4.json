@@ -1,0 +1,83 @@
+{
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-4",
+  "trace_id": "PRD-product-coach-v4-observability-export-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "from_workflow": "W5",
+  "to_workflow": "W5",
+  "from_step": "W5.1",
+  "to_step": "W5.2",
+  "sender": "A5",
+  "receiver": "A8",
+  "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "attempt": 4,
+  "change_rationale": "Explicitly authorized fix3 resolves scoped semantic original/absence before intent allocation, records private admissible reservations and removes the circular any-receipt bypass. Same independent A8 verified the exact three-file attempt3-based delta and all current fingerprints; nine directed tests and UUID-work recovery pass. A directly affected canonical-PRD-name replay still commits a rival work alias before the new guard, then fails identity_conflict on common restoration. Original F001 remains blocking; all three rejected attempts, both bounded authorities and F002-F005 resolutions are preserved.",
+  "payload_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-local-plan.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-red-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-diff.patch",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-telemetry.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+    ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md"
+  ],
+  "temporary_context_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-technical.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-product.md"
+  ],
+  "cleanup_condition": "Temporary pack accepted as usable and reviewed; implemented story rejected. Preserve this work's tmp/exchanges/decision logs/telemetry, all historical reviews/checks/patches and source bases even after acceptance/DONE for the stakeholder analytical report, per closure-evidence-retention.json. Do not perform the normal evidence purge. This explicit work-local exception does not alter distributed behavior or frozen instructions.",
+  "expected_outputs": [
+    "A4/A2/A1 dispose remaining F001: canonical work alias allocation commits before the new guard, so uncertain replay poisons later original receipt/body recovery. Use the exact reproduction, controls and finite strategy in S1-review-4.md; no automatic attempt5 is authorized.",
+    "Retain the same producer/reviewer, family, original loop, three prior rejections, earlier authority and attempt4 semantic-replay authority. F002-F005 remain resolved; F001 is the sole blocker.",
+    "No S1 interface freeze, S2 start, QA transition, global/native/provider/PG/UI PASS or changed Docker-risk disposition follows. Preserve all working evidence at closure for the requested report."
+  ],
+  "pending_events": [],
+  "result": "rejected",
+  "rejection_feedback": {
+    "failed_criteria": ["S1-C1", "S1-C2", "S1-C3"],
+    "evidence": [
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md#obx-s1-f001--still-blocking-canonical-work-recovery-conflict",
+        "observation": "Actual APIs, canonical PRD fixture and unchanged event: invoke/common+checkpoint, preserve old checkpoint before work registration, deny only observability checkpoint, commit common-only semantic event and retain R/O/W1; restore old checkpoint and make common unavailable. Replay returns storage_unavailable with zero new intents/observations/bindings, but register_work persists W2 != W1. On common restoration both reopen attempts raise identity_conflict; original receipt/body are not reconciled. JSONL remains one unchanged line and both aliases are retained. The UUID-work sequence and a canonical control pre-registering W1 before saving the checkpoint both recover exact R/O. Cause: observability.py:269-283 registers work before semantic_original at 307-308; observation_state.py:1153-1159 commits a new alias, then recovery at 781-790/shared_get:296-307 rejects it.",
+        "origin_step": "W5.1"
+      }
+    ],
+    "required_change": "Escalate through A4/A2/A1 under the preserved loop; the one targeted correction/review authority is consumed, so no automatic attempt5. Any further explicitly authorized correction must establish original/admissible canonical work identity before committing a rival normalization alias while upstream proof is inaccessible. Preserve honest pending and safe source data, then reconcile the exact original work alias/receipt/body/time when proof returns. Verify the common-only canonical-PRD-name -> older checkpoint -> common outage -> identical event -> restoration sequence, checking aliases as well as intents; retain UUID-work and pre-registered-canonical controls, fresh fallback, genuine/legacy partial intents and resolved ownership/delivery/F002-F005 checks. Do not delete evidence, overwrite true conflicts, rewrite legacy history, disable allowed common-only recording or expand scope. A4 owns the technical strategy; this is the original F001 work/receipt continuity obligation, not S2 or a new finding.",
+    "prior_attempts": [
+      {
+        "attempt": 1,
+        "change_rationale": "Initial S1 submission reviewed as delivered.",
+        "outcome": "Rejected for F001 fallback work/receipt continuity, F002 combined binding scope, F003 truncated full-ack framing and F004 numeric-list handling. Original reviews/S1-handoff.json and S1-review.md retained."
+      },
+      {
+        "attempt": 2,
+        "change_rationale": "Fix1 introduced attached continuity checkpoints/recovery, binding logical checks, full HTTP framing and schema-owned lists.",
+        "outcome": "Rejected/escalated for repeated F001 wrong-project checkpoint/single-path failures and new F005 logical/executor identity conflation; F002-F004 resolved. Original review2/handoff2 preserved; stakeholder then authorized one bounded correction/review without resetting history."
+      },
+      {
+        "attempt": 3,
+        "change_rationale": "Authorized fix2 separated operation-owned checkpoints from recovery connections, retained usable single-ledger storage and removed the invalid logical-pack/executor equality.",
+        "outcome": "Rejected/escalated for remaining F001 common-only semantic replay creating a second committed receipt/record from a self-certifying new intent. F005 resolved and F002-F004 retained. Original review3/handoff3 and bounded-continuation authority preserved. Stakeholder then explicitly authorized this one further targeted semantic-replay correction/review through S1-semantic-replay-continuation.json."
+      }
+    ],
+    "rejection_category": "code_defect",
+    "detected_in_step": "W5.2",
+    "suspected_origin_step": "W5.1",
+    "self_check_result": {
+      "status": "own_step_ruled_out",
+      "notes": "Same independent nonproducing A8 verified 15 exact attempt3 baseline/current source hashes, reconstructed the three-file patch, matched all3 current check fingerprints and preserved33 historical artifact hashes plus user documents. Nine independent directed tests pass. Separate actual API/CLI runs prove the UUID sequence now works but canonical-name normalization still breaks restoration; a separately run pre-registered-canonical positive control isolates the missing alias evidence. Canonical PRD registration is an existing supported S1 input and original F001 obligation, not a new criterion, scope extension, malformed fixture, provider gap, baseline ignore failure or Docker guard. No product code was changed, no full campaign repeated, and no reviewer/loop/history reset occurred."
+    }
+  }
+}

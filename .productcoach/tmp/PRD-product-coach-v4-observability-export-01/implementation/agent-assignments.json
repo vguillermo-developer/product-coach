@@ -1,0 +1,131 @@
+{
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-11T12:06:47Z",
+  "updated_by": "A1",
+  "updated_at": "2026-12-18T16:31:46.837480+00:00",
+  "execution_pause": {
+    "decision_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S2-stakeholder-pause.json",
+    "superseded_by": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/official-source-trust-resumption.json",
+    "current_effect": "Pause explicitly lifted; A2/A4 policy/official-image plan reconciliation in progress before same A6 producer resumes",
+    "scope": "S2 paused by stakeholder, blocked on B002; no further work/contact/alternative evaluation or automatic resumption",
+    "superseded_A6_status": "dispatched_by_A1_awaiting_actual_producer_receipt",
+    "actual_history": "A6 accepted and produced partial S2, returned B001, continued its source prerequisite after crypt mapping, then returned B002; A4 completed B002 disposition. All original identities, spans and histories retained."
+  },
+  "coordination_history": [
+    {
+      "source_sha256": "0e6c259672e12172eec9c0eb063d086a3ec0970d17f60f526181f9dcd51c4db5",
+      "reason": "Reconcile stale attempt6-in-review metadata to actual accepted review6/memory21 and verified A4 freeze; no reviewer decision or authority rewritten.",
+      "superseded_A5_fields": {
+        "status": "fix5_submitted_for_authorized_attempt6_review",
+        "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+        "finding_ids": ["OBX-S1-F001"],
+        "resolved_finding_ids": ["OBX-S1-F002", "OBX-S1-F003", "OBX-S1-F004", "OBX-S1-F005"],
+        "next_authority": "Same A8 reviews actual finalized readonly physical-owner correction as attempt6 under explicit bounded authority. Preserve five rejections, corrected canonical recovery and all evidence; no unlimited retry."
+      },
+      "superseded_A8_fields": {"status":"reviewing_S1_authorized_attempt6_physical_owner_delta","index_revision":19},
+      "superseded_parallelism": "Only S1 producer runs now. No parallel story worktrees until S1/S2 reviewed and shared interfaces frozen. A8 setup is operational only, not a simultaneous code audit."
+    }
+  ],
+  "progress_cursor_reconciliation": {
+    "previous_story": "S1",
+    "previous_completed_step": "W5.2",
+    "previous_review_attempt": 6,
+    "next_story": "S2",
+    "next_ready_step": "W5.1",
+    "next_story_last_completed_step": "none",
+    "reason": "Generic resume would skip the next story and advance to integration if S1 last_completed_step remained W5.2. This changes only the next-story readiness cursor, not S1 approval, history, review counts or loop. S2 is pending and unassigned."
+  },
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "runtime_check": "valid=true; content_id 537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "handoff_ref": ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/W4-W5-handoff.json",
+  "go_ahead_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+  "assignments": [
+    {
+      "role": "A4",
+      "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+      "mission": "W5 coordination and later parallel integration; accepted W4 to W5 handoff",
+      "code_producer": false
+    },
+    {
+      "role": "A5",
+      "context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+      "story_id": "S1",
+      "mission": "Sequential offline foundation implementation, approved boundaries and focused tests",
+      "code_producer": true,
+      "working_tree": "main project directory, no commits",
+      "status": "S1_code_review_approved_and_shared_interfaces_frozen",
+      "completion_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+      "handoff_request_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-handoff-request.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+      "accepted_handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-6.json",
+      "freeze_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-interface-freeze.json",
+      "current_completion_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-completion.md",
+      "current_review_attempt": 6,
+      "current_review_result": "accepted",
+      "current_review_memory_revision": 21,
+      "correction_completion_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+      "correction_handoff_request_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-handoff-request-2.json",
+      "correction_finalization_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-finalization.json",
+      "bounded_correction_completion_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-completion.md",
+      "bounded_correction_handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-handoff-request-3.json",
+      "correction_reported_focused_tests": "52/52 pass; producer evidence, not A8 approval",
+      "finding_ids": [],
+      "resolved_finding_ids": ["OBX-S1-F001", "OBX-S1-F002", "OBX-S1-F003", "OBX-S1-F004", "OBX-S1-F005"],
+      "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+      "rejections": 5,
+      "repeated_failure": true,
+      "history_note": "rejections=5 and repeated_failure=true describe retained historical failures, not a currently blocking finding. Old correction_* evidence remains historical; final focused evidence is fix5 80/80, separately accepted by A8.",
+      "continuation_authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+      "current_continuation_authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json",
+      "next_authority": "S1 code production is complete and frozen, no further S1 fix/review requested. A1 dispatches planned A6/S2 under S1-approved-S2-continuation.json and original go-ahead; no agent dispatched by this record."
+    },
+    {
+      "role": "A6",
+      "context_id": "ses_d7b594e27ffeYvT3BZV44V8pRB",
+      "story_id": "S2",
+      "mission": "Single-owner packaged receiver/PostgreSQL/Grafana base vertical, generic setup/inventory and approved ignore remediation",
+      "code_producer": true,
+      "working_tree": "main project directory, sequential and uncommitted",
+      "status": "S2_waiting_for_reconciled_official_image_plan",
+      "current_blocker_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-prerequisite-blocker-return.md",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-producer-handoff.json",
+      "freeze_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-interface-freeze.json",
+      "review_family": "obx-shared",
+      "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+      "registration_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-reviewer-registration-request.json",
+      "registration_memory_revision": 22,
+      "resources": "Exclusive sequential own validation-sandbox/S2 stack, Docker, ports, DB and registry; no parallel producer"
+    },
+    {
+      "role": "A8",
+      "context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+      "mission": "Persistent independent code review owner; prepare shared review index now, review only after concrete code submission",
+      "code_producer": false,
+      "producer_context_ids": ["ses_d9b010c37ffe2sGI2OQ0ihKIyN", "ses_d7b594e27ffeYvT3BZV44V8pRB"],
+      "review_families": ["obx-shared", "obx-native", "obx-analysis"],
+      "status": "S1_attempt6_approved_persistent_independent_owner_retained_for_downstream_review",
+      "assignment_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/reviewer-assignment.json",
+      "review_index_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/review-memory.json",
+      "index_revision": 22,
+      "current_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+      "review_started": true
+    }
+  ],
+  "parallelism": "S1 approved/frozen. A1 dispatched the real sole A6/S2 context; its acceptance and actual implementation status belong to producer artifacts/progress. No parallel worktrees/branches now; native family still requires reviewed/frozen S2 setup interface. Independent A8 remains nonproducing, excluded from both actual S1 and S2 producer contexts in memory22.",
+  "next_assignment_request": {
+    "role": "A6",
+    "story_id": "S2",
+    "context_id": "ses_d7b594e27ffeYvT3BZV44V8pRB",
+    "state": "same_producer_retained_awaiting_official_image_plan_reconciliation",
+    "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-producer-handoff.json",
+    "code_producer_when_assigned": true,
+    "review_separation": "Actual A6 producer registered through frozen delivery.py assign at memory22; prior A5 exclusion retained. Same nonproducing A8 remains separate. No S2 review or approval implied."
+  },
+  "reminder": {
+    "id": "aut_264f68a410019yuKdAihf4oATV",
+    "due_at": "2026-12-11T17:01:48.577Z",
+    "purpose": "Resume if interrupted by usage limits; do not poll or duplicate active contexts"
+  }
+}

@@ -253,12 +253,12 @@ class _Invalid(str):
 
 
 @contextlib.contextmanager
-def locked_append(path: Path):
+def locked_append(path: Path, *, nonblocking: bool = False):
     """Open `path` for append and hold an exclusive lock until the block ends."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a+b") as handle:
         if fcntl is not None:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | (fcntl.LOCK_NB if nonblocking else 0))
             try:
                 yield handle
             finally:
@@ -271,6 +271,8 @@ def locked_append(path: Path):
                 fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 break
             except FileExistsError:
+                if nonblocking:
+                    raise TimeoutError("telemetry_busy") from None
                 with contextlib.suppress(OSError):
                     if time.time() - lock.stat().st_mtime > STALE_LOCK_S:
                         lock.unlink()
@@ -321,7 +323,8 @@ def with_context(payload, context: dict):
     return merged if isinstance(payload, list) else merged[0]
 
 
-def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, context: dict | None = None) -> dict:
+def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, context: dict | None = None,
+           nonblocking: bool = False) -> dict:
     """Validate and append events; all-or-nothing. Returns {recorded, skipped, errors}."""
     schema = schema or Schema()
     if context is not None:
@@ -354,7 +357,7 @@ def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, c
     if errors:
         return {"work_id": work_id, "recorded": [], "skipped": [], "errors": errors}
     path = events_path(root, work_id)
-    with locked_append(path) as handle:
+    with locked_append(path, nonblocking=nonblocking) as handle:
         handle.seek(0)
         content = handle.read()
         existing = {}

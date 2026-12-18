@@ -1,0 +1,543 @@
+diff --git a/tools/observation_state.py b/tools/observation_state.py
+--- a/tools/observation_state.py
++++ b/tools/observation_state.py
+@@ -308,7 +308,7 @@
+         self.shared_write(table, chosen)
+         return chosen
+ 
+-    def _reconcile_intent(self, rows):
++    def _reconcile_intent(self, rows, *, connection=None, source=None):
+         """Only proven local forward completion may replace its own pending intent."""
+         pending, complete = sorted((dict(row) for row in rows), key=lambda row: row["complete"])
+         if pending["complete"] != 0 or complete["complete"] != 1 or pending["body"] != complete["body"]:
+@@ -318,8 +318,9 @@
+         validate_receipt(after)
+         if any(before.get(key) != after.get(key) for key in ("invocation_id", "event_id", "work_id", "project_id")):
+             raise ContractError("semantic_conflict")
+-        source = self.schemas()[next(i for i, row in enumerate(rows) if row["complete"] == 1)]
+-        record = self.db.execute(f"SELECT body FROM {source}.observations WHERE record_id=? AND measurement_id=?",
++        connection = connection or self.db
++        source = source or self.schemas()[next(i for i, row in enumerate(rows) if row["complete"] == 1)]
++        record = connection.execute(f"SELECT body FROM {source}.observations WHERE record_id=? AND measurement_id=?",
+                                  (before["receipt_id"], before["event_id"])).fetchone()
+         intent = json.loads(complete["body"])
+         if record is None:
+@@ -328,7 +329,7 @@
+         if value["payload"].get("event") != intent["event"] or value["invocation_id"] != before["invocation_id"]:
+             raise ContractError("semantic_conflict")
+         if after.get("operation") == "bind":
+-            binding = self.db.execute(f"SELECT body,receipt FROM {source}.bindings WHERE id=?",
++            binding = connection.execute(f"SELECT body,receipt FROM {source}.bindings WHERE id=?",
+                                       (after.get("binding_id"),)).fetchone()
+             if binding is None or json.loads(binding["body"]) != intent["binding"] or \
+                     json.loads(binding["receipt"]) != after:
+@@ -336,6 +337,160 @@
+         elif any(before.get(key) != after.get(key) for key in ("receipt_id", "nonce", "operation")):
+             raise ContractError("semantic_conflict")
+         return complete
++
++    def _semantic_record_id(self, row, connection):
++        """Validate exact key/owner/body; return the original projection identity."""
++        intent, receipt = json.loads(row["body"]), json.loads(row["receipt"])
++        validate_receipt(receipt)
++        if row["complete"] not in (0, 1):
++            raise ContractError("semantic_conflict")
++        event = intent["event"]
++        invocation = connection.execute("SELECT * FROM invocations WHERE id=?",
++                                         (receipt["invocation_id"],)).fetchone()
++        if invocation is None:
++            raise ContractError("semantic_conflict")
++        owner = json.loads(invocation["body"])
++        if row["namespace"] != self.namespace(owner) + "/" + event["work_id"] or \
++                row["event_id"] != event["event_id"] or receipt.get("event_id") != event["event_id"]:
++            raise ContractError("semantic_conflict")
++        if row["complete"] == 0:
++            return receipt["receipt_id"]
++        namespace = self.namespace(owner) + "/semantic/" + (
++            receipt["work_id"] if event["work_id"] != "kickoff" else "kickoff")
++        records = connection.execute("SELECT * FROM observations WHERE namespace=? AND measurement_id=? LIMIT 2",
++                                      (namespace, row["event_id"])).fetchall()
++        if len(records) != 1:
++            raise ContractError("semantic_conflict")
++        value = validate(json.loads(records[0]["body"]))
++        if value["payload"].get("event") != event or value["invocation_id"] != receipt["invocation_id"] or \
++                value["source_instance_id"] != owner["source_instance_id"]:
++            raise ContractError("semantic_conflict")
++        if receipt["operation"] == "record":
++            if receipt["receipt_id"] != value["record_id"]:
++                raise ContractError("semantic_conflict")
++        else:
++            binding = connection.execute("SELECT body,receipt FROM bindings WHERE id=?",
++                                          (receipt.get("binding_id"),)).fetchone()
++            if binding is None or json.loads(binding["body"]) != intent["binding"] or \
++                    json.loads(binding["receipt"]) != receipt:
++                raise ContractError("semantic_conflict")
++        return value["record_id"]
++
++    def semantic_original(self, namespace, event_id):
++        """Resolve original/absence BEFORE reservation. Unknown is never absence.
++
++        A private mapping records an admissible reservation, atomically with its
++        intent. Unmarked legacy candidates need accessible canonical evidence;
++        reopening an unproven pending row cannot promote it into history.
++        """
++        if not self.db.in_transaction:
++            raise ContractError("internal_error")
++        try:
++            with self._recovery_budget() as deadline:
++                return self._semantic_original(namespace, event_id, deadline)
++        except sqlite3.Error as exc:
++            raise ContractError("storage_busy" if "locked" in str(exc) or "interrupted" in str(exc)
++                                else "storage_unavailable") from None
++
++    def _semantic_original(self, namespace, event_id, deadline):
++        old = self.shared_get("semantics", namespace=namespace, event_id=event_id)
++        certificate = self.shared_get("mappings", namespace=namespace,
++                                      kind="semantic_reservation", logical_id=event_id)
++        proved = old is not None and certificate is not None and \
++            certificate["mapped_id"] == self._semantic_record_id(old, self.db)
++        upstreams = self.db.execute("SELECT path FROM known_ledgers WHERE project_anchor='' LIMIT 9").fetchall()
++        if len(upstreams) > 8:
++            raise ContractError("storage_busy")
++        for upstream in upstreams:
++            connection = None
++            try:
++                if time.monotonic() >= deadline:
++                    raise ContractError("storage_busy")
++                connection = sqlite3.connect(Path(upstream["path"]).as_uri() + "?mode=ro", uri=True,
++                                             timeout=max(0, deadline - time.monotonic()), isolation_level=None)
++                connection.row_factory = sqlite3.Row
++                connection.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
++                connection.execute("BEGIN")
++                if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
++                    raise ContractError("state_revision_unsupported")
++                remote = connection.execute("SELECT * FROM semantics WHERE namespace=? AND event_id=?",
++                                             (namespace, event_id)).fetchone()
++                nested = connection.execute("SELECT 1 FROM known_ledgers WHERE project_anchor='' LIMIT 1").fetchone()
++                if nested:
++                    # No recursive discovery: a noncanonical upstream must have
++                    # its own exact admissible reservation, not merely a candidate.
++                    marker = connection.execute("""SELECT mapped_id FROM mappings WHERE namespace=?
++                        AND kind='semantic_reservation' AND logical_id=?""", (namespace, event_id)).fetchone()
++                    if remote is None or marker is None or marker[0] != self._semantic_record_id(remote, connection):
++                        raise ContractError("storage_unavailable")
++                if remote is None:
++                    continue
++                remote = dict(remote)
++                self._semantic_record_id(remote, connection)
++                chosen = remote
++                if old is not None and old != remote:
++                    chosen = self._reconcile_intent([old, remote],
++                        connection=connection if remote["complete"] else self.db, source="main")
++                if chosen == remote:
++                    receipt = json.loads(remote["receipt"])
++                    invocation = dict(connection.execute("SELECT * FROM invocations WHERE id=?",
++                                                          (receipt["invocation_id"],)).fetchone())
++                    existing = self.shared_get("invocations", id=invocation["id"])
++                    if existing is not None and existing != invocation:
++                        raise ContractError("identity_conflict")
++                    if Path(invocation["project_anchor"]).resolve() != self.project_root and \
++                            self._invocation_anchor(invocation["id"]) != self.project_root:
++                        raise ContractError("storage_unavailable")
++                    self.shared_write("invocations", invocation)
++                    intent = json.loads(remote["body"])
++                    if remote["complete"]:
++                        if intent["binding"]:
++                            binding = dict(connection.execute("SELECT * FROM bindings WHERE id=?",
++                                (intent["binding"]["binding_id"],)).fetchone())
++                            existing = self.shared_get("bindings", id=binding["id"])
++                            if existing is not None and existing != binding:
++                                raise ContractError("binding_conflict")
++                            self.shared_write("bindings", binding)
++                        record = connection.execute("SELECT * FROM observations WHERE record_id=?",
++                            (self._semantic_record_id(remote, connection),)).fetchone()
++                        self._copy_observation(dict(record), "main")
++                        if self.peer_path is not None:
++                            self._copy_observation(dict(record), "continuity")
++                    for kind, logical in (("trace", intent["event"]["trace_id"]), ("span", intent["event"]["span_id"])):
++                        alias = connection.execute("""SELECT * FROM mappings WHERE namespace=? AND kind=?
++                            AND logical_id=?""", (namespace.split("/")[0], kind, logical)).fetchone()
++                        if alias:
++                            existing = self.shared_get("mappings", namespace=alias["namespace"],
++                                                       kind=kind, logical_id=logical)
++                            if existing is not None and existing != dict(alias):
++                                raise ContractError("identity_conflict")
++                            self.shared_write("mappings", dict(alias))
++                    self.shared_write("semantics", remote)
++                    old = remote
++                proved = True
++            except (OSError, sqlite3.Error) as exc:
++                if not proved:
++                    raise ContractError("storage_busy" if "locked" in str(exc) or "interrupted" in str(exc)
++                                        else "storage_unavailable") from None
++            except ContractError as exc:
++                if not proved or str(exc) not in ("storage_busy", "storage_unavailable"):
++                    raise
++            finally:
++                if connection is not None:
++                    connection.close()
++        if old is None and certificate is not None:
++            raise ContractError("storage_unavailable")  # orphan admission is not absence
++        if old is not None:
++            # Canonical main, proven accessible absence, or an exact prior
++            # admission. This is not a flag supplied by the semantic caller.
++            identity = self._semantic_record_id(old, self.db)
++            if certificate is not None and certificate["mapped_id"] != identity:
++                raise ContractError("semantic_conflict")
++            self.shared_write("mappings", dict(namespace=namespace, kind="semantic_reservation",
++                                               logical_id=event_id, mapped_id=identity))
++        if time.monotonic() >= deadline:
++            raise ContractError("storage_busy")
++        return old
+ 
+     def shared_write(self, table, row):
+         """Write validated metadata to both local stores, NOT a receiver ack."""
+@@ -459,11 +614,23 @@
+                 if not old or old["measurement_id"] != value["measurement_id"] or revision is None or \
+                         old["revision"] is None or revision <= old["revision"]:
+                     raise ContractError("invalid_revision")
++            semantic_proof = False
++            if value["kind"] == "semantic_projection":
++                work = "PRD-" + value["work_id"].replace("-", "") if "work_id" in value else "kickoff"
++                key = self.namespace(value) + "/" + work
++                intent = self.semantic_original(key, value["measurement_id"])
++                if intent is not None:
++                    original = json.loads(intent["body"])
++                    receipt = json.loads(intent["receipt"])
++                    semantic_proof = self._semantic_record_id(intent, self.db) == value["record_id"] and \
++                        receipt["invocation_id"] == value["invocation_id"] and \
++                        original["event"] == value["payload"].get("event") and \
++                        source_key in (None, value["measurement_id"])
++                    if not semantic_proof:
++                        raise ContractError("semantic_conflict")
+             for upstream in self.db.execute("SELECT path FROM known_ledgers WHERE project_anchor=''"):
+-                proof = self.db.execute("SELECT receipt FROM semantics WHERE event_id=?",
+-                                        (value["measurement_id"],)).fetchall()
+-                if any(json.loads(row["receipt"])["receipt_id"] == value["record_id"] for row in proof):
+-                    continue  # the original pending intent already allocated this identity
++                if semantic_proof:
++                    continue
+                 connection = None
+                 try:
+                     connection = sqlite3.connect(Path(upstream["path"]).as_uri() + "?mode=ro",
+diff --git a/tools/observability.py b/tools/observability.py
+--- a/tools/observability.py
++++ b/tools/observability.py
+@@ -305,7 +305,7 @@
+     body = canonical({"event": event, "legacy_event": legacy_event, "binding": binding})
+     semantic_key = State.namespace(invocation) + "/" + event["work_id"]
+     with state.transaction():
+-        old = state.shared_get("semantics", namespace=semantic_key, event_id=event["event_id"])
++        old = state.semantic_original(semantic_key, event["event_id"])
+         if old:
+             stored = json.loads(old["body"])
+             # An omitted timestamp on a repeated source event reuses original time.
+@@ -323,6 +323,8 @@
+                 return receipt
+         else:
+             receipt = _semantic_receipt(invocation, event, outcome="pending")
++            state.shared_write("mappings", dict(namespace=semantic_key, kind="semantic_reservation",
++                logical_id=event["event_id"], mapped_id=receipt["receipt_id"]))
+             state.shared_write("semantics", dict(namespace=semantic_key, event_id=event["event_id"],
+                                                  body=body, receipt=canonical(receipt), complete=0))
+     # An interrupted intent belongs to its original invocation even if a later
+diff --git a/tests/observability/test_state.py b/tests/observability/test_state.py
+--- a/tests/observability/test_state.py
++++ b/tests/observability/test_state.py
+@@ -32,6 +32,296 @@
+ 
+ 
+ class StateTest(StateCase):
++    def semantic_common_only_fixture(self, *, other_work=False, with_binding=False):
++        from observability import invoke, semantic_record
++        import telemetry
++        project, common = self.root / "semantic-project", self.root / "semantic-common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        invocation = invoke(project, ROOT, state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"]["ts"] = "2026-12-15T12:00:00Z"
++        if with_binding:
++            request["binding"] = {"schema": "pc_binding.v1", "binding_id": str(uuid.uuid4()),
++                "invocation_id": invocation["invocation_id"], "project_id": invocation["project_id"],
++                "actor_id": "A5", "work_id": str(uuid.UUID(request["event"]["work_id"][4:])),
++                "workflow_id": "W5", "step_execution_id": request["event"]["span_id"],
++                "logical_context_id": str(uuid.uuid4()), "native_source_instance_id": str(uuid.uuid4()),
++                "native_session_id": str(uuid.uuid4()), "binding_basis": "explicit_dispatch",
++                "effective_start": "2026-12-15T12:00:00Z",
++                "role_identity_contract": invocation["runtime_provenance"]["role_identity_contract"],
++                "runtime_provenance": invocation["runtime_provenance"]}
++        other = None
++        if other_work:
++            other = {**request, "event": {**request["event"], "work_id": "PRD-" + uuid.uuid4().hex}}
++            with mock.patch.object(telemetry, "record", side_effect=PermissionError()):
++                self.assertEqual(semantic_record(project, state, other)["outcome"], "pending")
++        state.close()
++        storage = project / ".productcoach/observability"
++        saved = project / ".productcoach/previous-observability"
++        storage.rename(saved)
++        storage.write_text("checkpoint unavailable, JSONL still writable")
++        state, scope = open_state(common, project)
++        try:
++            self.assertEqual(scope, "global")
++            receipt = semantic_record(project, state, request)
++            self.assertEqual(receipt["outcome"], "committed")
++            original = json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0])
++        finally:
++            state.close()
++        legacy = telemetry.events_path(project, request["event"]["work_id"])
++        legacy_bytes = legacy.read_bytes()
++        self.assertEqual(len(legacy_bytes.splitlines()), 1)
++        storage.unlink()
++        saved.rename(storage)
++        common.rename(self.root / "saved-semantic-common")
++        common.write_text("offline")
++        return project, common, request, receipt, original, legacy, legacy_bytes, other
++
++    def test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly(self):
++        from observability import semantic_record
++        project, common, request, receipt, original, legacy, legacy_bytes, _ = self.semantic_common_only_fixture()
++        for _ in range(2):
++            state, scope = open_state(common, project)
++            try:
++                self.assertEqual(scope, "project_fallback")
++                with self.assertRaises(ContractError) as caught:
++                    semantic_record(project, state, request)
++                self.assertEqual(str(caught.exception), "storage_unavailable")
++                self.assertEqual(state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], 0)
++                self.assertEqual(state.status()["observations"], 0)
++                self.assertEqual(state.db.execute("SELECT COUNT(*) FROM bindings").fetchone()[0], 0)
++                self.assertEqual(state.cursors(), {})
++                self.assertEqual(legacy.read_bytes(), legacy_bytes)
++            finally:
++                state.close()
++        common.unlink()
++        (self.root / "saved-semantic-common").rename(common)
++        for _ in range(2):
++            state, _ = open_state(common, project)
++            try:
++                self.assertEqual(semantic_record(project, state, request), receipt)
++                self.assertEqual(json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0]), original)
++                self.assertEqual(state.status()["observations"], 1)
++                self.assertEqual(state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], 1)
++                self.assertEqual(legacy.read_bytes(), legacy_bytes)
++                with self.assertRaises(ContractError):
++                    semantic_record(project, state, {**request, "event": {**request["event"], "actor_id": "A4"}})
++            finally:
++                state.close()
++
++    def test_fix3_cli_carries_safe_source_without_minting_uncertain_original(self):
++        project, common, request, _, _, legacy, legacy_bytes, _ = self.semantic_common_only_fixture()
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "semantic-record",
++                   "--project", str(project), "--runtime-root", str(ROOT),
++                   "--observability-root", str(common)]
++        result = subprocess.run(command, input=json.dumps(request), capture_output=True, text=True)
++        self.assertEqual(result.returncode, 1)
++        pending = json.loads(result.stdout)
++        self.assertEqual(pending["reason"], "storage_unavailable")
++        self.assertEqual(pending["pending_events"][0]["event_id"], request["event"]["event_id"])
++        self.assertEqual(pending["pending_events"][0]["work_id"], request["event"]["work_id"])
++        self.assertEqual(legacy.read_bytes(), legacy_bytes)
++
++    def test_fix3_fresh_fallback_reservation_and_partial_retry_stay_original(self):
++        from observability import invoke, semantic_record
++        import telemetry
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        common.write_text("offline, no previously known upstream")
++        state, scope = open_state(common, project)
++        self.assertEqual(scope, "project_fallback")
++        invocation = invoke(project, ROOT, state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"]["ts"] = "2026-12-15T12:00:00Z"
++        with mock.patch.object(telemetry, "record", side_effect=PermissionError()):
++            pending = semantic_record(project, state, request)
++        state.close()
++        self.assertEqual(pending["outcome"], "pending")
++        for _ in range(2):
++            state, _ = open_state(common, project)
++            try:
++                receipt = semantic_record(project, state, request)
++                self.assertEqual(receipt["receipt_id"], pending["receipt_id"])
++                self.assertEqual(receipt["outcome"], "committed")
++                original = json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0])
++                self.assertEqual(state.status()["observations"], 1)
++            finally:
++                state.close()
++        common.unlink()
++        state, _ = open_state(common, project)
++        try:
++            self.assertEqual(semantic_record(project, state, request), receipt)
++            self.assertEqual(json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0]), original)
++        finally:
++            state.close()
++
++    def test_fix3_other_work_original_does_not_certify_this_key(self):
++        from observability import semantic_record
++        project, common, request, _, _, _, _, other = self.semantic_common_only_fixture(other_work=True)
++        state, _ = open_state(common, project)
++        try:
++            with self.assertRaises(ContractError):
++                semantic_record(project, state, request)
++            self.assertEqual(semantic_record(project, state, other)["outcome"], "committed")
++            self.assertIsNone(state.db.execute("SELECT 1 FROM semantics WHERE namespace=?",
++                (state.invocation(request["invocation_id"])["project_id"] + "/" + request["event"]["work_id"],)
++                ).fetchone())
++            self.assertEqual(state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], 1)
++        finally:
++            state.close()
++
++    def test_fix3_unproven_candidate_stays_pending_after_reopen_and_cannot_bypass_enqueue(self):
++        from observability import semantic_record, _semantic_receipt
++        from observation_contract import canonical, safe_semantic
++        project, common, request, _, original, _, _, _ = self.semantic_common_only_fixture()
++        state, _ = open_state(common, project)
++        invocation = state.invocation(request["invocation_id"])
++        event = safe_semantic({**request["event"], "write_path": "record"})
++        candidate = _semantic_receipt(invocation, event, outcome="pending")
++        key = invocation["project_id"] + "/" + event["work_id"]
++        row = dict(namespace=key, event_id=event["event_id"],
++                   body=canonical({"event": event, "legacy_event": event, "binding": None}),
++                   receipt=canonical(candidate), complete=0)
++        state.shared_write("semantics", row)  # simulate unproven pre-fix pending state
++        state.close()
++        for _ in range(2):
++            state, _ = open_state(common, project)
++            try:
++                with self.assertRaises(ContractError) as caught:
++                    semantic_record(project, state, request)
++                self.assertEqual(str(caught.exception), "storage_unavailable")
++                with self.assertRaises(ContractError):
++                    state.enqueue({**original, "record_id": candidate["receipt_id"]},
++                                  source_key=event["event_id"])
++                self.assertEqual(dict(state.db.execute("SELECT * FROM semantics").fetchone()), row)
++                self.assertEqual(state.status()["observations"], 0)
++            finally:
++                state.close()
++        # A conflicting identity remains explicit, never last-writer-wins.
++        common.unlink()
++        (self.root / "saved-semantic-common").rename(common)
++        with self.assertRaises(ContractError):
++            open_state(common, project)
++
++    def test_fix3_accessible_upstream_proves_original_binding_and_body_before_reservation(self):
++        from observability import semantic_record
++        project, common, request, receipt, original, legacy, legacy_bytes, _ = \
++            self.semantic_common_only_fixture(with_binding=True)
++        state, _ = open_state(common, project)
++        try:
++            with self.assertRaises(ContractError):
++                semantic_record(project, state, request)
++            self.assertEqual(state.db.execute("SELECT COUNT(*) FROM bindings").fetchone()[0], 0)
++            self.assertEqual(state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], 0)
++        finally:
++            state.close()
++        common.unlink()
++        (self.root / "saved-semantic-common").rename(common)
++        # Force the allowed project ledger while common is readable: this tests
++        # the known-upstream lookup, not just ordinary common-ledger reopening.
++        state = State(project / ".productcoach/observability/outbox.sqlite3")
++        try:
++            self.assertEqual(semantic_record(project, state, request), receipt)
++            self.assertEqual(json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0]), original)
++            self.assertEqual(state.bind(request["binding"]), receipt)
++            self.assertEqual(state.status()["observations"], 1)
++            self.assertEqual(legacy.read_bytes(), legacy_bytes)
++            self.assertEqual(state.cursors(), {})
++        finally:
++            state.close()
++
++    def test_fix3_native_candidate_cannot_borrow_a_semantic_admission(self):
++        from observability import semantic_record, observe
++        import telemetry
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        _, _, native = self.native_fixture(state, project)
++        request = self.semantic_request(state.invocation(native["invocation_id"]))
++        with mock.patch.object(telemetry, "record", side_effect=PermissionError()):
++            pending = semantic_record(project, state, request)
++        state.close()
++        common.rename(self.root / "saved")
++        common.write_text("offline")
++        state, _ = open_state(common, project)
++        try:
++            with self.assertRaises(ContractError):
++                observe(state, {**native, "record_id": pending["receipt_id"],
++                    "measurement_id": request["event"]["event_id"]}, source_key=request["event"]["event_id"])
++            self.assertEqual(state.status()["observations"], 0)
++        finally:
++            state.close()
++
++    def test_fix3_same_event_in_another_project_does_not_prove_this_original(self):
++        from observability import invoke, semantic_record
++        project, common, request, receipt, _, _, _, _ = self.semantic_common_only_fixture()
++        other_project, other_common = self.root / "other-project", self.root / "other-common"
++        other_project.mkdir()
++        other_common.write_text("fresh fallback, no upstream")
++        other_state, _ = open_state(other_common, other_project)
++        try:
++            invocation = invoke(other_project, ROOT, other_state, harness="opencode")
++            other_receipt = semantic_record(other_project, other_state,
++                {**request, "invocation_id": invocation["invocation_id"]})
++            self.assertEqual(other_receipt["outcome"], "committed")
++            self.assertNotEqual(other_receipt["project_id"], receipt["project_id"])
++            self.assertNotEqual(other_receipt["receipt_id"], receipt["receipt_id"])
++        finally:
++            other_state.close()
++        state, _ = open_state(common, project)
++        try:
++            with self.assertRaises(ContractError):
++                semantic_record(project, state, request)
++            self.assertEqual(state.db.execute("SELECT COUNT(*) FROM semantics").fetchone()[0], 0)
++            self.assertEqual(state.status()["observations"], 0)
++        finally:
++            state.close()
++
++    def test_fix3_legacy_partial_requires_proof_then_resumes_its_original_receipt(self):
++        from observability import invoke, semantic_record
++        import telemetry
++        project, common = self.root / "project", self.root / "common"
++        project.mkdir()
++        state, _ = open_state(common, project)
++        invocation = invoke(project, ROOT, state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"]["ts"] = "2026-12-15T12:00:00Z"
++        with mock.patch.object(telemetry, "record", side_effect=PermissionError()):
++            pending = semantic_record(project, state, request)
++        # A pre-fix original intent had no admissible-reservation marker.
++        state.db.execute("DELETE FROM mappings WHERE kind='semantic_reservation'")
++        state.db.execute("DELETE FROM continuity.mappings WHERE kind='semantic_reservation'")
++        state.close()
++        common.rename(self.root / "saved")
++        common.write_text("offline")
++        state, _ = open_state(common, project)
++        try:
++            with self.assertRaises(ContractError):
++                semantic_record(project, state, request)
++            self.assertEqual(state.status()["observations"], 0)
++        finally:
++            state.close()
++        common.unlink()
++        (self.root / "saved").rename(common)
++        state = State(project / ".productcoach/observability/outbox.sqlite3")
++        try:
++            completed = semantic_record(project, state, request)
++            self.assertEqual(completed["receipt_id"], pending["receipt_id"])
++            self.assertEqual(completed["nonce"], pending["nonce"])
++            self.assertEqual(completed["outcome"], "committed")
++            original = json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0])
++        finally:
++            state.close()
++        state, _ = open_state(common, project)
++        try:
++            self.assertEqual(semantic_record(project, state, request), completed)
++            self.assertEqual(json.loads(state.db.execute("SELECT body FROM observations").fetchone()[0]), original)
++            self.assertEqual(len(telemetry.events_path(project, request["event"]["work_id"])
++                                 .read_text().splitlines()), 1)
++        finally:
++            state.close()
++
+     def native_fixture(self, state, project):
+         from observability import invoke
+         invocation = invoke(project, ROOT, state, harness="opencode")

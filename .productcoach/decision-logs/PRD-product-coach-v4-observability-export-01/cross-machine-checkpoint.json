@@ -1,0 +1,28 @@
+{
+  "decision_id": "SD-OBX-CROSS-MACHINE-CHECKPOINT-20261218",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "source_request_ref": "conversation-20261218-summary-commit-push-and-transfer",
+  "normalization_status": "enabled",
+  "interaction_channel": "native_ui",
+  "authorization": "Create a new branch, commit the current incomplete worktree state and upload for cross-machine continuation.",
+  "branch": "wip/observability-export-handoff-2026-12-18",
+  "base": "2ee3e11a6174e57f81240abddd4dc2fbd685822e",
+  "remote": "origin",
+  "remote_visibility": "public",
+  "transfer_choice": "Git y copia cifrada (Recommended)",
+  "public_scope": "WIP product code and reviewed continuation documents, project configuration without credentials, operational decisions/exchanges/progress/stories/reviews, telemetry and immutable pinned local runtime.",
+  "private_scope": "The complete .productcoach filesystem is also preserved in a separate encrypted local backup, including validation-sandbox test secrets, downloaded/generated artifacts and source/test evidence.",
+  "gitignore": "Remove both root .productcoach exclusions as requested; replace nested blanket exclusions with a targeted validation-sandbox exclusion. Include snapshots, ACTIVE and pins. Never publish sandbox secrets or oversized artifacts.",
+  "key_handling": "Encryption key remains outside the repository and must be transferred separately; neither key nor decrypted archive is published.",
+  "current_execution": "Implementation is not resumed for this transfer. A2/A4 official-image reconciliation was interrupted by usage limits; next machine continues from the documented pending work.",
+  "limits": [
+    "No commit to main, merge into stakeholder branches, force-push or history rewrite.",
+    "No implementation acceptance, PRD transition, release, deployment or installation implied.",
+    "Do not discard partial code, raw evidence, data, source archives or telemetry.",
+    "No Docker action or export of external daemon state, native harness sessions or provider/global credentials is implied."
+  ],
+  "summary_ref": ".productcoach/reports/PRD-product-coach-v4-observability-export-01/HANDOFF-2026-12-18.md",
+  "restore_ref": ".productcoach/reports/PRD-product-coach-v4-observability-export-01/TRANSFER-RESTORE.md",
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json"
+}

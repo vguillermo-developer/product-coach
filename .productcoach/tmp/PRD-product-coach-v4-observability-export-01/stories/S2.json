@@ -1,0 +1,185 @@
+{
+  "story_id": "S2",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Consultar dos proyectos en una stack empaquetada receiver→PostgreSQL→Grafana con ack durable y estado visible.",
+  "product_value": "Metadata offline llega una vez al almacén real y es consultable por SQL/Grafana con overview, cobertura y detalle básicos; hito consultable, no promesa de seis perspectivas aún ausentes.",
+  "owner_role": "A6",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V2-P1/P3 y V2-P2/P4 facetas base; tres servicios, provisioning y roles; overview/coverage/work-detail útiles",
+    "paquete exacto, lifecycle real acotado, salud/challenge/ownership y setup genérico/inventory para descriptores de integración",
+    "source/notices/replace-rebuild y pins per-arch; distribución generada aislada del self-hosting"
+  ],
+  "excluded_behavior": [
+    "No AC-009/021 global PASS hasta M1; no placeholders contados como perspectivas entregadas",
+    "No guard Engine>=28/red adicional, host upgrade ni aislamiento efectivo probado por inspect/HMAC",
+    "No SDK/npm/tooling devdeps ni cuarto servicio"
+  ],
+  "technical_contracts": [
+    "C1-C8; resolución 2/3/7 exacta, arquitectura 3/5/6/14/15; excepción y PO risk disposition en inputs",
+    "Sin TTL; permisos reader SELECT pc_read, writer separado; bindings 127.0.0.1, DB no publicada; riesgos de L2/routing no verificados/aceptados",
+    "Generic adapter setup/inventory API consume descriptores propios por adapter y sus archivos opcionales presentes, sin listar archivos inexistentes ni permitir arbitrary-copy; congela API antes de grupo native",
+    "Grafana base UIDs overview/coverage/work-detail; C6 variables/links/frames. A6 dueño único de esta vertical y de sus pruebas backend, con consulta A5 sin writes paralelos"
+  ],
+  "implementation_steps": [
+    "Empaquetar receiver y Grafana derivado con locks generados, firma/hash e inventario legal nativo por target.",
+    "Implementar store transaccional, OTLP/parser/auth/bounds y migraciones explícitas; lifecycle real usa interfaces S1.",
+    "Provisionar vistas/roles/datasource y tres dashboards base con tablas SQL reales y estado; implementar setup/inventory genérico para adapters.",
+    "Probar commit/lost-ack/replay/restart y query real en sandbox autorizado; conservar separación config loopback/riesgo de aislamiento."
+  ],
+  "escalate_when": [
+    "Hash/firma/solver/inventory difiere o se necesita versión/dep nueva.",
+    "Se pretende omitir proof/ownership o añadir guard rechazado, host writes, puertos remotos o flag Docker para pasar tests.",
+    "Se solicita declarar todas las perspectivas disponibles o AC-006 PASS desde configuración."
+  ],
+  "requirement_refs": [
+    "OBX-002",
+    "OBX-004",
+    "OBX-006",
+    "OBX-007",
+    "OBX-008",
+    "OBX-012",
+    "OBX-014",
+    "OBX-015",
+    "OBX-016",
+    "OBX-017",
+    "OBX-018",
+    "OBX-025",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "boundaries": [
+    "observability/compose.yaml",
+    "observability/receiver",
+    "observability/grafana/Dockerfile",
+    "observability/grafana/provisioning",
+    "observability/grafana/dashboards/overview.json",
+    "observability/grafana/dashboards/coverage.json",
+    "observability/grafana/dashboards/work-detail.json",
+    "observability/sql/001-observations.sql",
+    "observability/sql/002-analysis.sql",
+    "observability/dependencies.lock.json",
+    "observability/metrics.v1.json",
+    "observability/README.md",
+    "observability/licenses",
+    "observability/tests/test_stack.py",
+    "tools/observability.py",
+    "tools/adapter_build.py",
+    "tools/adapter_install.py",
+    "tools/build_adapters.py",
+    "MANIFEST.md",
+    "dist/README.md",
+    "tests/observability/test_stack_contract.py",
+    "tests/observability/test_setup_inventory.py",
+    "tests/observability/test_dashboard_base.py",
+    ".gitignore"
+  ],
+  "depends_on": [
+    "S1"
+  ],
+  "parallel_group": "service",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "docker:approved-daemon-serialized",
+    "ports:scratch-serial",
+    "db:scratch-pc-serial",
+    "registry:scratch-serial"
+  ],
+  "review_family": "obx-shared",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-002",
+    "STD-ARC-004",
+    "STD-ARC-005",
+    "STD-STY-001",
+    "STD-STY-002",
+    "STD-ERR-001",
+    "STD-ERR-002",
+    "STD-ERR-005",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-API-003",
+    "STD-DEP-001",
+    "STD-DEP-002",
+    "STD-DEP-004",
+    "STD-DEP-005",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-FE-001",
+    "STD-FE-002",
+    "STD-FE-003",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S2-C1",
+      "criterion": "Dos proyectos alcanzan una stack y consulta real tras COMMIT.",
+      "case": "V2-P1/P3: invocaciones concurrentes homónimas/work repetido, original/replay/conflict, receiver crash y lost ack antes/después de COMMIT, DB llena/read-only y restart.",
+      "expected": "Una instancia/lease, separación de proyectos; 200{} solo COMMIT atómico observations+dedup; consultas Grafana /api/ds/query retornan expected IDs una vez; storage error no ack y trabajo local continúa.",
+      "requirement_refs": [
+        "OBX-002",
+        "OBX-004",
+        "OBX-007",
+        "OBX-015",
+        "OBX-016",
+        "OBX-017",
+        "OBX-018",
+        "OBX-025",
+        "OBX-028"
+      ],
+      "verification": "CHK-S2-DURABLE-QUERY: observability/tests/test_stack.py bajo permisos Docker futuros; conteos SQL por ID, faults/restart y frames consultados; sin interpretar mock S1 como prueba."
+    },
+    {
+      "id": "S2-C2",
+      "criterion": "Paquete/protocolos y destino preservan límites y privacidad.",
+      "case": "Perfil exacto por target, slow preauth/header/body, gzip/JSON/CL-TE inválidos, marcador y SQL injection; puerto fake, wrong nonce/key/generation/ownership, redirect y Origin inesperado.",
+      "expected": "C4/C7 cumplidos; no secreto/observaciones al fake/unknown, 413/Status seguro o disconnect pre-WSGI sin ack; workers/DB finitos, roles limitados, Jaeger ausente y sin startup installs; bind config127.0.0.1 y DB no publicada, no inferir aislamiento efectivo.",
+      "requirement_refs": [
+        "OBX-006",
+        "OBX-007",
+        "OBX-008",
+        "OBX-012",
+        "OBX-018",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "verification": "CHK-S2-PACKAGE-AUTH: hash/signature/solver/inventory+source/notices/replace checks, contract unittest y stack fault tests autorizados; AC-006 faceta config/listener, assurance accepted-risk separada, no scan limpio ni guard extra."
+    },
+    {
+      "id": "S2-C3",
+      "criterion": "Overview/cobertura/detalle básicos listos y estados honestos.",
+      "case": "V2-P2/P4 base: dos proyectos/versiones, store vacío vs filtro vacío, error/loading/old-frame refresh/degraded, detalle y back/reset; stop/start sin delete.",
+      "expected": "Datasource y tres vistas base provisionadas con SELECT real/frames C5-C6, source/actor distintos, status fecha/scope separado; refresh no sync; configuración/datos persisten. No afirmar aún V2 dashboard completo.",
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-014",
+        "OBX-015",
+        "OBX-018",
+        "OBX-025",
+        "OBX-027"
+      ],
+      "verification": "CHK-S2-BASE-UI: provisioning/API/frame/URL unittest y query autorizada; A6 captura real de estas superficies para A3/A7, Q-VIS pendiente."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json#/approval",
+    "tl_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-persistence.json#/tl_confirmation",
+    "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249"
+  },
+  "status": "blocked"
+}

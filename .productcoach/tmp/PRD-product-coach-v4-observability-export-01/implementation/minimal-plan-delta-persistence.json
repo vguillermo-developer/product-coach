@@ -1,0 +1,119 @@
+{
+  "record_kind": "A4_approved_S2_boundary_delta_persistence",
+  "proposal_id": "OBX-S2-BASELINE-IGNORE-01",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "actor": "A4",
+  "recorded_at": "2026-12-11T17:22:21.955353+00:00",
+  "result": "persisted_strict_valid_boundary_only",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "operating_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "proposal": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-proposal.json",
+    "sha256": "1f1288f6ff21a068787eb34af926f704dd7734689a43d8b69c0b5bd2a053dfb0",
+    "unchanged": true
+  },
+  "po_approval": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json",
+    "sha256": "355170ecef8fe3f80378db8d447f81946a9ff844e76cb1409ab534d85e5ae39d",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json#/approval",
+    "actor": "A2",
+    "decision": "approve",
+    "exact_content_ref_verified": true,
+    "unchanged": true
+  },
+  "tl_confirmation": {
+    "actor": "A4",
+    "confirmed": true,
+    "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+    "scope": "I confirm only the exact S2 boundary addition .gitignore and affected planning agreement, matching the genuine A2 approval. All requirements, acceptance criteria, technical contracts and other nine story contents remain unchanged.",
+    "technical_rationale": "A6/S2 owns the planned integration. Adding the missing literal telemetry ignore line preserves the existing broad ignore and meets existing assertions. This is ordinary in-scope technical ownership reconciliation, not a feature, new requirement, dependency, risk acceptance or review waiver.",
+    "confidence": "high; exact proposal/PO hashes and frozen story_content_ref matched before persistence and again after the targeted patch"
+  },
+  "persisted_files": {
+    "S2": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S2.json",
+      "before_sha256": "238cb5103291323b2c12d4914924a2d47427dc8b49014598d7fd8cd6b67090be",
+      "after_sha256": "5d26f0ef18692c5eb69fdfe44b513d37bf7bf5a9c7974a4ee2ff32a0c1285146",
+      "before_content_ref": "sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e",
+      "after_content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+      "changes": ["append .gitignore to boundaries", "planning_agreement.po_ref", "planning_agreement.tl_ref", "planning_agreement.content_ref"],
+      "runtime_status_before_and_after": "pending"
+    },
+    "execution_plan": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+      "before_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+      "after_sha256": "95fb43513ce932a4598ea2d2db406e9ecb39f70d344a473dd3a80caac2cef601",
+      "revision_before": 1,
+      "revision_after": 2,
+      "changes": ["identical embedded S2 boundary/agreement", "tl_contributions.S2 content_ref and tl_ref", "plan_revision"],
+      "all_other_metadata_and_embedded_stories_unchanged": true,
+      "inputs_input_integrity_shared_contracts_quality_bundle_unchanged": true
+    }
+  },
+  "approval_history": {
+    "original_plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "original_plan_persistence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/plan-persistence-result.json",
+    "original_S2_agreement": {
+      "product_owner": "A2",
+      "tech_lead": "A4",
+      "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/1",
+      "tl_ref": "A4-W44-CANDIDATE-1-S2",
+      "content_ref": "sha256:32d5e36e7ab3a3c02f93fd8894c794cc41ae9bc583c7d541e23355a685f1f74e"
+    },
+    "existing_go_ahead_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+    "existing_go_ahead_preserved": true,
+    "derived_plan_not_new_stakeholder_approval": true,
+    "new_stakeholder_question_or_product_scope_extension": false,
+    "historical_records": "Original candidate, PO review, proposal, disposition, persistence, entry and go-ahead remain unchanged. The plan's original source_approval and dated W4.5 status/authorization text remain historical, not current runtime status. This supplemental exact PO/TL agreement covers only changed S2 content."
+  },
+  "unaffected_stories": {
+    "content_refs_source": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json#/unaffected_story_content_refs",
+    "all_nine_file_and_embedded_content_refs_match": true,
+    "file_sha256_before_equals_after": {
+      "S1": "1f210336fa1ea12d198114443173bae4e04b2922c120323b5d2334bb6f2b8ba6",
+      "S3": "d2e0991476c710bba39faa1d4e68923b9bd5b164ae89fb18a0dc7059ff3cbc5e",
+      "S4": "fdc87339d717e82fe44f20d697aaf5f63f74409e812328ea4429e42cdfb51530",
+      "S5": "d2a83e50cea76199caba9ef3c8c32df786e8e81e1abc4e222961650eba31e5b4",
+      "S6": "5f4430cc4da1cefa61ce392a8969edd73bec2fd4bb460f15541d79195758bb08",
+      "S7": "a4557c83404b0c93c87b26cde58af28b76d564ac3edc988290df1c0193aaff5f",
+      "S8": "6c7fd34955f9c1730b9ba5bab8314b972ff9156463888cbdb009222ce6722457",
+      "S9": "038d260eb088ee1dd5dda007782aceb2b778612bc7b812391a9d92d84f167c93",
+      "S10": "892bc783e5b8990620c4b24f17b6456d3de3d54715a610b72d5e5008edb9bc58"
+    },
+    "runtime_preservation": "No writes to other story files or their embedded plan objects. S1 file in_review and embedded pending were observed as existing snapshots, not reconciled or treated as acceptance. Concurrent producer-owned state is not restored from the plan.",
+    "progress_sha256_before_equals_after": "5cb013b88ca1d96fa7278bf50258232ff5211b119364cf06a9a92b3554032f89"
+  },
+  "validation": {
+    "story": {
+      "tool": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909/tools/workflow_rules.py",
+      "arguments": "--root <operating_root> validate story <absolute project stories/S2.json>",
+      "exit_code": 0,
+      "actual_stdout": "OK"
+    },
+    "strict_plan": {
+      "tool": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909/tools/delivery.py",
+      "arguments": "plan --root <project_root> --input <absolute project stories/execution-plan.json>",
+      "legacy": false,
+      "exit_code": 0,
+      "actual_stdout": {"valid": true, "errors": []}
+    },
+    "cross_file_S2_equality": true,
+    "frozen_story_content_ref_matches_PO_and_TL": true,
+    "exact_patch_proof": "Reversing only the recorded S2 boundary/agreement, plan TL association and revision changes reconstructs the exact original SHA256 bytes of both files. No unrelated plan edits or whole-bundle regeneration.",
+    "metadata_checks_only": true,
+    "product_tests_run": false,
+    "global_failures_resolved_or_waived": false
+  },
+  "execution_status": {
+    "S2_boundary": "approved_and_persisted_only",
+    "S2_started": false,
+    "S1_gate_source": "Current A1 instruction: A8 rejected attempt1, F001..F004; same A5 ses_d9b010c37ffe2sGI2OQ0ihKIyN is fixing them within S1. Not polled or independently reviewed by A4.",
+    "S1_reviewer_context": "ses_d9b00838cffeafL90q7Q2OhKP1",
+    "required_before_S2": ["Actual S1 approval by the existing independent A8 after concrete fix-delta review", "A4 reconciliation/freeze of the approved S1 interface", "A1 assignment of planned S2 owner A6"],
+    "no_unblocking_claim": "This agreement does not resolve F001..F004, approve S1, release native work, prove interface readiness or advance progress.",
+    "gitignore_unchanged_sha256": "9fba04d15e3db898b4f56ac6e05e8d5f1f8fa770b1c5049ff8844093947be17a",
+    "future_remediation": "A6/S2 must recheck and preserve existing .gitignore bytes before the exact approved additive edit, complete existing package/inventory integration and supply actual verification. Global diagnostics remain open pending that work and applicable final integration checks.",
+    "writes_this_action": ["stories/S2.json", "stories/execution-plan.json", "implementation/minimal-plan-delta-persistence.json"],
+    "not_performed": ["product/config/.gitignore edits", "PRD/PID/core/frozen changes", "progress or S1 status changes", "agents/polls or code review", "commits or Git mutations", "Docker/native/provider/browser/global installation", "new permission/risk decision or telemetry reconstruction"]
+  }
+}

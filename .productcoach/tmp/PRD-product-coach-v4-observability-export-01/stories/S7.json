@@ -1,0 +1,114 @@
+{
+  "story_id": "S7",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Explicar tiempo, waits y llamadas de un paso sin sumar concurrencia como wall time.",
+  "product_value": "El stakeholder inspecciona límites observados, trabajo abierto, retries y auxiliares con n/missing en reporte y perspectiva tiempo.",
+  "owner_role": "A6",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO V3-P2/P3, SQL/extended y dashboard time más detail de calls/waits",
+    "relojes/boundaries/count_basis completos vs parciales y errores"
+  ],
+  "excluded_behavior": [
+    "No CPU medida inferida, espera humana adivinada, calls desde handoffs/spans ni request rows creadas de coarse counts"
+  ],
+  "technical_contracts": [
+    "C1,C2,C5,C6,C8 y Q-HONEST/VIS; valid paired duration, union intervals por actor y cohortes compatibles",
+    "Monotonic same observer preferido, UTC cualificado si no; retry dispatch distinto de workflow iteration; model logical dispatch no cuenta HTTP provider attempts"
+  ],
+  "implementation_steps": [
+    "Añadir fórmulas intervalos/waits/calls y oráculos independientes a registry/extended/SQL.",
+    "Implementar vista time y detalle calls con tablas y estados abiertos/invalid/missing.",
+    "Comparar valores por filtros y obtener evidencia manual de datos/definiciones/bounds."
+  ],
+  "escalate_when": [
+    "Fuente cambia count_basis o no permite emparejamiento: preservar unknown, no inventar campos.",
+    "Cambio de contrato compartido requiere tocar adapter en paralelo: serializar y revisar consumidores afectados."
+  ],
+  "requirement_refs": [
+    "OBX-009",
+    "OBX-010",
+    "OBX-014",
+    "OBX-021",
+    "OBX-024",
+    "OBX-027"
+  ],
+  "boundaries": [
+    "tools/observation_report.py",
+    "observability/metrics.v1.json",
+    "observability/sql/002-analysis.sql",
+    "observability/grafana/dashboards/time.json",
+    "observability/grafana/dashboards/work-detail.json",
+    "tests/observability/test_time_analysis.py",
+    "tests/observability/fixtures/time"
+  ],
+  "depends_on": [
+    "S6"
+  ],
+  "parallel_group": "time",
+  "local_planner": "mandatory",
+  "shared_resources": [
+    "scratch:stack-serial",
+    "db:scratch-pc-serial",
+    "ports:scratch-serial",
+    "docker:approved-daemon-serialized"
+  ],
+  "review_family": "obx-analysis",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-SEC-001",
+    "STD-SEC-003",
+    "STD-FE-001",
+    "STD-FE-002",
+    "STD-FE-003",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S7-C1",
+      "criterion": "Duraciones/waits/calls mantienen poblaciones y límites.",
+      "case": "V3-P2: A[0,10],B[5,15], open y negative, wait A[2,4] completo vs parcial; dos dispatches misma generación, tool begun y proposal blocked, aux coarse count.",
+      "expected": "A/B10s, union15/request-seconds20/wall15; wait2 y non-wait8 solo si coverage completa, parcial unclassified; open/negative fuera de completados; retry1 adicional, blocked distinto, count_basis preservado sin N filas ficticias.",
+      "requirement_refs": [
+        "OBX-009",
+        "OBX-010",
+        "OBX-021",
+        "OBX-024"
+      ],
+      "verification": "CHK-S7-TIME: unittest test_time_analysis y OBX-ORACLE-duration/wait/calls/aux, expected PO no emitidos por código bajo prueba; SQL/extended/filter parity."
+    },
+    {
+      "id": "S7-C2",
+      "criterion": "Perspectiva tiempo y detalle explican fuente/unknown sin contenido.",
+      "case": "Tiempo/calls con distintos relojes/source missing, filtros/refresh/error y navegación a request/step.",
+      "expected": "Unidades/n/N/boundaries/fuente/missing visibles, frames as-of propios; ningún wait parcial parece CPU ni error parece cero; C6 tablas navegables y no payloads.",
+      "requirement_refs": [
+        "OBX-014",
+        "OBX-021",
+        "OBX-024",
+        "OBX-027"
+      ],
+      "verification": "CHK-S7-TIME-UI: query/frame/marker/URL tests y A6 captura real; A3/A7 VIS-03/05/06/07 pendientes, no browser automation."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/6",
+    "tl_ref": "A4-W44-CANDIDATE-1-S7",
+    "content_ref": "sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f"
+  },
+  "status": "pending"
+}

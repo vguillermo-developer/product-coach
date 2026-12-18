@@ -1,0 +1,28 @@
+# Brief produced by A1 in W1.2 (skills/clarify-and-brief) and handed to A2. A2 never reads the raw prompt or the intake_packet.
+schema: stakeholder_brief.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-workflows-handoffs-01
+purpose: Structured, stakeholder-confirmed statement of the change that W2 (or W8.1) can act on.
+required_keys: [brief_id, intake_packet_id, problem, desired_outcome, actors, scope_in, scope_out, acceptance_hints, constraints, visual_slice, open_risks, assumptions_accepted_by_stakeholder, brief_completeness_score, scope_freeze_status, critical_unknowns]
+fields:
+  brief_id: {type: string}
+  intake_packet_id: {type: string, description: "trace reference only"}
+  problem: {type: string}
+  desired_outcome: {type: string}
+  actors: {type: list, items: string, min_items: 1}
+  scope_in: {type: list, items: string, min_items: 1}
+  scope_out: {type: list, items: string}
+  acceptance_hints: {type: list, items: string}
+  constraints: {type: list, items: string}
+  visual_slice: {type: boolean}
+  visual_context: {type: object, required_when: "visual_slice == true", description: "affected screen/flow, viewport/device, visible states, evidence refs"}
+  open_risks: {type: list, items: string}
+  assumptions_accepted_by_stakeholder: {type: list, items: string, description: "only assumptions the stakeholder explicitly accepted"}
+  brief_completeness_score: {type: number, min: 0, max: 1}
+  scope_freeze_status: {type: enum, values: [draft, frozen]}
+  critical_unknowns: {type: list, items: string, description: "added by this PRD to make the W1 gate checkable; must be empty to hand off"}
+  increment_candidate: {type: boolean, description: "W1.3 flag only; W8.1 decides the path (Q-WF-001)"}
+rules:
+- id: SB-001
+  text: "W1 gate: brief_completeness_score >= 0.85, critical_unknowns empty, scope_freeze_status=frozen."

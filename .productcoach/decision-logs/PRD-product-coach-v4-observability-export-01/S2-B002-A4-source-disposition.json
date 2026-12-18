@@ -1,0 +1,58 @@
+{
+  "record_kind": "A4_technical_source_blocker_disposition_not_stakeholder_authority",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S2",
+  "blocker_id": "S2-B002-grafana-amd64-glibc-source",
+  "origin_family": "native-source-provenance",
+  "origin_blocker_id": "S2-B001-native-source-provenance",
+  "original_story_iteration": 1,
+  "owner": "A4",
+  "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "span_id": "w51-a4-S2-B002-glibc-provenance-20261218-01",
+  "parent_span_id": "w51-a6-S2-native-closure-continuation-20261218-01",
+  "outcome": "blocked_source_build_mapping_unresolved_decision_needed",
+  "confidence": "high_artifact_match_and_specific_remaining_evidence_gap",
+  "evidence_directory": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/A4-B002-glibc-20261218-01",
+  "disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-A4-B002-disposition.md",
+  "proof": {
+    "approved_grafana_amd64_child": "39ea0b320e028714b493a24fe8b3fc6223bbced72c3af22016fa485e74c0d2f5",
+    "layer_sha256": "98c9a99b259a28ea2190c5da4f69264870e764fe089c04e98975407a132df124",
+    "compiled_tar_sha256": "708e4413b5ebfee30d32415b9eefb100b0abc9a75610e75ccbbb27737ed0139c",
+    "seven_full_binary_hashes_match_layer_tar_and_retained_files": true,
+    "loader_alias_verified": true,
+    "exact_GNU_source_archive_hash_and_patches_mapped": false,
+    "actual_immutable_builder_compiler_configure_install_inputs_mapped": false,
+    "binary_executed_or_rebuilt": false,
+    "verifier_ref": "verify_b002_evidence.py",
+    "actual_run_ref": "verification-run.json",
+    "verifier_exit_zero_means_evidence_consistency_not_source_compliance": true
+  },
+  "recommendation": {
+    "first": "A1 arrange explicitly authorized Grafana binary-hash-specific source/build record request; preserve exact pins/profile.",
+    "contact_sent": false,
+    "if_unavailable_or_unsuccessful": "A1/A2 choose evaluation of explicit derived-profile omission, controlled source-built replacement, or different official base/profile before any changed recipe/artifact.",
+    "evaluation_not_started": true,
+    "new_permissions_or_dependency_authority_granted": false,
+    "positive_same_A6_prerequisite_gate": false,
+    "downstream_implementation_authorized_by_this_record": false
+  },
+  "consolidated_remaining_rows": {
+    "B002": "concrete_source_build_evidence_blocker",
+    "postgres_base_Debian_PGDG": "ordinary_planned_incomplete_source_integration_preserve_mixed18_and_libpq19_inventory",
+    "gosu_both_targets": "ordinary_planned_unowned_Go_binary_mapping_not_established_unavailability",
+    "grafana_Alpine_OS_and_approved_SSL_delta": "ordinary_planned_incomplete_source_patch_notice_integration",
+    "grafana_Go_executable_retained_plugins_selected_PG": "ordinary_planned_corresponding_source_mapping_integration",
+    "approved_derived_omissions_and_plugin_replacement": "existing_recipe_reconciliation_not_permission_to_remove_glibc",
+    "mapped_receiver_Python_components_and_companion": "preserve_mapped_rows_complete_pending_checks_no_blanket_acceptance"
+  },
+  "preserved": {
+    "crypt_identity_resolved": true,
+    "S2_blocked": true,
+    "PRD_READY": true,
+    "five_source_checks_pending": true,
+    "same_producer_reviewer_original_history": true,
+    "committee_2of3_fail_continue_search_QA_dissent": true,
+    "Docker_isolation_risk_accepted_UNVERIFIED": true,
+    "all_evidence_retained_even_after_DONE": true
+  }
+}

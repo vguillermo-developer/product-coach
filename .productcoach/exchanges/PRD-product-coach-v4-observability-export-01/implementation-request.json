@@ -1,0 +1,27 @@
+{
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "source_request_ref": "conversation-20261209-explicit-implementation-request",
+  "implementation_requested": true,
+  "plan_approval": "pending W4.6 architecture and plan presentation",
+  "preparation_authorization": {
+    "source_ref": "conversation-20261209-preparation-question-accepted",
+    "approved": true,
+    "scope": [
+      "Only applies_to role metadata A7 -> A6 in docs/engineering/standards/project.md",
+      "Only applies_to role metadata A7 -> A6 in docs/engineering/standards/stack.md",
+      "Bootstrap, pin and verify frozen runtime within this worktree's .productcoach/local-toolset/"
+    ],
+    "completed": true,
+    "config_validation": "valid",
+    "runtime_content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909"
+  },
+  "not_authorized": [
+    "Global installation or deployment of this working copy",
+    "Provider, credential, permission or unrelated configuration changes",
+    "Commits on stakeholder branches or pushes",
+    "Automated browser/E2E validation",
+    "Skipping W4 planning, dependency evaluation or plan approval",
+    "Replacing, live-syncing or refreshing the pinned operating runtime mid-PRD"
+  ],
+  "native_validation": "Plan must specify isolated verification and applicable authorization before native capture claims"
+}

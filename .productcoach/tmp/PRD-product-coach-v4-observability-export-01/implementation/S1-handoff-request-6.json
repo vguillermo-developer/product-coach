@@ -1,0 +1,102 @@
+{
+  "record_kind": "pending_handoff_request",
+  "status": "awaiting_same_independent_A8_attempt6_disposition",
+  "contract_ref": "core/schemas/handoff.v1.yaml",
+  "original_loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "review_memory_revision_read": 19,
+  "finding_disposition": "Producer response for F001 physical-main ownership only. Corrected canonical admission and A8-resolved F002-F005 preserved; no finding resolutions or approval by producer.",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "prior_attempts": [
+    {
+      "attempt": 1,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+    },
+    {
+      "attempt": 2,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md"
+    },
+    {
+      "attempt": 3,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md"
+    },
+    {
+      "attempt": 4,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-4.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md"
+    },
+    {
+      "attempt": 5,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-5.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md"
+    }
+  ],
+  "note": "Receiver result intentionally unset. New authority is wrapper override_ref plus ordinary payload reference, never an unknown strict handoff field. Five rejected attempts, earlier authorities and work-local closure retention preserved.",
+  "handoff_candidate": {
+    "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-6",
+    "trace_id": "PRD-product-coach-v4-observability-export-01",
+    "work_id": "PRD-product-coach-v4-observability-export-01",
+    "from_workflow": "W5",
+    "to_workflow": "W5",
+    "from_step": "W5.1",
+    "to_step": "W5.2",
+    "sender": "A5",
+    "receiver": "A8",
+    "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "attempt": 6,
+    "change_rationale": "New explicitly authorized targeted F001 correction after five preserved rejections: reuse the exact existing private-main pathname/parents/resolution predicate as a readonly admission-entry check, before resolve/import/attachment/assignment/v1. Bind declared path to the actual SQLite main connection/ledger and revalidate the same predicate/identity under the existing transaction before resolve/apply/reserve. Valid B invocation does not authorize private A main; correct B/shared-common/availability paths remain valid. Canonical W1/R/O admission/recovery, joint reservation and F002-F005 remain unchanged. Actual red-first B-to-A repro, final80/80 focused controls and exact attempt5-based two-file delta supplied. No schema/API/dependency/storage redesign or S2 changes.",
+    "payload_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-local-plan.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-red-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-diff.patch",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-telemetry.json",
+      ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json",
+      ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-4.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-5.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md"
+    ],
+    "temporary_context_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-technical.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-product.md"
+    ],
+    "cleanup_condition": "Preserve all this work's tmp/exchanges/decision logs/telemetry, historical reviews/checks/patches/source bases and conflicting evidence even after acceptance/DONE for the stakeholder analytical report under closure-evidence-retention.json. No normal evidence purge or historical repair; work-local exception, not distributed behavior.",
+    "expected_outputs": [
+      "Same persistent independent A8 reviews this concrete attempt6 F001 physical-main ownership delta and affected regressions, retaining five rejections and the new bounded authority in the original loop.",
+      "Only A8 supplies its receiver result and finding dispositions. Retain corrected canonical admission and F002-F005 resolutions. Remaining blockers follow frozen escalation; no automatic attempt7 or further correction is authorized.",
+      "Keep S2 pending until actual S1 approval/freeze, no QA/global/native/PG/UI claims, and retain every working evidence artifact even after DONE for the later report."
+    ],
+    "pending_events": []
+  },
+  "override_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json",
+  "original_rejections": 5,
+  "reset_loop": false,
+  "fix_delta_sha256": "977913d679893eef16930ab972022d90e562c4e170e4ab0a3a610df3b99d7eea",
+  "prior_continuation_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+  "closure_retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "prior_authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-identity-admission-continuation.json"
+}

@@ -1,0 +1,42 @@
+{
+  "decision_id": "SD-OBX-S1-SEMANTIC-REPLAY-CONTINUATION-20261215",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S1",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-15T12:17:30Z",
+  "decision": "authorized_bounded_continuation_after_escalation",
+  "source_request_ref": "conversation-20261215-F001-semantic-replay-continuation",
+  "interaction_channel": "native_ui",
+  "selected_option": "Corregir y revisar",
+  "explicit": true,
+  "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "original_rejections": 3,
+  "repeated_failure": true,
+  "reset_loop": false,
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "review_memory_revision_at_escalation": 15,
+  "technical_strategy_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-technical.md",
+  "product_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-product.md",
+  "prior_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+  "prior_continuation_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+  "authorized": [
+    "One targeted correction of the remaining OBX-S1-F001 semantic replay defect within S1",
+    "Establish evidenced originality before creating a new semantic intent; a freshly minted intent is not historical continuity proof",
+    "Retain explicit pending/uncertainty when the possible original is inaccessible, then reconcile to the original receipt/body when proof returns",
+    "Verify the exact common-only semantic recording, old-checkpoint restoration, common outage and same-event replay case",
+    "Preserve legitimate fresh fallback recording, partial-intent recovery, the resolved native ownership/context fixes and affected regressions",
+    "Submit only the concrete correction delta to the same independent reviewer"
+  ],
+  "preserved_resolutions": ["OBX-S1-F002", "OBX-S1-F003", "OBX-S1-F004", "OBX-S1-F005"],
+  "next_review_attempt": 4,
+  "not_authorized": [
+    "Accepting duplicate identity/continuity defects as product risks",
+    "Resetting history, weakening criteria, adding dependencies or widening story boundaries",
+    "Unlimited further retries or replacement of actors to evade the loop",
+    "Starting S2 before actual S1 approval and interface freeze",
+    "Global/home installation, host/provider/security changes, actual native/provider paid runs, browser/E2E automation, stakeholder-branch commits or pushes"
+  ],
+  "risk_scope": "Continuation exception for this bounded loop only, not acceptance of bugs or product delivery.",
+  "on_remaining_blocker": "Preserve the same loop and apply frozen escalation/limit rules; no further automatic retry is granted."
+}

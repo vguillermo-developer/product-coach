@@ -1,0 +1,36 @@
+{
+  "decision_id": "SD-OBX-S2-PAUSE-20261218",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-18T16:20:02Z",
+  "source_request_ref": "conversation-20261218-B002-disposition-question",
+  "normalization_status": "enabled",
+  "interaction_channel": "native_ui",
+  "decision": "pause_S2",
+  "explicit": true,
+  "selected_option": "Pausar S2",
+  "effect": "Pause further S2 execution, provenance investigation, external contact and alternative evaluation until an explicit stakeholder resumption decision. S2 remains blocked; pausing does not resolve or waive the source/build prerequisite.",
+  "evidence_refs": [
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-A4-B002-disposition.md",
+    ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-prerequisite-blocker-return.md"
+  ],
+  "retained_state": {
+    "PRD": "READY",
+    "S1": "approved; exact interfaces frozen",
+    "S2": "blocked; execution paused by stakeholder",
+    "crypt": "resolved",
+    "B002": "compiled binary identity established; exact source/patch/build mapping unresolved",
+    "stack": "Last actual observation stopped; no new Docker observation or action performed for the pause",
+    "code": "Partial implementation retained uncommitted; latest changes not fully validated",
+    "review": "No S2 A8 submission, QA transition or product acceptance"
+  },
+  "not_authorized": [
+    "External contact or publication",
+    "Dependency, artifact, recipe or base substitution",
+    "Source/legal gate waiver",
+    "Automatic continuation based solely on earlier go-ahead or an older reminder"
+  ],
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "retention": "Preserve all code, data, source archives, source bases, patches, failures/successes, tmp, exchanges, decisions and telemetry, including after DONE.",
+  "telemetry_mapping": "stakeholder_decision reject refers only to declining immediate continuation, contact and alternative evaluation; it is not rejection of the product, PRD or S1 review."
+}

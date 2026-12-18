@@ -5,7 +5,7 @@ kind: skill
 status: ready
 owner_prd: PRD-product-coach-v4-observability-01
 used_by: [A1, A2, A3, A4, A5, A6, A7, A8]
-loads: [core/schemas/telemetry_event.v1.yaml]
+loads: [core/schemas/telemetry_event.v1.yaml, core/schemas/pc_observation.v1.yaml]
 migrated_from:
   - references/policies/operational-artifacts.md#telemetry
 ---
@@ -33,6 +33,39 @@ model identities cannot be silently replaced by the delta. Unknown usage at
 step end becomes `unavailable`, not zero. Existing direct/fallback paths and
 pending event IDs remain unchanged. Helpers do not record an agent's judgement
 on behalf of another actor, authenticate model origin or remove mandatory events.
+
+## Metadata-only combined recording
+- For a registered invocation, use the same existing actor-owned recording
+  action through `<loaded-root>/tools/observability.py semantic-record --project
+  <project> --runtime-root <loaded-root> --observability-root <common-state>
+  --input -`. Stdin is `{"schema":"pc_semantic_record.v1","invocation_id":
+  "<returned UUID>","event":{...existing actor-owned event...}}`, optionally
+  with a validated `pc_binding.v1` from actual native dispatch context.
+- Preserve event IDs/timestamps when carrying pending events. The combined
+  command returns one `pc_binding_receipt.v1`; `pending` is not successful
+  delivery/activation. Retry the same invocation/event after a partial write:
+  the durable intent reconciles v1 JSONL and SQLite, not a fictional cross-file
+  transaction. Native binding activation additionally needs verified host receipt
+  acknowledgment, not a model's assertion about session/thread/role.
+- This new path selects safe metadata **before its own v1 append** and before
+  outbox/network. Use opaque UUIDs for event/trace/span/context/model identities,
+  `PRD-<opaque UUID without hyphens>` for a safe work reference (or `kickoff`).
+  An explicitly named existing canonical PRD is also accepted: the helper
+  registers its stable opaque work handle without scanning, preserves the known
+  work/trace in local v1, and queues only opaque references. Use only closed
+  enums/counts. Required unsafe IDs/refs reject safely;
+  optional free-text reason/ref/custom fields are not forwarded. Keep the
+  project/work association with the producing context; do not hash content to
+  manufacture an identity. Never export an existing legacy event whole.
+- Standalone `telemetry.py record`, strict v1 `validate`, default `report`,
+  existing historical files and direct/pending fallback retain their original
+  contract. A native observer may record objective metadata with unknown actor;
+  it cannot invent semantic decisions. Unknown usage remains unavailable.
+- Sources supply stable measurement/source keys and explicit monotonic revisions;
+  replay reuses the locally persisted original record and observed time.
+  Native source/coverage/reportedness/attribution are separate, including
+  field-level reportedness for defaulted versus actually reported zero.
+  No model request is added to measure or transport telemetry.
 
 ## Procedure
 1. Record each event with one short command:

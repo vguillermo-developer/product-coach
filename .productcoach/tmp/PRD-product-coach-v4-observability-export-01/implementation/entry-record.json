@@ -1,0 +1,155 @@
+{
+  "record_kind": "W5_entry_A4_receiver_disposition",
+  "date": "2026-12-11",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "actor": "A4",
+  "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "scope": "Operational W5 entry only; accept W4 payload and prepare first A5 request, without code, agents, Docker or git mutations.",
+  "result": "accepted",
+  "handoff_ref": ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/W4-W5-handoff.json",
+  "handoff_sha256": "3fda0f8cd9514bcf5a0484d5022f0bd29e5708f4fc73d5e57e14c22f3d37d6ef",
+  "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-W4-W5-1",
+  "runtime": {
+    "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+    "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+    "content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+    "context_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/runtime-context.json",
+    "context_sha256": "2d723a7abb96f4a77f7fff046bb7ab1636a5cfc05697e66d3f3b754a3b33667d",
+    "pin_ref": ".productcoach/local-toolset/pins/PRD-product-coach-v4-observability-export-01.json",
+    "verification": "Reuse A1-reported work-id manage.py check valid=true. Pin and runtime-context identity agree with the fixed supplied root; no duplicate management check, ACTIVE resolution, pin/bootstrap or refresh.",
+    "operating_sources": "Loaded SKILL.md, A4 role/loads, W5, decompose-stories, delivery/handoff and telemetry contracts only from this frozen root. Live plan/product/docs/tests are inputs/product, not new operating instructions.",
+    "handoff_rule": "Pass this same absolute project/root/work tuple to every later role, including A5/A6, persistent separate A8 and fresh A7; do not resolve another runtime mid-work.",
+    "utilities": "Operational Python modules/CLIs loaded from absolute frozen/tools with -B; output roots and instance paths point explicitly to the real project. workflow_rules --root is the frozen schema/role root, not the live project."
+  },
+  "approved_inputs": {
+    "plan_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "story_manifest_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/plan-persistence-result.json#/story_manifest",
+    "story_file_and_content_identity": "10/10 match persisted manifest, embedded plan and genuine PO/TL planning_agreement using frozen workflow_rules.story_content_ref; all remain pending implementation.",
+    "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5",
+    "architecture_sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740",
+    "resolution_sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "candidate_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266",
+    "standards_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json",
+    "po_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json",
+    "prd_state": "READY",
+    "reviewed_definition_sha256": "fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+    "current_full_PRD_sha256": "f3df0981f37b2f68f54868236920b5a5100884ecabefe3acdf04c6ef5c5fbf21",
+    "historical_status_note": "Plan and freshness records preserve their time-of-recording pending/no-go-ahead text. The later exact durable A1 go-ahead changes current execution authority, not approved story contents or historical hashes. PRD activity notes after W3 do not change the reviewed definition."
+  },
+  "entry_conditions": {
+    "stories_and_execution_plan": "satisfied; frozen strict joint validation returned valid=true/errors=[]",
+    "stakeholder_go_ahead": {
+      "ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+      "sha256": "832fb4d35328012e9848d4d2766465e1f07111c48b4579db5d91b90dfc71fe9a",
+      "decision_id": "SD-OBX-W46-GO-AHEAD-20261211",
+      "explicit": true,
+      "plan_hash_match": true
+    },
+    "freshness": {
+      "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/pid-freshness-w4.6.json",
+      "sha256": "63a79399adc80ca1004c4ce8a1559b92ba6d2c932208321e54d02ec827a0cae9",
+      "result": "fresh",
+      "semantic_review": "pass; no conflicts",
+      "PID_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+      "current_PID_bytes_match_recorded_fresh_hash": true,
+      "recomputed_freshness_or_new_PO_judgment": false
+    },
+    "ui_preimplementation": {
+      "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/ui-preimplementation-review.md",
+      "sha256": "18cbedc218d5cd249b23ea1f62470c12d3bc8d00d04ab114ed713d226ec00c75",
+      "verdict": "ui-ready-for-visual-implementation",
+      "actual_UI_accessibility": "not_run; mandatory future A3 post-review preserved"
+    },
+    "dependency": {
+      "disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md",
+      "status": "closed_with_scoped_risk_exception",
+      "committee": "2/3, unanimity fail, continue-search, QA reject unchanged",
+      "risk_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+      "risk_sha256": "e1825efb17691c64aa6a39909ebd30e68c82f5667b773423fd23f7a723a4bf2d",
+      "treatment": "Existing Docker without extra Engine/backend/routing guard; 127.0.0.1 config/auth/genuine ownership/privacy/durability remain required. Effective isolation unverified/risk accepted, no whole AC006 PASS. No committee reopening or new waiver."
+    },
+    "residual_entry_blockers": []
+  },
+  "roster": [
+    {"role":"A4","responsibility":"coordinate boundaries/sequence and later serial integration; never implement S1 or own A8 verdict","context_id":"ses_da4531ed9ffesQXmSRjU7NBLNr","state":"entry accepted"},
+    {"role":"A5","responsibility":"first producer for S1 sequential foundation","context_id":null,"state":"pending A1 assignment; not launched/dispatched/accepted by an invented producer"},
+    {"role":"A6","responsibility":"later visual/full vertical story owner per approved plan","context_id":null,"state":"future assignment by A1"},
+    {"role":"A8","responsibility":"persistent code review separate from every producer; same review history across corrections and integrated review","context_id":null,"state":"future A1 assignment after code; independence required, not yet achieved/claimed"},
+    {"role":"A7","responsibility":"fresh nonproducing validation at W6","context_id":null,"state":"future; W4 dependency QA context is not automatically W6 validation"}
+  ],
+  "first_A5_assignment_request": {
+    "request_id": "A4-S1-IMPLEMENTATION-REQUEST-20261211",
+    "dispatch_owner": "A1",
+    "status": "ready_for_assignment_not_sent_or_accepted",
+    "story_id": "S1",
+    "owner_role": "A5",
+    "producer_context_id": null,
+    "story_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    "story_file_sha256": "5739e2cc45d6d80695466a3afa48396c2f05c3f323e7b2f6b506905ea4122101",
+    "story_content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+    "mode": "agent(code) for A5 only after A1 assignment; this A4 entry writes operational records only",
+    "working_tree": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+    "depends_on": [],
+    "parallel_group": "foundation",
+    "worktree": null,
+    "branch_or_commit_action": "none for sequential S1; do not create the future S3-S5 parallel base/branches yet",
+    "local_planner": "optional per exact S1; retain focused implementation steps/checks and reconciliation notes",
+    "operating_load": "Use runtime.productcoach_root/SKILL.md, agents/software-engineer.md and its loads, skills/implement-story/SKILL.md and current W5.1. All operational helpers from frozen root with real project/output arguments.",
+    "product_input_refs": ["S1.json","execution-plan.json shared_contracts C1/C2/C3/C8 and Q-PRIV/HONEST/LIGHT/DUR/COMPAT","architecture.md sections4-7/13 PO-2","standards-effective.json","product-acceptance-input.md F-P1..3/V1-P1..3","implementation-go-ahead.json"],
+    "boundaries": [
+      "core/schemas/pc_observation.v1.yaml",
+      "tools/observation_contract.py",
+      "tools/observation_state.py",
+      "tools/observability.py",
+      "tools/telemetry.py",
+      "SKILL.md",
+      "skills/record-telemetry/SKILL.md",
+      "tests/observability/__init__.py",
+      "tests/observability/adapters/__init__.py",
+      "tests/observability/test_contract.py",
+      "tests/observability/test_state.py",
+      "tests/observability/test_delivery.py",
+      "tests/observability/test_identity.py",
+      "tests/observability/fixtures/shared"
+    ],
+    "instruction": "Implement only the exact S1 offline record/reopen/status/replay and minimal identity/provenance/receipt outcome. Preserve existing semantic telemetry/default report, metadata selection before persistence, finite budgets and source replay. Treat live SKILL/recording prompt edits as product code only, never new operating instructions. No self-hosting bootstrap/AGENTS/local-toolset export.",
+    "verification": ["CHK-S1-CONTRACT","CHK-S1-OFFLINE","CHK-S1-IDENTITY-OTLP","focused live-product unittest/fake clock/owned contract receiver/concurrency and legacy validate/report regressions as specified by S1"],
+    "test_scope": "Stdlib offline fixtures in explicit repository-owned scratch registry/outbox roots; Docker calls stubbed/denied. No actual Docker/native/provider/browser/global setup in S1.",
+    "return_to": "A4 via A1 coordination: exact changed files/diff, tests with actual expected/observed results, safe reconciliation notes, source/contract changes or blockers and request for separate A8 review. No self-review approval or QA transition.",
+    "escalate": "Boundary crossing, missing selected interface, non-stdlib dependency, unsafe metadata, actor/source inference or false durable/native claim -> A4 before proceeding; preserve the same story/loop."
+  },
+  "execution_permissions": {
+    "now_authorized_by_durable_go_ahead": ["ten agreed stories and local tests","future disjoint temporary parallel worktrees/branches and operational commits only, never stakeholder branch/push","pinned pull/build and own isolated scratch Docker start/stop/fault/query later in applicable stories"],
+    "not_used_in_this_entry": ["code implementation","product tests","Docker pull/build/start/stop/query","native/provider/browser execution","branches/worktrees/commits"],
+    "still_not_authorized": ["real home/global install","Docker install/upgrade/daemon/firewall/context or permission bypass","provider/credential/trust or unrelated config changes","actual native/provider paid runs or integration setup outside approved test scope","automated browser/E2E","stakeholder branch commits/push","skip independent review/native/UI evidence or product acceptance","frozen-runtime refresh/change"],
+    "Docker_scope": "Own .productcoach/tmp/<work>/validation-sandbox identity/ports/DB/data only, serialized tests; no unrelated services or broad/user data deletion.",
+    "future_evidence_not_entry_blockers": ["native observed runs need separate authority and remain pending, never all-unavailable PASS","manual UI evidence/operator access and A3 post-review remain future","all A8 per-story plus integrated reviews required before any READY->QA"]
+  },
+  "existing_work_to_preserve": [
+    {"path":"docs/engineering/standards/project.md","sha256":"8389c5b02f7eed64f8e33bda8dde14fca229300637048f6b694311c05c170bac"},
+    {"path":"docs/engineering/standards/stack.md","sha256":"8c6c83c849f514d26bde7bfa88d4fc29132a635630c10150a5df0295e2a730e2"},
+    {"path":"docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md","sha256":"f3df0981f37b2f68f54868236920b5a5100884ecabefe3acdf04c6ef5c5fbf21"}
+  ],
+  "validation": {
+    "runtime_tools_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909/tools",
+    "preflight": "Frozen Repo(strict joint)/story_content_ref validates 10/10 files/agreements, exact plan hash, bundle/roots, canonical READY definition, recorded freshness/PID bytes and risk/architecture identities.",
+    "frozen_delivery_plan_actual_stdout": {"valid":true,"errors":[]},
+    "frozen_delivery_plan_legacy_flag": false,
+    "handoff_post_write": "Frozen tools/workflow_rules.py --root <frozen> validate handoff <absolute real-project W4-W5-handoff.json> returned exit0 OK; every payload ref exists. Exact S1 request boundaries/content and unchanged existing user-file hashes checked.",
+    "progress_resume_actual": {"errors":[],"workflow":"W5","step":"W5.1","step_name":"Story implementation","skip":[],"open_handoffs":[],"pending_events":[]},
+    "scope": "Metadata/entry checks only, no product behavior evidence or host audit"
+  },
+  "telemetry": {
+    "step_span": "w51-a4-entry-20261211-01",
+    "step_start_event_id": "e368eae027cd4870a460a954156419f0",
+    "sender_W4_span": "obx-a1-plan-approval-recording-20261211",
+    "sender_context_source": "Actual A1 W4.6 telemetry for durable go-ahead; no A1/A5 decision reconstructed",
+    "handoff_event_id": "988012f6e6084931abd4bf4ab3b20302",
+    "step_end_event_id": "219f0fbd5a064df6a2a677537b4893fd",
+    "handoff_and_end": "Own receiver acceptance and entry-only finalization recorded by frozen helper with errors=[]; S1 implementation remains pending. Token usage unavailable without counts."
+  },
+  "next_action": "A1 assigns a real A5 context for S1 with this fixed project/work/runtime tuple. A4 does not spawn/poll or implement; S1 remains pending until producer starts. A8 assigned separately after code, no QA transition."
+}

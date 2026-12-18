@@ -1,0 +1,40 @@
+{
+  "decision_id": "SD-OBX-W46-GO-AHEAD-20261211",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "decision": "go_ahead",
+  "source_request_ref": "conversation-20261211-plan-and-isolated-docker-approval",
+  "interaction_channel": "native_ui",
+  "explicit": true,
+  "plan_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+  "plan_sha256": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+  "freshness_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/pid-freshness-w4.6.json",
+  "freshness_result": "fresh",
+  "pid_commit": "55805dff03b81bf09fdaf7edb333ac31b4123c78",
+  "approved": [
+    "Implement the ten agreed stories and run local tests under the reviewed plan",
+    "Use disjoint temporary worktrees, branches and operational local commits for planned parallel stories; no commits on the stakeholder branch and no pushes",
+    "Download/build the pinned dependency versions and run the project's own isolated Docker stack in repository-owned temporary paths",
+    "Start/stop the own scratch stack, perform failure/durability tests and query its API/SQL; do not touch unrelated services",
+    "Preserve the previously accepted scoped Docker isolation risk and all other reviewed controls"
+  ],
+  "docker_test_scope": {
+    "root": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/",
+    "isolation": "Own Compose identity, ports, database and data directories; serialized live-stack tests",
+    "host_changes": false,
+    "real_home_or_global_install": false,
+    "data_deletion": "No broad deletion or removal of unrelated/user data; preserve persistent test data until ordinary authorized cleanup"
+  },
+  "not_authorized": [
+    "Global/home installation or deployment of the working copy",
+    "Docker installation, upgrade, daemon/firewall/context changes or permission bypass",
+    "Provider, credential, trust or unrelated configuration changes",
+    "Actual native/provider paid runs or native integration setup outside approved test scope",
+    "Automated browser/E2E validation",
+    "Commits on stakeholder branches or pushes",
+    "Skipping independent review, required native/visual evidence or stakeholder acceptance",
+    "Refreshing or changing the pinned runtime mid-work"
+  ],
+  "risk_override_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+  "acceptance": "Not product acceptance, QA, DONE, publication or verified network isolation"
+}

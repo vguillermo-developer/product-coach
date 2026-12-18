@@ -1,0 +1,388 @@
+{
+  "record_kind": "A6_S2_partial_change_and_evidence_inventory",
+  "at": "2026-12-18T10:43:38.539438+00:00",
+  "status": "blocked_not_review_ready",
+  "head": "2ee3e11a6174e57f81240abddd4dc2fbd685822e",
+  "patch_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-partial-delta.patch",
+  "patch_sha256": "bfac7efb52bcc7a7de4decdc894f3c7d2f30e54e597fd2e846b8ad420ba6a847",
+  "changed_files": [
+    {
+      "path": ".gitignore",
+      "before_sha256": "9fba04d15e3db898b4f56ac6e05e8d5f1f8fa770b1c5049ff8844093947be17a",
+      "after_sha256": "56daded361424a2b5c4dd54ff070abe69ad0621fdbffe95da865c32311482f6c",
+      "bytes": 60,
+      "base_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/source-bases/.gitignore"
+    },
+    {
+      "path": "observability/compose.yaml",
+      "before_sha256": null,
+      "after_sha256": "23c250ad5ab820f5a41d22e0eafc81564877aea0d582cbfad86f55c325920906",
+      "bytes": 3320,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/dependencies.lock.json",
+      "before_sha256": null,
+      "after_sha256": "0280a4332be819e826260805e31231b7cb5c5422581717f96cd4f2b32a46ce7f",
+      "bytes": 3287,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/Dockerfile",
+      "before_sha256": null,
+      "after_sha256": "33d356369bae15200efdc034b9b270205f07eab798fdac5bd57b99e705016a6f",
+      "bytes": 1967,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/dashboards/coverage.json",
+      "before_sha256": null,
+      "after_sha256": "e67961d808a5f139b32fd335150dfa2277e8d96e4da162bf5cdc20276d25eeb6",
+      "bytes": 17283,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/dashboards/overview.json",
+      "before_sha256": null,
+      "after_sha256": "664aed6c96b75440998c97445af1369dc30fac9566aba80e7bda513b0cceb0be",
+      "bytes": 16322,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/dashboards/work-detail.json",
+      "before_sha256": null,
+      "after_sha256": "ee1d29ce366ba2cffd239f0cc629bb25de591ef3f982ac607616aed42f8d2c3e",
+      "bytes": 20196,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/provisioning/dashboards/productcoach.yaml",
+      "before_sha256": null,
+      "after_sha256": "cb08f6d56f53e4747ea318b9542b831993752c45d9e2db7ea44d29011cdf9d8e",
+      "bytes": 277,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/grafana/provisioning/datasources/productcoach.yaml",
+      "before_sha256": null,
+      "after_sha256": "1c0eeb5ebf3525e08aaa3cc2ffbc653f5ed1a05fe353525477e9b877991a88ba",
+      "bytes": 492,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/metrics.v1.json",
+      "before_sha256": null,
+      "after_sha256": "5d32742f06591481e10ce9705b5b269212d93a25f89ff9d9d5862b1ebaf37c2a",
+      "bytes": 961,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/Dockerfile",
+      "before_sha256": null,
+      "after_sha256": "c6ca77103b359a2cd85a626a5d4c5ae787210a77831fbe2ffe4e57c1a0a45b74",
+      "bytes": 633,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/app.py",
+      "before_sha256": null,
+      "after_sha256": "4b577da8b6a718d76e9e0314bbf575aae829f40851269a59d7cb007e19985285",
+      "bytes": 4904,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/dashboard_source.py",
+      "before_sha256": null,
+      "after_sha256": "2a705967d2df5ff0a4e7fe33fc6c60bea41fa56a7150e6e3517e47dbdc43badd",
+      "bytes": 12999,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/gunicorn.conf.py",
+      "before_sha256": null,
+      "after_sha256": "db58544327cec25be43bf76458d960d7da1f0794a2fb81f77c70f5017d96536f",
+      "bytes": 1206,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/migrate.py",
+      "before_sha256": null,
+      "after_sha256": "0a42ceaca10bc6da0dc2983a52cce22550a099f19282641753b603bac56eb53c",
+      "bytes": 3004,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/otlp.py",
+      "before_sha256": null,
+      "after_sha256": "7a60b00a57eec9a33693e780493ff83f6eb39e8d6a27dc97d9bdb1ab28e01869",
+      "bytes": 5028,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/package.py",
+      "before_sha256": null,
+      "after_sha256": "35ab04c69c8578cbf81d8dc4ac2b0cf8b1af4767a4a6da2700ff39f05ff288af",
+      "bytes": 4842,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/pins.json",
+      "before_sha256": null,
+      "after_sha256": "3029d55f170a069eda44c029beb4ff433937894a8a38ca626bbca7b5cbd0ae29",
+      "bytes": 2648,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/prepare.py",
+      "before_sha256": null,
+      "after_sha256": "9c8c2747ac6272bae4d7b3c33b06fd565dc6e8ccefe613853c3108fc9c9dabde",
+      "bytes": 3589,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/requirements-amd64.lock",
+      "before_sha256": null,
+      "after_sha256": "84a22f5b69d84f784d6be15263387ba407fb05045f0613703cf2df05eae47f52",
+      "bytes": 572,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/requirements-arm64.lock",
+      "before_sha256": null,
+      "after_sha256": "a4b62987acf75af97f78c8037be8e0053479012e191f7eefd071fd8f838e22d2",
+      "bytes": 572,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/requirements.in",
+      "before_sha256": null,
+      "after_sha256": "ed360cb962488de51ba7c557a6acbb9014973b71bb2933e1256a549a8cfaf212",
+      "bytes": 86,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/receiver/store.py",
+      "before_sha256": null,
+      "after_sha256": "00d267ab874006d8855bddb4ed764d17732dd8b31beadd05330ff51a4263215b",
+      "bytes": 3969,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/sql/001-observations.sql",
+      "before_sha256": null,
+      "after_sha256": "6fdfcf5d02eecf17cacf8f4f67b2ac4c4a56ca5cee57858842ecd06eee56edbc",
+      "bytes": 2074,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/sql/002-analysis.sql",
+      "before_sha256": null,
+      "after_sha256": "3d058ebde4134caf0a4ee35ad1b6037b288bd62af279cd834eb674b99d0f1f99",
+      "bytes": 5204,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "observability/tests/test_stack.py",
+      "before_sha256": null,
+      "after_sha256": "5386221d9fa7c87fa08f52545f3a6078f0d4a3c95f600eb0b9536e27b79a6ea0",
+      "bytes": 18140,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "tests/observability/test_dashboard_base.py",
+      "before_sha256": null,
+      "after_sha256": "0fc4d641686e56b744e26b1e9f0134f289eec383449200a6c0f3b447c56139a1",
+      "bytes": 3751,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "tests/observability/test_setup_inventory.py",
+      "before_sha256": null,
+      "after_sha256": "9baf062838fbd496956aec795c59d1b0b6adaa90ca0fafabdece5d9a7384ed5e",
+      "bytes": 8955,
+      "base_ref": "absent_before_S2"
+    },
+    {
+      "path": "tools/adapter_build.py",
+      "before_sha256": "542e4a377ecab4dbf1192b7085f50abc158d59b2638f699c9476bb2e07333ded",
+      "after_sha256": "94a913b68223c4bc44c3b5c5f62743be3b91caf3d1154bb5149f4d5b48e51bed",
+      "bytes": 45392,
+      "base_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/source-bases/tools/adapter_build.py"
+    },
+    {
+      "path": "tools/adapter_install.py",
+      "before_sha256": "457d8a62738e1b6d94b023e98762135efe1bb2ca815832a0c3c1eeed848e0cfb",
+      "after_sha256": "ce69c093999ed5a092171681b94c60d7244e6bdef26150fec43b8ad2c4885152",
+      "bytes": 16322,
+      "base_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/source-bases/tools/adapter_install.py"
+    },
+    {
+      "path": "tools/build_adapters.py",
+      "before_sha256": "541a97940e6f91ec21ca04150826cfc68379ad9b561d0f485bd3e3d92e77feaf",
+      "after_sha256": "b2c94b920d283ae2ee55b5f4be3e6caadbbcca5866ad7a73993df4b2bfe2ebfc",
+      "bytes": 10125,
+      "base_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/source-bases/tools/build_adapters.py"
+    },
+    {
+      "path": "tools/observability.py",
+      "before_sha256": "479517c6136360c0bad8594168c3ee5200c95e811d635131b23255413b0bd711",
+      "after_sha256": "c6d831993d1fc93e34dfcda7adedffff0d1e0a0cd0b2ece988165143630a40ca",
+      "bytes": 67728,
+      "base_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/source-bases/tools/observability.py"
+    }
+  ],
+  "preservation_checks": {
+    "core/schemas/pc_observation.v1.yaml": {
+      "expected_sha256": "0282ad043edd2394cda269ecab83bb158360e53929e7ee6ed335f20bc3da8dcf",
+      "actual_sha256": "0282ad043edd2394cda269ecab83bb158360e53929e7ee6ed335f20bc3da8dcf",
+      "matched": true
+    },
+    "tools/observation_contract.py": {
+      "expected_sha256": "46619596fe5f4e4bf1498cbe81f13eadd99b595c35ccd1abd745de89cadf5753",
+      "actual_sha256": "46619596fe5f4e4bf1498cbe81f13eadd99b595c35ccd1abd745de89cadf5753",
+      "matched": true
+    },
+    "tools/observation_state.py": {
+      "expected_sha256": "a607b3e6c950ce1319f126cf51187e03075166d27d9252c87eddad0d24c6f962",
+      "actual_sha256": "a607b3e6c950ce1319f126cf51187e03075166d27d9252c87eddad0d24c6f962",
+      "matched": true
+    },
+    "tools/telemetry.py": {
+      "expected_sha256": "8214ad7f27235665e7bfbcd5b1e8ca13cbc6b1675d41e997bea2b46ffc4282ae",
+      "actual_sha256": "8214ad7f27235665e7bfbcd5b1e8ca13cbc6b1675d41e997bea2b46ffc4282ae",
+      "matched": true
+    },
+    "SKILL.md": {
+      "expected_sha256": "4707e0bf8fef4eea9b72032d5697a7fa63cf348c3bc2c04e050301d13303094f",
+      "actual_sha256": "4707e0bf8fef4eea9b72032d5697a7fa63cf348c3bc2c04e050301d13303094f",
+      "matched": true
+    },
+    "skills/record-telemetry/SKILL.md": {
+      "expected_sha256": "150031dd1f1c1a0973840612afd6ad487432f65d7ae783e459a1ce955a1535c6",
+      "actual_sha256": "150031dd1f1c1a0973840612afd6ad487432f65d7ae783e459a1ce955a1535c6",
+      "matched": true
+    },
+    "tests/observability/__init__.py": {
+      "expected_sha256": "8b461104e4dbfb9e81cc1b86c0e552e87c483f577e99634d968aaf3024d11079",
+      "actual_sha256": "8b461104e4dbfb9e81cc1b86c0e552e87c483f577e99634d968aaf3024d11079",
+      "matched": true
+    },
+    "tests/observability/adapters/__init__.py": {
+      "expected_sha256": "90ce6959ac61fa571fb21b814836f193842ffb328a9b8a6ffec44d33738c0486",
+      "actual_sha256": "90ce6959ac61fa571fb21b814836f193842ffb328a9b8a6ffec44d33738c0486",
+      "matched": true
+    },
+    "tests/observability/test_contract.py": {
+      "expected_sha256": "44423870b00abbaf94bcc5b66af87277ac149bd7e89d27bfaf9f798d3447d394",
+      "actual_sha256": "44423870b00abbaf94bcc5b66af87277ac149bd7e89d27bfaf9f798d3447d394",
+      "matched": true
+    },
+    "tests/observability/test_state.py": {
+      "expected_sha256": "c282a04a62d039cedfde5c315610c98322002d3ac2f297419ee82b6f10ca9049",
+      "actual_sha256": "c282a04a62d039cedfde5c315610c98322002d3ac2f297419ee82b6f10ca9049",
+      "matched": true
+    },
+    "tests/observability/test_delivery.py": {
+      "expected_sha256": "3396b9fa6cfe52dc6edaed288b5bf559cfac4ed9c734311dd3c7059472c770eb",
+      "actual_sha256": "3396b9fa6cfe52dc6edaed288b5bf559cfac4ed9c734311dd3c7059472c770eb",
+      "matched": true
+    },
+    "tests/observability/test_identity.py": {
+      "expected_sha256": "71f98b2caee33e2b8d919ceb01eee07590acee4ea1995e26907b09954caee31c",
+      "actual_sha256": "71f98b2caee33e2b8d919ceb01eee07590acee4ea1995e26907b09954caee31c",
+      "matched": true
+    },
+    "tests/observability/fixtures/shared/oracles.json": {
+      "expected_sha256": "72bd23cd9270619aac36a4bd0364658741e5f173b650a89d46403b8fe48e0300",
+      "actual_sha256": "72bd23cd9270619aac36a4bd0364658741e5f173b650a89d46403b8fe48e0300",
+      "matched": true
+    },
+    "tests/observability/fixtures/shared/observation.json": {
+      "expected_sha256": "5548440ce871ae3874ac3ea5171ca50e3c141798c67c24a4d33bd86cca58658a",
+      "actual_sha256": "5548440ce871ae3874ac3ea5171ca50e3c141798c67c24a4d33bd86cca58658a",
+      "matched": true
+    },
+    "docs/engineering/standards/project.md": {
+      "expected_sha256": "8389c5b02f7eed64f8e33bda8dde14fca229300637048f6b694311c05c170bac",
+      "actual_sha256": "8389c5b02f7eed64f8e33bda8dde14fca229300637048f6b694311c05c170bac",
+      "matched": true
+    },
+    "docs/engineering/standards/stack.md": {
+      "expected_sha256": "8c6c83c849f514d26bde7bfa88d4fc29132a635630c10150a5df0295e2a730e2",
+      "actual_sha256": "8c6c83c849f514d26bde7bfa88d4fc29132a635630c10150a5df0295e2a730e2",
+      "matched": true
+    },
+    "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md": {
+      "expected_sha256": "f3df0981f37b2f68f54868236920b5a5100884ecabefe3acdf04c6ef5c5fbf21",
+      "actual_sha256": "f3df0981f37b2f68f54868236920b5a5100884ecabefe3acdf04c6ef5c5fbf21",
+      "matched": true
+    }
+  },
+  "all_protected_and_unmodified_S1_sources_match": true,
+  "actual_tested_runtime": {
+    "container_id": "125a3baa9939a056d071a408e3acab0269f177d2fe0f884d83bb1ff725196b8a",
+    "image": "sha256:eeb522461310b6672b83c601b9ca919c9c0e59e5113a839b8996222b2f7dcc3a",
+    "definition_id": "a9fcc635-0538-4f14-986c-0d3d7a5e44f0",
+    "release_files": {
+      "compose.yaml": "ba0edfc30a2446df0913b47b61a184c2552609afbd8edc64b302666f89135af3",
+      "grafana/dashboards/coverage.json": "e67961d808a5f139b32fd335150dfa2277e8d96e4da162bf5cdc20276d25eeb6",
+      "grafana/dashboards/overview.json": "664aed6c96b75440998c97445af1369dc30fac9566aba80e7bda513b0cceb0be",
+      "grafana/dashboards/work-detail.json": "ee1d29ce366ba2cffd239f0cc629bb25de591ef3f982ac607616aed42f8d2c3e",
+      "grafana/provisioning/dashboards/productcoach.yaml": "cb08f6d56f53e4747ea318b9542b831993752c45d9e2db7ea44d29011cdf9d8e",
+      "grafana/provisioning/datasources/productcoach.yaml": "1c0eeb5ebf3525e08aaa3cc2ffbc653f5ed1a05fe353525477e9b877991a88ba",
+      "sql/001-observations.sql": "13ce0704c6df2c8e1ed046420e30c2e7374247215375b21a8a3357b5b6222591",
+      "sql/002-analysis.sql": "d1797b9a8a0dc8afe1a4f4ae97c1cc6d3e513772bf8243d0a00fd15e5c496dda"
+    },
+    "receiver_sources": {
+      "app.py": {
+        "actual_stopped_container_file_sha256": "4b577da8b6a718d76e9e0314bbf575aae829f40851269a59d7cb007e19985285",
+        "retained_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/tested-image-receiver-source/app.py",
+        "live_source_sha256": "4b577da8b6a718d76e9e0314bbf575aae829f40851269a59d7cb007e19985285",
+        "same_as_live": true
+      },
+      "store.py": {
+        "actual_stopped_container_file_sha256": "1f1dcc30f7d33110af16af9e1055fd3cd2d17d3b992c4c32880768daec249b66",
+        "retained_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/tested-image-receiver-source/store.py",
+        "live_source_sha256": "00d267ab874006d8855bddb4ed764d17732dd8b31beadd05330ff51a4263215b",
+        "same_as_live": false
+      },
+      "otlp.py": {
+        "actual_stopped_container_file_sha256": "7a60b00a57eec9a33693e780493ff83f6eb39e8d6a27dc97d9bdb1ab28e01869",
+        "retained_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/tested-image-receiver-source/otlp.py",
+        "live_source_sha256": "7a60b00a57eec9a33693e780493ff83f6eb39e8d6a27dc97d9bdb1ab28e01869",
+        "same_as_live": true
+      },
+      "migrate.py": {
+        "actual_stopped_container_file_sha256": "ea2c1a7db907091fa7a64d3cddcf5bb658d7a99a0ca6632578079b00677cb140",
+        "retained_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/tested-image-receiver-source/migrate.py",
+        "live_source_sha256": "0a42ceaca10bc6da0dc2983a52cce22550a099f19282641753b603bac56eb53c",
+        "same_as_live": false
+      },
+      "gunicorn.conf.py": {
+        "actual_stopped_container_file_sha256": "db58544327cec25be43bf76458d960d7da1f0794a2fb81f77c70f5017d96536f",
+        "retained_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/S2/evidence/tested-image-receiver-source/gunicorn.conf.py",
+        "live_source_sha256": "db58544327cec25be43bf76458d960d7da1f0794a2fb81f77c70f5017d96536f",
+        "same_as_live": true
+      }
+    }
+  },
+  "evidence_caveat": "Runtime tests exercised retained candidate1 receiver image and historical sandbox SQL, not current live store/migration/role-grant changes. report.json source_sha256 fields identify inspected live source only, not a proof of code inside the image. No current-source acceptance implied.",
+  "tests_not_rerun_after_blocker": true,
+  "latest_source_unverified": [
+    "tools/observability.py inspect_services/start/stop changes (stop inspection timed out; safety stop done by explicit owned Docker IDs)",
+    "tools/adapter_install.py decline wrapper",
+    "observability/receiver/store.py advisory locking and stable lock order",
+    "observability/receiver/migrate.py single schema transaction",
+    "observability/sql/001-observations.sql narrower writer grant / transaction wrapper",
+    "observability/sql/002-analysis.sql transaction wrapper"
+  ],
+  "absent_required_outputs": [
+    "observability/README.md",
+    "observability/licenses complete bundle",
+    "tests/observability/test_stack_contract.py",
+    "complete generated service package/inventory and setup provisioning",
+    "MANIFEST.md and dist/README.md updates",
+    "current-source S2 criterion evidence",
+    "actual UI captures and A3/A7 verdicts"
+  ]
+}

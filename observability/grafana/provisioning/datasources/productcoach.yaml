@@ -1,0 +1,21 @@
+apiVersion: 1
+prune: false
+datasources:
+  - name: Product Coach observations
+    uid: pc-observations
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: pc_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: pc_observations
+      sslmode: disable
+      postgresVersion: 1800
+      maxOpenConns: 2
+      maxIdleConns: 1
+      connMaxLifetime: 300
+      timescaledb: false
+    secureJsonData:
+      password: $PC_READER_PASSWORD

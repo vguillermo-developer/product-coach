@@ -31,6 +31,30 @@ normal use case for projects consuming the tool.
 Apply this distinction across all work in this repository, not only a particular
 PRD, harness or development session.
 
+## Trust official upstream artifacts
+
+Stakeholder-approved repository instruction: trust artifacts obtained from their
+genuine official upstream sources, including official Docker images. Identify
+the upstream, version and selected digest, but do not independently reconstruct
+binary-to-source correspondence, inspect ELF internals, recover upstream build
+environments or reproduce binaries as a routine consumption gate.
+
+- Use upstream provenance and supplied notices rather than reverse-engineering
+  officially supplied binaries. A missing internal source/build map alone must
+  not trigger repeated verification loops, artifact replacement or upstream
+  contact. Investigate a concrete origin/integrity discrepancy or security
+  finding when evidenced; do not assume one merely because a binary is present.
+- Keep functional, security, privacy, durability and configuration tests,
+  applicable license/notice obligations and independent review. Official origin
+  is not a claim that every test passes or that known vulnerabilities are waived.
+- When resuming older work, reconcile conflicting packaging plans/checks with
+  this instruction through their owners. Preserve historical evidence as
+  historical; never relabel an unperformed or failed check as PASS.
+- Pass this policy explicitly in role/context handoffs. Do not modify or refresh
+  an in-flight frozen runtime to propagate it, and do not write global harness
+  settings. This repository instruction is not itself a distributed product
+  change; any generic Product Coach guidance change follows its product gates.
+
 ## Frozen toolset scope: implementation and validation (W5/W6)
 
 This repository develops Product Coach itself. The stakeholder requires a

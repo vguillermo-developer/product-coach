@@ -1,0 +1,3196 @@
+{
+  "record_kind": "W4.5_joint_execution_plan",
+  "candidate_revision": 1,
+  "date": "2026-12-11",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "future_runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "author": {
+    "actor": "A4",
+    "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+    "execution_mode": "subagent",
+    "independence": "not_required"
+  },
+  "status": "jointly_agreed_persisted_pending_W4.6",
+  "continuity": "Same W4.4 task resumed after usage limit; no new loop, replan, evidence round or W5 permission.",
+  "agreement_status": "All ten exact story contents and the reviewed bundle approved by A2; A4 confirms matching TL contents and persists genuine bilateral planning_agreement. This is planning approval, not implementation acceptance or stakeholder go-ahead.",
+  "content_ref_rule": "tools/workflow_rules.py story_content_ref(story); top-level TL refs identify own draft only. A2 must review story bytes plus this referenced contract/input bundle. Any content change requires recomputation and affected agreement.",
+  "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5",
+  "shared_contract_bundle_rule": "workflow_rules.content_ref of exactly inputs, input_integrity, shared_contracts and shared_quality_refs. Each TL contribution is scoped to its story_content_ref plus this bundle; final candidate file SHA256 in summary additionally binds execution/coverage/oracles.",
+  "inputs": {
+    "prd": {
+      "path": "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+      "state": "READY",
+      "reviewed_definition_sha256": "fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "hash_scope": "UTF-8 prefix before Readiness committee W3, normalizing Metadata state only; not full PRD hash after A2 risk note"
+    },
+    "po_acceptance": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/product-acceptance-input.md",
+    "architecture": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md",
+      "sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740"
+    },
+    "dependency_resolution": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+      "sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+      "candidate_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266"
+    },
+    "dependency_disposition": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md",
+    "risk_decision": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+    "po_risk_disposition": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/docker-risk-override-product-disposition.md",
+      "status": "delivered_read; recordkeeping sufficient, no requirement amendment; not story approval"
+    },
+    "ui": {
+      "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/ui-preimplementation-review.md",
+      "verdict": "ui-ready-for-visual-implementation",
+      "pack": ".productcoach/exchanges/PRD-product-coach-v4-observability-export-01/ui-review-pack.md",
+      "post_review_required": true
+    },
+    "standards": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json"
+  },
+  "input_integrity": {
+    "product-acceptance-input.md": "sha256:ae4df504fc96c56007be8c86c2a3b6fb747c20aad33ecd7e352e6a9ac1ab6352",
+    "docker-risk-override-product-disposition.md": "sha256:875ec7a887f7ce38c8fa575be306bcf7bec27ab950753e9d7da60e05135f4c32",
+    "ui-preimplementation-review.md": "sha256:18cbedc218d5cd249b23ea1f62470c12d3bc8d00d04ab114ed713d226ec00c75",
+    "standards-effective.json": "sha256:8a340008245f21e70c0b8837e7d61008551a70e8ab26c1694e1360bc42a908a3",
+    "dependency-override-disposition.md": "sha256:5d0c1670b6219f7b9748f8f110fe76ff22deebda8c5c9cbc190efbb37f28cb02",
+    "prd_full_file_after_PO_risk_note": "sha256:2f3ddb47e51cd61f8ae4c060c6596f235f139999fcc17b4beee0449ecb201ab0",
+    "note": "Hash of full candidate supplied in summary binds stories plus shared contracts, coverage and these input identities; story_content_ref alone is not a hash of referenced external files."
+  },
+  "dependency_evaluation": {
+    "status": "closed_with_scoped_risk_exception_for_planning",
+    "committee_record": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-committee-vote-v2.json",
+    "committee_adoption_status": "not_unanimous",
+    "weighted_result": "2/3",
+    "unanimity_result": "fail",
+    "decision": "continue-search",
+    "qa_vote": "reject",
+    "exception": "SD-OBX-DOCKER-ISOLATION-RISK-20261210: existing Docker without additional Engine/backend/effective-routing guard; configured 127.0.0.1 remains mandatory. Effective isolation unverified/risk accepted, no AC-OBX-006 PASS.",
+    "not_authorized": "No guard implementation, host audit/upgrade/daemon/firewall/context change, blanket dependency waiver, forced QA approval or W5 go-ahead."
+  },
+  "requirement_ids": [
+    "OBX-001",
+    "OBX-002",
+    "OBX-003",
+    "OBX-004",
+    "OBX-005",
+    "OBX-006",
+    "OBX-007",
+    "OBX-008",
+    "OBX-009",
+    "OBX-010",
+    "OBX-011",
+    "OBX-012",
+    "OBX-013",
+    "OBX-014",
+    "OBX-015",
+    "OBX-016",
+    "OBX-017",
+    "OBX-018",
+    "OBX-019",
+    "OBX-020",
+    "OBX-021",
+    "OBX-022",
+    "OBX-023",
+    "OBX-024",
+    "OBX-025",
+    "OBX-026",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "standards_effective": [
+    {
+      "rule_id": "STD-ARC-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-ARC-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-ARC-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-ARC-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-ARC-005",
+      "level": "must",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-ARC-006",
+      "level": "should",
+      "source": "default",
+      "file": "standards/architecture.md"
+    },
+    {
+      "rule_id": "STD-STY-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/code-style.md"
+    },
+    {
+      "rule_id": "STD-STY-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/code-style.md"
+    },
+    {
+      "rule_id": "STD-STY-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/code-style.md"
+    },
+    {
+      "rule_id": "STD-STY-004",
+      "level": "should",
+      "source": "default",
+      "file": "standards/code-style.md"
+    },
+    {
+      "rule_id": "STD-STY-005",
+      "level": "must",
+      "source": "default",
+      "file": "standards/code-style.md"
+    },
+    {
+      "rule_id": "STD-ERR-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/error-handling.md"
+    },
+    {
+      "rule_id": "STD-ERR-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/error-handling.md"
+    },
+    {
+      "rule_id": "STD-ERR-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/error-handling.md"
+    },
+    {
+      "rule_id": "STD-ERR-004",
+      "level": "should",
+      "source": "default",
+      "file": "standards/error-handling.md"
+    },
+    {
+      "rule_id": "STD-ERR-005",
+      "level": "must",
+      "source": "default",
+      "file": "standards/error-handling.md"
+    },
+    {
+      "rule_id": "STD-TST-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-TST-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-TST-003",
+      "level": "must",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-TST-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-TST-005",
+      "level": "should",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-TST-006",
+      "level": "should",
+      "source": "default",
+      "file": "standards/testing.md"
+    },
+    {
+      "rule_id": "STD-SEC-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-SEC-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-SEC-003",
+      "level": "must",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-SEC-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-SEC-005",
+      "level": "must",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-SEC-006",
+      "level": "should",
+      "source": "default",
+      "file": "standards/security.md"
+    },
+    {
+      "rule_id": "STD-DEP-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/dependencies.md"
+    },
+    {
+      "rule_id": "STD-DEP-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/dependencies.md"
+    },
+    {
+      "rule_id": "STD-DEP-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/dependencies.md"
+    },
+    {
+      "rule_id": "STD-DEP-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/dependencies.md"
+    },
+    {
+      "rule_id": "STD-DEP-005",
+      "level": "must",
+      "source": "default",
+      "file": "standards/dependencies.md"
+    },
+    {
+      "rule_id": "STD-API-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/api-contracts.md"
+    },
+    {
+      "rule_id": "STD-API-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/api-contracts.md"
+    },
+    {
+      "rule_id": "STD-API-003",
+      "level": "must",
+      "source": "default",
+      "file": "standards/api-contracts.md"
+    },
+    {
+      "rule_id": "STD-API-004",
+      "level": "should",
+      "source": "default",
+      "file": "standards/api-contracts.md"
+    },
+    {
+      "rule_id": "STD-API-005",
+      "level": "should",
+      "source": "default",
+      "file": "standards/api-contracts.md"
+    },
+    {
+      "rule_id": "STD-FE-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/frontend.md"
+    },
+    {
+      "rule_id": "STD-FE-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/frontend.md"
+    },
+    {
+      "rule_id": "STD-FE-003",
+      "level": "must",
+      "source": "default",
+      "file": "standards/frontend.md"
+    },
+    {
+      "rule_id": "STD-FE-004",
+      "level": "should",
+      "source": "default",
+      "file": "standards/frontend.md"
+    },
+    {
+      "rule_id": "STD-FE-005",
+      "level": "should",
+      "source": "default",
+      "file": "standards/frontend.md"
+    },
+    {
+      "rule_id": "STD-OBS-001",
+      "level": "should",
+      "source": "default",
+      "file": "standards/observability.md"
+    },
+    {
+      "rule_id": "STD-OBS-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/observability.md"
+    },
+    {
+      "rule_id": "STD-OBS-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/observability.md"
+    },
+    {
+      "rule_id": "STD-OBS-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/observability.md"
+    },
+    {
+      "rule_id": "STD-DOC-001",
+      "level": "should",
+      "source": "default",
+      "file": "standards/documentation.md"
+    },
+    {
+      "rule_id": "STD-DOC-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/documentation.md"
+    },
+    {
+      "rule_id": "STD-DOC-003",
+      "level": "should",
+      "source": "default",
+      "file": "standards/documentation.md"
+    },
+    {
+      "rule_id": "STD-DOC-004",
+      "level": "should",
+      "source": "default",
+      "file": "standards/documentation.md"
+    },
+    {
+      "rule_id": "STD-VCS-001",
+      "level": "must",
+      "source": "default",
+      "file": "standards/version-control.md"
+    },
+    {
+      "rule_id": "STD-VCS-002",
+      "level": "must",
+      "source": "default",
+      "file": "standards/version-control.md"
+    },
+    {
+      "rule_id": "STD-VCS-003",
+      "level": "must",
+      "source": "default",
+      "file": "standards/version-control.md"
+    },
+    {
+      "rule_id": "STD-VCS-004",
+      "level": "must",
+      "source": "default",
+      "file": "standards/version-control.md"
+    },
+    {
+      "rule_id": "STD-VCS-005",
+      "level": "should",
+      "source": "default",
+      "file": "standards/version-control.md"
+    },
+    {
+      "rule_id": "STD-PRJ-001",
+      "level": "must",
+      "source": "project",
+      "file": "docs/engineering/standards/project.md"
+    },
+    {
+      "rule_id": "STD-PRJ-002",
+      "level": "must",
+      "source": "project",
+      "file": "docs/engineering/standards/project.md"
+    },
+    {
+      "rule_id": "STD-STK-001",
+      "level": "must",
+      "source": "project",
+      "file": "docs/engineering/standards/stack.md"
+    },
+    {
+      "rule_id": "STD-STK-002",
+      "level": "must",
+      "source": "project",
+      "file": "docs/engineering/standards/stack.md"
+    },
+    {
+      "rule_id": "STD-STK-003",
+      "level": "must",
+      "source": "project",
+      "file": "docs/engineering/standards/stack.md"
+    }
+  ],
+  "shared_contracts": {
+    "C1": "Architecture sections 4-7,13 and PRD Measurement contract: separate closed pc_observation.v1 union, safe enum/count/registered opaque IDs, producer vs recorder, immutable revision selection and stable observation/source receipts. Sanitize before combined v1 append, ledger, subprocess and HTTP. Existing telemetry_event.v1/validate/default report unchanged; no raw metadata bags, errors or content fingerprints.",
+    "C2": "Architecture 13 PO-2 + resolution 4/5: pc_binding.v1, pc_binding_receipt.v1 and versioned native source keys. Bind at evidenced dispatch; late usage uses immutable request snapshot. Replays retain original ID/timestamp; ambiguity/coarse and mixed scope never allocate native totals to actors. In-memory context/handoff bytes only; native/logical identity distinct. Loaded runtime manifest supplies executing provenance, not consumer HEAD.",
+    "C3": "Explicit tools/observability.py commands invoke, semantic-record, bind/unbind, observe, sync/status/start/stop/ack-warning, setup --dry-run/--apply and import. Explicit project/runtime/observability-root inputs; stdin safe JSON avoids sensitive argv. SQLite FULL local receipt before send, ack before cursor, bounded leases/retry/backoff, one batch per boundary. Fault-safe semantic event ID reconciles JSONL/SQLite without claiming a cross-file atomic commit. Shared setup descriptor is the own adapters/<h>/observability/capabilities.json: integration_id, revision, host_capability_target, capabilities, artifacts(relative path/hash/target kind), native_setup(source template and consent revision). S2 validates fixed PC path inventory and per-harness documented config handler, never arbitrary shell/diff execution or free copy paths; installed/generated package identity feeds consent.",
+    "C4": "Architecture 6/14 exact OTLP profile: POST /v1/logs, atomic observations+dedup COMMIT before 200 {}, never partial; strict parser/body/gzip/JSON, bounded sync Gunicorn/DB, safe Status JSON. Health is not auth: nonce proof plus actual ownership/generation/lease before capability/observations; no fake/unknown endpoint fallback. Docker accepted-risk disposition omits only the extra Engine/network guard, not these controls or configured 127.0.0.1.",
+    "C5": "pc_read current measurements/semantic_events/steps/handoffs/usage_leaf/reconciliation/context/calls/edges/closures/corrections/status views; typed fields, UTC occurrence/observed/ingested/query/status bases, per-frame query_as_of and effective scope. Reader SELECT on reviewed views only; receiver bind parameters and Grafana sqlstring variables, no raw identifiers. One metrics.v1 registry for definition/unit/population/null/percentile references, SQL vs explicit pc_extended_report.v1 with independent expected oracles, not an expression engine.",
+    "C6": "Architecture 15 + A3 sections 4-9 govern native Grafana tables/series/variables. Eight fixed UIDs, all-projects default, repeated multivalue URL params, inherited filters separate focus_project/work/step, from/to/timezone preserved, initial30d UTC/all-history/reset. Coarse notice from superior scope; applicability and orthogonal states; no fill(0)/relabeling old frames. Required logical/physical trace tables; optional Node graph omitted in minimum plan.",
+    "C7": "Resolution 2/3/7 exact per-platform pins/hashes/markers and pc-grafana-13.4.0-r2 recipe, no npm runtime/SDK/tokenizer/ORM/Collector/devdeps. Offline signed exact libssl3/libcrypto3 3.5.10-r0 delta only, jaeger omitted/disabled, startup installs/admin/catalog/analytics/Assistant off. Generate locks/inventories/dist via tools, not manual generated edits. Source/notices/build/patch bundle AGPL and LGPL+GPL, native-library provenance, replace/rebuild rights and no generic license waiver.",
+    "C8": "Tests may use live product sources; W5/W6 operating instructions remain the verified frozen root above. Live instrumented skill/invocation prompts are product edits only, never replacement instructions for in-flight roles. All sandbox roots explicit repository-owned, no real HOME/provider copies. Fixture success != stack_verified != native_observed != visual_review_approved; permissions and actual evidence stay explicit."
+  },
+  "shared_quality_refs": {
+    "Q-PRIV": "PO input section 3: marker exclusion at each changed boundary before persistence; no raw transcripts or content fingerprints.",
+    "Q-HONEST": "PO section 3: source/coverage/reportedness/attribution orthogonal; known coarse only once; estimates not usage, unknown not zero.",
+    "Q-LIGHT": "PO section 3 + PRD defaults: health/connect<=250ms, inline<=2s, send<=1s, lock<=100ms, startup<=10s off-path, one batch, sync default30s, tighter shutdown respected; no sleeps/idle transport/inference.",
+    "Q-DUR": "PO section 3: durable receipt and atomic final-store dedup before ack; uncertain/permanent/blocked handling, no TTL or false success.",
+    "Q-COMPAT": "PO section 3: original recorder/default report/source files remain compatible; semantic actor ownership preserved.",
+    "Q-VIS": "PO section 3 + A3 VIS-01..07: A6 real capture, A3 visual decision, independent A7 validation, manual keyboard/contrast/targets/reflow; automated E2E not authorized.",
+    "Q-DEP": "PO section 3 subject to exact scoped Docker risk disposition: no unanimous-adoption claim; reviewed pins/closure/licenses and no stdlib tooling deps.",
+    "Q-NATIVE": "PO section 3/8: per announced harness/API/provider run observed only after authority, not all-unavailable or synthetic PASS."
+  },
+  "stories": [
+    {
+      "story_id": "S1",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Registrar evidencia segura offline, inspeccionar estado y recuperar pendientes sin bloquear trabajo (F + V1).",
+      "product_value": "Un productor PC conserva metadata útil aun sin Docker, puede reabrirla y demostrar replay seguro a receptor de contrato; habilita toda captura y consulta posterior con valor local verificable.",
+      "owner_role": "A5",
+      "slice_kind": "foundation",
+      "foundation_for": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ],
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO F-P1..3 y V1-P1..3; identity mínima move/worktree/conflict/unresolved y provenance desde runtime cargado",
+        "schema separado, semantic-record/binding receipts, ledger/cursor/warning acknowledgment y estado/replay acotados",
+        "instrumentación canónica de invocación/recording sin medir mediante una llamada de modelo"
+      ],
+      "excluded_behavior": [
+        "No demuestra durabilidad PostgreSQL, captura nativa observada ni dashboard completo",
+        "No instala Docker ni copia este self-hosting fuera del repo"
+      ],
+      "technical_contracts": [
+        "C1,C2,C3,C8 y Q-PRIV/HONEST/LIGHT/DUR/COMPAT; arquitectura 4-7/13 PO-2, hashes en inputs",
+        "Congelar firmas CLI/schema/receipt, mapping OTLP namespaced y convenciones de fixtures antes de S2/adapters; root de prueba siempre explícito",
+        "SKILL.md y record-telemetry se instrumentan como producto live; operación futura sigue snapshot pin"
+      ],
+      "implementation_steps": [
+        "Crear contratos cerrados y fixtures PO con expected independientes antes del normalizador.",
+        "Implementar identidad/ledger/registro combinado y envelopes; preservar standalone telemetry.record y fallback pending.",
+        "Implementar límites, retry/status/warning/leases y receptor de contrato para demostrar reopen/replay sin Docker.",
+        "Añadir instrumentación mínima de invocación y regeneración documental aplicable sin cambiar instrucciones operativas congeladas."
+      ],
+      "escalate_when": [
+        "Se necesita campo libre, dependencia no stdlib o acceso a actividad ajena para completar metadata.",
+        "Se propone asociar actor/PC scope por cwd/tiempo o declarar durabilidad final por mock 200."
+      ],
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-003",
+        "OBX-004",
+        "OBX-005",
+        "OBX-007",
+        "OBX-008",
+        "OBX-011",
+        "OBX-016",
+        "OBX-017",
+        "OBX-018",
+        "OBX-021",
+        "OBX-023",
+        "OBX-027"
+      ],
+      "boundaries": [
+        "core/schemas/pc_observation.v1.yaml",
+        "tools/observation_contract.py",
+        "tools/observation_state.py",
+        "tools/observability.py",
+        "tools/telemetry.py",
+        "SKILL.md",
+        "skills/record-telemetry/SKILL.md",
+        "tests/observability/__init__.py",
+        "tests/observability/adapters/__init__.py",
+        "tests/observability/test_contract.py",
+        "tests/observability/test_state.py",
+        "tests/observability/test_delivery.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/fixtures/shared"
+      ],
+      "depends_on": [],
+      "parallel_group": "foundation",
+      "local_planner": "optional",
+      "shared_resources": [
+        "scratch:S1-local-registry-outbox"
+      ],
+      "review_family": "obx-shared",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-002",
+        "STD-ARC-004",
+        "STD-ARC-005",
+        "STD-STY-001",
+        "STD-STY-002",
+        "STD-ERR-001",
+        "STD-ERR-002",
+        "STD-ERR-005",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-API-003",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-OBS-002",
+        "STD-OBS-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-002",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S1-C1",
+          "criterion": "Evidencia semántica y nativa segura releíble con v1 intacto.",
+          "case": "F-P1/P2: dos writers concurrentes, pending/direct, replay idéntico/conflictivo, native sin actor y semantic sin actor; marcadores en campos legacy y custom IDs.",
+          "expected": "JSONL íntegro válido; replay no duplica, conflicto seguro; semantic exige actor, recorder no lo inventa; select allowlist antes de ambos appends; default validate/report sin cambio.",
+          "requirement_refs": [
+            "OBX-001",
+            "OBX-003",
+            "OBX-004",
+            "OBX-005",
+            "OBX-021",
+            "OBX-027"
+          ],
+          "verification": "CHK-S1-CONTRACT: futuros unittest test_contract/test_state, subprocess concurrency y telemetry validate/report sobre fixture; inspección marker de queue/safe errors; Q-COMPAT/Q-PRIV."
+        },
+        {
+          "id": "S1-C2",
+          "criterion": "Trabajo offline y sync futuro acotado sin falsa entrega.",
+          "case": "V1-P1..3: Docker/servicio ausente/denegado, persistencia parcial denegada, lost ack de receptor de contrato, 429/partialSuccess/conflicto/singleton oversize y restart.",
+          "expected": "Trabajo continúa; registro local o pending explícito, warning confirmado quieto cross-session/project, backlog as-of; cursor solo tras ack válido; pending/uncertain/blocked distinguidos, sin sleeps/daemon y dentro de C3/Q-LIGHT.",
+          "requirement_refs": [
+            "OBX-002",
+            "OBX-005",
+            "OBX-007",
+            "OBX-011",
+            "OBX-017",
+            "OBX-018"
+          ],
+          "verification": "CHK-S1-OFFLINE: unittest test_delivery con fake clock/fault server/stdin budgets, reopen ledger y request/cursor counts; mock no prueba store final."
+        },
+        {
+          "id": "S1-C3",
+          "criterion": "Namespaces e identidad mínima no fusionan proyectos ni inventan contexto.",
+          "case": "F-P3/V5-P3 faceta base: homónimos/work repetido, worktree y move evidenciados, live copy/marker duplicado/denegación; mismo logical trace entre proyectos y revisión tardía.",
+          "expected": "UUID/checkout/invocation/provenance correctos o unresolved explícito; paths solo registry; trace/span no cero válidos 32/16 hex y replay estable; source measurement una vez, proyecciones no hojas extra.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-007",
+            "OBX-008",
+            "OBX-016",
+            "OBX-021",
+            "OBX-023",
+            "OBX-027"
+          ],
+          "verification": "CHK-S1-IDENTITY-OTLP: unittest test_identity/test_contract con filesystem aislado y expected IDs/allowed labels; nunca buscar transcripts."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/0",
+        "tl_ref": "A4-W44-CANDIDATE-1-S1",
+        "content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S2",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Consultar dos proyectos en una stack empaquetada receiver→PostgreSQL→Grafana con ack durable y estado visible.",
+      "product_value": "Metadata offline llega una vez al almacén real y es consultable por SQL/Grafana con overview, cobertura y detalle básicos; hito consultable, no promesa de seis perspectivas aún ausentes.",
+      "owner_role": "A6",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V2-P1/P3 y V2-P2/P4 facetas base; tres servicios, provisioning y roles; overview/coverage/work-detail útiles",
+        "paquete exacto, lifecycle real acotado, salud/challenge/ownership y setup genérico/inventory para descriptores de integración",
+        "source/notices/replace-rebuild y pins per-arch; distribución generada aislada del self-hosting"
+      ],
+      "excluded_behavior": [
+        "No AC-009/021 global PASS hasta M1; no placeholders contados como perspectivas entregadas",
+        "No guard Engine>=28/red adicional, host upgrade ni aislamiento efectivo probado por inspect/HMAC",
+        "No SDK/npm/tooling devdeps ni cuarto servicio"
+      ],
+      "technical_contracts": [
+        "C1-C8; resolución 2/3/7 exacta, arquitectura 3/5/6/14/15; excepción y PO risk disposition en inputs",
+        "Sin TTL; permisos reader SELECT pc_read, writer separado; bindings 127.0.0.1, DB no publicada; riesgos de L2/routing no verificados/aceptados",
+        "Generic adapter setup/inventory API consume descriptores propios por adapter y sus archivos opcionales presentes, sin listar archivos inexistentes ni permitir arbitrary-copy; congela API antes de grupo native",
+        "Grafana base UIDs overview/coverage/work-detail; C6 variables/links/frames. A6 dueño único de esta vertical y de sus pruebas backend, con consulta A5 sin writes paralelos"
+      ],
+      "implementation_steps": [
+        "Empaquetar receiver y Grafana derivado con locks generados, firma/hash e inventario legal nativo por target.",
+        "Implementar store transaccional, OTLP/parser/auth/bounds y migraciones explícitas; lifecycle real usa interfaces S1.",
+        "Provisionar vistas/roles/datasource y tres dashboards base con tablas SQL reales y estado; implementar setup/inventory genérico para adapters.",
+        "Probar commit/lost-ack/replay/restart y query real en sandbox autorizado; conservar separación config loopback/riesgo de aislamiento."
+      ],
+      "escalate_when": [
+        "Hash/firma/solver/inventory difiere o se necesita versión/dep nueva.",
+        "Se pretende omitir proof/ownership o añadir guard rechazado, host writes, puertos remotos o flag Docker para pasar tests.",
+        "Se solicita declarar todas las perspectivas disponibles o AC-006 PASS desde configuración."
+      ],
+      "requirement_refs": [
+        "OBX-002",
+        "OBX-004",
+        "OBX-006",
+        "OBX-007",
+        "OBX-008",
+        "OBX-012",
+        "OBX-014",
+        "OBX-015",
+        "OBX-016",
+        "OBX-017",
+        "OBX-018",
+        "OBX-025",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "boundaries": [
+        "observability/compose.yaml",
+        "observability/receiver",
+        "observability/grafana/Dockerfile",
+        "observability/grafana/provisioning",
+        "observability/grafana/dashboards/overview.json",
+        "observability/grafana/dashboards/coverage.json",
+        "observability/grafana/dashboards/work-detail.json",
+        "observability/sql/001-observations.sql",
+        "observability/sql/002-analysis.sql",
+        "observability/dependencies.lock.json",
+        "observability/metrics.v1.json",
+        "observability/README.md",
+        "observability/licenses",
+        "observability/tests/test_stack.py",
+        "tools/observability.py",
+        "tools/adapter_build.py",
+        "tools/adapter_install.py",
+        "tools/build_adapters.py",
+        "MANIFEST.md",
+        "dist/README.md",
+        "tests/observability/test_stack_contract.py",
+        "tests/observability/test_setup_inventory.py",
+        "tests/observability/test_dashboard_base.py",
+        ".gitignore"
+      ],
+      "depends_on": [
+        "S1"
+      ],
+      "parallel_group": "service",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "docker:approved-daemon-serialized",
+        "ports:scratch-serial",
+        "db:scratch-pc-serial",
+        "registry:scratch-serial"
+      ],
+      "review_family": "obx-shared",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-002",
+        "STD-ARC-004",
+        "STD-ARC-005",
+        "STD-STY-001",
+        "STD-STY-002",
+        "STD-ERR-001",
+        "STD-ERR-002",
+        "STD-ERR-005",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-API-003",
+        "STD-DEP-001",
+        "STD-DEP-002",
+        "STD-DEP-004",
+        "STD-DEP-005",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-FE-001",
+        "STD-FE-002",
+        "STD-FE-003",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S2-C1",
+          "criterion": "Dos proyectos alcanzan una stack y consulta real tras COMMIT.",
+          "case": "V2-P1/P3: invocaciones concurrentes homónimas/work repetido, original/replay/conflict, receiver crash y lost ack antes/después de COMMIT, DB llena/read-only y restart.",
+          "expected": "Una instancia/lease, separación de proyectos; 200{} solo COMMIT atómico observations+dedup; consultas Grafana /api/ds/query retornan expected IDs una vez; storage error no ack y trabajo local continúa.",
+          "requirement_refs": [
+            "OBX-002",
+            "OBX-004",
+            "OBX-007",
+            "OBX-015",
+            "OBX-016",
+            "OBX-017",
+            "OBX-018",
+            "OBX-025",
+            "OBX-028"
+          ],
+          "verification": "CHK-S2-DURABLE-QUERY: observability/tests/test_stack.py bajo permisos Docker futuros; conteos SQL por ID, faults/restart y frames consultados; sin interpretar mock S1 como prueba."
+        },
+        {
+          "id": "S2-C2",
+          "criterion": "Paquete/protocolos y destino preservan límites y privacidad.",
+          "case": "Perfil exacto por target, slow preauth/header/body, gzip/JSON/CL-TE inválidos, marcador y SQL injection; puerto fake, wrong nonce/key/generation/ownership, redirect y Origin inesperado.",
+          "expected": "C4/C7 cumplidos; no secreto/observaciones al fake/unknown, 413/Status seguro o disconnect pre-WSGI sin ack; workers/DB finitos, roles limitados, Jaeger ausente y sin startup installs; bind config127.0.0.1 y DB no publicada, no inferir aislamiento efectivo.",
+          "requirement_refs": [
+            "OBX-006",
+            "OBX-007",
+            "OBX-008",
+            "OBX-012",
+            "OBX-018",
+            "OBX-027",
+            "OBX-028"
+          ],
+          "verification": "CHK-S2-PACKAGE-AUTH: hash/signature/solver/inventory+source/notices/replace checks, contract unittest y stack fault tests autorizados; AC-006 faceta config/listener, assurance accepted-risk separada, no scan limpio ni guard extra."
+        },
+        {
+          "id": "S2-C3",
+          "criterion": "Overview/cobertura/detalle básicos listos y estados honestos.",
+          "case": "V2-P2/P4 base: dos proyectos/versiones, store vacío vs filtro vacío, error/loading/old-frame refresh/degraded, detalle y back/reset; stop/start sin delete.",
+          "expected": "Datasource y tres vistas base provisionadas con SELECT real/frames C5-C6, source/actor distintos, status fecha/scope separado; refresh no sync; configuración/datos persisten. No afirmar aún V2 dashboard completo.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-014",
+            "OBX-015",
+            "OBX-018",
+            "OBX-025",
+            "OBX-027"
+          ],
+          "verification": "CHK-S2-BASE-UI: provisioning/API/frame/URL unittest y query autorizada; A6 captura real de estas superficies para A3/A7, Q-VIS pendiente."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-po-review.json#/approval",
+        "tl_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-persistence.json#/tl_confirmation",
+        "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S3",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Capturar actividad PC OpenCode por plugin ESM nativo y verla como observaciones con límites verificables.",
+      "product_value": "Una sesión PC OpenCode produce uso/contexto/lifecycle trazables al ledger y store, sin SDK/npm ni captura ajena; capacidades reales se anuncian solo tras run autorizado.",
+      "owner_role": "A5",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO VO-P1/P2 + N-P1, setup dry-run/consent por revisión y preservation",
+        "OpenCode target2.5.0 default id/setup, ctx propio, tool/dispatch snapshots y sanitización antes del helper",
+        "source-version fixtures y evidencia native observada propia pendiente de permiso"
+      ],
+      "excluded_behavior": [
+        "No imports npm/runtime lock/typecheck deps ni upgrade del host",
+        "No claim billing raw/perfil universal o bootstrap request retroatribuido"
+      ],
+      "technical_contracts": [
+        "C1,C2,C3,C7,C8; resolución D1 y arquitectura 7/13 PO-2; shared setup/inventory API de S2 solo se consume",
+        "session.step keyed/session.usage.recorded separados de aggregate updates; normalized/disjoint con defaulted zeros cualificados; PC registration, cleanup/abort y no global event dumps",
+        "Inputs host ctx seleccionados en memoria; capabilities own descriptor packageado por builder generado, no dist hand edits"
+      ],
+      "implementation_steps": [
+        "Crear plugin y descriptor/native diff en carpeta OpenCode, usando solo interfaces congeladas S1/S2.",
+        "Implementar binding/accounting/context/lifecycle selector y persistencia continua en fronteras con cleanup.",
+        "Ejecutar fixture mapping/preservation/privacy y preparar evidencia metadata-only del run nativo autorizado propio."
+      ],
+      "escalate_when": [
+        "Host no expone contrato esperado o se requiere import/dependency distinta.",
+        "Precisión requiere asociar uso por llegada/rol actual o inspeccionar sesiones no PC.",
+        "No existe autoridad/provider para VO-P2: mantener AC-012 pending, no all-unavailable PASS."
+      ],
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-011",
+        "OBX-012",
+        "OBX-013",
+        "OBX-019",
+        "OBX-020",
+        "OBX-021",
+        "OBX-022",
+        "OBX-023",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "boundaries": [
+        "adapters/opencode/observability",
+        "adapters/opencode/capabilities.yaml",
+        "adapters/opencode/README.md",
+        "adapters/opencode/templates/agent.md.tmpl",
+        "tests/observability/adapters/opencode"
+      ],
+      "depends_on": [
+        "S1",
+        "S2"
+      ],
+      "parallel_group": "native",
+      "local_planner": "mandatory",
+      "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S3",
+      "branch": "pc/PRD-product-coach-v4-observability-export-01/S3",
+      "shared_resources": [
+        "scratch:S3-opencode-home",
+        "registry:S3",
+        "outbox:S3"
+      ],
+      "review_family": "obx-native",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-API-003",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-DEP-001",
+        "STD-DEP-002",
+        "STD-DEP-004",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S3-C1",
+          "criterion": "Uso OpenCode conserva accounting y dispatch/PC scope.",
+          "case": "VO-P1: input1000/read600/write100/output200/reasoning80, aggregate+deltas/replay/late/default0/failed, fork y role switch mismo ID; marcadores/mixed-PC.",
+          "expected": "I1700/O280/T1980 cualificado una vez; snapshot original en late usage, no aggregate sum ni PC/non-PC; native missing y defaulted0 distintos; bytes/lifecycle con fuente sin contenido ni recreación por rol.",
+          "requirement_refs": [
+            "OBX-001",
+            "OBX-002",
+            "OBX-004",
+            "OBX-013",
+            "OBX-020",
+            "OBX-021",
+            "OBX-022",
+            "OBX-023",
+            "OBX-027"
+          ],
+          "verification": "CHK-S3-MAPPING: source-version fixtures y unittest adapters/opencode, expected PO VO-P1 independientes, sanitization/receipt/replay y ledger->query consumer checks."
+        },
+        {
+          "id": "S3-C2",
+          "criterion": "Setup y soporte anunciado requieren fuente real propia.",
+          "case": "N-P1/VO-P2: dry-run/decline/stale consent/conflicts/unsupported y futura sesión PC autorizada sobre host/API/provider/model identificados.",
+          "expected": "Settings protegidos/unrelated intactos; solo componentes PC, no npm/upgrade/idle transporter. Native observed evidence con IDs/counters/bounds reales antes de soporte; ausencia de permiso deja pending_not_run, no PASS de fixture.",
+          "requirement_refs": [
+            "OBX-011",
+            "OBX-012",
+            "OBX-019",
+            "OBX-020",
+            "OBX-027",
+            "OBX-028"
+          ],
+          "verification": "CHK-S3-SETUP + NATIVE-OC: config diff sentinels, generated inventory, fixture y run native posterior autorizado, consulta propia aislada/serializada; Q-NATIVE/Q-LIGHT."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/2",
+        "tl_ref": "A4-W44-CANDIDATE-1-S3",
+        "content_ref": "sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S4",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Capturar Codex con issuer MCP stdio comprobable, hooks de modelo y correlación sin stdout/transcripts.",
+      "product_value": "Un paso PC Codex registra metadata y uso nativo con su thread/request/attempt real o su límite explícito, manteniendo trust y late attribution.",
+      "owner_role": "A5",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO VC-P1/P2 + N-P1, D2 emisor local stdio single tool/protocolo2025-06-18",
+        "Registro/epoch/receipt committed, PostToolUse síncrono y siguiente PreModelRequest snapshot; positivos root/spawn/hosted evidenciado",
+        "nullable usage, intentonas/kind/duración y degradación explícita de fuentes sin evidencia"
+      ],
+      "excluded_behavior": [
+        "No SDK, Bash/Code Mode parser, shell stdout o transcript como binding",
+        "No session→thread default, remote-ledger lookup o incorporación de aggregates mixed"
+      ],
+      "technical_contracts": [
+        "C1,C2,C3,C7,C8; resolución 4 completa, source target rust-v0.175.0; PostToolUse no thread_id y host params._meta IDs distintos de arguments",
+        "CallToolResult content=[] y structuredContent receipt JSON completo único; locality/registration proof no inferido de remote flag false; next request+attempt immutable",
+        "MCP JSON-RPC perfil fijo stdlib64KiB/depth16/result4KiB/receipt2KiB, stdout solo protocolo; sin drain idle"
+      ],
+      "implementation_steps": [
+        "Implementar sender stdlib y native descriptor/setup consent con generic S2 API.",
+        "Conectar receipt/issuer/epoch/ack síncrono a ledger S1 y hooks de modelo; seleccionar campos seguros al recibir stdin.",
+        "Cubrir handshake/notifications/EOF, negativos, root/spawn/hosted y run Codex autorizado propio."
+      ],
+      "escalate_when": [
+        "La versión instalada no conserva host IDs/full result o se propone SDK/protocolo general nuevo.",
+        "Se necesita interpretar shell/raw output o resolver issuer por session_id/copiar recibo.",
+        "No hay native trust/provider autorizado: run pending, no bypass ni all-unavailable PASS."
+      ],
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-011",
+        "OBX-012",
+        "OBX-013",
+        "OBX-019",
+        "OBX-020",
+        "OBX-021",
+        "OBX-023",
+        "OBX-024",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "boundaries": [
+        "adapters/codex/observability",
+        "adapters/codex/capabilities.yaml",
+        "adapters/codex/README.md",
+        "adapters/codex/templates/agent.toml.tmpl",
+        "adapters/codex/templates/openai.yaml",
+        "tools/codex_observability_mcp.py",
+        "tests/observability/adapters/codex"
+      ],
+      "depends_on": [
+        "S1",
+        "S2"
+      ],
+      "parallel_group": "native",
+      "local_planner": "mandatory",
+      "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S4",
+      "branch": "pc/PRD-product-coach-v4-observability-export-01/S4",
+      "shared_resources": [
+        "scratch:S4-codex-home",
+        "registry:S4",
+        "outbox:S4"
+      ],
+      "review_family": "obx-native",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-API-003",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-DEP-001",
+        "STD-DEP-002",
+        "STD-DEP-004",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S4-C1",
+          "criterion": "Issuer y snapshot Codex tienen positivos reales de contrato y rechazos seguros.",
+          "case": "D2 root R/spawn C/hosted H con local MCP aprobado/params._meta/callID y next Pre; cross-issuer replay, truncado/texto extra/duplicates/isError/remote/epoch conflict, concurrent works y bind tardío.",
+          "expected": "Solo receipt único committed+ack síncrono activa next matching thread/turn/request/attempt; same-context replay idempotente, earlier request no retrobind; ambiguo/mixed excluido o coarse evidenciado sin inventar thread/actor; ningún raw stdout/transcript persistido.",
+          "requirement_refs": [
+            "OBX-001",
+            "OBX-002",
+            "OBX-004",
+            "OBX-021",
+            "OBX-023",
+            "OBX-027"
+          ],
+          "verification": "CHK-S4-ISSUER: unittest adapters/codex con JSON-RPC source fixtures, failure order/crash receipts, marker scans y SQL consumer checks aislados; no native-observed inference."
+        },
+        {
+          "id": "S4-C2",
+          "criterion": "Usage/intentonas Codex y setup preservan semántica y trust.",
+          "case": "VC-P1: I1000/O200/T1200/cache600/reason80, reported T discrepante, failed/cancelled/null y retry; N-P1 decline/stale/unrelated; VC-P2 futura fuente autorizada.",
+          "expected": "T1200 no1880, inconsistencia retenida/flag; missing permanece unavailable sin emparejamiento inventado; retries por count_basis. Setup aprobado preserva trust/providers; soporte solo tras native Codex run versionado, pending_not_run mientras falte permiso.",
+          "requirement_refs": [
+            "OBX-011",
+            "OBX-012",
+            "OBX-013",
+            "OBX-019",
+            "OBX-020",
+            "OBX-024",
+            "OBX-027",
+            "OBX-028"
+          ],
+          "verification": "CHK-S4-MAPPING-SETUP + NATIVE-CODEX: fixtures independientes, diff/inventory, hooks reales autorizados y observaciones persistidas consultables, Q-NATIVE sin paid/trust bypass."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/3",
+        "tl_ref": "A4-W44-CANDIDATE-1-S4",
+        "content_ref": "sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S5",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Capturar Copilot CLI desde extensión eager de la sesión existente sin inventar unión usage→turn.",
+      "product_value": "Uso PC-only y auxiliares conocidos de Copilot llegan una vez al ledger/store con fuente y coarse explícitos en lugar de contabilidad de padres/hijos duplicada.",
+      "owner_role": "A5",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO VP-P1/P2 + N-P1, extensión host-injected joinSession existente y tool semántico PC",
+        "source accounting-origin dedup de forwarded/replay y parent reconciliation aparte",
+        "setup aprobado y native evidence propia por combinación anunciada"
+      ],
+      "excluded_behavior": [
+        "No SDK/CopilotClient/session alternativa, exporter raw ni bajar TLS/trust",
+        "No model.call_started ficticio ni usage→turn universal; parentId no causal"
+      ],
+      "technical_contracts": [
+        "C1,C2,C3,C7,C8; target CLI1.0.124/API referencia2.0.11 inyectada, versión real se verifica",
+        "Uso sin keyed join conserva sesión/work/agent nativo cuando PC-only evidenciado; filtro actor muestra coarse excluido, mixed no dona aggregate",
+        "Persistir al evento; shutdown corto no exige drain completo, no idle worker"
+      ],
+      "implementation_steps": [
+        "Crear extensión y descriptor de setup/revisión consumiendo APIs S1/S2.",
+        "Seleccionar eventos/accounting en memoria, binding tool, lifecycle/calls y outbox; cerrar listeners con shutdown.",
+        "Cubrir forwarded/checkpoint/parent/mixed/decline y ejecutar fuente propia solo autorizada."
+      ],
+      "escalate_when": [
+        "API inyectada requiere SDK instalado o nueva feature global.",
+        "Se propone asignar usage por parentId/cronología/agentId como actor o reconstruir pérdida ephemeral con aggregate.",
+        "VP-P2 no puede ejecutarse: pending específico, no devolver unsupported a todo como implementación."
+      ],
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-011",
+        "OBX-012",
+        "OBX-013",
+        "OBX-019",
+        "OBX-020",
+        "OBX-021",
+        "OBX-023",
+        "OBX-024",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "boundaries": [
+        "adapters/copilot/observability",
+        "adapters/copilot/capabilities.yaml",
+        "adapters/copilot/README.md",
+        "adapters/copilot/templates/agent.md.tmpl",
+        "tests/observability/adapters/copilot"
+      ],
+      "depends_on": [
+        "S1",
+        "S2"
+      ],
+      "parallel_group": "native",
+      "local_planner": "mandatory",
+      "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S5",
+      "branch": "pc/PRD-product-coach-v4-observability-export-01/S5",
+      "shared_resources": [
+        "scratch:S5-copilot-home",
+        "registry:S5",
+        "outbox:S5"
+      ],
+      "review_family": "obx-native",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-API-003",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-DEP-001",
+        "STD-DEP-002",
+        "STD-DEP-004",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S5-C1",
+          "criterion": "Uso Copilot no suma padres/forwarded ni fabrica precisión.",
+          "case": "VP-P1: leaves1200+300, parent1500, forwarded/replay leaf1200; usage sin turnId, sesiones PC/non-PC, aux y muerte antes de ledger.",
+          "expected": "Leaves1500 una vez; parent separado, no3000; accounting-origin clave estable. Coarse PC-only preservado, shared/mixed no atribuido; pérdida antes de persistir es gap, no reconstrucción por diferencia.",
+          "requirement_refs": [
+            "OBX-001",
+            "OBX-002",
+            "OBX-004",
+            "OBX-013",
+            "OBX-020",
+            "OBX-021",
+            "OBX-023",
+            "OBX-024",
+            "OBX-027"
+          ],
+          "verification": "CHK-S5-ACCOUNTING: unittest adapters/copilot source-version fixtures, oráculo VP-P1 y consumer query, shutdown/persistence clocks y marker checks."
+        },
+        {
+          "id": "S5-C2",
+          "criterion": "Extensión y setup usan fuente nativa existente bajo consentimiento.",
+          "case": "N-P1/VP-P2: dry-run/decline/conflict/stale/managed restriction y futura sesión existente autorizada con host-injected API real.",
+          "expected": "Solo native PC glue instalado con diff/consent; no replacement client/idle transporter/raw export/TLS bypass; observación efectiva versionada antes del claim, absent categories explícitas y run pending_not_run hasta permiso.",
+          "requirement_refs": [
+            "OBX-011",
+            "OBX-012",
+            "OBX-019",
+            "OBX-020",
+            "OBX-027",
+            "OBX-028"
+          ],
+          "verification": "CHK-S5-SETUP + NATIVE-COPILOT: sentinels config/inventory y future native run metadata-only, Q-NATIVE/Q-LIGHT; fixture no certifica proveedor."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/4",
+        "tl_ref": "A4-W44-CANDIDATE-1-S5",
+        "content_ref": "sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S6",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Inspeccionar contexto/handoff y traza lógica/física desde reporte explícito y vistas consultables.",
+      "product_value": "El stakeholder distingue consumo, entrada al paso, snapshots y transferencias, y puede seguir relaciones evidenciadas sin leer contenido.",
+      "owner_role": "A6",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V3-P1/P3: cálculo stdlib, SQL y UI contextos/detail/coverage",
+        "pc_extended_report.v1 explícito inicia facetas size/lifecycle; definiciones/oráculos por filas del diccionario",
+        "tablas lógicas/físicas y lifecycle con unknown/epoch; navegación C6"
+      ],
+      "excluded_behavior": [
+        "No contexto completo donde solo pc_pack_subset, tokenizer obligatorio o grafo/plugin extra",
+        "No require native integrations terminadas para fixture; no certificar native desde fixture"
+      ],
+      "technical_contracts": [
+        "C1,C2,C5,C6,C8 y Q-PRIV/HONEST/VIS; arquitectura 13 PO-4",
+        "Serializer real de handoff bytes incluyendo refs sin dereference; replay mismo attempt no transfiere dos veces, retry distinto sí",
+        "SQL y Python consumen contrato común, expected numéricos de PO independiente; títulos/frame conservan scope/query_as_of propios"
+      ],
+      "implementation_steps": [
+        "Implementar extended report tipado y fórmulas context/lifecycle/edges con expected sets independientes.",
+        "Añadir views/panel SQL de contextos y tablas detalladas sin parentage por coexistencia.",
+        "Probar igualdad contra oráculos, filtros/nulos/errores y recorrido manual propio."
+      ],
+      "escalate_when": [
+        "Hace falta persistir fragmentos para calcular tamaño o inferir contexto nativo por cambio de rol.",
+        "Panel native no presenta datos/estado legibles: volver A3/A2, no rebajar AC ni añadir plugin."
+      ],
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-008",
+        "OBX-010",
+        "OBX-014",
+        "OBX-021",
+        "OBX-022",
+        "OBX-027"
+      ],
+      "boundaries": [
+        "tools/observation_report.py",
+        "observability/metrics.v1.json",
+        "observability/sql/002-analysis.sql",
+        "observability/grafana/dashboards/contexts.json",
+        "observability/grafana/dashboards/work-detail.json",
+        "observability/grafana/dashboards/coverage.json",
+        "tests/observability/test_context_analysis.py",
+        "tests/observability/test_trace_queries.py",
+        "tests/observability/fixtures/contexts"
+      ],
+      "depends_on": [
+        "S2"
+      ],
+      "parallel_group": "contexts",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "db:scratch-pc-serial",
+        "ports:scratch-serial",
+        "docker:approved-daemon-serialized"
+      ],
+      "review_family": "obx-analysis",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-SEC-001",
+        "STD-SEC-003",
+        "STD-FE-001",
+        "STD-FE-002",
+        "STD-FE-003",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S6-C1",
+          "criterion": "Tamaños/lifecycle no se confunden con consumo o rol.",
+          "case": "V3-P1: á🙂, envelope con refs, dos request snapshots; role switch mismo ID, resume/fork/replacement/compaction evidenciados y unknown.",
+          "expected": "6 B/2codepoints; optional char_div_4=1 token-size no consumo; entry/request/handoff separados, pc_pack_subset explícito; lifecycle/epoch solo por evidencia, reuse denominator conocido y unknown aparte.",
+          "requirement_refs": [
+            "OBX-010",
+            "OBX-021",
+            "OBX-022",
+            "OBX-027"
+          ],
+          "verification": "CHK-S6-SIZE: unittest test_context_analysis con serializer real y expected PO, SQL/extended oracle OBX-ORACLE-sizes/lifecycle; marker absent al persistir."
+        },
+        {
+          "id": "S6-C2",
+          "criterion": "Contextos y relaciones son consultables sin inferir edges.",
+          "case": "V3-P3: coexistencia sin handoff, edge explícito, native partial/unattributed, N no observado; filtros heredados y foco detalle distinto, old frame refresh.",
+          "expected": "Tablas logical/physical con full IDs/evidence/source/recorder/time/base/size/status; sin arista inventada; context panel + detalle conservan C5-C6, applicability/unknown visibles.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-008",
+            "OBX-014",
+            "OBX-021",
+            "OBX-022",
+            "OBX-027"
+          ],
+          "verification": "CHK-S6-TRACE-UI: unittest test_trace_queries/frame/URL y query real futura; A6 captura, A3/A7 VIS-03/05/06/07 sobre superficie implementada."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/5",
+        "tl_ref": "A4-W44-CANDIDATE-1-S6",
+        "content_ref": "sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S7",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Explicar tiempo, waits y llamadas de un paso sin sumar concurrencia como wall time.",
+      "product_value": "El stakeholder inspecciona límites observados, trabajo abierto, retries y auxiliares con n/missing en reporte y perspectiva tiempo.",
+      "owner_role": "A6",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V3-P2/P3, SQL/extended y dashboard time más detail de calls/waits",
+        "relojes/boundaries/count_basis completos vs parciales y errores"
+      ],
+      "excluded_behavior": [
+        "No CPU medida inferida, espera humana adivinada, calls desde handoffs/spans ni request rows creadas de coarse counts"
+      ],
+      "technical_contracts": [
+        "C1,C2,C5,C6,C8 y Q-HONEST/VIS; valid paired duration, union intervals por actor y cohortes compatibles",
+        "Monotonic same observer preferido, UTC cualificado si no; retry dispatch distinto de workflow iteration; model logical dispatch no cuenta HTTP provider attempts"
+      ],
+      "implementation_steps": [
+        "Añadir fórmulas intervalos/waits/calls y oráculos independientes a registry/extended/SQL.",
+        "Implementar vista time y detalle calls con tablas y estados abiertos/invalid/missing.",
+        "Comparar valores por filtros y obtener evidencia manual de datos/definiciones/bounds."
+      ],
+      "escalate_when": [
+        "Fuente cambia count_basis o no permite emparejamiento: preservar unknown, no inventar campos.",
+        "Cambio de contrato compartido requiere tocar adapter en paralelo: serializar y revisar consumidores afectados."
+      ],
+      "requirement_refs": [
+        "OBX-009",
+        "OBX-010",
+        "OBX-014",
+        "OBX-021",
+        "OBX-024",
+        "OBX-027"
+      ],
+      "boundaries": [
+        "tools/observation_report.py",
+        "observability/metrics.v1.json",
+        "observability/sql/002-analysis.sql",
+        "observability/grafana/dashboards/time.json",
+        "observability/grafana/dashboards/work-detail.json",
+        "tests/observability/test_time_analysis.py",
+        "tests/observability/fixtures/time"
+      ],
+      "depends_on": [
+        "S6"
+      ],
+      "parallel_group": "time",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "db:scratch-pc-serial",
+        "ports:scratch-serial",
+        "docker:approved-daemon-serialized"
+      ],
+      "review_family": "obx-analysis",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-SEC-001",
+        "STD-SEC-003",
+        "STD-FE-001",
+        "STD-FE-002",
+        "STD-FE-003",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S7-C1",
+          "criterion": "Duraciones/waits/calls mantienen poblaciones y límites.",
+          "case": "V3-P2: A[0,10],B[5,15], open y negative, wait A[2,4] completo vs parcial; dos dispatches misma generación, tool begun y proposal blocked, aux coarse count.",
+          "expected": "A/B10s, union15/request-seconds20/wall15; wait2 y non-wait8 solo si coverage completa, parcial unclassified; open/negative fuera de completados; retry1 adicional, blocked distinto, count_basis preservado sin N filas ficticias.",
+          "requirement_refs": [
+            "OBX-009",
+            "OBX-010",
+            "OBX-021",
+            "OBX-024"
+          ],
+          "verification": "CHK-S7-TIME: unittest test_time_analysis y OBX-ORACLE-duration/wait/calls/aux, expected PO no emitidos por código bajo prueba; SQL/extended/filter parity."
+        },
+        {
+          "id": "S7-C2",
+          "criterion": "Perspectiva tiempo y detalle explican fuente/unknown sin contenido.",
+          "case": "Tiempo/calls con distintos relojes/source missing, filtros/refresh/error y navegación a request/step.",
+          "expected": "Unidades/n/N/boundaries/fuente/missing visibles, frames as-of propios; ningún wait parcial parece CPU ni error parece cero; C6 tablas navegables y no payloads.",
+          "requirement_refs": [
+            "OBX-014",
+            "OBX-021",
+            "OBX-024",
+            "OBX-027"
+          ],
+          "verification": "CHK-S7-TIME-UI: query/frame/marker/URL tests y A6 captura real; A3/A7 VIS-03/05/06/07 pendientes, no browser automation."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/6",
+        "tl_ref": "A4-W44-CANDIDATE-1-S7",
+        "content_ref": "sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S8",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Comparar proceso/resultados y tokens con fórmulas explicables y reporte compatible.",
+      "product_value": "El stakeholder ve calidad/proceso junto al consumo y puede reconciliar cifras con sus registros sin veredictos de eficiencia ni doble contabilización.",
+      "owner_role": "A6",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V4-P1/P2, process/tokens y overview completado con métrica/cohorte base",
+        "todas las filas de diccionario de proceso/consumo/corrección en SQL y extended, default legacy intacto",
+        "shares por sets compatibles, coarse exclusion superior-scope y parent reconciliation"
+      ],
+      "excluded_behavior": [
+        "No not_filtering/score/ranking/recomendación nueva o causalidad",
+        "No native+estimate/parent+child addition, porcentajes promediados o total de población no observada"
+      ],
+      "technical_contracts": [
+        "C1,C5,C6,C8 y Q-HONEST/COMPAT/VIS; dictionary PRD669-705 y oracle_registry de este candidato",
+        "Ratio suma n/N compatible, N0 null, p50legacy median vs nuevos nearest-rank; closure cutoff incluye correcciones posteriores y own/class/source subtotals",
+        "Backend/SQL y reporte se contrastan con expected independiente por cada fila, no copiando una implementación como oracle de la otra"
+      ],
+      "implementation_steps": [
+        "Completar fórmulas process/usage/cohorts, registry y fixtures PO con before/after query cutoff.",
+        "Implementar process/tokens y overview equilibrado; detail conserva logical/physical para drilldown.",
+        "Demostrar legacy same-record parity y nuevos expecteds completos; verificar safe errors/unknown/coarse/filter applicability."
+      ],
+      "escalate_when": [
+        "Un requisito de población/actor no puede honrarse y no se devuelve not-applicable.",
+        "Se propone ocultar faltantes, suavizar frames o cambiar reporte legacy para hacer coincidir números."
+      ],
+      "requirement_refs": [
+        "OBX-009",
+        "OBX-010",
+        "OBX-013",
+        "OBX-014",
+        "OBX-020",
+        "OBX-021",
+        "OBX-023",
+        "OBX-024",
+        "OBX-027"
+      ],
+      "boundaries": [
+        "tools/observation_report.py",
+        "observability/metrics.v1.json",
+        "observability/sql/002-analysis.sql",
+        "observability/grafana/dashboards/process.json",
+        "observability/grafana/dashboards/tokens.json",
+        "observability/grafana/dashboards/overview.json",
+        "tests/observability/test_process_analysis.py",
+        "tests/observability/test_usage_analysis.py",
+        "tests/observability/test_report_parity.py",
+        "tests/observability/fixtures/process",
+        "tests/observability/fixtures/usage"
+      ],
+      "depends_on": [
+        "S7"
+      ],
+      "parallel_group": "process-tokens",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "db:scratch-pc-serial",
+        "ports:scratch-serial",
+        "docker:approved-daemon-serialized"
+      ],
+      "review_family": "obx-analysis",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-SEC-001",
+        "STD-SEC-003",
+        "STD-FE-001",
+        "STD-FE-002",
+        "STD-FE-003",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S8-C1",
+          "criterion": "Diccionario de proceso y cohortes concuerda con oráculos, no tautología SQL/report.",
+          "case": "V4-P1/P2: starts abiertos, first-pass2/3, escapes3/2 y reclass, repeated missing, W8/mode/independence/model, closure con own1000+correction200 posterior vs anterior a cutoff.",
+          "expected": "Bases preservadas por cada fila del oracle_registry; escapes sin cap, N0 null; cohorte1 y tokens1200/1 vs1000/1, first-pass delivery0/1 vs1/1 si sin W7reject; corrección no duplicada con rework ni movida al activity window.",
+          "requirement_refs": [
+            "OBX-009",
+            "OBX-010",
+            "OBX-014",
+            "OBX-021",
+            "OBX-023",
+            "OBX-024"
+          ],
+          "verification": "CHK-S8-PROCESS-REPORT: unittest process/report parity con legacy report --format json sobre mismos registros; expected independientes OBX-ORACLE-* y query real /api/ds/query futura."
+        },
+        {
+          "id": "S8-C2",
+          "criterion": "Tokens y su cobertura no convierten missing en ahorro o coarse en actor.",
+          "case": "V4 y Q-HONEST: leaves1500+coarse300 no solapados, parent1500; actor/step filter y native/estimate misma medición, inclusive/disjoint source, default0/unknown.",
+          "expected": "Global known1800/actor1500 con300 excluidos calculados a scope superior; parent no suma; native preferido sin doble suma; shares I/O compatibles, fuente/coverage/reportedness/attribution simultáneos, no total comparable si semántica desconocida.",
+          "requirement_refs": [
+            "OBX-009",
+            "OBX-010",
+            "OBX-013",
+            "OBX-014",
+            "OBX-020",
+            "OBX-021",
+            "OBX-027"
+          ],
+          "verification": "CHK-S8-USAGE-UI: unittest test_usage_analysis y oracle consumption/shares; frames process/tokens/overview, marker/error checks; A6/A3/A7 VIS-02/05/06/07 pendientes."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/7",
+        "tl_ref": "A4-W44-CANDIDATE-1-S8",
+        "content_ref": "sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S9",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Comparar versiones históricas y recorrer las ocho vistas con cohortes/procedencia y filtros conservados.",
+      "product_value": "La perspectiva histórica compara poblaciones compatibles con el runtime realmente ejecutado y completa el recorrido suministrado, sin confundir cierre, corrección y versión del exporter.",
+      "owner_role": "A6",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V4-P3 y V2-P2/P4 facetas historia/navegación; reporte histórico y dashboard history",
+        "unknown/legacy roles v1/v2 y runtime manifests inmutables, cierre/uso/correction provenance por separado",
+        "evidencia manual de historia y enlaces cross-view; M1 valida composición sin nueva feature oculta"
+      ],
+      "excluded_behavior": [
+        "No aplazar fórmulas o vistas faltantes a integración final",
+        "No support native/AC012 heredado de fixtures/version metadata"
+      ],
+      "technical_contracts": [
+        "C1,C5,C6,C8 y Q-HONEST/VIS; versión/commit desde loaded manifest S1, no consumer HEAD ni recorder actual",
+        "Tiempo por ocurrencia/fallback vs closure cohort con late corrections known-as-of; actor/model no aplicable explícito",
+        "S2/S6/S7/S8 ya entregan sus perspectivas útiles; esta vertical añade history, no implementa de golpe las demás"
+      ],
+      "implementation_steps": [
+        "Añadir comparative report/query por source/runtime/role contract compatible y casos cohort/as-of.",
+        "Implementar history y enlaces consistentes con all-history/unknown/reset; validar frames y limites antes de reducción.",
+        "Revisar con A3/A7 evidencia manual de esta superficie y preparar M1 sobre vistas ya entregadas."
+      ],
+      "escalate_when": [
+        "Un hash/manifest ausente se rellena con HEAD o se propone modernizar actores por fecha.",
+        "Comparación pide causalidad o un filtro se ignora en lugar de not-applicable."
+      ],
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-009",
+        "OBX-010",
+        "OBX-014",
+        "OBX-016",
+        "OBX-021",
+        "OBX-023",
+        "OBX-025",
+        "OBX-027"
+      ],
+      "boundaries": [
+        "tools/observation_report.py",
+        "observability/metrics.v1.json",
+        "observability/sql/002-analysis.sql",
+        "observability/grafana/dashboards/history.json",
+        "observability/grafana/dashboards/overview.json",
+        "tests/observability/test_history_analysis.py",
+        "tests/observability/test_dashboard_navigation.py",
+        "tests/observability/fixtures/history"
+      ],
+      "depends_on": [
+        "S8"
+      ],
+      "parallel_group": "history",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "db:scratch-pc-serial",
+        "ports:scratch-serial",
+        "docker:approved-daemon-serialized"
+      ],
+      "review_family": "obx-analysis",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-SEC-001",
+        "STD-SEC-003",
+        "STD-FE-001",
+        "STD-FE-002",
+        "STD-FE-003",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S9-C1",
+          "criterion": "Versiones y cohortes históricas conservan procedencia y filtros aplicables.",
+          "case": "V4-P3: dos runtime manifests/commits y recorder distintos, cambio consumer HEAD, late/revised, roles v1/v2/unknown, closure version distinta de usage/correction y filtro actor/model no evidenciado.",
+          "expected": "Origen ejecutado intacto/unknown visible, muestras/coverage compatibles; own/correction/basis/class/time separados; no causal score ni actor/versión inventado; unsupported filter not-applicable.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-009",
+            "OBX-010",
+            "OBX-016",
+            "OBX-021",
+            "OBX-023",
+            "OBX-027"
+          ],
+          "verification": "CHK-S9-PROVENANCE: unittest test_history_analysis + loaded-manifest fixtures, expected V4-P2/P3 por query cutoff, report/SQL checked independently."
+        },
+        {
+          "id": "S9-C2",
+          "criterion": "Historia y navegación permiten volver sin perder alcance ni relabeling.",
+          "case": "V2-P4/V4-P3: initial30d UTC, >30d/all-history/absolute y multivalue/unknown; foco detalle distinto de filtros heredados, back/reset, refresh old values/loading/errors.",
+          "expected": "C6 en ocho UIDs con labels/scope de frame propios, inicio all-history por base temporal relevante no ingest-only, filtros inválidos visibles, tablas/estado/unidades accesibles; auto-refresh off y manual SELECT only.",
+          "requirement_refs": [
+            "OBX-014",
+            "OBX-021",
+            "OBX-023",
+            "OBX-025",
+            "OBX-027"
+          ],
+          "verification": "CHK-S9-NAVIGATION: unittest URLs/frames y dataset completo; A6 captures+A3 post-review/A7 VIS-01/04/05/06/07 pendientes. M1 separado cierra evidencia global, no JSON-only PASS."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/8",
+        "tl_ref": "A4-W44-CANDIDATE-1-S9",
+        "content_ref": "sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce"
+      },
+      "status": "pending"
+    },
+    {
+      "story_id": "S10",
+      "prd_ref": "PRD-product-coach-v4-observability-export-01",
+      "planning_version": 2,
+      "description": "Importar metadata histórica opcional sin duplicados y conservar continuidad/historia tras moves y eliminación de fuentes.",
+      "product_value": "El usuario recupera historia compatible consultable con provenance original y missing explícito, sin leer transcripts ni perder datos ya ingeridos.",
+      "owner_role": "A5",
+      "slice_kind": "vertical",
+      "acceptance_owner": "A2",
+      "included_behavior": [
+        "PO V5-P1/P2/P3: import explícito streaming, identity edge cases y >30d/restart/removal",
+        "reutiliza report/history y rutas durables ya entregadas; diagnóstico safe counts/line numbers",
+        "migraciones explícitas conservan historia, sin TTL/stop delete"
+      ],
+      "excluded_behavior": [
+        "No escaneo recursivo/transcripts/archives/v3/Markdown ni ejecución de herramientas antiguas",
+        "No runtime/actor/token reconstruction o DB/WAL import"
+      ],
+      "technical_contracts": [
+        "C1,C3,C4,C5,C8 y Q-PRIV/DUR/COMPAT; legacy dedup key project/work/event común con live projection",
+        "Import valid neighbors independientes en batches atómicos; selected/dropped campos antes de ledger/transporte; fuente bytes inmutables",
+        "Continuity básica S1 ya existe; aquí se amplían casos históricos y fuente ausente sin mudar UUID por nombre/remote"
+      ],
+      "implementation_steps": [
+        "Implementar import selector/streaming y counts con mapping versionado, no raw error.",
+        "Extender identidad/move/copy/denied fixtures y validar datos históricos usando query/report existentes.",
+        "Probar replay/import+live/source removal/storage failures y documentar garantías/límites sin purga."
+      ],
+      "escalate_when": [
+        "Formato requiere raw transcript o metadata fuera de allowlist.",
+        "Migración/cleanup eliminaría historia o cambiaría provenance antigua; volver A4/A2 antes de escribir."
+      ],
+      "requirement_refs": [
+        "OBX-004",
+        "OBX-007",
+        "OBX-016",
+        "OBX-018",
+        "OBX-023",
+        "OBX-025",
+        "OBX-026",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "boundaries": [
+        "tools/observability.py",
+        "tools/observation_state.py",
+        "observability/README.md",
+        "tests/observability/test_import.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/test_history_retention.py",
+        "tests/observability/fixtures/import"
+      ],
+      "depends_on": [
+        "S9"
+      ],
+      "parallel_group": "import-retention",
+      "local_planner": "mandatory",
+      "shared_resources": [
+        "scratch:stack-serial",
+        "db:scratch-pc-serial",
+        "ports:scratch-serial",
+        "docker:approved-daemon-serialized",
+        "registry:scratch-serial"
+      ],
+      "review_family": "obx-shared",
+      "standards_refs": [
+        "STD-ARC-001",
+        "STD-ARC-004",
+        "STD-API-001",
+        "STD-API-002",
+        "STD-SEC-001",
+        "STD-SEC-002",
+        "STD-SEC-003",
+        "STD-SEC-004",
+        "STD-SEC-005",
+        "STD-TST-001",
+        "STD-TST-002",
+        "STD-TST-003",
+        "STD-TST-004",
+        "STD-PRJ-001",
+        "STD-PRJ-002",
+        "STD-STK-001",
+        "STD-STK-003"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "S10-C1",
+          "criterion": "Import explícito es idempotente y no reescribe fuentes/provenance.",
+          "case": "V5-P2: v1 JSONL y pc_observation JSONL/OTLP conocido, repeat+live collision, invalid neighbor/unknown major/extra marker y sin role/runtime.",
+          "expected": "Una observación válida por key; counts accepted/duplicate/invalid/unsupported/dropped/unresolved y safe line numbers; source inmutable, no raw retained, missing y contratos legacy preservados; cada batch aceptado atómico.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-007",
+            "OBX-023",
+            "OBX-026",
+            "OBX-027"
+          ],
+          "verification": "CHK-S10-IMPORT: unittest test_import con expected IDs/counts y before/after bytes; query/reporte histórico y marker scan, no parser de transcript."
+        },
+        {
+          "id": "S10-C2",
+          "criterion": "Historia continúa tras movimiento de proyecto y eliminación de fuente ya ingerida.",
+          "case": "V5-P1/P3: >30d, stop/start, source deleted, live copy/ambiguous inaccessible origin/worktree/denied marker; storage full/read-only.",
+          "expected": "Datos ingeridos consultables por all-history sin reimport; UUID/checkout distinto o provisional explícito; no TTL/volumes delete ni ack falso; storage/backlog known-as-of con crecimiento/fallo visible.",
+          "requirement_refs": [
+            "OBX-004",
+            "OBX-007",
+            "OBX-016",
+            "OBX-018",
+            "OBX-023",
+            "OBX-025",
+            "OBX-027",
+            "OBX-028"
+          ],
+          "verification": "CHK-S10-RETENTION: unittest identity/retention, authorized stack restart/removal de fixtures y config retention inspection; report/SQL expected; UI history se revisa por impacto, no repetir toda campaña."
+        }
+      ],
+      "planning_agreement": {
+        "product_owner": "A2",
+        "tech_lead": "A4",
+        "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/9",
+        "tl_ref": "A4-W44-CANDIDATE-1-S10",
+        "content_ref": "sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e"
+      },
+      "status": "pending"
+    }
+  ],
+  "story_facets": {
+    "S1": {
+      "po_cases": [
+        "F-P1",
+        "F-P2",
+        "F-P3",
+        "V1-P1",
+        "V1-P2",
+        "V1-P3"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-LIGHT",
+        "Q-DUR",
+        "Q-COMPAT"
+      ],
+      "evidence_status": "planned_not_run"
+    },
+    "S2": {
+      "po_cases": [
+        "V2-P1",
+        "V2-P3",
+        "V2-P2-base",
+        "V2-P4-base"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-DUR",
+        "Q-LIGHT",
+        "Q-DEP",
+        "Q-VIS"
+      ],
+      "ui": [
+        "pc-overview",
+        "pc-coverage",
+        "pc-work-detail"
+      ],
+      "evidence_status": "planned_not_run; isolation assurance risk_accepted_not_verified"
+    },
+    "S3": {
+      "po_cases": [
+        "N-P1",
+        "VO-P1",
+        "VO-P2"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-LIGHT",
+        "Q-DEP",
+        "Q-NATIVE"
+      ],
+      "evidence_status": "fixtures/not_run; NATIVE-OC pending_authorization_not_run"
+    },
+    "S4": {
+      "po_cases": [
+        "N-P1",
+        "VC-P1",
+        "VC-P2"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-LIGHT",
+        "Q-DEP",
+        "Q-NATIVE"
+      ],
+      "evidence_status": "fixtures/not_run; NATIVE-CODEX pending_authorization_not_run"
+    },
+    "S5": {
+      "po_cases": [
+        "N-P1",
+        "VP-P1",
+        "VP-P2"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-LIGHT",
+        "Q-DEP",
+        "Q-NATIVE"
+      ],
+      "evidence_status": "fixtures/not_run; NATIVE-COPILOT pending_authorization_not_run"
+    },
+    "S6": {
+      "po_cases": [
+        "V3-P1",
+        "V3-P3"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-VIS"
+      ],
+      "ui": [
+        "pc-contexts",
+        "pc-work-detail",
+        "pc-coverage"
+      ],
+      "evidence_status": "planned_not_run"
+    },
+    "S7": {
+      "po_cases": [
+        "V3-P2",
+        "V3-P3-time"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-VIS"
+      ],
+      "ui": [
+        "pc-time",
+        "pc-work-detail"
+      ],
+      "evidence_status": "planned_not_run"
+    },
+    "S8": {
+      "po_cases": [
+        "V4-P1",
+        "V4-P2"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-COMPAT",
+        "Q-VIS"
+      ],
+      "ui": [
+        "pc-process",
+        "pc-tokens",
+        "pc-overview"
+      ],
+      "evidence_status": "planned_not_run"
+    },
+    "S9": {
+      "po_cases": [
+        "V4-P3",
+        "V2-P2-history",
+        "V2-P4-navigation"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-HONEST",
+        "Q-VIS"
+      ],
+      "ui": [
+        "pc-history",
+        "pc-overview"
+      ],
+      "evidence_status": "planned_not_run"
+    },
+    "S10": {
+      "po_cases": [
+        "V5-P1",
+        "V5-P2",
+        "V5-P3"
+      ],
+      "quality": [
+        "Q-PRIV",
+        "Q-DUR",
+        "Q-COMPAT",
+        "Q-DEP"
+      ],
+      "evidence_status": "planned_not_run"
+    }
+  },
+  "execution_plan": {
+    "stages": [
+      [
+        "S1"
+      ],
+      [
+        "S2"
+      ],
+      [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      [
+        "S6"
+      ],
+      [
+        "S7"
+      ],
+      [
+        "S8"
+      ],
+      [
+        "S9"
+      ],
+      [
+        "S10"
+      ]
+    ],
+    "schedule_choice": "Only adapter fixture/code work is proposed parallel; analysis stages are serial despite fixture independence because they share SQL/report/metrics/UI files. All actual native/provider and Docker executions are serialized outside the parallel code group.",
+    "stage_barrier_semantics": "Stages order file-producing work/integration, not fabricated acceptance. S3-S5 can finish code/fixture review while their native observed criteria remain pending; after serial code integration, S6-S10 may proceed on declared S2/contracts without waiting for native/provider authority. Do not mark those adapter stories complete or AC012 passed until their own observed evidence exists; retain same story/reviewer/loop for later evidence or fixes.",
+    "native_group_entry": "S1 helper/receipt/CLI contracts and S2 setup-descriptor inventory/API reviewed and frozen; S2 write owner has released shared files. S3-S5 edit only own adapter directories/tests plus S4 own MCP helper.",
+    "native_group_resources": "Each story uses distinct registry/outbox/native-home roots; no common live stack, ports, credentials, host instance or provider session during parallel fixture work. Actual native runs and store-query integration use serial reservation after group integration.",
+    "native_group_exit": "A8 checks each delta in persistent review ownership; A4 serially integrates/rebuilds generated dist using unchanged builder, then focused cross-adapter/shared consumer checks. Missing shared API change returns A4 for serialization/reslicing, never parallel edits to build/install/manifest.",
+    "sequential_file_ownership": [
+      {
+        "files": [
+          "tools/observability.py",
+          "tools/observation_state.py"
+        ],
+        "order": [
+          "S1",
+          "S2",
+          "S10"
+        ],
+        "note": "S2 modifies only lifecycle/setup parts of observability.py; state remains S1 until S10; adapters consume without edits."
+      },
+      {
+        "files": [
+          "observability/sql/002-analysis.sql",
+          "observability/metrics.v1.json"
+        ],
+        "order": [
+          "S2",
+          "S6",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "note": "One active owner at a time; each extends typed views/definitions without replacing prior rows."
+      },
+      {
+        "files": [
+          "tools/observation_report.py"
+        ],
+        "order": [
+          "S6",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "note": "S6 publishes explicit typed report, later stories add coherent families; legacy telemetry report stays S1 compatibility contract."
+      },
+      {
+        "files": [
+          "tools/adapter_build.py",
+          "tools/adapter_install.py",
+          "tools/build_adapters.py",
+          "MANIFEST.md",
+          "dist/README.md"
+        ],
+        "order": [
+          "S2"
+        ],
+        "note": "Generic descriptors freeze before native group. Generated payloads recreated during serial integration; never hand edit dist."
+      },
+      {
+        "files": [
+          "observability/grafana/dashboards/work-detail.json"
+        ],
+        "order": [
+          "S2",
+          "S6",
+          "S7"
+        ],
+        "note": "Same A6 accountable serial owner, no competing frontend/backend writes."
+      },
+      {
+        "files": [
+          "observability/grafana/dashboards/overview.json"
+        ],
+        "order": [
+          "S2",
+          "S8",
+          "S9"
+        ],
+        "note": "Base facts then process/consumption then historical comparisons; no final-story-only value."
+      }
+    ],
+    "worktrees": {
+      "state": "declared_not_created",
+      "base_branch": "pc/PRD-product-coach-v4-observability-export-01/base",
+      "parallel_story_refs": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "policy": "Only future authorized W5 integration may create branches/worktrees or temporary operational commits; never commit stakeholder branch/push. Snapshot via approved temporary-index policy, no destructive stash/reset. Integrate approved diffs as uncommitted changes, review actual integration and clean only owned clean trees."
+    },
+    "local_planner": "Mandatory for S2-S10 (shared contracts/handoff or parallel); S1 optional. Local plan must restate assigned boundaries, check IDs and exact project/work/frozen-root tuple before implementation.",
+    "sandbox": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox/<story-or-check>/; explicit roots and isolated Compose project/ports/DB; never real HOME or active self-hosting config."
+  },
+  "oracle_registry": [
+    {
+      "metric": "steps_iterations",
+      "check": "OBX-ORACLE-steps",
+      "story": "S8",
+      "expected": "Starts iteration1+2, one open -> executions2/iteration mean1.5/legacy median1.5/max2; completed duration excludes open."
+    },
+    {
+      "metric": "handoffs_first_pass",
+      "check": "OBX-ORACLE-handoffs",
+      "story": "S8",
+      "expected": "accepted attempt1=2/sent attempt1=3 ->2/3; delivery acceptance separate."
+    },
+    {
+      "metric": "rejection_repeated",
+      "check": "OBX-ORACLE-rejection",
+      "story": "S8",
+      "expected": "rejected received1/received3 ->1/3; retry sent2 with true1 ->1/2, missing repeated flag count separately, not false."
+    },
+    {
+      "metric": "escapes",
+      "check": "OBX-ORACLE-escapes",
+      "story": "S8",
+      "expected": "last evidenced origin escapes3/origin starts2 ->1.5, no cap or probability label; reclassification changes origin once."
+    },
+    {
+      "metric": "w8_mode_execution",
+      "check": "OBX-ORACLE-health",
+      "story": "S8",
+      "expected": "mode known2/mismatch1 ->1/2; unknown starts excluded from known denominator; route/override/freshness/execution/independence use recorded facts and original role contracts only."
+    },
+    {
+      "metric": "model_comparison",
+      "check": "OBX-ORACLE-models",
+      "story": "S8",
+      "expected": "both requested/actual known2, mismatch1 ->extended1/2; legacy denominator shown separately, no missing actual invented."
+    },
+    {
+      "metric": "corrections_first_pass_delivery",
+      "check": "OBX-ORACLE-corrections",
+      "story": "S8",
+      "expected": "one closed work, no W7reject, before linked correction1/1 first-pass, after0/1; class explicit/delegated/unknown separate."
+    },
+    {
+      "metric": "post_done_defects",
+      "check": "OBX-ORACLE-post-done",
+      "story": "S8",
+      "expected": "cross-work escape1 and linked avoidable correction1 are two reported components, not claim two unique defects."
+    },
+    {
+      "metric": "tokens_per_accepted_change",
+      "check": "OBX-ORACLE-tokens-change",
+      "story": "S8",
+      "expected": "own1000 + linked correction200 as-of after correction /closed1 =1200/1; before=1000/1; occurrence activity window not rewritten."
+    },
+    {
+      "metric": "rework_tokens",
+      "check": "OBX-ORACLE-rework",
+      "story": "S8",
+      "expected": "non-correcting iteration>1 usage100 + correction-work200 =300; no double correction and unallocatable coarse excluded from precise subtotal."
+    },
+    {
+      "metric": "request_consumption_cache_shares",
+      "check": "OBX-ORACLE-consumption",
+      "story": "S8",
+      "expected": "inclusive I1000/O200 with cache600/reason80 ->T1200 not1880; matched read share600/1000, reason80/200; disjoint OpenCode1700/280->1980; leaves1500+nonoverlap coarse300 ->global1800, actor1500 and300 excluded."
+    },
+    {
+      "metric": "context_handoff_sizes",
+      "check": "OBX-ORACLE-sizes",
+      "story": "S6",
+      "expected": "á🙂 UTF8=6B, optional ceil(2codepoints/4)=1 token-size; entry, snapshots and serialized refs-bearing transfer separate, no dereference."
+    },
+    {
+      "metric": "context_lifecycle",
+      "check": "OBX-ORACLE-lifecycle",
+      "story": "S6",
+      "expected": "reused/resumed2,new1,unknown1 ->share2/3 known, unknown1 separate; fork/compaction axes distinct; role switch not new context."
+    },
+    {
+      "metric": "duration_concurrency",
+      "check": "OBX-ORACLE-duration",
+      "story": "S7",
+      "expected": "A0..10/B5..15 ->wall15/union15/request-seconds20, pair durations10 each; invalid/open not completed."
+    },
+    {
+      "metric": "human_wait",
+      "check": "OBX-ORACLE-wait",
+      "story": "S7",
+      "expected": "A complete wait2..4 ->known2/non-wait8 not CPU; partial wait ->known portion and unclassified, not subtracting from concurrent B."
+    },
+    {
+      "metric": "calls_retries",
+      "check": "OBX-ORACLE-calls",
+      "story": "S7",
+      "expected": "two evidenced dispatches same generation ->calls2/retry1; tool begun1/blocked proposal1 separate; coarse count3 stays coarse, no three request rows."
+    },
+    {
+      "metric": "auxiliary",
+      "check": "OBX-ORACLE-aux",
+      "story": "S7",
+      "expected": "compatible primary100/compaction20/title10/unknown5 retained by kind; no inference count from aggregate tokens; source missing kind stays unknown."
+    },
+    {
+      "metric": "coverage_freshness_backlog",
+      "check": "OBX-ORACLE-coverage",
+      "story": "S6",
+      "expected": "known3/observed eligible4 ->3/4 for that measure only; unobserved universe unknown; status/query/source/ingest dates distinct and stale backlog not live global."
+    }
+  ],
+  "oracle_policy": "Numeric examples originate in PO/PRD, not live session usage. Implementers transcribe explicit record sets/expected values before running SQL or report; A7 in fresh nonproducing validation context independently checks every dictionary row, population/cutoff/filter and expected arithmetic. SQL/report parity alone is insufficient. New expected values need PO population agreement, not generation from code under test.",
+  "requirement_map": {
+    "OBX-001": {
+      "pid_refs": [
+        "FR-024",
+        "FR-040"
+      ],
+      "stories": [
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "OBX-002": {
+      "pid_refs": [
+        "FR-026",
+        "FR-NEW-1",
+        "NFR-007"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "OBX-003": {
+      "pid_refs": [
+        "FR-024"
+      ],
+      "stories": [
+        "S1"
+      ]
+    },
+    "OBX-004": {
+      "pid_refs": [
+        "FR-026",
+        "FR-045",
+        "FR-NEW-1"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S9",
+        "S10"
+      ]
+    },
+    "OBX-005": {
+      "pid_refs": [
+        "FR-024",
+        "FR-026",
+        "NFR-007"
+      ],
+      "stories": [
+        "S1"
+      ]
+    },
+    "OBX-006": {
+      "pid_refs": [
+        "FR-026",
+        "NFR-NEW-1"
+      ],
+      "stories": [
+        "S2"
+      ],
+      "disposition": "Configured loopback/listener checks planned, effective-isolation assurance unverified/risk accepted; no guard or full AC006 PASS."
+    },
+    "OBX-007": {
+      "pid_refs": [
+        "FR-026",
+        "FR-NEW-1"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S10"
+      ]
+    },
+    "OBX-008": {
+      "pid_refs": [
+        "FR-026"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    "OBX-009": {
+      "pid_refs": [
+        "FR-025",
+        "FR-040",
+        "FR-067",
+        "FR-NEW-2"
+      ],
+      "stories": [
+        "S7",
+        "S8",
+        "S9"
+      ]
+    },
+    "OBX-010": {
+      "pid_refs": [
+        "FR-025",
+        "FR-040"
+      ],
+      "stories": [
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ]
+    },
+    "OBX-011": {
+      "pid_refs": [
+        "NFR-007"
+      ],
+      "stories": [
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "OBX-012": {
+      "pid_refs": [
+        "NFR-NEW-1"
+      ],
+      "stories": [
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "disposition": "Exact v2 pins/profiles + explicit risk record; committee not unanimous, no adopt-third-party PASS."
+    },
+    "OBX-013": {
+      "pid_refs": [
+        "FR-029",
+        "FR-NEW-4"
+      ],
+      "stories": [
+        "S3",
+        "S4",
+        "S5",
+        "S8"
+      ]
+    },
+    "OBX-014": {
+      "pid_refs": [
+        "FR-NEW-2"
+      ],
+      "stories": [
+        "S2",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ]
+    },
+    "OBX-015": {
+      "pid_refs": [
+        "FR-NEW-1"
+      ],
+      "stories": [
+        "S2"
+      ]
+    },
+    "OBX-016": {
+      "pid_refs": [
+        "FR-026",
+        "FR-NEW-1"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S9",
+        "S10"
+      ]
+    },
+    "OBX-017": {
+      "pid_refs": [
+        "FR-NEW-1",
+        "NFR-007"
+      ],
+      "stories": [
+        "S1",
+        "S2"
+      ]
+    },
+    "OBX-018": {
+      "pid_refs": [
+        "FR-026",
+        "FR-NEW-1",
+        "NFR-007"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S10"
+      ]
+    },
+    "OBX-019": {
+      "pid_refs": [
+        "FR-NEW-4"
+      ],
+      "stories": [
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "OBX-020": {
+      "pid_refs": [
+        "FR-029"
+      ],
+      "stories": [
+        "S3",
+        "S4",
+        "S5",
+        "S8"
+      ]
+    },
+    "OBX-021": {
+      "pid_refs": [
+        "FR-029",
+        "FR-045"
+      ],
+      "stories": [
+        "S1",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ]
+    },
+    "OBX-022": {
+      "pid_refs": [
+        "FR-NEW-3"
+      ],
+      "stories": [
+        "S3",
+        "S6"
+      ]
+    },
+    "OBX-023": {
+      "pid_refs": [
+        "FR-072",
+        "FR-NEW-3",
+        "FR-NEW-4"
+      ],
+      "stories": [
+        "S1",
+        "S3",
+        "S4",
+        "S5",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    "OBX-024": {
+      "pid_refs": [
+        "FR-NEW-3"
+      ],
+      "stories": [
+        "S4",
+        "S5",
+        "S7",
+        "S8"
+      ]
+    },
+    "OBX-025": {
+      "pid_refs": [
+        "FR-026",
+        "NFR-NEW-1"
+      ],
+      "stories": [
+        "S2",
+        "S9",
+        "S10"
+      ]
+    },
+    "OBX-026": {
+      "pid_refs": [
+        "FR-NEW-4"
+      ],
+      "stories": [
+        "S10"
+      ]
+    },
+    "OBX-027": {
+      "pid_refs": [
+        "NFR-NEW-1"
+      ],
+      "stories": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    "OBX-028": {
+      "pid_refs": [
+        "NFR-NEW-1",
+        "FR-NEW-4"
+      ],
+      "stories": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S10"
+      ]
+    }
+  },
+  "acceptance_map": {
+    "AC-OBX-001": {
+      "checks": [
+        "S1-C1"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-002": {
+      "checks": [
+        "S1-C3",
+        "S2-C1",
+        "S9-C1",
+        "S10-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-003": {
+      "checks": [
+        "S1-C2",
+        "S2-C1"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-004": {
+      "checks": [
+        "S6-C1",
+        "S7-C1",
+        "S8-C1",
+        "S8-C2",
+        "S9-C1",
+        "VIS-02"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-005": {
+      "checks": [
+        "S1-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-006": {
+      "checks": [
+        "S2-C2"
+      ],
+      "state": "configured_publication_checks_pending; effective_isolation_unverified_risk_accepted",
+      "risk_ref": "SD-OBX-DOCKER-ISOLATION-RISK-20261210",
+      "note": "Do not mark whole criterion PASS from config, HostIp, HMAC, fixtures or this exception."
+    },
+    "AC-OBX-007": {
+      "checks": [
+        "S1-C1",
+        "S1-C3",
+        "S3-C1",
+        "S4-C1",
+        "S5-C1"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-008": {
+      "checks": [
+        "VIS-06",
+        "VIS-07"
+      ],
+      "state": "A3_post_implementation_review_pending_not_run"
+    },
+    "AC-OBX-009": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "M1",
+        "VIS-01"
+      ],
+      "state": "planned_not_run; all facets required"
+    },
+    "AC-OBX-010": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C1",
+        "S9-C2",
+        "VIS-01",
+        "VIS-05"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-011": {
+      "checks": [
+        "S1-C2",
+        "S2-C1"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-012": {
+      "checks": [
+        "S3-C2",
+        "S4-C2",
+        "S5-C2",
+        "NATIVE-OC",
+        "NATIVE-CODEX",
+        "NATIVE-COPILOT"
+      ],
+      "state": "versioned_fixture_and_each_announced_native_observed_run_required; pending_authorization_not_run"
+    },
+    "AC-OBX-013": {
+      "checks": [
+        "S3-C1",
+        "S4-C2",
+        "S5-C1",
+        "S8-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-014": {
+      "checks": [
+        "S3-C1",
+        "S6-C1",
+        "VIS-03"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-015": {
+      "checks": [
+        "S4-C2",
+        "S5-C1",
+        "S7-C1",
+        "VIS-03"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-016": {
+      "checks": [
+        "S1-C3",
+        "S9-C1",
+        "S10-C1"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-017": {
+      "checks": [
+        "S2-C1",
+        "S10-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-018": {
+      "checks": [
+        "S10-C1",
+        "S10-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-019": {
+      "checks": [
+        "S1-C1",
+        "S2-C2",
+        "S3-C1",
+        "S4-C1",
+        "S5-C1",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "S10-C1",
+        "VIS-05"
+      ],
+      "state": "planned_not_run; Q-PRIV tested at each changed surface"
+    },
+    "AC-OBX-020": {
+      "checks": [
+        "S1-C2",
+        "S2-C2",
+        "S3-C2",
+        "S4-C2",
+        "S5-C2"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-021": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "M1",
+        "VIS-01"
+      ],
+      "state": "planned_not_run; not satisfied by partial S2"
+    },
+    "AC-OBX-022": {
+      "checks": [
+        "S9-C2",
+        "S10-C2",
+        "VIS-01",
+        "VIS-04"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-023": {
+      "checks": [
+        "S2-C1",
+        "S6-C2",
+        "S8-C2",
+        "S9-C1",
+        "S9-C2",
+        "S10-C2",
+        "VIS-01"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-024": {
+      "checks": [
+        "S6-C1",
+        "S7-C1",
+        "S8-C1",
+        "S8-C2",
+        "VIS-02"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-025": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S8-C2",
+        "S9-C2",
+        "VIS-05"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-026": {
+      "checks": [
+        "S3-C1",
+        "S4-C2",
+        "S5-C1",
+        "S8-C2",
+        "VIS-02"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-027": {
+      "checks": [
+        "S6-C1",
+        "S6-C2",
+        "VIS-03"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-028": {
+      "checks": [
+        "S1-C3",
+        "S6-C1",
+        "S6-C2",
+        "VIS-03"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-029": {
+      "checks": [
+        "S7-C1",
+        "S7-C2",
+        "VIS-03"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-030": {
+      "checks": [
+        "S8-C1",
+        "S9-C1",
+        "S9-C2",
+        "S10-C2",
+        "VIS-04"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-031": {
+      "checks": [
+        "S1-C2",
+        "S2-C3",
+        "S6-C2",
+        "S9-C2",
+        "VIS-05"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-032": {
+      "checks": [
+        "S1-C2",
+        "S2-C1",
+        "S2-C3",
+        "S9-C2",
+        "S10-C2",
+        "VIS-05"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-033": {
+      "checks": [
+        "S1-C1",
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "S10-C1",
+        "VIS-05"
+      ],
+      "state": "planned_not_run"
+    },
+    "AC-OBX-034": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "VIS-06",
+        "VIS-07"
+      ],
+      "state": "manual_visual_pending_not_run"
+    },
+    "AC-OBX-035": {
+      "checks": [
+        "S2-C3",
+        "S6-C2",
+        "S7-C2",
+        "S8-C2",
+        "S9-C2",
+        "VIS-07"
+      ],
+      "state": "manual_visual_pending_not_run"
+    },
+    "AC-OBX-036": {
+      "checks": [
+        "S8-C1",
+        "S8-C2",
+        "S9-C1",
+        "VIS-02",
+        "VIS-04"
+      ],
+      "state": "planned_not_run"
+    }
+  },
+  "use_case_map": {
+    "UC-OBX-001": [
+      "S1",
+      "S2"
+    ],
+    "UC-OBX-002": [
+      "S8",
+      "S9"
+    ],
+    "UC-OBX-003": [
+      "S1",
+      "S2"
+    ],
+    "UC-OBX-004": [
+      "S1"
+    ],
+    "UC-OBX-005": [
+      "S2",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "M1"
+    ],
+    "UC-OBX-006": [
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9"
+    ],
+    "UC-OBX-007": [
+      "S1"
+    ],
+    "UC-OBX-008": [
+      "S10"
+    ]
+  },
+  "acceptance_milestones": {
+    "M1": {
+      "name": "Recorrido global first-access completo sobre capacidades ya entregadas",
+      "depends_on": [
+        "S2",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "owner": "A6 compone/evidencia, A3 decide visual y A7 valida independientemente",
+      "check": "Eight fixed dashboards/real SQL fixture dos proyectos/versiones y todos los filtros/estados, restart y VIS-01..07; no placeholders, no authoring/Explore.",
+      "not_a_story": "Composición/regresión sin nueva feature aplazada; cada perspectiva ya ofrece su outcome en su propia story.",
+      "state": "pending_not_run"
+    },
+    "M2": {
+      "name": "Validación integrada sin campaña redundante",
+      "depends_on": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ],
+      "owner": "A8 persistent code review; fresh nonproducing A7 validation",
+      "check": "Focused+consumer/integration checks by impact, global baseline once on integrated fingerprint, native actual evidence per harness and A3 post-review; retain accepted-risk assurance note.",
+      "not_a_story": "No missing product implementation hidden in final integration task.",
+      "state": "pending_not_run"
+    }
+  },
+  "manual_checks": {
+    "mode": "planned_manual_visual_plus_non_e2e_contract_checks",
+    "e2e_status": "not_authorized_not_run",
+    "capture_owner": "A6 or A1-assigned authorized operator, not unagreed stakeholder tester",
+    "visual_decision_owner": "A3",
+    "independent_validation_owner": "A7 fresh context separate from code producers",
+    "evidence": "Actual fixture/revision/versions/theme/viewports/zoom/operator/query range+scope/as-of, expected and observed. API/JSON/wireframe not keyboard/layout proof.",
+    "VIS-01": "All eight views first opening; time/filter/multivalue/unknown/detail-focus/back/reset, two same-name projects/work repeated, two versions.",
+    "VIS-02": "Visible numeric/provenance tables vs independent PO oracle: 2/3,3/2,N0,1200 vs1880,1980 and global1800/actor1500+excluded300.",
+    "VIS-03": "Logical/physical tables, no inferred edges/recreation, sizes6B and separate token-size1, union15/request20 and partial wait.",
+    "VIS-04": "History >30d, closure/cohort/as-of corrections and source/runtime/acceptance basis, unknown/legacy.",
+    "VIS-05": "Loading/old-frame refresh/empty-store-vs-filter/error/denied/declined/disabled/storage/backlog/timebases; markers absent and refresh SELECT only.",
+    "VIS-06": "Real keyboard path/focus/labels/Escape/no traps/hover-color-drag-only, accessible full IDs/definitions/trace tables.",
+    "VIS-07": "1440x900/1024x768/390px and200% zoom, stacking/local table scroll, measured AA4.5:1 normal/3:1 large+relevant components,24px targets or equivalent spacing."
+  },
+  "permissions": [
+    {
+      "id": "P-W5",
+      "scope": "All code/story implementation",
+      "status": "not_authorized; needs exact PO/TL agreement, W4.5 persistence and W4.6 freshness/plan go-ahead; risk acceptance is not go-ahead"
+    },
+    {
+      "id": "P-LOCAL",
+      "scope": "Live product stdlib tests/generated builds in repo-owned scratch after W5 authority",
+      "status": "not_executed; no third-party imports under tools or new test runner"
+    },
+    {
+      "id": "P-STACK",
+      "scope": "Pull/build pinned packages, Docker start/stop/fault tests and API SQL queries in owned isolated sandbox",
+      "status": "requires future explicit authority; no host install/upgrade/context/daemon/firewall or real home writes"
+    },
+    {
+      "id": "P-NATIVE",
+      "scope": "Per-harness actual setup/discovery in documented scratch/native roots, existing trust/settings preserved",
+      "status": "requires future explicit authority; source fixtures do not authorize actual installed harness runs"
+    },
+    {
+      "id": "P-PROVIDER",
+      "scope": "Observed provider usage/credentials/paid requests for NATIVE-OC/CODEX/COPILOT",
+      "status": "requires separate authority/available existing credentials; no copies/provider change; missing access leaves AC012 pending"
+    },
+    {
+      "id": "P-MANUAL",
+      "scope": "Interactive manual browser/UI evidence on owned local stack by authorized operator",
+      "status": "future operator/access authorization; automated browser/E2E/renderer not authorized"
+    },
+    {
+      "id": "P-TREES",
+      "scope": "Future temporary parallel worktrees/branches and operational commits only under W5 policy",
+      "status": "declared_only; no actual git operation/commit authorized by this draft"
+    },
+    {
+      "id": "P-DISTRIBUTION",
+      "scope": "Package inventory/source/notices/rebuild evidence",
+      "status": "future owned packaging only, never global/home install or self-hosting bootstrap export"
+    }
+  ],
+  "review_and_verification": {
+    "assignment": "Proposed persistent A8 review ownership for PRD across obx-shared/obx-native/obx-analysis, one logical review-memory index. Actual fresh reviewer context assigned by A1 later; none spawned now, no invented context ID.",
+    "separation": "All A5/A6 code producers excluded from A8 reviewer context; A7 fresh nonproducing validation; A3 post-UI decision distinct. W4 committee reviews are not W6 validation.",
+    "focused": "Each story's CHK-Sn families + Q facets at its own changed boundary; do not duplicate another slice's complete product case.",
+    "consumers": "Shared schema/helper/state/setup changes test affected adapter/report/receiver consumers. SQL/metrics/report changes test all affected panel/frame filters. Unknown impact consults A4.",
+    "integration": "Native parallel group has one serial generated-build/inventory+cross-adapter check; S6-S9 compose views continuously, M1 checks complete first access, M2 integrated regression.",
+    "global": [
+      "python3 -B tools/check_layout.py",
+      "python3 -B tools/build_adapters.py --check",
+      "python3 -B -m unittest discover -s tests -t ."
+    ],
+    "global_policy": "Run applicable global baseline once per final integrated fingerprint before QA; rerun only impacted checks after a changed fingerprint, not per actor/story by habit. Receiver tests use isolated five-distribution service container, no host pip.",
+    "locks_and_sources": "S2 owns exact image/plugin/wheel/APK hashes/markers, generated lock and native/legal closure; S3-S5 own PC adapter inputs and capabilities only. No latest/runtime catalog/npm/developer dependency added.",
+    "change_control": "Missing shared interface, new dependency, permissions, source-accounting or scope change goes A5/A6->A4->A2->A1 as appropriate, same family/attempt history; no drift or silent criteria weakening. Existing Docker accepted risk does not extend to other defects."
+  },
+  "tl_contributions": {
+    "S1": {
+      "content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+      "tl_ref": "A4-W44-CANDIDATE-1-S1",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S2": {
+      "content_ref": "sha256:bbdfeb4d2a82f14f30363a5f892600ea258a77a4ac9f46355a7f462187f24249",
+      "tl_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/minimal-plan-delta-persistence.json#/tl_confirmation",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S3": {
+      "content_ref": "sha256:f8e8661b1a6ccf18405b431b8a39bbc211b037a50ec9f03f0ab3e9539f919a3b",
+      "tl_ref": "A4-W44-CANDIDATE-1-S3",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S4": {
+      "content_ref": "sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67",
+      "tl_ref": "A4-W44-CANDIDATE-1-S4",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S5": {
+      "content_ref": "sha256:fdba657dfe48633d6d002a81d432b1cd12fa4755673fb446e9b9b082923ad556",
+      "tl_ref": "A4-W44-CANDIDATE-1-S5",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S6": {
+      "content_ref": "sha256:d8e08ad7319ec9296c02415031b56a9144d51212078b22b668eafa7ca268f5bc",
+      "tl_ref": "A4-W44-CANDIDATE-1-S6",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S7": {
+      "content_ref": "sha256:77e3fcde1a801c899d3effd7befd59f50911cbc365627592d5ff0a005173f32f",
+      "tl_ref": "A4-W44-CANDIDATE-1-S7",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S8": {
+      "content_ref": "sha256:363c70c43f323c248162516178ea94972cacdcf7e527bd6b0ef4a341d4fdc82b",
+      "tl_ref": "A4-W44-CANDIDATE-1-S8",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S9": {
+      "content_ref": "sha256:b59ca1ff2b2b18f5c367dfa92c02ee7a98aa834d1d71360a079545c393e896ce",
+      "tl_ref": "A4-W44-CANDIDATE-1-S9",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    },
+    "S10": {
+      "content_ref": "sha256:b88b2f57a4bfefb02a6b1d4233c9ea6a08fd2b255d0eb704c88b6c7402fb6f8e",
+      "tl_ref": "A4-W44-CANDIDATE-1-S10",
+      "status": "own_TL_confirmed_exact_PO_approved_content_persisted; implementation_not_started"
+    }
+  },
+  "validation_status": {
+    "json_and_candidate_consistency": "checked JSON, canonical28req36AC8UC, exact61standards, criterion references, DAG and disjoint native boundaries/resources; this is draft metadata validation only",
+    "strict_story_admission": "Strict story.v1 and check_plan(require_joint=True) valid in memory before persistence; persisted-file CLI checks and hashes recorded separately in planning/plan-persistence-result.json. No --legacy.",
+    "product_tests": "not_run",
+    "native_observed": "not_run",
+    "stack_verified": "not_run",
+    "visual_review_approved": "not_run; pre-fit delivered only"
+  },
+  "plan_revision": 2,
+  "persisted_at": "2026-12-11T10:48:41.980129+00:00",
+  "candidate_po_review_request": [
+    "Confirm/refine vertical cuts, especially partial S2 vs full first-access M1, separate S6/S7 and process/tokens S8 vs historical S9.",
+    "Review each case/expected/population and canonical acceptance-map facets, including accepted-risk AC006 rather than PASS.",
+    "Confirm exact story_content_ref after any requested change; this PO input/risk memo is not a po_ref for unreviewed content.",
+    "Only after exact PO/TL agreement persist identical approved contents in W4.5, then W4.6 freshness/presentation/go-ahead. No final story files now."
+  ],
+  "source_approval": {
+    "candidate_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-candidate.json",
+    "candidate_file_sha256": "458388e4b895406d360d45dc6c57acd10928afda81aeb9389d9d98a8721a2555",
+    "po_review_path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json",
+    "po_review_file_sha256": "097f8dacb6881bc84c99d386808bc08edfeb0ad9e92fdd85e6ddf715dff2e187",
+    "review_id": "A2-W44-CANDIDATE-1-REVIEW-20261211",
+    "shared_contract_bundle_ref": "sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5",
+    "tl_confirmation_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/plan-persistence-result.json",
+    "content_changes": "Only planning_agreement and pending runtime status added to story payloads; hash-bearing contents unchanged. Candidate and all reviewed source files preserved."
+  },
+  "authorization_status": {
+    "story_content_agreement": "complete_10_of_10",
+    "W4.5_persistence": "complete",
+    "W4.6_freshness": "pending_A2",
+    "W4.6_stakeholder_plan_go_ahead": "pending_A1",
+    "W5_implementation": "not_authorized",
+    "Docker_native_provider_manual_browser_worktrees_commits": "not_executed_not_authorized_by_this_persistence",
+    "automated_browser_e2e": "not_authorized_not_run"
+  },
+  "story_files": {
+    "S1": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    "S2": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S2.json",
+    "S3": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S3.json",
+    "S4": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S4.json",
+    "S5": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S5.json",
+    "S6": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S6.json",
+    "S7": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S7.json",
+    "S8": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S8.json",
+    "S9": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S9.json",
+    "S10": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S10.json"
+  }
+}

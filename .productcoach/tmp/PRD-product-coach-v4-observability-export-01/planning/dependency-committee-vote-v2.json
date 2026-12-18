@@ -1,0 +1,130 @@
+{
+  "vote_record_id": "W4.2-PRD-product-coach-v4-observability-export-01-dependency-v2",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "dependency",
+  "iteration": 2,
+  "visual_slice": true,
+  "votes": [
+    {
+      "voter": "A5",
+      "role": "proposer_engineer",
+      "vote": "approve",
+      "weight": 1,
+      "checklist_result": "PASS",
+      "rationale": "Apruebo técnicamente el conjunto v2 identificado y todos sus perfiles obligatorios, no las imágenes base aisladas ni el plan. B1 cerrado: OpenCode local ESM {id,setup}, cero npm imports/deps/peers/lock. B2 cerrado: fuentes rust-v0.175.0 confirman callId/threadId/sessionId fuera de arguments, metadata MCP transmitida por cliente, CallToolResult con structuredContent/_meta preservado en PostToolUse y tool_use_id real; v2 fija registro/epoch/localidad, recibo committed+ack síncrono, positivos root/spawn/hosted evidenciado y rechazos/coarse para ambigüedad, sin shell inference o retroatribución. Perfil MCP2025-06-18 de un solo tool es glue finito stdlib, no SDK genérico sin evaluar. Pins Python/base y contabilidad previamente contrastados permanecen; nuevo par SSL mantiene sonames/deps explícitas. Gunicorn sync bounded occupancy, Status OTLP y proof+ownership antes de secretos son políticas implementables escogidas. Packaging, firmas/inventario, fixtures, SQL y runs nativos autorizados son verificaciones futuras de esos contratos, no mitigaciones pendientes de inventar. No suplanto QA/legal ni afirmo conformance observada o unanimidad."
+    },
+    {
+      "voter": "A4",
+      "role": "TL",
+      "vote": "approve",
+      "weight": 1,
+      "checklist_result": "PASS",
+      "rationale": "Apruebo como TL exclusivamente el candidato v2 y sus perfiles obligatorios identificados por los tres hashes recalculados. La topologia receiver aislado -> PostgreSQL -> Grafana mantiene consulta SQL real y ack solo tras COMMIT durable atomico con dedup; helpers stdlib y cierre de cinco distribuciones Python quedan separados. D1 elimina la adopcion npm/lock de OpenCode y selecciona ESM nativo default id/setup con target host 2.5.0. D2 fija sender MCP stdio local aprobado, issuer desde metadata nativa call/session/thread, recibo unico completo cotejado con ledger y registro, PostToolUse sin thread inventado, verificacion sincrona y snapshot del siguiente PreModelRequest; root/spawn/hosted y negativos quedan delimitados sin shell/transcripts ni mezcla PC/non-PC. Copilot conserva coarse cuando falta join demostrable. SEC-DEP-01 concreta ausencia/carga deshabilitada de jaeger, catalogo/admin/preinstall runtime deshabilitados y delta Alpine SSL/crypto 3.5.10-r0 con hashes, sin atribuir fixes inexistentes ni scan limpio. SEC-HTTP-04 define workers sync y limites de ocupacion/parser/DB, errores OTLP seguros y autenticacion previa a secretos/observaciones con challenge y propiedad/generacion de stack; explicita limites frente a flood continuo y actores con control del mismo UID/Docker. La distribucion AGPL/LGPL tiene ruta concreta de fuentes/notices/reemplazo. Las precisiones A3 de ocho vistas, filtros/foco, as-of, coarse, estados y tablas preservan validacion manual posterior. No identifico un bloqueo tecnico de definicion pendiente en este target para emitir mi voto favorable. Esta es aprobacion documental de propuesta, no prueba de realizacion: locks/firmas/inventario derivado, durabilidad/privacidad/query real, captura nativa y UI manual conservan sus gates W5/W6. No voto por A5/QA ni cierro adopcion, historias, acuerdos PO o W4.4/W4.6."
+    },
+    {
+      "voter": "A7",
+      "role": "qa_security",
+      "vote": "reject",
+      "weight": 1,
+      "checklist_result": "FAIL",
+      "rationale": "Reject only the exact v2 set/profiles/architecture identified by recomputed hashes. SEC-DEP-01 Grafana/Jaeger/preinstall/catalog/CVE and four pinned Alpine 3.5.10-r0 APK deltas are closed in design; all four APK hashes and PKGINFO were independently checked in memory. SEC-DEP-02 removes the independent OpenCode npm runtime and is closed. SEC-TRUST-03 Codex approved local stdio MCP/host-injected callId/threadId/sessionId, whole CallToolResult, synchronous issuer receipt join and negative/degradation matrix are supported by independently read tagged source. SEC-HTTP-04 sync worker occupancy/parser/body/DB bounds are closed, without claiming exact deadlines or DoS immunity. AGPL/LGPL independent-process source/notices/replacement duties are viable and do not require automatic waiver. HMAC challenge is correctly not encryption or channel binding; proof must be combined with genuine current ownership and no fake/unknown listener may authorize send. One current local-origin/publication gap remains: official Docker docs state Engine releases older than 28.0.0 expose localhost-published ports to L2 neighbors, and describe routing modes that can bypass assumed isolation. v2 permits an unspecified existing Docker host and checks publication metadata without a safe-backend/version-equivalent and effective-network gate. Correct HostIp/generation and a genuine MAC do not exclude that documented case; it is not an excluded same-UID/Docker-admin attack. Close the compatibility/isolation guard with fail-closed offline fallback, not an unauthorized host upgrade, global reconfiguration, generic crypto protocol or executed W5 test. No repeated broad scan, Docker/native/browser execution, implementation, other actor vote, committee unanimity or W4.6 approval is claimed.",
+      "rejection_feedback": {
+        "failed_criteria": [
+          "SEC-HTTP-04",
+          "OBX-006",
+          "OBX-012",
+          "skills/evaluate-dependency/SKILL.md:31-39",
+          "agents/overlays.md:qa_security.must_not_do.approve_unmitigated_dependency_risk"
+        ],
+        "evidence": [
+          {
+            "ref": "https://docs.docker.com/engine/network/port-publishing/",
+            "observation": "Official warning: releases older than Engine 28.0.0 allow hosts within the same L2 segment to reach ports published to localhost. Direct routing and gateway modes also distinguish publication metadata from actual network isolation. This is primary documentary evidence, not an exploit or inspection of the user's host."
+          },
+          {
+            "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md:136-150,439-477",
+            "observation": "Normative host target is only an existing approved Docker/Compose host. The required HTTP/origin profile has no explicit safe-engine/backend-equivalent or effective-routing compatibility gate excluding the documented localhost exposure."
+          },
+          {
+            "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md:895-927",
+            "observation": "Ownership checks require running container identity/generation/config and exact 127.0.0.1 publication. Challenge and send are separate connections, correctly acknowledged as not channel-bound. These checks do not exclude the old-engine L2 case even with genuine proof and correct publication metadata; exclusion of hostile same-UID/Docker-admin principals does not cover L2 peers."
+          },
+          {
+            "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-review-v2.md#5-challenge-propiedad-de-endpoint-y-brecha-restante",
+            "observation": "All other requested v2 dependency/issuer/worker corrections are accepted at design level. The remaining failure is a bounded current local-origin/publication contract gap, not missing executed W5 validation or a reason to repeat unchanged component scans."
+          },
+          {
+            "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-vote.json",
+            "observation": "Iteration 1 requested finite SEC-HTTP-04 policy and security-origin controls without declaring loopback sufficient. Original evidence_missing feedback remains intact; this correction is iteration 2 of that existing review, with new primary platform evidence and closed subfindings explicitly separated."
+          }
+        ],
+        "required_change": "A4 should add one explicit fail-closed local-isolation compatibility gate to the adopted host/HTTP/publication profile: require documented safe Engine/backend localhost isolation (e.g. Engine >=28.0.0 or a primary-evidenced equivalent/backport) and an effective stack network/routing profile that does not expose container services through routed/nat-unprotected/direct-routing or incompatible forwarding. Old/unknown/unverifiable environments must not authorize stack start/exposure/drain or capability/observation send; retain local outbox and safe degraded status, without upgrading Docker, altering daemon/firewall/context or bypassing permissions. Preserve proof plus verified genuine current publication/ownership/generation and lifecycle lease; HMAC alone or claimed HostIp must never authorize a fake/unknown listener. Freeze and identify the revised exact documents for the next attributable review. This is a finite W4 documentary decision; actual host/listener/negative tests remain future W5/W6. A1 must consolidate this evidence_missing/overlapping-family rejection within the original loop and escalation policy rather than reset or rename it.",
+        "prior_attempts": [
+          {
+            "attempt": 1,
+            "change_rationale": "Original A7 reject required explicit Grafana/CVE/native-image mitigation, removal or closure of OpenCode npm runtime, trustworthy Codex issuer/receipt join, finite Gunicorn HTTP policy and preserved origin/privacy/license controls. Full original feedback: .productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-vote.json#vote.rejection_feedback.",
+            "outcome": "Rejected original candidate sha256:3684435a49e0b65558a793d449961f2b123f58dfdae397f86b12401e6a29a118. v2 closes Grafana/APK, npm, issuer and finite-worker subfindings, but the local-origin/publication profile still lacks the safe-engine/backend and effective-routing guard demonstrated necessary by new Docker primary documentation. Preserve first rejection and route repetition/escalation consolidation to A1."
+          }
+        ],
+        "rejection_category": "evidence_missing",
+        "detected_in_step": "W4.2",
+        "suspected_origin_step": "W4.2",
+        "self_check_result": {
+          "status": "own_step_ruled_out",
+          "notes": "Read both exact v2 documents fully and recomputed all three supplied hashes; reused unchanged component evidence instead of broad rescans. Independently read new APK metadata/hashes and tagged Codex/Gunicorn/Grafana sources. Ruled out confusing proof with channel binding, assuming every fake listener can pass ownership, requiring executed W5 tests, automatic license incompatibility, and excluding L2 peers as same-UID attackers. The documented Engine<28 and routing caveats are not ruled out by the normative version-unspecified existing-host target or HostIp inspection. No claim is made about the user's installed Docker version or an executed exploit."
+        }
+      }
+    }
+  ],
+  "weighted_result": "2/3",
+  "unanimity_result": "fail",
+  "decision": "continue-search",
+  "user_risk_override": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json#SD-OBX-DOCKER-ISOLATION-RISK-20261210; explicit accepted Docker local-isolation/publication compatibility risk only. Disposition: .productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md. Votes, fail, continue-search and feedback remain historical and unchanged; scoped planning continuation only, no unanimous adoption, verified isolation, guard correction, host execution or W5/W4.6 authorization.",
+  "consolidated_feedback": {
+    "failed_criteria": [
+      "SEC-HTTP-04",
+      "OBX-006",
+      "OBX-012",
+      "skills/evaluate-dependency/SKILL.md:31-39",
+      "agents/overlays.md:qa_security.must_not_do.approve_unmitigated_dependency_risk"
+    ],
+    "evidence": [
+      {
+        "ref": "https://docs.docker.com/engine/network/port-publishing/",
+        "observation": "Official warning: releases older than Engine 28.0.0 allow hosts within the same L2 segment to reach ports published to localhost. Direct routing and gateway modes also distinguish publication metadata from actual network isolation. This is primary documentary evidence, not an exploit or inspection of the user's host."
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md:136-150,439-477",
+        "observation": "Normative host target is only an existing approved Docker/Compose host. The required HTTP/origin profile has no explicit safe-engine/backend-equivalent or effective-routing compatibility gate excluding the documented localhost exposure."
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md:895-927",
+        "observation": "Ownership checks require running container identity/generation/config and exact 127.0.0.1 publication. Challenge and send are separate connections, correctly acknowledged as not channel-bound. These checks do not exclude the old-engine L2 case even with genuine proof and correct publication metadata; exclusion of hostile same-UID/Docker-admin principals does not cover L2 peers."
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-review-v2.md#5-challenge-propiedad-de-endpoint-y-brecha-restante",
+        "observation": "All other requested v2 dependency/issuer/worker corrections are accepted at design level. The remaining failure is a bounded current local-origin/publication contract gap, not missing executed W5 validation or a reason to repeat unchanged component scans."
+      },
+      {
+        "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-vote.json",
+        "observation": "Iteration 1 requested finite SEC-HTTP-04 policy and security-origin controls without declaring loopback sufficient. Original evidence_missing feedback remains intact; this correction is iteration 2 of that existing review, with new primary platform evidence and closed subfindings explicitly separated."
+      }
+    ],
+    "required_change": "A4 should add one explicit fail-closed local-isolation compatibility gate to the adopted host/HTTP/publication profile: require documented safe Engine/backend localhost isolation (e.g. Engine >=28.0.0 or a primary-evidenced equivalent/backport) and an effective stack network/routing profile that does not expose container services through routed/nat-unprotected/direct-routing or incompatible forwarding. Old/unknown/unverifiable environments must not authorize stack start/exposure/drain or capability/observation send; retain local outbox and safe degraded status, without upgrading Docker, altering daemon/firewall/context or bypassing permissions. Preserve proof plus verified genuine current publication/ownership/generation and lifecycle lease; HMAC alone or claimed HostIp must never authorize a fake/unknown listener. Freeze and identify the revised exact documents for the next attributable review. This is a finite W4 documentary decision; actual host/listener/negative tests remain future W5/W6. A1 must consolidate this evidence_missing/overlapping-family rejection within the original loop and escalation policy rather than reset or rename it.",
+    "prior_attempts": [
+      {
+        "attempt": 1,
+        "change_rationale": "Original A7 reject required explicit Grafana/CVE/native-image mitigation, removal or closure of OpenCode npm runtime, trustworthy Codex issuer/receipt join, finite Gunicorn HTTP policy and preserved origin/privacy/license controls. Full original feedback: .productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-vote.json#vote.rejection_feedback.",
+        "outcome": "Rejected original candidate sha256:3684435a49e0b65558a793d449961f2b123f58dfdae397f86b12401e6a29a118. v2 closes Grafana/APK, npm, issuer and finite-worker subfindings, but the local-origin/publication profile still lacks the safe-engine/backend and effective-routing guard demonstrated necessary by new Docker primary documentation. Preserve first rejection and route repetition/escalation consolidation to A1."
+      }
+    ],
+    "rejection_category": "evidence_missing",
+    "detected_in_step": "W4.2",
+    "suspected_origin_step": "W4.2",
+    "self_check_result": {
+      "status": "own_step_ruled_out",
+      "notes": "Read both exact v2 documents fully and recomputed all three supplied hashes; reused unchanged component evidence instead of broad rescans. Independently read new APK metadata/hashes and tagged Codex/Gunicorn/Grafana sources. Ruled out confusing proof with channel binding, assuming every fake listener can pass ownership, requiring executed W5 tests, automatic license incompatibility, and excluding L2 peers as same-UID attackers. The documented Engine<28 and routing caveats are not ruled out by the normative version-unspecified existing-host target or HostIp inspection. No claim is made about the user's installed Docker version or an executed exploit."
+    }
+  },
+  "dissent_summary": "Consolidacion A4 de los tres items originales v2, copiados sin modificar: A5/proposer_engineer approve/PASS, A4/TL approve/PASS, A7/qa_security reject/FAIL, peso 1 cada uno; 2/3 no decide por mayoria. Target recalculado: candidate-set sha256:19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266; resolution sha256:c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16; architecture sha256:89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740. QA confirma cierre de los subhallazgos originales Grafana/APK, npm, issuer Codex y workers/parser/DB, pero documenta nuevo caso Engine<28/L2 y routing no excluido en la misma familia SEC-HTTP-04: metadata HostIp, generacion y HMAC genuinos no prueban aislamiento localhost. Consolidated_feedback reproduce integro el feedback QA, incluido prior_attempts. repeated_failure=true por evidence_missing y criterios solapados con intento 1, incluido SEC-HTTP-04; procede escalacion inmediata por A1, no siguiente iteracion autonoma. Recomendacion A4: solicitar autorizacion del stakeholder para una correccion documental acotada de guard fail-closed de motor/backend y red efectiva con fallback local, sin writes al host, seguida de delta review atribuible; alternativa solo mediante explicit user-risk-override registrado o no continuar. Ninguna opcion esta autorizada aqui, no existe candidato corregido nuevo ni override obtenido; se preservan votos/targets y loop. Dossier con atribuciones, hashes de contribuciones, consecuencias y estrategia positiva/negativa: .productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-dissent-v2.md. No adopcion, cambio de definicion, W4.4/W4.6, implementacion ni comprobacion de Docker instalado."
+}

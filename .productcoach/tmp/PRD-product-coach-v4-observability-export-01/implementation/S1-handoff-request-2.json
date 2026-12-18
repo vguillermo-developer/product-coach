@@ -1,0 +1,59 @@
+{
+  "record_kind": "pending_handoff_request",
+  "status": "awaiting_same_independent_A8_attempt2_disposition",
+  "contract_ref": "core/schemas/handoff.v1.yaml",
+  "original_loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "review_memory_revision_read": 6,
+  "finding_disposition": "Producer response only; OBX-S1-F001..F004 await A8 verification. No reviewer resolutions/approval written.",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "prior_attempts": [
+    {
+      "attempt": 1,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+    }
+  ],
+  "note": "The candidate intentionally has no result. Only the same real A8 receiver supplies its own disposition. This does not reset the original loop.",
+  "handoff_candidate": {
+    "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-2",
+    "trace_id": "PRD-product-coach-v4-observability-export-01",
+    "work_id": "PRD-product-coach-v4-observability-export-01",
+    "from_workflow": "W5",
+    "to_workflow": "W5",
+    "from_step": "W5.1",
+    "to_step": "W5.2",
+    "sender": "A5",
+    "receiver": "A8",
+    "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "attempt": 2,
+    "change_rationale": "F001 checkpoints canonical metadata/original receipts and immutable records across common/fallback stores, recovers known pending locations in bounded fair batches, and retains actual delivery/lease/backoff/conflict states without invented ack. F002 checks normalized work/workflow, actor/runtime and supplied logical context/execution facts before combined commits. F003 requires complete unambiguous supported HTTP framing through the actual stdlib parser; truncation/ambiguity retains retryable uncertainty and cursors. F004 follows schema-owned bounded numeric versus UUID identity list types. All changes remain in the original S1 boundary; exact regression and fix-only delta evidence supplied.",
+    "payload_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-diff.patch",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-red-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-telemetry.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-finalization.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+    ],
+    "temporary_context_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md"
+    ],
+    "cleanup_condition": "Retain original and correction evidence through the same independent review loop, required validation and accepted PRD closure under frozen rules.",
+    "expected_outputs": [
+      "The same persistent A8 reviews this concrete fix delta against the four existing stable findings and supplies its own handoff/context disposition.",
+      "A8 determines actual finding resolution or actionable remaining feedback, preserving attempt1 and original loop/limits. Producer testing is not independent approval.",
+      "Keep baseline ignore/S2 inventory pending separately; no S2 start, QA transition, native/PG/UI claim or scope amendment is implied."
+    ],
+    "pending_events": []
+  }
+}

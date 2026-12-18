@@ -1,0 +1,26 @@
+{
+  "record_kind": "S1_fix1_own_recorded_interval",
+  "actor": "A5",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "span_id": "w51-a5-s1-fix1-02",
+  "implementation_iteration": 2,
+  "submission_attempt": 2,
+  "events": [
+    {
+      "event_id": "a5b9a61487784cbd897f89f692bd8514",
+      "event_type": "step_start",
+      "ts": "2026-12-11T17:38:49.428560Z"
+    },
+    {
+      "event_id": "ad1592a8e4894893b9fff37c154ed989",
+      "event_type": "step_end",
+      "ts": "2026-12-12T00:17:17.632752Z"
+    }
+  ],
+  "token_usage_source": "unavailable",
+  "step_end_added_on_finalization": true,
+  "note": "Original actual step_start retained. Actual step_end recorded at finalization if absent, never backdated. Interval includes the usage-limit pause, not claimed active-work duration. No reconstructed token counts or receiver review disposition."
+}

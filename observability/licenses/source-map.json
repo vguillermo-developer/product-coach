@@ -1,0 +1,3447 @@
+{
+  "assets": {
+    "amd64-e2fs-com-err-notice-0": {
+      "category": "notices",
+      "filename": "amd64-e2fs-com-err-lib-et-com_err.c.txt",
+      "sha256": "873d31d80fa2f930d13b3fb600159663d54861af0abb937c1b879b74e11db0ab"
+    },
+    "amd64-e2fs-com-err-notice-1": {
+      "category": "notices",
+      "filename": "amd64-e2fs-com-err-lib-et-error_message.c.txt",
+      "sha256": "ef9b578651faca5d73e54466b85abf99717049e9429620657f088ab3ae8c8819"
+    },
+    "amd64-e2fs-com-err-source": {
+      "category": "sources",
+      "filename": "e2fsprogs-1.42.9-19.el7.src.rpm",
+      "sha256": "718f64bd465d1770eaf6490157a861d3dba2846b4a636a67d27bd4d38e6b86cf"
+    },
+    "amd64-e2fs-com-err-spec": {
+      "category": "recipes",
+      "filename": "amd64-e2fs-com-err.spec",
+      "sha256": "c022e7440b98f30c4b6bef58dc547244ff5b7f7fb682c3fc808bcd6d3a559355"
+    },
+    "amd64-keyutils-notice-0": {
+      "category": "notices",
+      "filename": "amd64-keyutils-LICENCE.LGPL.txt",
+      "sha256": "0d15593e3a8ad90917f8509b5ac1e4b5e5d196434a68029aa9dc0858a4a4c521"
+    },
+    "amd64-keyutils-notice-1": {
+      "category": "notices",
+      "filename": "amd64-keyutils-LICENCE.GPL.txt",
+      "sha256": "f46409d4822b2457b39bbd0e7881eecb396130eb8320b7748fa7e9488970aa6d"
+    },
+    "amd64-keyutils-notice-2": {
+      "category": "notices",
+      "filename": "amd64-keyutils-keyutils.c.txt",
+      "sha256": "4c34f646e28308cb4b47c9f871f0686da9cbcc59ab289c35ee13e049c2d711bf"
+    },
+    "amd64-keyutils-source": {
+      "category": "sources",
+      "filename": "keyutils-1.5.8-3.el7.src.rpm",
+      "sha256": "eff16e16f707fd28436afe4cf7b7c2e34b9f827e7f6beacf3c6eecbf74e9f850"
+    },
+    "amd64-keyutils-spec": {
+      "category": "recipes",
+      "filename": "amd64-keyutils.spec",
+      "sha256": "631ce8054e69beecc5a30076e3a8cf6b8e16f3f909eb29f5df43f4c671c1d93a"
+    },
+    "amd64-libxcrypt-notice-0": {
+      "category": "notices",
+      "filename": "amd64-libxcrypt-LICENSING.txt",
+      "sha256": "9144e66d8140feb84f0e4e344906ac425378896320032e0248567ef195cf0135"
+    },
+    "amd64-libxcrypt-notice-1": {
+      "category": "notices",
+      "filename": "amd64-libxcrypt-COPYING.LIB.txt",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    "amd64-libxcrypt-notice-2": {
+      "category": "notices",
+      "filename": "amd64-libxcrypt-AUTHORS.txt",
+      "sha256": "6d1e45c055b6d9e9bf4e9521419eb3dee4ca42a02dd4d824beaaad476dacfdca"
+    },
+    "amd64-libxcrypt-source": {
+      "category": "sources",
+      "filename": "libxcrypt-4.5.2.tar.xz",
+      "sha256": "71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071"
+    },
+    "amd64-sasl-notice-0": {
+      "category": "notices",
+      "filename": "amd64-sasl-COPYING.txt",
+      "sha256": "9d6e5d1632140a6c135b251260953650d17d87cd1124f87aaf72192aa4580d4b"
+    },
+    "amd64-sasl-notice-1": {
+      "category": "notices",
+      "filename": "amd64-sasl-AUTHORS.txt",
+      "sha256": "573b62290f3745835142337245599b5f3a38707b986d666fc97641f2846798ce"
+    },
+    "amd64-sasl-source": {
+      "category": "sources",
+      "filename": "cyrus-sasl-2.1.26-24.el7_9.src.rpm",
+      "sha256": "c49472bd08c6060f53a9dace005b81cf466836790d2dcb407a536820f6319e77"
+    },
+    "amd64-sasl-spec": {
+      "category": "recipes",
+      "filename": "amd64-sasl.spec",
+      "sha256": "fd6bc0d083a77ad411a6db6312bed47cce5de0b5931a9a4da62b1e35d95bf96d"
+    },
+    "arm64-e2fs-com-err-notice-0": {
+      "category": "notices",
+      "filename": "arm64-e2fs-com-err-lib-et-com_err.c.txt",
+      "sha256": "873d31d80fa2f930d13b3fb600159663d54861af0abb937c1b879b74e11db0ab"
+    },
+    "arm64-e2fs-com-err-notice-1": {
+      "category": "notices",
+      "filename": "arm64-e2fs-com-err-lib-et-error_message.c.txt",
+      "sha256": "b63854ac31fdce553dc26ed5af652a9aaac4372a07fa56550e7244d208595a32"
+    },
+    "arm64-e2fs-com-err-source": {
+      "category": "sources",
+      "filename": "e2fsprogs-1.45.6-7.el8_10.src.rpm",
+      "sha256": "7042d97c138a6b6c8d5a9282bf9bb736f8d377d4055fe0da2e0d3f459141b2a0"
+    },
+    "arm64-e2fs-com-err-spec": {
+      "category": "recipes",
+      "filename": "arm64-e2fs-com-err.spec",
+      "sha256": "8d411082799466ded4349d19352c7c6ecf21e17b638f0aea1dab2981d63979e3"
+    },
+    "arm64-keyutils-notice-0": {
+      "category": "notices",
+      "filename": "arm64-keyutils-LICENCE.LGPL.txt",
+      "sha256": "0d15593e3a8ad90917f8509b5ac1e4b5e5d196434a68029aa9dc0858a4a4c521"
+    },
+    "arm64-keyutils-notice-1": {
+      "category": "notices",
+      "filename": "arm64-keyutils-LICENCE.GPL.txt",
+      "sha256": "f46409d4822b2457b39bbd0e7881eecb396130eb8320b7748fa7e9488970aa6d"
+    },
+    "arm64-keyutils-notice-2": {
+      "category": "notices",
+      "filename": "arm64-keyutils-keyutils.c.txt",
+      "sha256": "71e8565ea1157e58d47442603c21241f6dd93541cd9bef749db70dc458ccc184"
+    },
+    "arm64-keyutils-source": {
+      "category": "sources",
+      "filename": "keyutils-1.5.10-9.el8.src.rpm",
+      "sha256": "13fec652f642858757755b64195189abef7c0ff8025e9807ddba467e4ad8fbb6"
+    },
+    "arm64-keyutils-spec": {
+      "category": "recipes",
+      "filename": "arm64-keyutils.spec",
+      "sha256": "393670f750983fb4f7636c6ef48938efd4f1fd89b164870769d0ba1cbad5333f"
+    },
+    "arm64-libxcrypt-notice-0": {
+      "category": "notices",
+      "filename": "arm64-libxcrypt-COPYING.LIB.txt",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    "arm64-libxcrypt-notice-1": {
+      "category": "notices",
+      "filename": "arm64-libxcrypt-LICENSING.txt",
+      "sha256": "eaa47c6ebef90e3180e24f1a2c4086a925bdea8159f97998a9ad7c8f6d336d98"
+    },
+    "arm64-libxcrypt-notice-2": {
+      "category": "notices",
+      "filename": "arm64-libxcrypt-AUTHORS.txt",
+      "sha256": "46cfa431806b5fce8e9ea2736b1f4bbaa2a5f2048f18a3515a9e1f3925a83a2d"
+    },
+    "arm64-libxcrypt-source": {
+      "category": "sources",
+      "filename": "libxcrypt-4.1.1-6.el8.src.rpm",
+      "sha256": "3c492b21903329f611e7945134ed851beb2f8a38a2909109fb94c5fa20ae08bb"
+    },
+    "arm64-libxcrypt-spec": {
+      "category": "recipes",
+      "filename": "arm64-libxcrypt.spec",
+      "sha256": "eeff76d9a3e4f98caaf3d98f4b3bb1f6a19af6dfe16d20a02733b5f35021141d"
+    },
+    "arm64-sasl-notice-0": {
+      "category": "notices",
+      "filename": "arm64-sasl-COPYING.txt",
+      "sha256": "9d6e5d1632140a6c135b251260953650d17d87cd1124f87aaf72192aa4580d4b"
+    },
+    "arm64-sasl-notice-1": {
+      "category": "notices",
+      "filename": "arm64-sasl-AUTHORS.txt",
+      "sha256": "4b5d24c7d184e16bddad18caf7860f62ffff62d74e07b279d5bcdaa9b18b730a"
+    },
+    "arm64-sasl-source": {
+      "category": "sources",
+      "filename": "cyrus-sasl-2.1.27-6.el8_5.src.rpm",
+      "sha256": "f388fd13b3b10aec374f61bc1753b19ae019b0ab4937bf9bd9cbdf0f445c079a"
+    },
+    "arm64-sasl-spec": {
+      "category": "recipes",
+      "filename": "arm64-sasl.spec",
+      "sha256": "4e42751df92c1ea88395f75237f30a5fca7032194e3f4d7dd01d61898faa2aa2"
+    },
+    "asset-0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57": {
+      "category": "notices",
+      "filename": "debian-libunistring2-0035f89e5317-copyright.txt",
+      "sha256": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57"
+    },
+    "asset-027b2f60e38add78ee611d099dbf34e977a6600d446cc39673534b736a182cb6": {
+      "category": "recipes",
+      "filename": "gnutls28_3.7.9-2+deb12u7.dsc",
+      "sha256": "027b2f60e38add78ee611d099dbf34e977a6600d446cc39673534b736a182cb6"
+    },
+    "asset-030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38": {
+      "category": "notices",
+      "filename": "debian-libpcre2-8-0-030511beb4d9-copyright.txt",
+      "sha256": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38"
+    },
+    "asset-046ace4ad0092104bdfb0c6e5187131910216c89b8b81a4bce3c2067615c9196": {
+      "category": "sources",
+      "filename": "libselinux_3.4-1.debian.tar.xz",
+      "sha256": "046ace4ad0092104bdfb0c6e5187131910216c89b8b81a4bce3c2067615c9196"
+    },
+    "asset-049316ffb7c8be35b14e6815351397b52d65f283041f90fecf884db2c0bec7b1": {
+      "category": "recipes",
+      "filename": "pam_1.5.2-6+deb12u2.dsc",
+      "sha256": "049316ffb7c8be35b14e6815351397b52d65f283041f90fecf884db2c0bec7b1"
+    },
+    "asset-05497ea99bef3f14b8d502cbe3f84fe7bbc0bce1c4f139ca32f0fd60dcac977e": {
+      "category": "recipes",
+      "filename": "readline_8.2-1.3.dsc",
+      "sha256": "05497ea99bef3f14b8d502cbe3f84fe7bbc0bce1c4f139ca32f0fd60dcac977e"
+    },
+    "asset-06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73": {
+      "category": "notices",
+      "filename": "debian-bash-06319d84c3e5-copyright.txt",
+      "sha256": "06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73"
+    },
+    "asset-0791d2d3e975df45ac858eb2eb0ddac72f8c5922eedc623f9da40e931fb0e687": {
+      "category": "maps",
+      "filename": "python-arm64-native-source-map.json",
+      "sha256": "0791d2d3e975df45ac858eb2eb0ddac72f8c5922eedc623f9da40e931fb0e687"
+    },
+    "asset-0843bc12e4364076477935ce313a6d0796fd899a989ff18ebb6545540e10e4ca": {
+      "category": "sources",
+      "filename": "sqlite3_3.40.1-2+deb12u2.debian.tar.xz",
+      "sha256": "0843bc12e4364076477935ce313a6d0796fd899a989ff18ebb6545540e10e4ca"
+    },
+    "asset-08a54a6c4d4cf969fc025eaa8922a55d6bc458100c242510b56c96e7d72af1c5": {
+      "category": "sources",
+      "filename": "systemd_252.39.orig.tar.gz",
+      "sha256": "08a54a6c4d4cf969fc025eaa8922a55d6bc458100c242510b56c96e7d72af1c5"
+    },
+    "asset-0a3ffdfc4f368b76ae1140b5fbe2f2f69ee76ee00a3024e8a09ca9b2e265186f": {
+      "category": "notices",
+      "filename": "python-image-LICENSE",
+      "sha256": "0a3ffdfc4f368b76ae1140b5fbe2f2f69ee76ee00a3024e8a09ca9b2e265186f"
+    },
+    "asset-0ab1448c7206ee928f97a24d04300cfd3bb26babb4238c82fb71f507b5148595": {
+      "category": "recipes",
+      "filename": "libseccomp_2.5.4-1+deb12u1.dsc",
+      "sha256": "0ab1448c7206ee928f97a24d04300cfd3bb26babb4238c82fb71f507b5148595"
+    },
+    "asset-0b0e3aa07c8c063ddf40b082bdf7e37a1562bda40a0ff5272957f3e987e0e54b": {
+      "category": "sources",
+      "filename": "lz4_1.9.4.orig.tar.gz",
+      "sha256": "0b0e3aa07c8c063ddf40b082bdf7e37a1562bda40a0ff5272957f3e987e0e54b"
+    },
+    "asset-0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e": {
+      "category": "notices",
+      "filename": "debian-libattr1-0cbec745d85e-copyright.txt",
+      "sha256": "0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e"
+    },
+    "asset-0e1486bff1649602cb5cbb6224dbb641436dc8cd28d5c336ad85d650e07d23dd": {
+      "category": "recipes",
+      "filename": "attr_2.5.1-4.dsc",
+      "sha256": "0e1486bff1649602cb5cbb6224dbb641436dc8cd28d5c336ad85d650e07d23dd"
+    },
+    "asset-0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7": {
+      "category": "notices",
+      "filename": "debian-base-passwd-0f1cde79bd80-copyright.txt",
+      "sha256": "0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7"
+    },
+    "asset-0f386dccbee8e26286404b2cca144e1005be65477979beb9b1ba272d4819bcf0": {
+      "category": "sources",
+      "filename": "perl_5.36.0.orig.tar.xz",
+      "sha256": "0f386dccbee8e26286404b2cca144e1005be65477979beb9b1ba272d4819bcf0"
+    },
+    "asset-0fe5fcd2b83d0465e32ca5cb9d8319e9b6fbf14c9a69abfd7ea905e45fa90b67": {
+      "category": "recipes",
+      "filename": "util-linux_2.38.1-5+deb12u3.dsc",
+      "sha256": "0fe5fcd2b83d0465e32ca5cb9d8319e9b6fbf14c9a69abfd7ea905e45fa90b67"
+    },
+    "asset-10ac353bc5a933403afe60ed1817e7a456f99bdbcaf80c1cdb0eb3a08ea56d4e": {
+      "category": "sources",
+      "filename": "perl_5.36.0.orig-regen-configure.tar.xz",
+      "sha256": "10ac353bc5a933403afe60ed1817e7a456f99bdbcaf80c1cdb0eb3a08ea56d4e"
+    },
+    "asset-1164b29a75e8ab93ea15033300149e1872a7ef6bdda3d7c78229a735f8204c28": {
+      "category": "sources",
+      "filename": "gnupg2_2.2.40.orig.tar.bz2",
+      "sha256": "1164b29a75e8ab93ea15033300149e1872a7ef6bdda3d7c78229a735f8204c28"
+    },
+    "asset-124ec52e286e8617a7fb8e576390abbf60f6674e065504459f32af20817eaa13": {
+      "category": "sources",
+      "filename": "libcap2_2.66-4+deb12u3.debian.tar.xz",
+      "sha256": "124ec52e286e8617a7fb8e576390abbf60f6674e065504459f32af20817eaa13"
+    },
+    "asset-12b8d98e0112683e0439e61d5b3b7cdeafdfc579641c35aa25199bc0431061d0": {
+      "category": "recipes",
+      "filename": "grep_3.8-5.dsc",
+      "sha256": "12b8d98e0112683e0439e61d5b3b7cdeafdfc579641c35aa25199bc0431061d0"
+    },
+    "asset-12c38c9b2b8159bc1780eb17acff0adf6d6b2dff3d560f557b9ad9f60b3cc63f": {
+      "category": "sources",
+      "filename": "apt_2.6.2.tar.xz",
+      "sha256": "12c38c9b2b8159bc1780eb17acff0adf6d6b2dff3d560f557b9ad9f60b3cc63f"
+    },
+    "asset-13865e96a0fed8dcb82767db65c946b56ed44fc1806d80d407c512ded2a83984": {
+      "category": "recipes",
+      "filename": "libidn2_2.3.3-1.dsc",
+      "sha256": "13865e96a0fed8dcb82767db65c946b56ed44fc1806d80d407c512ded2a83984"
+    },
+    "asset-15c40ededb3003d70a283fe587a36b7d19c8b3b554e33f86129c059a4bb466b2": {
+      "category": "sources",
+      "filename": "libcap2_2.66.orig.tar.xz",
+      "sha256": "15c40ededb3003d70a283fe587a36b7d19c8b3b554e33f86129c059a4bb466b2"
+    },
+    "asset-1613f0ac1cf484d6ec0ce3b8c06d56263cc7242f1c23b30d82d23de345a63f7a": {
+      "category": "sources",
+      "filename": "libtasn1-6_4.19.0.orig.tar.gz",
+      "sha256": "1613f0ac1cf484d6ec0ce3b8c06d56263cc7242f1c23b30d82d23de345a63f7a"
+    },
+    "asset-161b210bfd2ada0b15b0d2a2a98ffc779cd4a68661a7fdf46f61732493db0895": {
+      "category": "sources",
+      "filename": "libffi_3.4.4-1.debian.tar.xz",
+      "sha256": "161b210bfd2ada0b15b0d2a2a98ffc779cd4a68661a7fdf46f61732493db0895"
+    },
+    "asset-167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5": {
+      "category": "notices",
+      "filename": "debian-mawk-167d04422f2f-copyright.txt",
+      "sha256": "167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5"
+    },
+    "asset-17f5ead07046651fd2847b13f657e559af8ef6b43d2092cf1c5a7eea305ae01c": {
+      "category": "sources",
+      "filename": "pam_1.5.2-6+deb12u2.debian.tar.xz",
+      "sha256": "17f5ead07046651fd2847b13f657e559af8ef6b43d2092cf1c5a7eea305ae01c"
+    },
+    "asset-1bd12e7e03f5c60177a65ba4b838466033eaeca191111c570d444104d0d6e6d3": {
+      "category": "recipes",
+      "filename": "libgcrypt20_1.10.1-3+deb12u1.dsc",
+      "sha256": "1bd12e7e03f5c60177a65ba4b838466033eaeca191111c570d444104d0d6e6d3"
+    },
+    "asset-1bf38dbc0c30bcbc776d2d5c25e31d89202de0858f9ca9379c993d55103d7ef0": {
+      "category": "recipes",
+      "filename": "libcap-ng_0.8.3-1.dsc",
+      "sha256": "1bf38dbc0c30bcbc776d2d5c25e31d89202de0858f9ca9379c993d55103d7ef0"
+    },
+    "asset-1c126e21ec723002e767d8e7855793d5b26aab024295924db0835b4fd707ed6a": {
+      "category": "recipes",
+      "filename": "dpkg_1.21.23.dsc",
+      "sha256": "1c126e21ec723002e767d8e7855793d5b26aab024295924db0835b4fd707ed6a"
+    },
+    "asset-1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db": {
+      "category": "notices",
+      "filename": "debian-e2fsprogs-1ca415a294c0-copyright.txt",
+      "sha256": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db"
+    },
+    "asset-1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130": {
+      "category": "notices",
+      "filename": "debian-gzip-1ca5dd5098fe-copyright.txt",
+      "sha256": "1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130"
+    },
+    "asset-21c9ef156b6766535cb014e0765142c8104ffbcd73f003ecfa80cfb314baa4f0": {
+      "category": "recipes",
+      "filename": "libffi_3.4.4-1.dsc",
+      "sha256": "21c9ef156b6766535cb014e0765142c8104ffbcd73f003ecfa80cfb314baa4f0"
+    },
+    "asset-23194c9b0642533fb27fe8c33391d3fa838a55e17e5a88a419ed31548b0721c9": {
+      "category": "sources",
+      "filename": "libxcrypt_4.4.33-2.debian.tar.xz",
+      "sha256": "23194c9b0642533fb27fe8c33391d3fa838a55e17e5a88a419ed31548b0721c9"
+    },
+    "asset-233d784ca152ce2b4b42a0723948f0cd2d36d4eae5acb9dab1457c1dd85b1a66": {
+      "category": "sources",
+      "filename": "sysvinit_3.06.orig.tar.gz",
+      "sha256": "233d784ca152ce2b4b42a0723948f0cd2d36d4eae5acb9dab1457c1dd85b1a66"
+    },
+    "asset-2424239219b00265dd99c5a2c5f9d50f9cafc15f0945946bb16ac1a50ec38310": {
+      "category": "recipes",
+      "filename": "gnupg2_2.2.40-1.1+deb12u2.dsc",
+      "sha256": "2424239219b00265dd99c5a2c5f9d50f9cafc15f0945946bb16ac1a50ec38310"
+    },
+    "asset-24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6": {
+      "category": "notices",
+      "filename": "debian-coreutils-24e86c5ca53d-copyright.txt",
+      "sha256": "24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6"
+    },
+    "asset-25c0fb805c735fdb7470ce485ce76dae1a7b6c04efdfb0fdac5eab921cbd78a5": {
+      "category": "recipes",
+      "filename": "dash_0.5.12-2.dsc",
+      "sha256": "25c0fb805c735fdb7470ce485ce76dae1a7b6c04efdfb0fdac5eab921cbd78a5"
+    },
+    "asset-27c548c678593cbe82e1701fc480bfe56e99b8f8750cbc09e720b6aa4fcbffaf": {
+      "category": "sources",
+      "filename": "systemd_252.39-1~deb12u2.debian.tar.xz",
+      "sha256": "27c548c678593cbe82e1701fc480bfe56e99b8f8750cbc09e720b6aa4fcbffaf"
+    },
+    "asset-27ec9e0e7e44dc8ab611aa576330471bacb07e4491ffecf0d3aa6909c92f9022": {
+      "category": "sources",
+      "filename": "debianutils_5.7.orig.tar.gz",
+      "sha256": "27ec9e0e7e44dc8ab611aa576330471bacb07e4491ffecf0d3aa6909c92f9022"
+    },
+    "asset-2831ed4f83bc3304c2403474b335652ab2dc507cd517de44414d9142171748f0": {
+      "category": "recipes",
+      "filename": "gmp_6.2.1+dfsg1-1.1.dsc",
+      "sha256": "2831ed4f83bc3304c2403474b335652ab2dc507cd517de44414d9142171748f0"
+    },
+    "asset-2eb052bba784a4b873e951b1f91af2abef62e4bf4b83c93f9821eea26f66c8e2": {
+      "category": "sources",
+      "filename": "acl_2.3.1-3.debian.tar.xz",
+      "sha256": "2eb052bba784a4b873e951b1f91af2abef62e4bf4b83c93f9821eea26f66c8e2"
+    },
+    "asset-2f2fca0a07a1a3f38e3ebeb4cbd97e97e675e77bed84f3e9d0b7e5da4cde75fc": {
+      "category": "recipes",
+      "filename": "coreutils_9.1-1.dsc",
+      "sha256": "2f2fca0a07a1a3f38e3ebeb4cbd97e97e675e77bed84f3e9d0b7e5da4cde75fc"
+    },
+    "asset-2f80416e16dead749fb6a31a0a3703ae9e562bd32fc4d72184636a1501cd86ef": {
+      "category": "sources",
+      "filename": "libgpg-error_1.46-1.debian.tar.xz",
+      "sha256": "2f80416e16dead749fb6a31a0a3703ae9e562bd32fc4d72184636a1501cd86ef"
+    },
+    "asset-30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c": {
+      "category": "notices",
+      "filename": "debian-util-linux-30539a2df6a8-copyright.txt",
+      "sha256": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c"
+    },
+    "asset-32deebe1cfab127ee69a3e8c8caf439e459b7cdcdd7535fe021cb485adc14057": {
+      "category": "sources",
+      "filename": "libmd_1.0.4.orig.tar.xz.asc",
+      "sha256": "32deebe1cfab127ee69a3e8c8caf439e459b7cdcdd7535fe021cb485adc14057"
+    },
+    "asset-347aec924499df3fa41a0d782f3cd3e4a51a15de98b44eaab04084cd34060cd0": {
+      "category": "sources",
+      "filename": "grep_3.8.orig.tar.xz.asc",
+      "sha256": "347aec924499df3fa41a0d782f3cd3e4a51a15de98b44eaab04084cd34060cd0"
+    },
+    "asset-3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c": {
+      "category": "notices",
+      "filename": "debian-libreadline8-3591a8e4de84-copyright.txt",
+      "sha256": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c"
+    },
+    "asset-35b4de254e021f721362b767994598e249fea02e38ac446197cd9c22be1130fd": {
+      "category": "recipes",
+      "filename": "e2fsprogs_1.47.0-2.dsc",
+      "sha256": "35b4de254e021f721362b767994598e249fea02e38ac446197cd9c22be1130fd"
+    },
+    "asset-35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49": {
+      "category": "notices",
+      "filename": "debian-libzstd1-35e85e8e9bbb-copyright.txt",
+      "sha256": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49"
+    },
+    "asset-364f3e2b77cd7dcde83fd7c45219c834e54b0c75e428b6f894a23d12dd41cbfe": {
+      "category": "sources",
+      "filename": "nettle_3.8.1.orig.tar.gz",
+      "sha256": "364f3e2b77cd7dcde83fd7c45219c834e54b0c75e428b6f894a23d12dd41cbfe"
+    },
+    "asset-36abe3a3174c32c3646ca6bad212169a322409086c4a98f967bb9ad58f11c8d4": {
+      "category": "sources",
+      "filename": "diffutils_3.8-4.debian.tar.xz",
+      "sha256": "36abe3a3174c32c3646ca6bad212169a322409086c4a98f967bb9ad58f11c8d4"
+    },
+    "asset-3907dc165299cd53c0b4aec862323c3bce6037c411600ec87dc5eed7a55eba4a": {
+      "category": "sources",
+      "filename": "gnupg2_2.2.40.orig.tar.bz2.asc",
+      "sha256": "3907dc165299cd53c0b4aec862323c3bce6037c411600ec87dc5eed7a55eba4a"
+    },
+    "asset-398ad74f63d81edd9365df97129d05061829599bf50e72824576e1dda23fbe62": {
+      "category": "sources",
+      "filename": "gnupg2_2.2.40-1.1+deb12u2.debian.tar.xz",
+      "sha256": "398ad74f63d81edd9365df97129d05061829599bf50e72824576e1dda23fbe62"
+    },
+    "asset-39d4efdc4e15420f4a1df2b8d7efd17864f2d7da6d84f3122a7c53b6c66a2a1d": {
+      "category": "recipes",
+      "filename": "audit_3.0.9-1.dsc",
+      "sha256": "39d4efdc4e15420f4a1df2b8d7efd17864f2d7da6d84f3122a7c53b6c66a2a1d"
+    },
+    "asset-3a756e08d300666039e34577293d11d70c7a1da7850fad478580a81af6348277": {
+      "category": "sources",
+      "filename": "e2fsprogs_1.47.0-2.debian.tar.xz",
+      "sha256": "3a756e08d300666039e34577293d11d70c7a1da7850fad478580a81af6348277"
+    },
+    "asset-3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba": {
+      "category": "recipes",
+      "filename": "gcc-12_12.2.0-14+deb12u1.dsc",
+      "sha256": "3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba"
+    },
+    "asset-3bb39a6a5f96101f9bb28fed234db186fcec198e064478fef3c0fdf2434f0681": {
+      "category": "recipes",
+      "filename": "findutils_4.9.0-4.dsc",
+      "sha256": "3bb39a6a5f96101f9bb28fed234db186fcec198e064478fef3c0fdf2434f0681"
+    },
+    "asset-3bb6b7d6f30c591dd65aaaff1c8b7a5b94d81687998ca9400082c739a690436c": {
+      "category": "sources",
+      "filename": "xxhash_0.8.1.orig.tar.gz",
+      "sha256": "3bb6b7d6f30c591dd65aaaff1c8b7a5b94d81687998ca9400082c739a690436c"
+    },
+    "asset-3e4a52655a1b65c51d33e032913edda3423dcae8cc282c16a455a0afd2d2738d": {
+      "category": "recipes",
+      "filename": "gdbm_1.23-3.dsc",
+      "sha256": "3e4a52655a1b65c51d33e032913edda3423dcae8cc282c16a455a0afd2d2738d"
+    },
+    "asset-3ed9ab54452576e0be0d477c772c9f47baa36415133fef7dd1fcf7b15480ba32": {
+      "category": "sources",
+      "filename": "gzip_1.12.orig.tar.xz.asc",
+      "sha256": "3ed9ab54452576e0be0d477c772c9f47baa36415133fef7dd1fcf7b15480ba32"
+    },
+    "asset-3fc65ef89cc6f2e0e31846122fa93b0ec2ad6e0c3a18480d82fc4ecfbf7fb5d4": {
+      "category": "sources",
+      "filename": "libzstd_1.5.4+dfsg2-5+deb12u1.debian.tar.xz",
+      "sha256": "3fc65ef89cc6f2e0e31846122fa93b0ec2ad6e0c3a18480d82fc4ecfbf7fb5d4"
+    },
+    "asset-3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35": {
+      "category": "sources",
+      "filename": "readline_8.2.orig.tar.gz",
+      "sha256": "3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35"
+    },
+    "asset-4035af53388d343f9b5c46ca2867ba32823cf4a2d218ddd590b34ae59c899157": {
+      "category": "recipes",
+      "filename": "libselinux_3.4-1.dsc",
+      "sha256": "4035af53388d343f9b5c46ca2867ba32823cf4a2d218ddd590b34ae59c899157"
+    },
+    "asset-40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987": {
+      "category": "notices",
+      "filename": "debian-libc-bin-40c7e1f21185-copyright.txt",
+      "sha256": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987"
+    },
+    "asset-41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b": {
+      "category": "notices",
+      "filename": "debian-libidn2-0-41702469f28e-copyright.txt",
+      "sha256": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b"
+    },
+    "asset-42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3": {
+      "category": "notices",
+      "filename": "debian-grep-42d9b4d61039-copyright.txt",
+      "sha256": "42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3"
+    },
+    "asset-4346634a4c0b3977bf6a6b6d27f187fb203f547dda8267bb8a42d1323487f6f0": {
+      "category": "sources",
+      "filename": "sed_4.9-1+deb12u1.debian.tar.xz",
+      "sha256": "4346634a4c0b3977bf6a6b6d27f187fb203f547dda8267bb8a42d1323487f6f0"
+    },
+    "asset-4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6": {
+      "category": "notices",
+      "filename": "debian-libmd0-4365ef6255ad-copyright.txt",
+      "sha256": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6"
+    },
+    "asset-45d4ae88d933a7d713ef038943e818a2488e759b6196a409788744cbc6df1832": {
+      "category": "sources",
+      "filename": "coreutils_9.1-1.debian.tar.xz",
+      "sha256": "45d4ae88d933a7d713ef038943e818a2488e759b6196a409788744cbc6df1832"
+    },
+    "asset-465877b26b9f0a3d71999691686a08bdd656ce354889e2cde9eba463306ce4ed": {
+      "category": "recipes",
+      "filename": "libsepol_3.4-2.1.dsc",
+      "sha256": "465877b26b9f0a3d71999691686a08bdd656ce354889e2cde9eba463306ce4ed"
+    },
+    "asset-471b9e463e04362a0124f215afc5f0a4b99caedeeb62634c61bbc12988efa64c": {
+      "category": "sources",
+      "filename": "gmp_6.2.1+dfsg1.orig.tar.xz",
+      "sha256": "471b9e463e04362a0124f215afc5f0a4b99caedeeb62634c61bbc12988efa64c"
+    },
+    "asset-47ceec5b95f42598f7b9280b03df9659f2ee6852720ec181488e83bd643f0e5f": {
+      "category": "sources",
+      "filename": "lz4_1.9.4-1.debian.tar.xz",
+      "sha256": "47ceec5b95f42598f7b9280b03df9659f2ee6852720ec181488e83bd643f0e5f"
+    },
+    "asset-48041a234bac05f70519b0d4727e78a129ea80a51baf92c7d419f80b7cbdf0ab": {
+      "category": "sources",
+      "filename": "p11-kit_0.24.1.orig.tar.xz.asc",
+      "sha256": "48041a234bac05f70519b0d4727e78a129ea80a51baf92c7d419f80b7cbdf0ab"
+    },
+    "asset-48971306c5df8124daea7f2bd0de2be7d711e18f2f53711c11327293732e42aa": {
+      "category": "sources",
+      "filename": "openssl_3.0.22-1~deb12u2.debian.tar.xz",
+      "sha256": "48971306c5df8124daea7f2bd0de2be7d711e18f2f53711c11327293732e42aa"
+    },
+    "asset-498d7cc1b4fb081904d87343febb73475cf771e424fb7e6141aff66013abc382": {
+      "category": "sources",
+      "filename": "grep_3.8.orig.tar.xz",
+      "sha256": "498d7cc1b4fb081904d87343febb73475cf771e424fb7e6141aff66013abc382"
+    },
+    "asset-49a287787a0b4fc816eb576c011c472d1f630ec1778dfa120bd7fce4a844c253": {
+      "category": "recipes",
+      "filename": "gzip_1.12-1.dsc",
+      "sha256": "49a287787a0b4fc816eb576c011c472d1f630ec1778dfa120bd7fce4a844c253"
+    },
+    "asset-49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc": {
+      "category": "notices",
+      "filename": "debian-libcap-ng0-49b5db19990a-copyright.txt",
+      "sha256": "49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc"
+    },
+    "asset-4a961627c06efc8fa3bc4b06ee9dba6cfaf092f2550b88d63e9218a2728721b4": {
+      "category": "recipes",
+      "filename": "xxhash_0.8.1-1.dsc",
+      "sha256": "4a961627c06efc8fa3bc4b06ee9dba6cfaf092f2550b88d63e9218a2728721b4"
+    },
+    "asset-4e3e324d72fe688e409c716d33b35aa8657f6016cc1aabd5d9c7ec137412e5ef": {
+      "category": "sources",
+      "filename": "gmp_6.2.1+dfsg1-1.1.debian.tar.xz",
+      "sha256": "4e3e324d72fe688e409c716d33b35aa8657f6016cc1aabd5d9c7ec137412e5ef"
+    },
+    "asset-500f423d0ffa8d28966d916ed5fc6b79fb160a20ed5cb74eeb1c94a30c340311": {
+      "category": "sources",
+      "filename": "diffutils_3.8.orig.tar.xz.asc",
+      "sha256": "500f423d0ffa8d28966d916ed5fc6b79fb160a20ed5cb74eeb1c94a30c340311"
+    },
+    "asset-52cb792fe53138c79a0328ffd1d771e3112791f546fd00e0dcd4b0e3efc5d916": {
+      "category": "sources",
+      "filename": "db5.3_5.3.28+dfsg2-1.debian.tar.xz",
+      "sha256": "52cb792fe53138c79a0328ffd1d771e3112791f546fd00e0dcd4b0e3efc5d916"
+    },
+    "asset-531c5294d5ec881ef4bc4396a9e1f38895558cd88c4fd6d3f6a673a4b2297a5c": {
+      "category": "sources",
+      "filename": "libsemanage_3.4-1.debian.tar.xz",
+      "sha256": "531c5294d5ec881ef4bc4396a9e1f38895558cd88c4fd6d3f6a673a4b2297a5c"
+    },
+    "asset-54eabe8526f590a52771d99ce8c592d3edd549e98d84ea6649db473d528cc6ec": {
+      "category": "recipes",
+      "filename": "libtasn1-6_4.19.0-2+deb12u1.dsc",
+      "sha256": "54eabe8526f590a52771d99ce8c592d3edd549e98d84ea6649db473d528cc6ec"
+    },
+    "asset-54fb8fcd6ae6901f2257e18d503e5e18ad956babf8d80d2ea29f280fc7264662": {
+      "category": "sources",
+      "filename": "acl_2.3.1.orig.tar.xz.asc",
+      "sha256": "54fb8fcd6ae6901f2257e18d503e5e18ad956babf8d80d2ea29f280fc7264662"
+    },
+    "asset-56b6fa8db84a0e80b48522cbcafb0353282a7dbb5605c81b021e0862b120d1c9": {
+      "category": "recipes",
+      "filename": "libcap2_2.66-4+deb12u3.dsc",
+      "sha256": "56b6fa8db84a0e80b48522cbcafb0353282a7dbb5605c81b021e0862b120d1c9"
+    },
+    "asset-56f2189eaeee638e86d29a05356e7001632e33b2132a41a4634a9ff839264ea6": {
+      "category": "recipes",
+      "filename": "hostname_3.23+nmu1.dsc",
+      "sha256": "56f2189eaeee638e86d29a05356e7001632e33b2132a41a4634a9ff839264ea6"
+    },
+    "asset-572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65": {
+      "category": "notices",
+      "filename": "debian-libtasn1-6-572ad60ad184-copyright.txt",
+      "sha256": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65"
+    },
+    "asset-58da87dd662c135b70c065a0b1ca800cd4b075b365f3d71e0ff02d71c7457883": {
+      "category": "sources",
+      "filename": "libsemanage_3.4.orig.tar.gz.asc",
+      "sha256": "58da87dd662c135b70c065a0b1ca800cd4b075b365f3d71e0ff02d71c7457883"
+    },
+    "asset-59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e": {
+      "category": "sources",
+      "filename": "gcc-12_12.2.0-14+deb12u1.debian.tar.xz",
+      "sha256": "59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e"
+    },
+    "asset-5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16": {
+      "category": "notices",
+      "filename": "debian-libcrypt1-5a5e7ca0e9f3-copyright.txt",
+      "sha256": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16"
+    },
+    "asset-5bab55b49f75d77ed26b257997e919b693f29fd4a1bc22e0e6e024c246c72741": {
+      "category": "sources",
+      "filename": "libunistring_1.0.orig.tar.xz",
+      "sha256": "5bab55b49f75d77ed26b257997e919b693f29fd4a1bc22e0e6e024c246c72741"
+    },
+    "asset-5c370bdef7b756697445e6838ba1b2d934f668b244461e36e245f589ec994a24": {
+      "category": "sources",
+      "filename": "libselinux_3.4.orig.tar.gz.asc",
+      "sha256": "5c370bdef7b756697445e6838ba1b2d934f668b244461e36e245f589ec994a24"
+    },
+    "asset-5d9827aa1875b21c288f78864bb26d2650b436ea8d2cad364e4921eb6266a5a5": {
+      "category": "sources",
+      "filename": "xz-utils_5.4.1.orig.tar.xz",
+      "sha256": "5d9827aa1875b21c288f78864bb26d2650b436ea8d2cad364e4921eb6266a5a5"
+    },
+    "asset-5e060cb277f31e67b91033e05ece00832ca8056decba873b1698a5680414a177": {
+      "category": "recipes",
+      "filename": "libmd_1.0.4-2.dsc",
+      "sha256": "5e060cb277f31e67b91033e05ece00832ca8056decba873b1698a5680414a177"
+    },
+    "asset-5e2da5cb5f263e9ac4c4b3f49c75e3b8523889210f45c60bb7e97b229c75a10b": {
+      "category": "sources",
+      "filename": "libxcrypt_4.4.33.orig.tar.xz",
+      "sha256": "5e2da5cb5f263e9ac4c4b3f49c75e3b8523889210f45c60bb7e97b229c75a10b"
+    },
+    "asset-60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f": {
+      "category": "sources",
+      "filename": "util-linux_2.38.1.orig.tar.xz",
+      "sha256": "60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f"
+    },
+    "asset-61a1f410d78ba7e7f37a5a4f50e6d1320aca33375484a3255eddf17a38580423": {
+      "category": "sources",
+      "filename": "coreutils_9.1.orig.tar.xz",
+      "sha256": "61a1f410d78ba7e7f37a5a4f50e6d1320aca33375484a3255eddf17a38580423"
+    },
+    "asset-624b24453887abb8d1e60cb6a159180685682ff149393095ba0a55fb2960e4f0": {
+      "category": "recipes",
+      "filename": "shadow_4.13+dfsg1-1+deb12u2.dsc",
+      "sha256": "624b24453887abb8d1e60cb6a159180685682ff149393095ba0a55fb2960e4f0"
+    },
+    "asset-63490cc85118a0eb7a3109696311920ffa70f3f9ad718bcaf126445496049c74": {
+      "category": "recipes",
+      "filename": "apt_2.6.2.dsc",
+      "sha256": "63490cc85118a0eb7a3109696311920ffa70f3f9ad718bcaf126445496049c74"
+    },
+    "asset-63be58a94a6d2c7f03324cc0fe1ffb32d1f366d82d0fabef581ba3cc8a8ba5a6": {
+      "category": "recipes",
+      "filename": "pcre2_10.42-1+deb12u2.dsc",
+      "sha256": "63be58a94a6d2c7f03324cc0fe1ffb32d1f366d82d0fabef581ba3cc8a8ba5a6"
+    },
+    "asset-641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b": {
+      "category": "notices",
+      "filename": "debian-libselinux1-641806738b0c-copyright.txt",
+      "sha256": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b"
+    },
+    "asset-64ebb68cc68e8915d62cb20ea40323c00b56051f844589ee0a52169fff34cecb": {
+      "category": "sources",
+      "filename": "gdbm_1.23.orig.tar.gz.asc",
+      "sha256": "64ebb68cc68e8915d62cb20ea40323c00b56051f844589ee0a52169fff34cecb"
+    },
+    "asset-665fc6ad1b9887207b0af1a293a2d7975e2df503a2618d1808b970081f9672f6": {
+      "category": "sources",
+      "filename": "libseccomp_2.5.4-1+deb12u1.debian.tar.xz",
+      "sha256": "665fc6ad1b9887207b0af1a293a2d7975e2df503a2618d1808b970081f9672f6"
+    },
+    "asset-6667afde56eef0c6af26684974400e4d2288ea49e9441bf5e6229195d51a3578": {
+      "category": "sources",
+      "filename": "e2fsprogs_1.47.0.orig.tar.gz",
+      "sha256": "6667afde56eef0c6af26684974400e4d2288ea49e9441bf5e6229195d51a3578"
+    },
+    "asset-67bc632e754efbadba846d0b40138b3fc3e306c3b909a9ba868c6dba1e2689d0": {
+      "category": "sources",
+      "filename": "attr_2.5.1.orig.tar.xz.asc",
+      "sha256": "67bc632e754efbadba846d0b40138b3fc3e306c3b909a9ba868c6dba1e2689d0"
+    },
+    "asset-67ebca7e50d17383028045486653492195b83db95f8558709701bb47b5c1ef81": {
+      "category": "sources",
+      "filename": "openssl_3.0.22.orig.tar.gz",
+      "sha256": "67ebca7e50d17383028045486653492195b83db95f8558709701bb47b5c1ef81"
+    },
+    "asset-6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159": {
+      "category": "sources",
+      "filename": "ncurses_6.4.orig.tar.gz",
+      "sha256": "6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159"
+    },
+    "asset-6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a": {
+      "category": "sources",
+      "filename": "dash_0.5.12.orig.tar.gz",
+      "sha256": "6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a"
+    },
+    "asset-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35": {
+      "category": "notices",
+      "filename": "debian-openssl-6a7da622fe06-copyright.txt",
+      "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+    },
+    "asset-6bf366b84fd2025e355689e524132b3c38a2b4ef136de2e6129595be1e3bdd4f": {
+      "category": "recipes",
+      "filename": "sed_4.9-1+deb12u1.dsc",
+      "sha256": "6bf366b84fd2025e355689e524132b3c38a2b4ef136de2e6129595be1e3bdd4f"
+    },
+    "asset-6c230384154d40549de3514d9eb4456def3dc65e9fe24ff07449f5fa72ac1907": {
+      "category": "recipes",
+      "filename": "zlib_1.2.13.dfsg-1+deb12u1.dsc",
+      "sha256": "6c230384154d40549de3514d9eb4456def3dc65e9fe24ff07449f5fa72ac1907"
+    },
+    "asset-6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc": {
+      "category": "notices",
+      "filename": "debian-libaudit1-6c7011e93f64-copyright.txt",
+      "sha256": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc"
+    },
+    "asset-6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c": {
+      "category": "notices",
+      "filename": "debian-libseccomp2-6da0653a365b-copyright.txt",
+      "sha256": "6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c"
+    },
+    "asset-6e226b732e1cd739464ad6862bd1a1aba42d7982922da7a53519631d24975181": {
+      "category": "sources",
+      "filename": "sed_4.9.orig.tar.xz",
+      "sha256": "6e226b732e1cd739464ad6862bd1a1aba42d7982922da7a53519631d24975181"
+    },
+    "asset-6f71e571ae69894ad2115013bbc3207e77dc796581e30a62be0297e7d90ee7b9": {
+      "category": "recipes",
+      "filename": "perl_5.36.0-7+deb12u4.dsc",
+      "sha256": "6f71e571ae69894ad2115013bbc3207e77dc796581e30a62be0297e7d90ee7b9"
+    },
+    "asset-6ff369be59d586ba63c0c5fcb00f75f9953fe49db88bc6c6428f2c92866f79af": {
+      "category": "sources",
+      "filename": "base-passwd_3.6.1.tar.xz",
+      "sha256": "6ff369be59d586ba63c0c5fcb00f75f9953fe49db88bc6c6428f2c92866f79af"
+    },
+    "asset-700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335": {
+      "category": "sources",
+      "filename": "Python-3.14.11.tar.xz",
+      "sha256": "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+    },
+    "asset-704928204a52ddaa0ac8ef549c1bfba3c38e66c361d3853c8a4c38e6082b90f1": {
+      "category": "sources",
+      "filename": "e2fsprogs_1.47.0.orig.tar.gz.asc",
+      "sha256": "704928204a52ddaa0ac8ef549c1bfba3c38e66c361d3853c8a4c38e6082b90f1"
+    },
+    "asset-710577902c260f50f8cfc9d7e264131f880eab0581d12ceab17ebe48e2ac53c6": {
+      "category": "sources",
+      "filename": "libcap-ng_0.8.3-1.debian.tar.xz",
+      "sha256": "710577902c260f50f8cfc9d7e264131f880eab0581d12ceab17ebe48e2ac53c6"
+    },
+    "asset-712e003018d933a86d128747157e41fbf8901487791931239998c83cb0926a2b": {
+      "category": "recipes",
+      "filename": "libzstd_1.5.4+dfsg2-5+deb12u1.dsc",
+      "sha256": "712e003018d933a86d128747157e41fbf8901487791931239998c83cb0926a2b"
+    },
+    "asset-719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568": {
+      "category": "notices",
+      "filename": "debian-sed-719320e425e8-copyright.txt",
+      "sha256": "719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568"
+    },
+    "asset-71fe31c44728fdc144cbf12f30ca5d483992c17fd23afabe58f89d4201f66ddb": {
+      "category": "sources",
+      "filename": "nettle_3.8.1.orig.tar.gz.asc",
+      "sha256": "71fe31c44728fdc144cbf12f30ca5d483992c17fd23afabe58f89d4201f66ddb"
+    },
+    "asset-71feb7947e3c00ef125f83b79a4e529bde31171e5babe48b391f06758d1ab0a1": {
+      "category": "sources",
+      "filename": "zlib_1.2.13.dfsg.orig.tar.bz2",
+      "sha256": "71feb7947e3c00ef125f83b79a4e529bde31171e5babe48b391f06758d1ab0a1"
+    },
+    "asset-7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173": {
+      "category": "notices",
+      "filename": "debian-dpkg-7442bdadcd44-copyright.txt",
+      "sha256": "7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173"
+    },
+    "asset-74b1081d21fff13ae4bd7c16e5d6e504a4c26f7cde1dca0d963a484174bbcacd": {
+      "category": "sources",
+      "filename": "gdbm_1.23.orig.tar.gz",
+      "sha256": "74b1081d21fff13ae4bd7c16e5d6e504a4c26f7cde1dca0d963a484174bbcacd"
+    },
+    "asset-76272ade06e374596e8d90af58e859dc83293a2fb85cb77ab407687b4f4fdb66": {
+      "category": "sources",
+      "filename": "shadow_4.13+dfsg1-1+deb12u2.debian.tar.xz",
+      "sha256": "76272ade06e374596e8d90af58e859dc83293a2fb85cb77ab407687b4f4fdb66"
+    },
+    "asset-77c294a927e6795c2e98f74b5c3adde9c8839690e9255b767c5fca6acff9b779": {
+      "category": "sources",
+      "filename": "libselinux_3.4.orig.tar.gz",
+      "sha256": "77c294a927e6795c2e98f74b5c3adde9c8839690e9255b767c5fca6acff9b779"
+    },
+    "asset-7820eee88cce7244e0b8eb25cc4f51bdf10aff7a6c1a497f3d18c36bdce712cc": {
+      "category": "recipes",
+      "filename": "acl_2.3.1-3.dsc",
+      "sha256": "7820eee88cce7244e0b8eb25cc4f51bdf10aff7a6c1a497f3d18c36bdce712cc"
+    },
+    "asset-783af1a151c2a0f42a8a427693cc4bb16037c0d17282d28672d906f2eab424b8": {
+      "category": "recipes",
+      "filename": "diffutils_3.8-4.dsc",
+      "sha256": "783af1a151c2a0f42a8a427693cc4bb16037c0d17282d28672d906f2eab424b8"
+    },
+    "asset-7850d7c44aa826635c79a6666b0d457a03524bcb0307697b062dd717d6d9d491": {
+      "category": "sources",
+      "filename": "mawk_1.3.4.20200120-3.1.debian.tar.xz",
+      "sha256": "7850d7c44aa826635c79a6666b0d457a03524bcb0307697b062dd717d6d9d491"
+    },
+    "asset-78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6": {
+      "category": "notices",
+      "filename": "debian-libsepol2-78d2a34606a0-copyright.txt",
+      "sha256": "78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6"
+    },
+    "asset-78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873": {
+      "category": "notices",
+      "filename": "debian-libsqlite3-0-78e9df8f8153-copyright.txt",
+      "sha256": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873"
+    },
+    "asset-7a315bc0e9d90713159e4390ec1096a41e4f33cd8cc3d1a749a8e5ad56600f51": {
+      "category": "sources",
+      "filename": "bash_5.2.15.orig.tar.gz",
+      "sha256": "7a315bc0e9d90713159e4390ec1096a41e4f33cd8cc3d1a749a8e5ad56600f51"
+    },
+    "asset-7c45299a4363febec120676393d4314841c7c50da244a6e6a256f072d632d337": {
+      "category": "recipes",
+      "filename": "openssl_3.0.22-1~deb12u2.dsc",
+      "sha256": "7c45299a4363febec120676393d4314841c7c50da244a6e6a256f072d632d337"
+    },
+    "asset-7d1d97d99086aef2ede7a3bebec82d448e9af36cb850d1e2622014e5aa31939a": {
+      "category": "maps",
+      "filename": "python-amd64-native-source-map.json",
+      "sha256": "7d1d97d99086aef2ede7a3bebec82d448e9af36cb850d1e2622014e5aa31939a"
+    },
+    "asset-7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601": {
+      "category": "notices",
+      "filename": "debian-libgmp10-7d366aef5ba3-copyright.txt",
+      "sha256": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601"
+    },
+    "asset-7d57029540cb928394defb3b377b3531237c947e795b51aa8acac0c5ba0e4844": {
+      "category": "sources",
+      "filename": "tar_1.34+dfsg.orig.tar.xz",
+      "sha256": "7d57029540cb928394defb3b377b3531237c947e795b51aa8acac0c5ba0e4844"
+    },
+    "asset-7e0b1d1448520ea4f88ec05136a88f07564cc4a1abd6dfcf53c1f822a3e4f64f": {
+      "category": "sources",
+      "filename": "xz-utils_5.4.1-1+deb12u2.debian.tar.xz",
+      "sha256": "7e0b1d1448520ea4f88ec05136a88f07564cc4a1abd6dfcf53c1f822a3e4f64f"
+    },
+    "asset-7fd4cd1e1fae9290fe089171181bbc6291dfd9bca939ca804f0ddb851c8b8237": {
+      "category": "sources",
+      "filename": "mawk_1.3.4.20200120.orig.tar.gz",
+      "sha256": "7fd4cd1e1fae9290fe089171181bbc6291dfd9bca939ca804f0ddb851c8b8237"
+    },
+    "asset-832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2": {
+      "category": "notices",
+      "filename": "debian-libbz2-1.0-832ed535ff3c-copyright.txt",
+      "sha256": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2"
+    },
+    "asset-8410c0c004f3509c218a98b276b3308b9c46f48068e8b1a6d9ebfd61ea9f357a": {
+      "category": "sources",
+      "filename": "libtasn1-6_4.19.0.orig.tar.gz.asc",
+      "sha256": "8410c0c004f3509c218a98b276b3308b9c46f48068e8b1a6d9ebfd61ea9f357a"
+    },
+    "asset-84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54": {
+      "category": "notices",
+      "filename": "debian-gpgv-84dab06b5c1b-copyright.txt",
+      "sha256": "84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54"
+    },
+    "asset-8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930": {
+      "category": "notices",
+      "filename": "debian-diffutils-8654d7cc7cda-copyright.txt",
+      "sha256": "8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930"
+    },
+    "asset-8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f": {
+      "category": "notices",
+      "filename": "debian-libgpg-error0-8760fd36efa1-copyright.txt",
+      "sha256": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f"
+    },
+    "asset-878db2aeeb04e43a70750480a4f17498b7ed46fb5fe433acb6721b3e6d38088c": {
+      "category": "sources",
+      "filename": "libtasn1-6_4.19.0-2+deb12u1.debian.tar.xz",
+      "sha256": "878db2aeeb04e43a70750480a4f17498b7ed46fb5fe433acb6721b3e6d38088c"
+    },
+    "asset-8b40a522d9ea0dfb0e639940c6d0ea5de8abc50865ecf2b808e725fe6f696894": {
+      "category": "recipes",
+      "filename": "python-image-Dockerfile",
+      "sha256": "8b40a522d9ea0dfb0e639940c6d0ea5de8abc50865ecf2b808e725fe6f696894"
+    },
+    "asset-8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26": {
+      "category": "notices",
+      "filename": "debian-libdb5.3-8b53da37d732-copyright.txt",
+      "sha256": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26"
+    },
+    "asset-8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817": {
+      "category": "notices",
+      "filename": "debian-libgdbm6-8bea8cf2f94c-copyright.txt",
+      "sha256": "8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817"
+    },
+    "asset-8cd3c02d6c07b4cf57da607de168a9e347ee05c31857f0f6236fe3df4fc207d9": {
+      "category": "sources",
+      "filename": "readline_8.2-1.3.debian.tar.xz",
+      "sha256": "8cd3c02d6c07b4cf57da607de168a9e347ee05c31857f0f6236fe3df4fc207d9"
+    },
+    "asset-8cf4bbb65e77ec348d052c8d6230eba66d435bddf64c8b5be2fcb16880c19953": {
+      "category": "sources",
+      "filename": "libzstd_1.5.4+dfsg2.orig.tar.xz",
+      "sha256": "8cf4bbb65e77ec348d052c8d6230eba66d435bddf64c8b5be2fcb16880c19953"
+    },
+    "asset-8d7b05728c8c4274e910c2d5a462f8aecf9e97c9445700b28c7e390ee4ccbe25": {
+      "category": "sources",
+      "filename": "zlib_1.2.13.dfsg-1+deb12u1.debian.tar.xz",
+      "sha256": "8d7b05728c8c4274e910c2d5a462f8aecf9e97c9445700b28c7e390ee4ccbe25"
+    },
+    "asset-8f1eae9c6afffe545de294140f33d53352261478268dafee5ef72d840e1b3d7b": {
+      "category": "sources",
+      "filename": "nettle_3.8.1-2.debian.tar.xz",
+      "sha256": "8f1eae9c6afffe545de294140f33d53352261478268dafee5ef72d840e1b3d7b"
+    },
+    "asset-8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc": {
+      "category": "notices",
+      "filename": "debian-findutils-8fbcc77ed31f-copyright.txt",
+      "sha256": "8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc"
+    },
+    "asset-910ae411c9462f07667e46540af3dbb30f46413ddd90f1f176781666042dbb38": {
+      "category": "recipes",
+      "filename": "libxcrypt_4.4.33-2.dsc",
+      "sha256": "910ae411c9462f07667e46540af3dbb30f46413ddd90f1f176781666042dbb38"
+    },
+    "asset-924c3719d066eda1b3e47175f8b83e90e9a23f0a639ebe7445621917b283c385": {
+      "category": "sources",
+      "filename": "findutils_4.9.0.orig.tar.xz.asc",
+      "sha256": "924c3719d066eda1b3e47175f8b83e90e9a23f0a639ebe7445621917b283c385"
+    },
+    "asset-93b423a21600b8e3fb59bb925d4583d1258f45bebf63c29bde304dfd3d52efd6": {
+      "category": "sources",
+      "filename": "libsemanage_3.4.orig.tar.gz",
+      "sha256": "93b423a21600b8e3fb59bb925d4583d1258f45bebf63c29bde304dfd3d52efd6"
+    },
+    "asset-94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1": {
+      "category": "notices",
+      "filename": "debian-hostname-94189fc5a9a7-copyright.txt",
+      "sha256": "94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1"
+    },
+    "asset-9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce": {
+      "category": "notices",
+      "filename": "debian-libpam0g-9596b9028339-copyright.txt",
+      "sha256": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce"
+    },
+    "asset-95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d": {
+      "category": "notices",
+      "filename": "debian-libgcrypt20-95db2f9da663-copyright.txt",
+      "sha256": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d"
+    },
+    "asset-97218f48c32e375121d33ebc8a0f53afadb776ddace9003f032970749a33677d": {
+      "category": "sources",
+      "filename": "ncurses_6.4-4.debian.tar.xz",
+      "sha256": "97218f48c32e375121d33ebc8a0f53afadb776ddace9003f032970749a33677d"
+    },
+    "asset-977c601503f76eda4da17db9a1ba6f2c26484b106aaa64dbe3649cc6978b3edb": {
+      "category": "sources",
+      "filename": "debianutils_5.7-0.5~deb12u1.debian.tar.xz",
+      "sha256": "977c601503f76eda4da17db9a1ba6f2c26484b106aaa64dbe3649cc6978b3edb"
+    },
+    "asset-98829ceaf6d497a7e9ff7750c261fdc48cdb41ee5258c437eb3b6a271bc3aeba": {
+      "category": "sources",
+      "filename": "libsepol_3.4-2.1.debian.tar.xz",
+      "sha256": "98829ceaf6d497a7e9ff7750c261fdc48cdb41ee5258c437eb3b6a271bc3aeba"
+    },
+    "asset-998f8ea5b754a734ae7d8306e149c43d713ddfcf49623a036004b729237dbcca": {
+      "category": "sources",
+      "filename": "bash_5.2.15-2.debian.tar.xz",
+      "sha256": "998f8ea5b754a734ae7d8306e149c43d713ddfcf49623a036004b729237dbcca"
+    },
+    "asset-9990603d1c3cb9c732d6a78d47f01311cf6b874db1bb859f74744ab8033a6500": {
+      "category": "recipes",
+      "filename": "glibc_2.36-9+deb12u15.dsc",
+      "sha256": "9990603d1c3cb9c732d6a78d47f01311cf6b874db1bb859f74744ab8033a6500"
+    },
+    "asset-9a14085b12cfd90e76008c2809e6557224243e1daeae4fbd7fad97e4396f730f": {
+      "category": "sources",
+      "filename": "p11-kit_0.24.1-2.debian.tar.xz",
+      "sha256": "9a14085b12cfd90e76008c2809e6557224243e1daeae4fbd7fad97e4396f730f"
+    },
+    "asset-9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2": {
+      "category": "notices",
+      "filename": "debian-libacl1-9a2dfb4a5abc-copyright.txt",
+      "sha256": "9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2"
+    },
+    "asset-9b9a9d9d4cd1c2118df8cf5ca0dfb787d89afcd99400d7cd01b4c4e9b0bc1ae5": {
+      "category": "recipes",
+      "filename": "libunistring_1.0-2.dsc",
+      "sha256": "9b9a9d9d4cd1c2118df8cf5ca0dfb787d89afcd99400d7cd01b4c4e9b0bc1ae5"
+    },
+    "asset-9da6ae5e8b1c253607be7e951b568932740c143ee519f6b3392ece8211e84e33": {
+      "category": "sources",
+      "filename": "libgcrypt20_1.10.1.orig.tar.bz2.asc",
+      "sha256": "9da6ae5e8b1c253607be7e951b568932740c143ee519f6b3392ece8211e84e33"
+    },
+    "asset-9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6": {
+      "category": "notices",
+      "filename": "debian-zlib1g-9e5b96d63773-copyright.txt",
+      "sha256": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6"
+    },
+    "asset-a0ff17befcbd7c4b361cfe0d821a7a71334102a9c423537bd57f60f18f6802ea": {
+      "category": "sources",
+      "filename": "gdbm_1.23-3.debian.tar.xz",
+      "sha256": "a0ff17befcbd7c4b361cfe0d821a7a71334102a9c423537bd57f60f18f6802ea"
+    },
+    "asset-a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce": {
+      "category": "notices",
+      "filename": "debian-libxxhash0-a123c93b07e7-copyright.txt",
+      "sha256": "a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce"
+    },
+    "asset-a27a2221b1a81e192455e2e93da2e313b21e489f6ac2bcf84b0b813dc3fe261b": {
+      "category": "sources",
+      "filename": "libmd_1.0.4-2.debian.tar.xz",
+      "sha256": "a27a2221b1a81e192455e2e93da2e313b21e489f6ac2bcf84b0b813dc3fe261b"
+    },
+    "asset-a2bfb8c09d436770edc59f50fa483e785b161a3b7b9d547573cb08065fd462fe": {
+      "category": "sources",
+      "filename": "findutils_4.9.0.orig.tar.xz",
+      "sha256": "a2bfb8c09d436770edc59f50fa483e785b161a3b7b9d547573cb08065fd462fe"
+    },
+    "asset-a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8": {
+      "category": "notices",
+      "filename": "debian-liblzma5-a2dc8fac0f49-copyright.txt",
+      "sha256": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8"
+    },
+    "asset-a35710b02a3de6ab8f9da7fa2e3726a609cc26c936ad85b2094ef91aa996fc94": {
+      "category": "recipes",
+      "filename": "ncurses_6.4-4.dsc",
+      "sha256": "a35710b02a3de6ab8f9da7fa2e3726a609cc26c936ad85b2094ef91aa996fc94"
+    },
+    "asset-a437e204da67612efb656cab354835f358b44c077c5c0a46d6e8c30b5c0bddff": {
+      "category": "recipes",
+      "filename": "nettle_3.8.1-2.dsc",
+      "sha256": "a437e204da67612efb656cab354835f358b44c077c5c0a46d6e8c30b5c0bddff"
+    },
+    "asset-a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5": {
+      "category": "notices",
+      "filename": "debian-passwd-a4c3e5b19700-copyright.txt",
+      "sha256": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5"
+    },
+    "asset-a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee": {
+      "category": "sources",
+      "filename": "glibc_2.36.orig.tar.xz",
+      "sha256": "a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee"
+    },
+    "asset-a5e95a18d1b59729278860559ded78751b9163ffb5bb906c5cd24c015f71d5fd": {
+      "category": "sources",
+      "filename": "sqlite3_3.40.1.orig-www.tar.xz",
+      "sha256": "a5e95a18d1b59729278860559ded78751b9163ffb5bb906c5cd24c015f71d5fd"
+    },
+    "asset-a64de1c40fe55a5b5f1ed0aaf471a7b35a294292530637fab016cbcebd600a43": {
+      "category": "sources",
+      "filename": "sysvinit_3.06-4.debian.tar.xz",
+      "sha256": "a64de1c40fe55a5b5f1ed0aaf471a7b35a294292530637fab016cbcebd600a43"
+    },
+    "asset-a6bdd7d1b31266d11c4f4de6c1b748d4607ab0231af5188fc2533d0ae2438fec": {
+      "category": "sources",
+      "filename": "diffutils_3.8.orig.tar.xz",
+      "sha256": "a6bdd7d1b31266d11c4f4de6c1b748d4607ab0231af5188fc2533d0ae2438fec"
+    },
+    "asset-a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3": {
+      "category": "notices",
+      "filename": "debian-libsystemd0-a7d06854714a-copyright.txt",
+      "sha256": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3"
+    },
+    "asset-a827828973467fe4469729c51124a2b8a8682911369840f66842816190bd7e6c": {
+      "category": "sources",
+      "filename": "libgcrypt20_1.10.1-3+deb12u1.debian.tar.xz",
+      "sha256": "a827828973467fe4469729c51124a2b8a8682911369840f66842816190bd7e6c"
+    },
+    "asset-a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207": {
+      "category": "sources",
+      "filename": "shadow_4.13+dfsg1.orig.tar.xz",
+      "sha256": "a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207"
+    },
+    "asset-aaa03416cdbd54eb155187b359e3ec3ed52ec73df4df35a0edd49429ff64d844": {
+      "category": "sources",
+      "filename": "gnutls28_3.7.9.orig.tar.xz",
+      "sha256": "aaa03416cdbd54eb155187b359e3ec3ed52ec73df4df35a0edd49429ff64d844"
+    },
+    "asset-aaa776260ab4dc976db34aa7891819484c8676b5b2783123ebc6301e2ca5d655": {
+      "category": "sources",
+      "filename": "sqlite3_3.40.1.orig.tar.xz",
+      "sha256": "aaa776260ab4dc976db34aa7891819484c8676b5b2783123ebc6301e2ca5d655"
+    },
+    "asset-ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269": {
+      "category": "sources",
+      "filename": "bzip2_1.0.8.orig.tar.gz",
+      "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+    },
+    "asset-ad41b507415dec8316e828b2230242af2251d2c86eefa3c7aa9ef47c5239ef33": {
+      "category": "sources",
+      "filename": "db5.3_5.3.28+dfsg2.orig.tar.xz",
+      "sha256": "ad41b507415dec8316e828b2230242af2251d2c86eefa3c7aa9ef47c5239ef33"
+    },
+    "asset-ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2": {
+      "category": "notices",
+      "filename": "debian-sysvinit-utils-ad7cb339e58a-copyright.txt",
+      "sha256": "ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2"
+    },
+    "asset-ae73dc487b02fb00b2135e43f93733d5561fc8ca7f0997075f21247f6742ec54": {
+      "category": "sources",
+      "filename": "findutils_4.9.0-4.debian.tar.xz",
+      "sha256": "ae73dc487b02fb00b2135e43f93733d5561fc8ca7f0997075f21247f6742ec54"
+    },
+    "asset-aea02a3c980a82804a5a333bf02e9e2737a8c5808671625595511290863d6791": {
+      "category": "sources",
+      "filename": "attr_2.5.1-4.debian.tar.xz",
+      "sha256": "aea02a3c980a82804a5a333bf02e9e2737a8c5808671625595511290863d6791"
+    },
+    "asset-af37e70eb422e6f983c1f135a3abb342c3b787716520b71bd774e4906003807f": {
+      "category": "sources",
+      "filename": "libseccomp_2.5.4.orig.tar.gz.asc",
+      "sha256": "af37e70eb422e6f983c1f135a3abb342c3b787716520b71bd774e4906003807f"
+    },
+    "asset-b040c12276e1128394c2f84c97f7e45f340867fa9d0d0a0b9d8f043b1977db99": {
+      "category": "sources",
+      "filename": "libidn2_2.3.3-1.debian.tar.xz",
+      "sha256": "b040c12276e1128394c2f84c97f7e45f340867fa9d0d0a0b9d8f043b1977db99"
+    },
+    "asset-b0cc4a379a7731c3a74c349f6756d85253d83099fd63352cf12407bce4395d19": {
+      "category": "sources",
+      "filename": "openssl_3.0.22.orig.tar.gz.asc",
+      "sha256": "b0cc4a379a7731c3a74c349f6756d85253d83099fd63352cf12407bce4395d19"
+    },
+    "asset-b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231": {
+      "category": "notices",
+      "filename": "CPython-3.14.11-LICENSE.txt",
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+    },
+    "asset-b28d4aeaa3198fcf2f41dffddec3d673c8ef53286ced930599f009522da11372": {
+      "category": "sources",
+      "filename": "pcre2_10.42-1+deb12u2.diff.gz",
+      "sha256": "b28d4aeaa3198fcf2f41dffddec3d673c8ef53286ced930599f009522da11372"
+    },
+    "asset-b4340ffd82994d910f625236183d732a7407876cba127d4c824ea82db8ccb400": {
+      "category": "recipes",
+      "filename": "debianutils_5.7-0.5~deb12u1.dsc",
+      "sha256": "b4340ffd82994d910f625236183d732a7407876cba127d4c824ea82db8ccb400"
+    },
+    "asset-b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12": {
+      "category": "notices",
+      "filename": "debian-apt-b4701305243d-copyright.txt",
+      "sha256": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12"
+    },
+    "asset-b4e5fcdba73369657b241743033e8e7a65c26da43285503c652fa1436ce75d1f": {
+      "category": "recipes",
+      "filename": "base-passwd_3.6.1.dsc",
+      "sha256": "b4e5fcdba73369657b241743033e8e7a65c26da43285503c652fa1436ce75d1f"
+    },
+    "asset-b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d": {
+      "category": "notices",
+      "filename": "debian-perl-base-b52f3ca17b45-copyright.txt",
+      "sha256": "b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d"
+    },
+    "asset-b7e11a64246bbe5ef37748de43b245abd72cfcd53c9ae5e7fc5ca59f1c81268d": {
+      "category": "sources",
+      "filename": "libgpg-error_1.46.orig.tar.bz2",
+      "sha256": "b7e11a64246bbe5ef37748de43b245abd72cfcd53c9ae5e7fc5ca59f1c81268d"
+    },
+    "asset-b80d2685b79a617098a3389f41356ffd77d8d62d59bee03b189e31dd9b81580e": {
+      "category": "sources",
+      "filename": "audit_3.0.9-1.debian.tar.xz",
+      "sha256": "b80d2685b79a617098a3389f41356ffd77d8d62d59bee03b189e31dd9b81580e"
+    },
+    "asset-b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb": {
+      "category": "sources",
+      "filename": "gcc-12_12.2.0.orig.tar.gz",
+      "sha256": "b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb"
+    },
+    "asset-b88a483cb9afd5556ea4ac64d5df4543123a53bf0e50d1c01454887220259a89": {
+      "category": "recipes",
+      "filename": "p11-kit_0.24.1-2.dsc",
+      "sha256": "b88a483cb9afd5556ea4ac64d5df4543123a53bf0e50d1c01454887220259a89"
+    },
+    "asset-bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337": {
+      "category": "notices",
+      "filename": "debian-libgnutls30-bb7e5c24b3e2-copyright.txt",
+      "sha256": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337"
+    },
+    "asset-bcfcf396482ce7635df255abeff1c811321a84f016c95677db28f56908b25595": {
+      "category": "sources",
+      "filename": "gnutls28_3.7.9-2+deb12u7.debian.tar.xz",
+      "sha256": "bcfcf396482ce7635df255abeff1c811321a84f016c95677db28f56908b25595"
+    },
+    "asset-bddd9129215eb60f4cc43a0ffdcc42d8f25e0bd09730520d599a2b7bc492e375": {
+      "category": "sources",
+      "filename": "dash_0.5.12-2.debian.tar.xz",
+      "sha256": "bddd9129215eb60f4cc43a0ffdcc42d8f25e0bd09730520d599a2b7bc492e375"
+    },
+    "asset-be007507630aabfc7d88d5d3c467115935ca22025253491d525e0119bbb23d40": {
+      "category": "sources",
+      "filename": "libzstd_1.5.4+dfsg2.orig.tar.xz.asc",
+      "sha256": "be007507630aabfc7d88d5d3c467115935ca22025253491d525e0119bbb23d40"
+    },
+    "asset-be300e01bbd08706fb6f0ecd349b3585a535d9ff0957265a7c634545ac3515c8": {
+      "category": "recipes",
+      "filename": "libsemanage_3.4-1.dsc",
+      "sha256": "be300e01bbd08706fb6f0ecd349b3585a535d9ff0957265a7c634545ac3515c8"
+    },
+    "asset-bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00": {
+      "category": "notices",
+      "filename": "debian-tar-bea61e0c1728-copyright.txt",
+      "sha256": "bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00"
+    },
+    "asset-bed6f6848e22bb2f83b5f764b2aef0ed393054e803a8e3a8711cb2a39e6b492d": {
+      "category": "sources",
+      "filename": "libcap-ng_0.8.3.orig.tar.gz",
+      "sha256": "bed6f6848e22bb2f83b5f764b2aef0ed393054e803a8e3a8711cb2a39e6b492d"
+    },
+    "asset-bffc9917562b5787661379621bb1f7510bf7271b03d8ce4181cebc84b90d3c35": {
+      "category": "recipes",
+      "filename": "xz-utils_5.4.1-1+deb12u2.dsc",
+      "sha256": "bffc9917562b5787661379621bb1f7510bf7271b03d8ce4181cebc84b90d3c35"
+    },
+    "asset-c0234042e17f11306c23c038b08e5e070edb7be44bef6697fb8734dcff1c66b1": {
+      "category": "sources",
+      "filename": "acl_2.3.1.orig.tar.xz",
+      "sha256": "c0234042e17f11306c23c038b08e5e070edb7be44bef6697fb8734dcff1c66b1"
+    },
+    "asset-c092b25be17ab3b138aabb756497b038516a3f7d23604ccd4bf76ebbabff7a27": {
+      "category": "recipes",
+      "filename": "tar_1.34+dfsg-1.2+deb12u1.dsc",
+      "sha256": "c092b25be17ab3b138aabb756497b038516a3f7d23604ccd4bf76ebbabff7a27"
+    },
+    "asset-c1c2ae60eb971593da92e65384a5f1b181717e7b9654854f139f350c6cbe235d": {
+      "category": "sources",
+      "filename": "libunistring_1.0.orig.tar.xz.asc",
+      "sha256": "c1c2ae60eb971593da92e65384a5f1b181717e7b9654854f139f350c6cbe235d"
+    },
+    "asset-c27ef57f7dc8a2e7e9651cd0e964f543677bb314a1cf9bc1019736818e342638": {
+      "category": "sources",
+      "filename": "cdebconf_0.270.tar.xz",
+      "sha256": "c27ef57f7dc8a2e7e9651cd0e964f543677bb314a1cf9bc1019736818e342638"
+    },
+    "asset-c33b418e3b936ee3153de2c61cc638e7e4fe3156022a5c77d0711bcbb9d64f1f": {
+      "category": "sources",
+      "filename": "pcre2_10.42.orig.tar.gz",
+      "sha256": "c33b418e3b936ee3153de2c61cc638e7e4fe3156022a5c77d0711bcbb9d64f1f"
+    },
+    "asset-c49bb8ab9ed98fd1aa76f8af838ac9abd664e65042c0e40f99983c60ba03fba1": {
+      "category": "sources",
+      "filename": "grep_3.8-5.debian.tar.xz",
+      "sha256": "c49bb8ab9ed98fd1aa76f8af838ac9abd664e65042c0e40f99983c60ba03fba1"
+    },
+    "asset-ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93": {
+      "category": "notices",
+      "filename": "debian-libhogweed6-ca2ca5973202-copyright.txt",
+      "sha256": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93"
+    },
+    "asset-ce5e03e519f637e1f814011ace35c4f87b33c0bbabeec35baf5fbd3479e91956": {
+      "category": "sources",
+      "filename": "gzip_1.12.orig.tar.xz",
+      "sha256": "ce5e03e519f637e1f814011ace35c4f87b33c0bbabeec35baf5fbd3479e91956"
+    },
+    "asset-cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc": {
+      "category": "notices",
+      "filename": "debian-libdebconfclient0-cf63099896d1-copyright.txt",
+      "sha256": "cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc"
+    },
+    "asset-d1c14cfb165f1c81f5adf11a8bc49f51362ca476ff411f7569401c57e0677ed1": {
+      "category": "sources",
+      "filename": "glibc_2.36-9+deb12u15.debian.tar.xz",
+      "sha256": "d1c14cfb165f1c81f5adf11a8bc49f51362ca476ff411f7569401c57e0677ed1"
+    },
+    "asset-d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40": {
+      "category": "notices",
+      "filename": "debian-liblz4-1-d3be0f43fe14-copyright.txt",
+      "sha256": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40"
+    },
+    "asset-d40aa223e90b85435082857b64573541ba9a995841717496e8975aed97241550": {
+      "category": "sources",
+      "filename": "xxhash_0.8.1-1.debian.tar.xz",
+      "sha256": "d40aa223e90b85435082857b64573541ba9a995841717496e8975aed97241550"
+    },
+    "asset-d46b85313f536fc4831a69ba3fa2c8160450b5b26c7c5dfafce4f078fe4f205c": {
+      "category": "sources",
+      "filename": "util-linux_2.38.1-5+deb12u3.debian.tar.xz",
+      "sha256": "d46b85313f536fc4831a69ba3fa2c8160450b5b26c7c5dfafce4f078fe4f205c"
+    },
+    "asset-d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676": {
+      "category": "sources",
+      "filename": "libffi_3.4.4.orig.tar.gz",
+      "sha256": "d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676"
+    },
+    "asset-d68c6eba11d70e14319e24ef1451880a03023b2b75364646adb117086db36039": {
+      "category": "sources",
+      "filename": "bzip2_1.0.8-5.debian.tar.bz2",
+      "sha256": "d68c6eba11d70e14319e24ef1451880a03023b2b75364646adb117086db36039"
+    },
+    "asset-d7f396abbbfb2d38fc15589358d05618c9918f4f10facfe1ac259efef91e8a5f": {
+      "category": "recipes",
+      "filename": "cdebconf_0.270.dsc",
+      "sha256": "d7f396abbbfb2d38fc15589358d05618c9918f4f10facfe1ac259efef91e8a5f"
+    },
+    "asset-d82902400405cf0068574ef3dc1fe5f5926207543ba1ae6f8e7a1576351dcbdb": {
+      "category": "sources",
+      "filename": "libseccomp_2.5.4.orig.tar.gz",
+      "sha256": "d82902400405cf0068574ef3dc1fe5f5926207543ba1ae6f8e7a1576351dcbdb"
+    },
+    "asset-d8be783efd5cd4ae534cee4132338e3f40f182c3205d23b200094ec85faaaef8": {
+      "category": "sources",
+      "filename": "p11-kit_0.24.1.orig.tar.xz",
+      "sha256": "d8be783efd5cd4ae534cee4132338e3f40f182c3205d23b200094ec85faaaef8"
+    },
+    "asset-d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a": {
+      "category": "notices",
+      "filename": "debian-dash-d98c53f28132-copyright.txt",
+      "sha256": "d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a"
+    },
+    "asset-da4a96b14edd3cd44971a36ba1e976af1057e57a2d6c21b0cc7025c983ee84cc": {
+      "category": "sources",
+      "filename": "gnutls28_3.7.9.orig.tar.xz.asc",
+      "sha256": "da4a96b14edd3cd44971a36ba1e976af1057e57a2d6c21b0cc7025c983ee84cc"
+    },
+    "asset-da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3": {
+      "category": "notices",
+      "filename": "debian-libgcc-s1-da8191658b34-copyright.txt",
+      "sha256": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3"
+    },
+    "asset-db448a626f9313a1a970d636767316a8da32aede70518b8050fa0de7947adc32": {
+      "category": "sources",
+      "filename": "attr_2.5.1.orig.tar.xz",
+      "sha256": "db448a626f9313a1a970d636767316a8da32aede70518b8050fa0de7947adc32"
+    },
+    "asset-e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51": {
+      "category": "notices",
+      "filename": "debian-libsemanage2-e00e6a86c598-copyright.txt",
+      "sha256": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51"
+    },
+    "asset-e0eb40e705068858ee43b6462b204aacf5a554fe4a17cfe63ea99e9612f72e9d": {
+      "category": "sources",
+      "filename": "libgpg-error_1.46.orig.tar.bz2.asc",
+      "sha256": "e0eb40e705068858ee43b6462b204aacf5a554fe4a17cfe63ea99e9612f72e9d"
+    },
+    "asset-e16302bca544d08d106efc216541f4a0403c8f8a5fad5eaac7588223a55af263": {
+      "category": "recipes",
+      "filename": "lz4_1.9.4-1.dsc",
+      "sha256": "e16302bca544d08d106efc216541f4a0403c8f8a5fad5eaac7588223a55af263"
+    },
+    "asset-e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d": {
+      "category": "sources",
+      "filename": "pam_1.5.2.orig.tar.xz",
+      "sha256": "e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d"
+    },
+    "asset-e550d94935cd06eafb0defd7b5d7c914c7bb80a8e818a49efcf7675206572450": {
+      "category": "sources",
+      "filename": "libunistring_1.0-2.debian.tar.xz",
+      "sha256": "e550d94935cd06eafb0defd7b5d7c914c7bb80a8e818a49efcf7675206572450"
+    },
+    "asset-e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54": {
+      "category": "notices",
+      "filename": "debian-libcap2-e60a5642e12e-copyright.txt",
+      "sha256": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54"
+    },
+    "asset-e7cdc112e6810a0827b6081f6a4115eb630679a5f3d7cceffbc236d6b8d46d69": {
+      "category": "sources",
+      "filename": "tar_1.34+dfsg-1.2+deb12u1.debian.tar.xz",
+      "sha256": "e7cdc112e6810a0827b6081f6a4115eb630679a5f3d7cceffbc236d6b8d46d69"
+    },
+    "asset-e8f2bdce5def6c239c2cc3220e808b19b14d3f7eb3a0e14851dd5c16fc9ad0ec": {
+      "category": "sources",
+      "filename": "libidn2_2.3.3.orig.tar.gz.asc",
+      "sha256": "e8f2bdce5def6c239c2cc3220e808b19b14d3f7eb3a0e14851dd5c16fc9ad0ec"
+    },
+    "asset-ed0543e3111f718e918a73033292fe2616760c8791c13efa0da3818ca835cdc1": {
+      "category": "recipes",
+      "filename": "mawk_1.3.4.20200120-3.1.dsc",
+      "sha256": "ed0543e3111f718e918a73033292fe2616760c8791c13efa0da3818ca835cdc1"
+    },
+    "asset-ed127c08353dbc2c442d47d77e323e79e5bd47791a0a5bd4dfd077868f4346bc": {
+      "category": "sources",
+      "filename": "libsepol_3.4.orig.tar.gz.asc",
+      "sha256": "ed127c08353dbc2c442d47d77e323e79e5bd47791a0a5bd4dfd077868f4346bc"
+    },
+    "asset-ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58": {
+      "category": "notices",
+      "filename": "debian-libp11-kit0-ed139379f7c8-copyright.txt",
+      "sha256": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58"
+    },
+    "asset-ed9c40f4de3f9e064535e15eac1c61a0f606763db98f4579dbc04067b94a8944": {
+      "category": "recipes",
+      "filename": "bzip2_1.0.8-5.dsc",
+      "sha256": "ed9c40f4de3f9e064535e15eac1c61a0f606763db98f4579dbc04067b94a8944"
+    },
+    "asset-ee3459ae9d00939741c7708fc1b8ce1bde12d8c3fb1dfa005bbbc8651d884e23": {
+      "category": "recipes",
+      "filename": "sqlite3_3.40.1-2+deb12u2.dsc",
+      "sha256": "ee3459ae9d00939741c7708fc1b8ce1bde12d8c3fb1dfa005bbbc8651d884e23"
+    },
+    "asset-ef14ae546b0084cd84259f61a55e07a38c3b53afc0f546bffcef2f01baffe9de": {
+      "category": "sources",
+      "filename": "libgcrypt20_1.10.1.orig.tar.bz2",
+      "sha256": "ef14ae546b0084cd84259f61a55e07a38c3b53afc0f546bffcef2f01baffe9de"
+    },
+    "asset-f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e": {
+      "category": "notices",
+      "filename": "debian-ncurses-bin-f0974fb41778-copyright.txt",
+      "sha256": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e"
+    },
+    "asset-f153cd1ef48698089494aac14cebdcb8130ce4d4af5533a41cd3f1950e9e42fa": {
+      "category": "recipes",
+      "filename": "sysvinit_3.06-4.dsc",
+      "sha256": "f153cd1ef48698089494aac14cebdcb8130ce4d4af5533a41cd3f1950e9e42fa"
+    },
+    "asset-f1fe4ca2f252f797c2819b0eae1e284e2f0b2c7ac8ec16209054ae45878aaafe": {
+      "category": "recipes",
+      "filename": "libgpg-error_1.46-1.dsc",
+      "sha256": "f1fe4ca2f252f797c2819b0eae1e284e2f0b2c7ac8ec16209054ae45878aaafe"
+    },
+    "asset-f2f952ae61fd40f1ef3ee48c8721e23eaaec5396ef5f1b0c2e138d78fade9c6e": {
+      "category": "recipes",
+      "filename": "systemd_252.39-1~deb12u2.dsc",
+      "sha256": "f2f952ae61fd40f1ef3ee48c8721e23eaaec5396ef5f1b0c2e138d78fade9c6e"
+    },
+    "asset-f3ac987522c00d33d44b323cae424e2cffcb4c63c6aa6cd1376edacbf1c36eb0": {
+      "category": "sources",
+      "filename": "libidn2_2.3.3.orig.tar.gz",
+      "sha256": "f3ac987522c00d33d44b323cae424e2cffcb4c63c6aa6cd1376edacbf1c36eb0"
+    },
+    "asset-f3fb39f30b00ba7dba2cec013195d7e1bb215f241153208ccd52da3eedfe7a7d": {
+      "category": "sources",
+      "filename": "hostname_3.23+nmu1.tar.xz",
+      "sha256": "f3fb39f30b00ba7dba2cec013195d7e1bb215f241153208ccd52da3eedfe7a7d"
+    },
+    "asset-f49d224fa9a6a356e1140f95fb5c864864b5423c9aece94cc68b4d348a3694b6": {
+      "category": "sources",
+      "filename": "perl_5.36.0-7+deb12u4.debian.tar.xz",
+      "sha256": "f49d224fa9a6a356e1140f95fb5c864864b5423c9aece94cc68b4d348a3694b6"
+    },
+    "asset-f51753e946af43eb58549c81e03b35a47af9fe6c6364179ccd4ef862b7c3b2d3": {
+      "category": "recipes",
+      "filename": "bash_5.2.15-2.dsc",
+      "sha256": "f51753e946af43eb58549c81e03b35a47af9fe6c6364179ccd4ef862b7c3b2d3"
+    },
+    "asset-f51c921042e34beddeded4b75557656559cf5b1f2448033b4c1eec11c07e530f": {
+      "category": "sources",
+      "filename": "libmd_1.0.4.orig.tar.xz",
+      "sha256": "f51c921042e34beddeded4b75557656559cf5b1f2448033b4c1eec11c07e530f"
+    },
+    "asset-f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087": {
+      "category": "notices",
+      "filename": "debian-libffi8-f83d2ecba1ea-copyright.txt",
+      "sha256": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087"
+    },
+    "asset-f9096c5311eab61908c142e77e58f503f9228e13d351365b3c331ca5ad5a67db": {
+      "category": "sources",
+      "filename": "ncurses_6.4.orig.tar.gz.asc",
+      "sha256": "f9096c5311eab61908c142e77e58f503f9228e13d351365b3c331ca5ad5a67db"
+    },
+    "asset-fb14678feb1129380c6ca1d0facffa56db16db0c4f497b902e703a6f369291c1": {
+      "category": "sources",
+      "filename": "dpkg_1.21.23.tar.xz",
+      "sha256": "fb14678feb1129380c6ca1d0facffa56db16db0c4f497b902e703a6f369291c1"
+    },
+    "asset-fc277ac5b52d59d2cd81eec8b1cccd450301d8b54d9dd48a993aea0577cf0336": {
+      "category": "sources",
+      "filename": "libsepol_3.4.orig.tar.gz",
+      "sha256": "fc277ac5b52d59d2cd81eec8b1cccd450301d8b54d9dd48a993aea0577cf0336"
+    },
+    "asset-fcf2317e8eeddd66766ec5f3853025b109bd13815ec86ed6563e1af68d17193a": {
+      "category": "sources",
+      "filename": "gzip_1.12-1.debian.tar.xz",
+      "sha256": "fcf2317e8eeddd66766ec5f3853025b109bd13815ec86ed6563e1af68d17193a"
+    },
+    "asset-fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10": {
+      "category": "notices",
+      "filename": "debian-debianutils-fd2d797e208b-copyright.txt",
+      "sha256": "fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10"
+    },
+    "asset-fd9570444df1573a274ca8ba23590082298a083cfc0618138957f590e845bc78": {
+      "category": "sources",
+      "filename": "audit_3.0.9.orig.tar.gz",
+      "sha256": "fd9570444df1573a274ca8ba23590082298a083cfc0618138957f590e845bc78"
+    },
+    "asset-fe84d3cd7cde381f1c5a18f223377cf84ea7627ced8063ef33ef8fd93f6e09f4": {
+      "category": "recipes",
+      "filename": "db5.3_5.3.28+dfsg2-1.dsc",
+      "sha256": "fe84d3cd7cde381f1c5a18f223377cf84ea7627ced8063ef33ef8fd93f6e09f4"
+    },
+    "auditwheel-hash": {
+      "category": "recipes",
+      "filename": "auditwheel-6.7.0-hashfile.py",
+      "sha256": "d65473b4476f9543b2ba56dcfdc02eb8fc67abf9ceabec5dc22d2fbddfa9eca3"
+    },
+    "auditwheel-notice": {
+      "category": "notices",
+      "filename": "auditwheel-6.7.0-LICENSE",
+      "sha256": "6c82c42d1770fe7595c526882efe6dd28bcde32a1079be369d6d6bd73b653f9b"
+    },
+    "auditwheel-patcher": {
+      "category": "recipes",
+      "filename": "auditwheel-6.7.0-patcher.py",
+      "sha256": "20a0449c7e16840c65703a9c83ca1e5c39f358d953c3f0161576f2a71028dc06"
+    },
+    "auditwheel-repair": {
+      "category": "recipes",
+      "filename": "auditwheel-6.7.0-wheel_abi.py",
+      "sha256": "603680e96eef506c7eb290ddcfe0d6091bf7b01d1e2930eea374062ddceab168"
+    },
+    "crypt-build-utils": {
+      "category": "recipes",
+      "filename": "layer02-build_utils.sh",
+      "sha256": "8d1a9b3bad070ac388e28063ec777b479d5fbaaeb08a0a8de812013471f5082b"
+    },
+    "crypt-install": {
+      "category": "recipes",
+      "filename": "layer13-install-libxcrypt.sh",
+      "sha256": "2a1e4846c84b32c02e6ebf93b3b8dc0837f67ed5a0b89be1c9200ae5d2f8dde8"
+    },
+    "crypt-so1-patch": {
+      "category": "recipes",
+      "filename": "libxcrypt-4.5.2-manylinux-so1.patch",
+      "sha256": "a3371bcc2213bf9f3241c109a63e177f96c521ea4a1e963cce3315a6d1d5067a"
+    },
+    "gpl3": {
+      "category": "notices",
+      "filename": "GPL-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "kerberos-notice-0": {
+      "category": "notices",
+      "filename": "kerberos-NOTICE.txt",
+      "sha256": "d37fcb886de2ad1c602f61c99c6893bcbd9a1949f54d9a6bb40d191204eb605e"
+    },
+    "kerberos-source": {
+      "category": "sources",
+      "filename": "krb5-1.22.2.tar.gz",
+      "sha256": "3243ffbc8ea4d4ac22ddc7dd2a1dc54c57874c40648b60ff97009763554eaf13"
+    },
+    "libpq-notice-0": {
+      "category": "notices",
+      "filename": "libpq-COPYRIGHT.txt",
+      "sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"
+    },
+    "libpq-source": {
+      "category": "sources",
+      "filename": "postgres-REL_18_7.tar.gz",
+      "sha256": "45f3415b3de739c02d44e2f753867f20896412ba7856a145e6865dd96a73e2a4"
+    },
+    "manylinux-notice": {
+      "category": "notices",
+      "filename": "manylinux-LICENSE-7d8f7841a619794a19426e42b779567a68314439.txt",
+      "sha256": "ccfa95da478e5e0a9f9a09a29974ccac13997d864699eee22175db1eace1a73d"
+    },
+    "native-libpq-recipe": {
+      "category": "recipes",
+      "filename": "psycopg-3.3.10-build_libpq.sh",
+      "sha256": "2866d6d9e7678fcbb1a8cea7825ed48e5d01328461d23e519a2012c65fe43f75"
+    },
+    "openldap-notice-0": {
+      "category": "notices",
+      "filename": "openldap-LICENSE.txt",
+      "sha256": "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+    },
+    "openldap-notice-1": {
+      "category": "notices",
+      "filename": "openldap-COPYRIGHT.txt",
+      "sha256": "5b4dfc20608c4d5d75573e899569b8ee0e06658ebcf14fa14566e309bcbab14c"
+    },
+    "openldap-source": {
+      "category": "sources",
+      "filename": "openldap-2.6.16.tgz",
+      "sha256": "8d8452bc3f56aa7a392c62dd377733f83d1314eed6c52fe44028439a3bb4df18"
+    },
+    "openssl-notice-0": {
+      "category": "notices",
+      "filename": "openssl-LICENSE.txt.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    "openssl-source": {
+      "category": "sources",
+      "filename": "openssl-openssl-3.5.10.tar.gz",
+      "sha256": "e828336126e9435ae3a2e066efc0b1c9126a3bfe253454d34d2571d998cac8c1"
+    },
+    "protobuf-build-setup.py": {
+      "category": "recipes",
+      "filename": "protobuf-setup.py",
+      "sha256": "62c589f150623a7fbf89e9517e7835f38469b4ba220f0df50a691391dcacb2d9"
+    },
+    "protobuf-notice-0": {
+      "category": "notices",
+      "filename": "protobuf-LICENSE.txt",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    "protobuf-notice-1": {
+      "category": "notices",
+      "filename": "protobuf-utf8_range-utf8_range.c.txt",
+      "sha256": "f564d1f3bb9e1a477a30e683c4d994a113fb6efcd98b51b6ae95cbe9ee4c936b"
+    },
+    "protobuf-source": {
+      "category": "sources",
+      "filename": "protobuf-7.37.0.tar.gz",
+      "sha256": "0d80590cc4d9a7b0ef96537fe9e4dcb5abc9219eea11c8f1db59156940a8ea68"
+    },
+    "psycopg-build-build-ext.py": {
+      "category": "recipes",
+      "filename": "psycopg-build_ext.py",
+      "sha256": "f8f3787b38dbbd80b9b69113c3430e062f9a471be58d3e3266e65a217f9ed2ed"
+    },
+    "psycopg-build-cython-backend.py": {
+      "category": "recipes",
+      "filename": "psycopg-cython_backend.py",
+      "sha256": "2095daa2ef79405fde2c9e2e41d826e9578290b54497c0a84361c1db28008c85"
+    },
+    "psycopg-build-packages-bin.yml": {
+      "category": "recipes",
+      "filename": "psycopg-packages-bin.yml",
+      "sha256": "f83add086573698bdb55d35f17a1c74ddb5c72657d2f1647c8def58c2b4aacc1"
+    },
+    "psycopg-build-pyproject.toml": {
+      "category": "recipes",
+      "filename": "psycopg-pyproject.toml",
+      "sha256": "1e4b350d50a6f1277379663ce873f166353fc762febaf3aace79554b78f58e86"
+    },
+    "psycopg-build-wheel-before-all.sh": {
+      "category": "recipes",
+      "filename": "psycopg-wheel_before_all.sh",
+      "sha256": "239552169c742123b245a6a1143740eef78720e495b2f4b1c765c4cbb2eb1b86"
+    },
+    "psycopg-notice-0": {
+      "category": "notices",
+      "filename": "psycopg-LICENSE.txt.txt",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    "psycopg-source": {
+      "category": "sources",
+      "filename": "psycopg-3.3.10.tar.gz",
+      "sha256": "88d7bdf67b30d82fb90201b5845bfd9cac3801f7b26e22b779dcd2ea0b1d282f"
+    }
+  },
+  "components": [
+    {
+      "id": "amd64-e2fs-com-err",
+      "license": "com_err MIT; retain complete source's other component notices",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libcom_err-2abe824b.so.2.1",
+          "sha256": "5426dcb54dd01c9eedda05e2179f0e47114e8b48a534ffe9e94916e79471b257",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        }
+      ],
+      "notice_assets": [
+        "amd64-e2fs-com-err-notice-0",
+        "amd64-e2fs-com-err-notice-1"
+      ],
+      "recipe_assets": [
+        "amd64-e2fs-com-err-spec"
+      ],
+      "source_assets": [
+        "amd64-e2fs-com-err-source"
+      ],
+      "status": "mapped",
+      "version": "1.42.9-19.el7"
+    },
+    {
+      "id": "amd64-keyutils",
+      "license": "Library LGPL-2.0-or-later; source tools GPL-2.0-or-later",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libkeyutils-dfe70bd6.so.1.5",
+          "sha256": "c29e41b03cf4b2dffbfb4960946e2b42f82c0ca5d53d231d3f0fc597ba274488",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        }
+      ],
+      "notice_assets": [
+        "amd64-keyutils-notice-0",
+        "amd64-keyutils-notice-1",
+        "amd64-keyutils-notice-2"
+      ],
+      "recipe_assets": [
+        "amd64-keyutils-spec"
+      ],
+      "source_assets": [
+        "amd64-keyutils-source"
+      ],
+      "status": "mapped",
+      "version": "1.5.8-3.el7"
+    },
+    {
+      "id": "amd64-libxcrypt",
+      "license": "LGPL-2.1-or-later overall; complete LICENSING/file notices",
+      "mapping_basis": "Immutable manylinux library/full source hash and normalized ELF comparison:19 identical sections, equivalent symbols, only enumerated packaging metadata changes, zero unexplained changed bytes. Not signed publication provenance or source-build reproducibility.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libcrypt-bc2db45e.so.1",
+          "sha256": "e2a6f6ff300e287a60dfc0c6fdb76ee01e333068df7c60b4e87453d942ccda65",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        }
+      ],
+      "notice_assets": [
+        "amd64-libxcrypt-notice-0",
+        "amd64-libxcrypt-notice-1",
+        "amd64-libxcrypt-notice-2",
+        "auditwheel-notice",
+        "manylinux-notice"
+      ],
+      "recipe_assets": [
+        "crypt-install",
+        "crypt-build-utils",
+        "crypt-so1-patch",
+        "auditwheel-repair",
+        "auditwheel-patcher",
+        "auditwheel-hash"
+      ],
+      "source_assets": [
+        "amd64-libxcrypt-source"
+      ],
+      "status": "mapped",
+      "version": "4.5.2"
+    },
+    {
+      "id": "amd64-sasl",
+      "license": "BSD with advertising; complete source notices",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libsasl2-84219a89.so.3.0.0",
+          "sha256": "a01821d4716316892f28751616ad586f679ec66bc18a775205e1a0fab579f00b",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        }
+      ],
+      "notice_assets": [
+        "amd64-sasl-notice-0",
+        "amd64-sasl-notice-1"
+      ],
+      "recipe_assets": [
+        "amd64-sasl-spec"
+      ],
+      "source_assets": [
+        "amd64-sasl-source"
+      ],
+      "status": "mapped",
+      "version": "2.1.26-24.el7_9"
+    },
+    {
+      "id": "arm64-e2fs-com-err",
+      "license": "com_err MIT; retain complete source's other component notices",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libcom_err-6d8d18aa.so.2.1",
+          "sha256": "b335a27b7304dfd71b7539777c47d5600930ab63f7c5f47cbb5a12257d60aaae",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "arm64-e2fs-com-err-notice-0",
+        "arm64-e2fs-com-err-notice-1"
+      ],
+      "recipe_assets": [
+        "arm64-e2fs-com-err-spec"
+      ],
+      "source_assets": [
+        "arm64-e2fs-com-err-source"
+      ],
+      "status": "mapped",
+      "version": "1.45.6-7.el8_10"
+    },
+    {
+      "id": "arm64-keyutils",
+      "license": "Library LGPL-2.0-or-later; source tools GPL-2.0-or-later",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libkeyutils-fe6e95a9.so.1.6",
+          "sha256": "0d2a628040cf8f759447db3556701af6aa4b5b3e36a7a55d07a944c52ce33d22",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "arm64-keyutils-notice-0",
+        "arm64-keyutils-notice-1",
+        "arm64-keyutils-notice-2"
+      ],
+      "recipe_assets": [
+        "arm64-keyutils-spec"
+      ],
+      "source_assets": [
+        "arm64-keyutils-source"
+      ],
+      "status": "mapped",
+      "version": "1.5.10-9.el8"
+    },
+    {
+      "id": "arm64-libxcrypt",
+      "license": "LGPL-2.1-or-later overall per LICENSING; BSD/Public Domain/file-specific terms retained",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libcrypt-258f54d5.so.1.1.0",
+          "sha256": "980d4781ae9ad8d1b2f60be52cfbbf176d32cc62ecf888920f347e9957636ee2",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "arm64-libxcrypt-notice-0",
+        "arm64-libxcrypt-notice-1",
+        "arm64-libxcrypt-notice-2"
+      ],
+      "recipe_assets": [
+        "arm64-libxcrypt-spec"
+      ],
+      "source_assets": [
+        "arm64-libxcrypt-source"
+      ],
+      "status": "mapped",
+      "version": "4.1.1-6.el8"
+    },
+    {
+      "id": "arm64-sasl",
+      "license": "BSD with advertising; complete source notices",
+      "mapping_basis": "Bundled auditwheel SBOM exact distro package version plus matching source RPM/spec; RPM contains full distribution patch stack. Not a byte-reproducible build claim.",
+      "native_files": [
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libsasl2-076b3c1f.so.3.0.0",
+          "sha256": "101ed25950445ee037d948864059f53ce76b6d057e35f51b2a4f1b97e146108a",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "arm64-sasl-notice-0",
+        "arm64-sasl-notice-1"
+      ],
+      "recipe_assets": [
+        "arm64-sasl-spec"
+      ],
+      "source_assets": [
+        "arm64-sasl-source"
+      ],
+      "status": "mapped",
+      "version": "2.1.27-6.el8_5"
+    },
+    {
+      "id": "cpython-3.14.11",
+      "license": "PSF-2.0 and complete embedded/file-specific license terms in LICENSE and full sources.",
+      "mapping_basis": "Approved image manifest's immutable docker-library source revision and recipe PYTHON_SHA256 matched to complete CPython archive; includes standard extension sources.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+        "asset-0a3ffdfc4f368b76ae1140b5fbe2f2f69ee76ee00a3024e8a09ca9b2e265186f"
+      ],
+      "recipe_assets": [
+        "asset-8b40a522d9ea0dfb0e639940c6d0ea5de8abc50865ecf2b808e725fe6f696894"
+      ],
+      "source_assets": [
+        "asset-700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+      ],
+      "status": "mapped",
+      "version": "3.14.11"
+    },
+    {
+      "id": "debian-acl-5556e9d862d9",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2"
+      ],
+      "recipe_assets": [
+        "asset-7820eee88cce7244e0b8eb25cc4f51bdf10aff7a6c1a497f3d18c36bdce712cc"
+      ],
+      "source_assets": [
+        "asset-c0234042e17f11306c23c038b08e5e070edb7be44bef6697fb8734dcff1c66b1",
+        "asset-54fb8fcd6ae6901f2257e18d503e5e18ad956babf8d80d2ea29f280fc7264662",
+        "asset-2eb052bba784a4b873e951b1f91af2abef62e4bf4b83c93f9821eea26f66c8e2"
+      ],
+      "status": "mapped",
+      "version": "2.3.1-3"
+    },
+    {
+      "id": "debian-apt-bc546dece8f6",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12"
+      ],
+      "recipe_assets": [
+        "asset-63490cc85118a0eb7a3109696311920ffa70f3f9ad718bcaf126445496049c74"
+      ],
+      "source_assets": [
+        "asset-12c38c9b2b8159bc1780eb17acff0adf6d6b2dff3d560f557b9ad9f60b3cc63f"
+      ],
+      "status": "mapped",
+      "version": "2.6.2"
+    },
+    {
+      "id": "debian-attr-b134a52c9f8f",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e"
+      ],
+      "recipe_assets": [
+        "asset-0e1486bff1649602cb5cbb6224dbb641436dc8cd28d5c336ad85d650e07d23dd"
+      ],
+      "source_assets": [
+        "asset-db448a626f9313a1a970d636767316a8da32aede70518b8050fa0de7947adc32",
+        "asset-67bc632e754efbadba846d0b40138b3fc3e306c3b909a9ba868c6dba1e2689d0",
+        "asset-aea02a3c980a82804a5a333bf02e9e2737a8c5808671625595511290863d6791"
+      ],
+      "status": "mapped",
+      "version": "1:2.5.1-4"
+    },
+    {
+      "id": "debian-audit-075608031bee",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc"
+      ],
+      "recipe_assets": [
+        "asset-39d4efdc4e15420f4a1df2b8d7efd17864f2d7da6d84f3122a7c53b6c66a2a1d"
+      ],
+      "source_assets": [
+        "asset-fd9570444df1573a274ca8ba23590082298a083cfc0618138957f590e845bc78",
+        "asset-b80d2685b79a617098a3389f41356ffd77d8d62d59bee03b189e31dd9b81580e"
+      ],
+      "status": "mapped",
+      "version": "1:3.0.9-1"
+    },
+    {
+      "id": "debian-base-passwd-9e60de0d254e",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7"
+      ],
+      "recipe_assets": [
+        "asset-b4e5fcdba73369657b241743033e8e7a65c26da43285503c652fa1436ce75d1f"
+      ],
+      "source_assets": [
+        "asset-6ff369be59d586ba63c0c5fcb00f75f9953fe49db88bc6c6428f2c92866f79af"
+      ],
+      "status": "mapped",
+      "version": "3.6.1"
+    },
+    {
+      "id": "debian-bash-e9bf5365858a",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73"
+      ],
+      "recipe_assets": [
+        "asset-f51753e946af43eb58549c81e03b35a47af9fe6c6364179ccd4ef862b7c3b2d3"
+      ],
+      "source_assets": [
+        "asset-7a315bc0e9d90713159e4390ec1096a41e4f33cd8cc3d1a749a8e5ad56600f51",
+        "asset-998f8ea5b754a734ae7d8306e149c43d713ddfcf49623a036004b729237dbcca"
+      ],
+      "status": "mapped",
+      "version": "5.2.15-2"
+    },
+    {
+      "id": "debian-bzip2-d78291164927",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2"
+      ],
+      "recipe_assets": [
+        "asset-ed9c40f4de3f9e064535e15eac1c61a0f606763db98f4579dbc04067b94a8944"
+      ],
+      "source_assets": [
+        "asset-ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+        "asset-d68c6eba11d70e14319e24ef1451880a03023b2b75364646adb117086db36039"
+      ],
+      "status": "mapped",
+      "version": "1.0.8-5"
+    },
+    {
+      "id": "debian-cdebconf-37df71710831",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc"
+      ],
+      "recipe_assets": [
+        "asset-d7f396abbbfb2d38fc15589358d05618c9918f4f10facfe1ac259efef91e8a5f"
+      ],
+      "source_assets": [
+        "asset-c27ef57f7dc8a2e7e9651cd0e964f543677bb314a1cf9bc1019736818e342638"
+      ],
+      "status": "mapped",
+      "version": "0.270"
+    },
+    {
+      "id": "debian-coreutils-d6a65d0c301e",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6"
+      ],
+      "recipe_assets": [
+        "asset-2f2fca0a07a1a3f38e3ebeb4cbd97e97e675e77bed84f3e9d0b7e5da4cde75fc"
+      ],
+      "source_assets": [
+        "asset-61a1f410d78ba7e7f37a5a4f50e6d1320aca33375484a3255eddf17a38580423",
+        "asset-45d4ae88d933a7d713ef038943e818a2488e759b6196a409788744cbc6df1832"
+      ],
+      "status": "mapped",
+      "version": "9.1-1"
+    },
+    {
+      "id": "debian-dash-a8497359618c",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a"
+      ],
+      "recipe_assets": [
+        "asset-25c0fb805c735fdb7470ce485ce76dae1a7b6c04efdfb0fdac5eab921cbd78a5"
+      ],
+      "source_assets": [
+        "asset-6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a",
+        "asset-bddd9129215eb60f4cc43a0ffdcc42d8f25e0bd09730520d599a2b7bc492e375"
+      ],
+      "status": "mapped",
+      "version": "0.5.12-2"
+    },
+    {
+      "id": "debian-db5.3-ea6ec46ec8e0",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26"
+      ],
+      "recipe_assets": [
+        "asset-fe84d3cd7cde381f1c5a18f223377cf84ea7627ced8063ef33ef8fd93f6e09f4"
+      ],
+      "source_assets": [
+        "asset-ad41b507415dec8316e828b2230242af2251d2c86eefa3c7aa9ef47c5239ef33",
+        "asset-52cb792fe53138c79a0328ffd1d771e3112791f546fd00e0dcd4b0e3efc5d916"
+      ],
+      "status": "mapped",
+      "version": "5.3.28+dfsg2-1"
+    },
+    {
+      "id": "debian-debianutils-657bb3fd2e2b",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10"
+      ],
+      "recipe_assets": [
+        "asset-b4340ffd82994d910f625236183d732a7407876cba127d4c824ea82db8ccb400"
+      ],
+      "source_assets": [
+        "asset-27ec9e0e7e44dc8ab611aa576330471bacb07e4491ffecf0d3aa6909c92f9022",
+        "asset-977c601503f76eda4da17db9a1ba6f2c26484b106aaa64dbe3649cc6978b3edb"
+      ],
+      "status": "mapped",
+      "version": "5.7-0.5~deb12u1"
+    },
+    {
+      "id": "debian-diffutils-22042c1ffe89",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930"
+      ],
+      "recipe_assets": [
+        "asset-783af1a151c2a0f42a8a427693cc4bb16037c0d17282d28672d906f2eab424b8"
+      ],
+      "source_assets": [
+        "asset-a6bdd7d1b31266d11c4f4de6c1b748d4607ab0231af5188fc2533d0ae2438fec",
+        "asset-500f423d0ffa8d28966d916ed5fc6b79fb160a20ed5cb74eeb1c94a30c340311",
+        "asset-36abe3a3174c32c3646ca6bad212169a322409086c4a98f967bb9ad58f11c8d4"
+      ],
+      "status": "mapped",
+      "version": "1:3.8-4"
+    },
+    {
+      "id": "debian-dpkg-e0ef664d8309",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173"
+      ],
+      "recipe_assets": [
+        "asset-1c126e21ec723002e767d8e7855793d5b26aab024295924db0835b4fd707ed6a"
+      ],
+      "source_assets": [
+        "asset-fb14678feb1129380c6ca1d0facffa56db16db0c4f497b902e703a6f369291c1"
+      ],
+      "status": "mapped",
+      "version": "1.21.23"
+    },
+    {
+      "id": "debian-e2fsprogs-d4b48ffeb849",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db"
+      ],
+      "recipe_assets": [
+        "asset-35b4de254e021f721362b767994598e249fea02e38ac446197cd9c22be1130fd"
+      ],
+      "source_assets": [
+        "asset-6667afde56eef0c6af26684974400e4d2288ea49e9441bf5e6229195d51a3578",
+        "asset-704928204a52ddaa0ac8ef549c1bfba3c38e66c361d3853c8a4c38e6082b90f1",
+        "asset-3a756e08d300666039e34577293d11d70c7a1da7850fad478580a81af6348277"
+      ],
+      "status": "mapped",
+      "version": "1.47.0-2"
+    },
+    {
+      "id": "debian-findutils-ec76f8bf3045",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc"
+      ],
+      "recipe_assets": [
+        "asset-3bb39a6a5f96101f9bb28fed234db186fcec198e064478fef3c0fdf2434f0681"
+      ],
+      "source_assets": [
+        "asset-a2bfb8c09d436770edc59f50fa483e785b161a3b7b9d547573cb08065fd462fe",
+        "asset-924c3719d066eda1b3e47175f8b83e90e9a23f0a639ebe7445621917b283c385",
+        "asset-ae73dc487b02fb00b2135e43f93733d5561fc8ca7f0997075f21247f6742ec54"
+      ],
+      "status": "mapped",
+      "version": "4.9.0-4"
+    },
+    {
+      "id": "debian-gcc-12-5139df983df1",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3"
+      ],
+      "recipe_assets": [
+        "asset-3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba"
+      ],
+      "source_assets": [
+        "asset-b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb",
+        "asset-59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e"
+      ],
+      "status": "mapped",
+      "version": "12.2.0-14+deb12u1"
+    },
+    {
+      "id": "debian-gdbm-1c8feba34a15",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817"
+      ],
+      "recipe_assets": [
+        "asset-3e4a52655a1b65c51d33e032913edda3423dcae8cc282c16a455a0afd2d2738d"
+      ],
+      "source_assets": [
+        "asset-74b1081d21fff13ae4bd7c16e5d6e504a4c26f7cde1dca0d963a484174bbcacd",
+        "asset-64ebb68cc68e8915d62cb20ea40323c00b56051f844589ee0a52169fff34cecb",
+        "asset-a0ff17befcbd7c4b361cfe0d821a7a71334102a9c423537bd57f60f18f6802ea"
+      ],
+      "status": "mapped",
+      "version": "1.23-3"
+    },
+    {
+      "id": "debian-glibc-d28d1f15305d",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987"
+      ],
+      "recipe_assets": [
+        "asset-9990603d1c3cb9c732d6a78d47f01311cf6b874db1bb859f74744ab8033a6500"
+      ],
+      "source_assets": [
+        "asset-a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee",
+        "asset-d1c14cfb165f1c81f5adf11a8bc49f51362ca476ff411f7569401c57e0677ed1"
+      ],
+      "status": "mapped",
+      "version": "2.36-9+deb12u15"
+    },
+    {
+      "id": "debian-gmp-23246034113d",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601"
+      ],
+      "recipe_assets": [
+        "asset-2831ed4f83bc3304c2403474b335652ab2dc507cd517de44414d9142171748f0"
+      ],
+      "source_assets": [
+        "asset-471b9e463e04362a0124f215afc5f0a4b99caedeeb62634c61bbc12988efa64c",
+        "asset-4e3e324d72fe688e409c716d33b35aa8657f6016cc1aabd5d9c7ec137412e5ef"
+      ],
+      "status": "mapped",
+      "version": "2:6.2.1+dfsg1-1.1"
+    },
+    {
+      "id": "debian-gnupg2-839f118ee5d7",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54"
+      ],
+      "recipe_assets": [
+        "asset-2424239219b00265dd99c5a2c5f9d50f9cafc15f0945946bb16ac1a50ec38310"
+      ],
+      "source_assets": [
+        "asset-1164b29a75e8ab93ea15033300149e1872a7ef6bdda3d7c78229a735f8204c28",
+        "asset-3907dc165299cd53c0b4aec862323c3bce6037c411600ec87dc5eed7a55eba4a",
+        "asset-398ad74f63d81edd9365df97129d05061829599bf50e72824576e1dda23fbe62"
+      ],
+      "status": "mapped",
+      "version": "2.2.40-1.1+deb12u2"
+    },
+    {
+      "id": "debian-gnutls28-b9856fe3d628",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337"
+      ],
+      "recipe_assets": [
+        "asset-027b2f60e38add78ee611d099dbf34e977a6600d446cc39673534b736a182cb6"
+      ],
+      "source_assets": [
+        "asset-aaa03416cdbd54eb155187b359e3ec3ed52ec73df4df35a0edd49429ff64d844",
+        "asset-da4a96b14edd3cd44971a36ba1e976af1057e57a2d6c21b0cc7025c983ee84cc",
+        "asset-bcfcf396482ce7635df255abeff1c811321a84f016c95677db28f56908b25595"
+      ],
+      "status": "mapped",
+      "version": "3.7.9-2+deb12u7"
+    },
+    {
+      "id": "debian-grep-9778c19722a9",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3"
+      ],
+      "recipe_assets": [
+        "asset-12b8d98e0112683e0439e61d5b3b7cdeafdfc579641c35aa25199bc0431061d0"
+      ],
+      "source_assets": [
+        "asset-498d7cc1b4fb081904d87343febb73475cf771e424fb7e6141aff66013abc382",
+        "asset-347aec924499df3fa41a0d782f3cd3e4a51a15de98b44eaab04084cd34060cd0",
+        "asset-c49bb8ab9ed98fd1aa76f8af838ac9abd664e65042c0e40f99983c60ba03fba1"
+      ],
+      "status": "mapped",
+      "version": "3.8-5"
+    },
+    {
+      "id": "debian-gzip-44c29d847d9c",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130"
+      ],
+      "recipe_assets": [
+        "asset-49a287787a0b4fc816eb576c011c472d1f630ec1778dfa120bd7fce4a844c253"
+      ],
+      "source_assets": [
+        "asset-ce5e03e519f637e1f814011ace35c4f87b33c0bbabeec35baf5fbd3479e91956",
+        "asset-3ed9ab54452576e0be0d477c772c9f47baa36415133fef7dd1fcf7b15480ba32",
+        "asset-fcf2317e8eeddd66766ec5f3853025b109bd13815ec86ed6563e1af68d17193a"
+      ],
+      "status": "mapped",
+      "version": "1.12-1"
+    },
+    {
+      "id": "debian-hostname-395f48c63f3a",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1"
+      ],
+      "recipe_assets": [
+        "asset-56f2189eaeee638e86d29a05356e7001632e33b2132a41a4634a9ff839264ea6"
+      ],
+      "source_assets": [
+        "asset-f3fb39f30b00ba7dba2cec013195d7e1bb215f241153208ccd52da3eedfe7a7d"
+      ],
+      "status": "mapped",
+      "version": "3.23+nmu1"
+    },
+    {
+      "id": "debian-libcap-ng-0048956e9ef0",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc"
+      ],
+      "recipe_assets": [
+        "asset-1bf38dbc0c30bcbc776d2d5c25e31d89202de0858f9ca9379c993d55103d7ef0"
+      ],
+      "source_assets": [
+        "asset-bed6f6848e22bb2f83b5f764b2aef0ed393054e803a8e3a8711cb2a39e6b492d",
+        "asset-710577902c260f50f8cfc9d7e264131f880eab0581d12ceab17ebe48e2ac53c6"
+      ],
+      "status": "mapped",
+      "version": "0.8.3-1"
+    },
+    {
+      "id": "debian-libcap2-39b4eab9c148",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54"
+      ],
+      "recipe_assets": [
+        "asset-56b6fa8db84a0e80b48522cbcafb0353282a7dbb5605c81b021e0862b120d1c9"
+      ],
+      "source_assets": [
+        "asset-15c40ededb3003d70a283fe587a36b7d19c8b3b554e33f86129c059a4bb466b2",
+        "asset-124ec52e286e8617a7fb8e576390abbf60f6674e065504459f32af20817eaa13"
+      ],
+      "status": "mapped",
+      "version": "1:2.66-4+deb12u3"
+    },
+    {
+      "id": "debian-libffi-40929e168e97",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087"
+      ],
+      "recipe_assets": [
+        "asset-21c9ef156b6766535cb014e0765142c8104ffbcd73f003ecfa80cfb314baa4f0"
+      ],
+      "source_assets": [
+        "asset-d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676",
+        "asset-161b210bfd2ada0b15b0d2a2a98ffc779cd4a68661a7fdf46f61732493db0895"
+      ],
+      "status": "mapped",
+      "version": "3.4.4-1"
+    },
+    {
+      "id": "debian-libgcrypt20-b89b221230ee",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d"
+      ],
+      "recipe_assets": [
+        "asset-1bd12e7e03f5c60177a65ba4b838466033eaeca191111c570d444104d0d6e6d3"
+      ],
+      "source_assets": [
+        "asset-ef14ae546b0084cd84259f61a55e07a38c3b53afc0f546bffcef2f01baffe9de",
+        "asset-9da6ae5e8b1c253607be7e951b568932740c143ee519f6b3392ece8211e84e33",
+        "asset-a827828973467fe4469729c51124a2b8a8682911369840f66842816190bd7e6c"
+      ],
+      "status": "mapped",
+      "version": "1.10.1-3+deb12u1"
+    },
+    {
+      "id": "debian-libgpg-error-ac832977e058",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f"
+      ],
+      "recipe_assets": [
+        "asset-f1fe4ca2f252f797c2819b0eae1e284e2f0b2c7ac8ec16209054ae45878aaafe"
+      ],
+      "source_assets": [
+        "asset-b7e11a64246bbe5ef37748de43b245abd72cfcd53c9ae5e7fc5ca59f1c81268d",
+        "asset-e0eb40e705068858ee43b6462b204aacf5a554fe4a17cfe63ea99e9612f72e9d",
+        "asset-2f80416e16dead749fb6a31a0a3703ae9e562bd32fc4d72184636a1501cd86ef"
+      ],
+      "status": "mapped",
+      "version": "1.46-1"
+    },
+    {
+      "id": "debian-libidn2-ee8294040b1e",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b"
+      ],
+      "recipe_assets": [
+        "asset-13865e96a0fed8dcb82767db65c946b56ed44fc1806d80d407c512ded2a83984"
+      ],
+      "source_assets": [
+        "asset-f3ac987522c00d33d44b323cae424e2cffcb4c63c6aa6cd1376edacbf1c36eb0",
+        "asset-e8f2bdce5def6c239c2cc3220e808b19b14d3f7eb3a0e14851dd5c16fc9ad0ec",
+        "asset-b040c12276e1128394c2f84c97f7e45f340867fa9d0d0a0b9d8f043b1977db99"
+      ],
+      "status": "mapped",
+      "version": "2.3.3-1"
+    },
+    {
+      "id": "debian-libmd-8a1fcb213e91",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6"
+      ],
+      "recipe_assets": [
+        "asset-5e060cb277f31e67b91033e05ece00832ca8056decba873b1698a5680414a177"
+      ],
+      "source_assets": [
+        "asset-f51c921042e34beddeded4b75557656559cf5b1f2448033b4c1eec11c07e530f",
+        "asset-32deebe1cfab127ee69a3e8c8caf439e459b7cdcdd7535fe021cb485adc14057",
+        "asset-a27a2221b1a81e192455e2e93da2e313b21e489f6ac2bcf84b0b813dc3fe261b"
+      ],
+      "status": "mapped",
+      "version": "1.0.4-2"
+    },
+    {
+      "id": "debian-libseccomp-e71954611b52",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c"
+      ],
+      "recipe_assets": [
+        "asset-0ab1448c7206ee928f97a24d04300cfd3bb26babb4238c82fb71f507b5148595"
+      ],
+      "source_assets": [
+        "asset-d82902400405cf0068574ef3dc1fe5f5926207543ba1ae6f8e7a1576351dcbdb",
+        "asset-af37e70eb422e6f983c1f135a3abb342c3b787716520b71bd774e4906003807f",
+        "asset-665fc6ad1b9887207b0af1a293a2d7975e2df503a2618d1808b970081f9672f6"
+      ],
+      "status": "mapped",
+      "version": "2.5.4-1+deb12u1"
+    },
+    {
+      "id": "debian-libselinux-9c1694c765b8",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b"
+      ],
+      "recipe_assets": [
+        "asset-4035af53388d343f9b5c46ca2867ba32823cf4a2d218ddd590b34ae59c899157"
+      ],
+      "source_assets": [
+        "asset-77c294a927e6795c2e98f74b5c3adde9c8839690e9255b767c5fca6acff9b779",
+        "asset-5c370bdef7b756697445e6838ba1b2d934f668b244461e36e245f589ec994a24",
+        "asset-046ace4ad0092104bdfb0c6e5187131910216c89b8b81a4bce3c2067615c9196"
+      ],
+      "status": "mapped",
+      "version": "3.4-1"
+    },
+    {
+      "id": "debian-libsemanage-9c1694c765b8",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51"
+      ],
+      "recipe_assets": [
+        "asset-be300e01bbd08706fb6f0ecd349b3585a535d9ff0957265a7c634545ac3515c8"
+      ],
+      "source_assets": [
+        "asset-93b423a21600b8e3fb59bb925d4583d1258f45bebf63c29bde304dfd3d52efd6",
+        "asset-58da87dd662c135b70c065a0b1ca800cd4b075b365f3d71e0ff02d71c7457883",
+        "asset-531c5294d5ec881ef4bc4396a9e1f38895558cd88c4fd6d3f6a673a4b2297a5c"
+      ],
+      "status": "mapped",
+      "version": "3.4-1"
+    },
+    {
+      "id": "debian-libsepol-cd1682b73dfa",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6"
+      ],
+      "recipe_assets": [
+        "asset-465877b26b9f0a3d71999691686a08bdd656ce354889e2cde9eba463306ce4ed"
+      ],
+      "source_assets": [
+        "asset-fc277ac5b52d59d2cd81eec8b1cccd450301d8b54d9dd48a993aea0577cf0336",
+        "asset-ed127c08353dbc2c442d47d77e323e79e5bd47791a0a5bd4dfd077868f4346bc",
+        "asset-98829ceaf6d497a7e9ff7750c261fdc48cdb41ee5258c437eb3b6a271bc3aeba"
+      ],
+      "status": "mapped",
+      "version": "3.4-2.1"
+    },
+    {
+      "id": "debian-libtasn1-6-693389771069",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65"
+      ],
+      "recipe_assets": [
+        "asset-54eabe8526f590a52771d99ce8c592d3edd549e98d84ea6649db473d528cc6ec"
+      ],
+      "source_assets": [
+        "asset-1613f0ac1cf484d6ec0ce3b8c06d56263cc7242f1c23b30d82d23de345a63f7a",
+        "asset-8410c0c004f3509c218a98b276b3308b9c46f48068e8b1a6d9ebfd61ea9f357a",
+        "asset-878db2aeeb04e43a70750480a4f17498b7ed46fb5fe433acb6721b3e6d38088c"
+      ],
+      "status": "mapped",
+      "version": "4.19.0-2+deb12u1"
+    },
+    {
+      "id": "debian-libunistring-da12b347c932",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57"
+      ],
+      "recipe_assets": [
+        "asset-9b9a9d9d4cd1c2118df8cf5ca0dfb787d89afcd99400d7cd01b4c4e9b0bc1ae5"
+      ],
+      "source_assets": [
+        "asset-5bab55b49f75d77ed26b257997e919b693f29fd4a1bc22e0e6e024c246c72741",
+        "asset-c1c2ae60eb971593da92e65384a5f1b181717e7b9654854f139f350c6cbe235d",
+        "asset-e550d94935cd06eafb0defd7b5d7c914c7bb80a8e818a49efcf7675206572450"
+      ],
+      "status": "mapped",
+      "version": "1.0-2"
+    },
+    {
+      "id": "debian-libxcrypt-7c65577fcf57",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16"
+      ],
+      "recipe_assets": [
+        "asset-910ae411c9462f07667e46540af3dbb30f46413ddd90f1f176781666042dbb38"
+      ],
+      "source_assets": [
+        "asset-5e2da5cb5f263e9ac4c4b3f49c75e3b8523889210f45c60bb7e97b229c75a10b",
+        "asset-23194c9b0642533fb27fe8c33391d3fa838a55e17e5a88a419ed31548b0721c9"
+      ],
+      "status": "mapped",
+      "version": "1:4.4.33-2"
+    },
+    {
+      "id": "debian-libzstd-596a54865b15",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49"
+      ],
+      "recipe_assets": [
+        "asset-712e003018d933a86d128747157e41fbf8901487791931239998c83cb0926a2b"
+      ],
+      "source_assets": [
+        "asset-8cf4bbb65e77ec348d052c8d6230eba66d435bddf64c8b5be2fcb16880c19953",
+        "asset-be007507630aabfc7d88d5d3c467115935ca22025253491d525e0119bbb23d40",
+        "asset-3fc65ef89cc6f2e0e31846122fa93b0ec2ad6e0c3a18480d82fc4ecfbf7fb5d4"
+      ],
+      "status": "mapped",
+      "version": "1.5.4+dfsg2-5+deb12u1"
+    },
+    {
+      "id": "debian-lz4-c9156c751021",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40"
+      ],
+      "recipe_assets": [
+        "asset-e16302bca544d08d106efc216541f4a0403c8f8a5fad5eaac7588223a55af263"
+      ],
+      "source_assets": [
+        "asset-0b0e3aa07c8c063ddf40b082bdf7e37a1562bda40a0ff5272957f3e987e0e54b",
+        "asset-47ceec5b95f42598f7b9280b03df9659f2ee6852720ec181488e83bd643f0e5f"
+      ],
+      "status": "mapped",
+      "version": "1.9.4-1"
+    },
+    {
+      "id": "debian-mawk-75b09220322f",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5"
+      ],
+      "recipe_assets": [
+        "asset-ed0543e3111f718e918a73033292fe2616760c8791c13efa0da3818ca835cdc1"
+      ],
+      "source_assets": [
+        "asset-7fd4cd1e1fae9290fe089171181bbc6291dfd9bca939ca804f0ddb851c8b8237",
+        "asset-7850d7c44aa826635c79a6666b0d457a03524bcb0307697b062dd717d6d9d491"
+      ],
+      "status": "mapped",
+      "version": "1.3.4.20200120-3.1"
+    },
+    {
+      "id": "debian-ncurses-f1112122281b",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e"
+      ],
+      "recipe_assets": [
+        "asset-a35710b02a3de6ab8f9da7fa2e3726a609cc26c936ad85b2094ef91aa996fc94"
+      ],
+      "source_assets": [
+        "asset-6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159",
+        "asset-f9096c5311eab61908c142e77e58f503f9228e13d351365b3c331ca5ad5a67db",
+        "asset-97218f48c32e375121d33ebc8a0f53afadb776ddace9003f032970749a33677d"
+      ],
+      "status": "mapped",
+      "version": "6.4-4"
+    },
+    {
+      "id": "debian-nettle-ee95e5d3ac19",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93"
+      ],
+      "recipe_assets": [
+        "asset-a437e204da67612efb656cab354835f358b44c077c5c0a46d6e8c30b5c0bddff"
+      ],
+      "source_assets": [
+        "asset-364f3e2b77cd7dcde83fd7c45219c834e54b0c75e428b6f894a23d12dd41cbfe",
+        "asset-71fe31c44728fdc144cbf12f30ca5d483992c17fd23afabe58f89d4201f66ddb",
+        "asset-8f1eae9c6afffe545de294140f33d53352261478268dafee5ef72d840e1b3d7b"
+      ],
+      "status": "mapped",
+      "version": "3.8.1-2"
+    },
+    {
+      "id": "debian-openssl-c05f6630be40",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+      ],
+      "recipe_assets": [
+        "asset-7c45299a4363febec120676393d4314841c7c50da244a6e6a256f072d632d337"
+      ],
+      "source_assets": [
+        "asset-67ebca7e50d17383028045486653492195b83db95f8558709701bb47b5c1ef81",
+        "asset-b0cc4a379a7731c3a74c349f6756d85253d83099fd63352cf12407bce4395d19",
+        "asset-48971306c5df8124daea7f2bd0de2be7d711e18f2f53711c11327293732e42aa"
+      ],
+      "status": "mapped",
+      "version": "3.0.22-1~deb12u2"
+    },
+    {
+      "id": "debian-p11-kit-f5ee17692570",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58"
+      ],
+      "recipe_assets": [
+        "asset-b88a483cb9afd5556ea4ac64d5df4543123a53bf0e50d1c01454887220259a89"
+      ],
+      "source_assets": [
+        "asset-d8be783efd5cd4ae534cee4132338e3f40f182c3205d23b200094ec85faaaef8",
+        "asset-48041a234bac05f70519b0d4727e78a129ea80a51baf92c7d419f80b7cbdf0ab",
+        "asset-9a14085b12cfd90e76008c2809e6557224243e1daeae4fbd7fad97e4396f730f"
+      ],
+      "status": "mapped",
+      "version": "0.24.1-2"
+    },
+    {
+      "id": "debian-pam-d97920e0bb0a",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce"
+      ],
+      "recipe_assets": [
+        "asset-049316ffb7c8be35b14e6815351397b52d65f283041f90fecf884db2c0bec7b1"
+      ],
+      "source_assets": [
+        "asset-e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d",
+        "asset-17f5ead07046651fd2847b13f657e559af8ef6b43d2092cf1c5a7eea305ae01c"
+      ],
+      "status": "mapped",
+      "version": "1.5.2-6+deb12u2"
+    },
+    {
+      "id": "debian-pcre2-7f6bfee34acf",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38"
+      ],
+      "recipe_assets": [
+        "asset-63be58a94a6d2c7f03324cc0fe1ffb32d1f366d82d0fabef581ba3cc8a8ba5a6"
+      ],
+      "source_assets": [
+        "asset-c33b418e3b936ee3153de2c61cc638e7e4fe3156022a5c77d0711bcbb9d64f1f",
+        "asset-b28d4aeaa3198fcf2f41dffddec3d673c8ef53286ced930599f009522da11372"
+      ],
+      "status": "mapped",
+      "version": "10.42-1+deb12u2"
+    },
+    {
+      "id": "debian-perl-c4c73002153e",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d"
+      ],
+      "recipe_assets": [
+        "asset-6f71e571ae69894ad2115013bbc3207e77dc796581e30a62be0297e7d90ee7b9"
+      ],
+      "source_assets": [
+        "asset-10ac353bc5a933403afe60ed1817e7a456f99bdbcaf80c1cdb0eb3a08ea56d4e",
+        "asset-0f386dccbee8e26286404b2cca144e1005be65477979beb9b1ba272d4819bcf0",
+        "asset-f49d224fa9a6a356e1140f95fb5c864864b5423c9aece94cc68b4d348a3694b6"
+      ],
+      "status": "mapped",
+      "version": "5.36.0-7+deb12u4"
+    },
+    {
+      "id": "debian-readline-ebeadf34cd2f",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c"
+      ],
+      "recipe_assets": [
+        "asset-05497ea99bef3f14b8d502cbe3f84fe7bbc0bce1c4f139ca32f0fd60dcac977e"
+      ],
+      "source_assets": [
+        "asset-3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35",
+        "asset-8cd3c02d6c07b4cf57da607de168a9e347ee05c31857f0f6236fe3df4fc207d9"
+      ],
+      "status": "mapped",
+      "version": "8.2-1.3"
+    },
+    {
+      "id": "debian-sed-13dbfd4dcffc",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568"
+      ],
+      "recipe_assets": [
+        "asset-6bf366b84fd2025e355689e524132b3c38a2b4ef136de2e6129595be1e3bdd4f"
+      ],
+      "source_assets": [
+        "asset-6e226b732e1cd739464ad6862bd1a1aba42d7982922da7a53519631d24975181",
+        "asset-4346634a4c0b3977bf6a6b6d27f187fb203f547dda8267bb8a42d1323487f6f0"
+      ],
+      "status": "mapped",
+      "version": "4.9-1+deb12u1"
+    },
+    {
+      "id": "debian-shadow-c8a0bfae9524",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5"
+      ],
+      "recipe_assets": [
+        "asset-624b24453887abb8d1e60cb6a159180685682ff149393095ba0a55fb2960e4f0"
+      ],
+      "source_assets": [
+        "asset-a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207",
+        "asset-76272ade06e374596e8d90af58e859dc83293a2fb85cb77ab407687b4f4fdb66"
+      ],
+      "status": "mapped",
+      "version": "1:4.13+dfsg1-1+deb12u2"
+    },
+    {
+      "id": "debian-sqlite3-2e6e21c00233",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873"
+      ],
+      "recipe_assets": [
+        "asset-ee3459ae9d00939741c7708fc1b8ce1bde12d8c3fb1dfa005bbbc8651d884e23"
+      ],
+      "source_assets": [
+        "asset-a5e95a18d1b59729278860559ded78751b9163ffb5bb906c5cd24c015f71d5fd",
+        "asset-aaa776260ab4dc976db34aa7891819484c8676b5b2783123ebc6301e2ca5d655",
+        "asset-0843bc12e4364076477935ce313a6d0796fd899a989ff18ebb6545540e10e4ca"
+      ],
+      "status": "mapped",
+      "version": "3.40.1-2+deb12u2"
+    },
+    {
+      "id": "debian-systemd-12d55a680cc8",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3"
+      ],
+      "recipe_assets": [
+        "asset-f2f952ae61fd40f1ef3ee48c8721e23eaaec5396ef5f1b0c2e138d78fade9c6e"
+      ],
+      "source_assets": [
+        "asset-08a54a6c4d4cf969fc025eaa8922a55d6bc458100c242510b56c96e7d72af1c5",
+        "asset-27c548c678593cbe82e1701fc480bfe56e99b8f8750cbc09e720b6aa4fcbffaf"
+      ],
+      "status": "mapped",
+      "version": "252.39-1~deb12u2"
+    },
+    {
+      "id": "debian-sysvinit-c2078056875f",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2"
+      ],
+      "recipe_assets": [
+        "asset-f153cd1ef48698089494aac14cebdcb8130ce4d4af5533a41cd3f1950e9e42fa"
+      ],
+      "source_assets": [
+        "asset-233d784ca152ce2b4b42a0723948f0cd2d36d4eae5acb9dab1457c1dd85b1a66",
+        "asset-a64de1c40fe55a5b5f1ed0aaf471a7b35a294292530637fab016cbcebd600a43"
+      ],
+      "status": "mapped",
+      "version": "3.06-4"
+    },
+    {
+      "id": "debian-tar-5f1eba13f747",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00"
+      ],
+      "recipe_assets": [
+        "asset-c092b25be17ab3b138aabb756497b038516a3f7d23604ccd4bf76ebbabff7a27"
+      ],
+      "source_assets": [
+        "asset-7d57029540cb928394defb3b377b3531237c947e795b51aa8acac0c5ba0e4844",
+        "asset-e7cdc112e6810a0827b6081f6a4115eb630679a5f3d7cceffbc236d6b8d46d69"
+      ],
+      "status": "mapped",
+      "version": "1.34+dfsg-1.2+deb12u1"
+    },
+    {
+      "id": "debian-util-linux-c7eb13196cbc",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c"
+      ],
+      "recipe_assets": [
+        "asset-0fe5fcd2b83d0465e32ca5cb9d8319e9b6fbf14c9a69abfd7ea905e45fa90b67"
+      ],
+      "source_assets": [
+        "asset-60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f",
+        "asset-d46b85313f536fc4831a69ba3fa2c8160450b5b26c7c5dfafce4f078fe4f205c"
+      ],
+      "status": "mapped",
+      "version": "2.38.1-5+deb12u3"
+    },
+    {
+      "id": "debian-xxhash-2f6b74993ca5",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce"
+      ],
+      "recipe_assets": [
+        "asset-4a961627c06efc8fa3bc4b06ee9dba6cfaf092f2550b88d63e9218a2728721b4"
+      ],
+      "source_assets": [
+        "asset-3bb6b7d6f30c591dd65aaaff1c8b7a5b94d81687998ca9400082c739a690436c",
+        "asset-d40aa223e90b85435082857b64573541ba9a995841717496e8975aed97241550"
+      ],
+      "status": "mapped",
+      "version": "0.8.1-1"
+    },
+    {
+      "id": "debian-xz-utils-ea40316e4b3f",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8"
+      ],
+      "recipe_assets": [
+        "asset-bffc9917562b5787661379621bb1f7510bf7271b03d8ce4181cebc84b90d3c35"
+      ],
+      "source_assets": [
+        "asset-5d9827aa1875b21c288f78864bb26d2650b436ea8d2cad364e4921eb6266a5a5",
+        "asset-7e0b1d1448520ea4f88ec05136a88f07564cc4a1abd6dfcf53c1f822a3e4f64f"
+      ],
+      "status": "mapped",
+      "version": "5.4.1-1+deb12u2"
+    },
+    {
+      "id": "debian-zlib-07973829763c",
+      "license": "File-specific terms in complete Debian copyright notices and retained source archives.",
+      "mapping_basis": "Approved OCI layers, effective dpkg source/package/version and ownership; exact source descriptor SHA256 archive set, including Debian patches/build scripts. Not a source-build reproduction or validated descriptor-signature claim.",
+      "native_files": [],
+      "notice_assets": [
+        "asset-9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6"
+      ],
+      "recipe_assets": [
+        "asset-6c230384154d40549de3514d9eb4456def3dc65e9fe24ff07449f5fa72ac1907"
+      ],
+      "source_assets": [
+        "asset-71feb7947e3c00ef125f83b79a4e529bde31171e5babe48b391f06758d1ab0a1",
+        "asset-8d7b05728c8c4274e910c2d5a462f8aecf9e97c9445700b28c7e390ee4ccbe25"
+      ],
+      "status": "mapped",
+      "version": "1:1.2.13.dfsg-1+deb12u1"
+    },
+    {
+      "id": "kerberos",
+      "license": "MIT and file-specific terms in complete NOTICE",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libcom_err-55c5739a.so.3.0",
+          "sha256": "c4455194ec84307401ae1dc0049e53703d383c1f1094e613e4a54b19f90094e3",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libgssapi_krb5-923083ce.so.2.2",
+          "sha256": "7355c441d02abe41d34959c6f51caa5fac17014799935673ad3cb987b03226e4",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libk5crypto-459efceb.so.3.1",
+          "sha256": "f4901987c99506969fb156c455d3774fad5aad7bff950fd572dfab8a59a901a6",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libkrb5-f18b4d11.so.3.3",
+          "sha256": "066e6f8c94967fa3f91f0c723834bde429a18a387e8ec791d34ac56c05bf975b",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libkrb5support-93fbab13.so.0.1",
+          "sha256": "3404c3db9216ffbbe10f13e5b65b122e1ac6744082c639891f69f0ef28711a2f",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libcom_err-ade663e2.so.3.0",
+          "sha256": "04ee759572b2a05a6200a480c15dd122a7aca9c6463263ade7e641b415ef79ba",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libgssapi_krb5-2d78fad2.so.2.2",
+          "sha256": "bebf29bbc91252d85fcfc63d8fed11cb63d0c19fee396cc4648fcb83ad9a91b6",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libk5crypto-08068307.so.3.1",
+          "sha256": "95663ee5a44bdcf6605c5d34f99b9df29dba817a1b42926ecd0423cf841ae777",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libkrb5-138a6e7a.so.3.3",
+          "sha256": "699a5d77386702975951fb4d719ecc7f2a8a99e3bf07c04901bb4e508fc6b163",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libkrb5support-bba7dd31.so.0.1",
+          "sha256": "dcd22fcb775157912400d3fc70d38cb722c81539b340f00596a556807e87c61c",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "kerberos-notice-0"
+      ],
+      "recipe_assets": [
+        "native-libpq-recipe"
+      ],
+      "source_assets": [
+        "kerberos-source"
+      ],
+      "status": "mapped",
+      "version": "1.22.2"
+    },
+    {
+      "id": "libpq",
+      "license": "PostgreSQL",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libpq-2d6290c1.so.5.18",
+          "sha256": "4850256b2fbc553e29412691183f26a895a9066aa08cc89efd9a82a9bd667ad6",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libpq-1543db59.so.5.18",
+          "sha256": "83f912174d6537040eafc6b23adcebd59d5f44c68258950fe93526fd6cea9f03",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "libpq-notice-0"
+      ],
+      "recipe_assets": [
+        "native-libpq-recipe"
+      ],
+      "source_assets": [
+        "libpq-source"
+      ],
+      "status": "mapped",
+      "version": "18.7"
+    },
+    {
+      "id": "openldap",
+      "license": "OpenLDAP-2.8 and file-specific terms",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/liblber-7b3e3cc5.so.2.0.200",
+          "sha256": "42e1b323980f325b3fc45b888d026a8fd8cb669997b54885f863f50e48f8f6ef",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libldap-fb847fea.so.2.0.200",
+          "sha256": "555d2a4db01a81672a64b186e4850af4ce9fde08ebd1e18e55f2b12fe69ea777",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/liblber-39a5c986.so.2.0.200",
+          "sha256": "ba34d65e9311738220963ada65eb8af1c21fc1aa21a59b67f9d90257dfeb9b6d",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libldap-ed13728f.so.2.0.200",
+          "sha256": "9aeafae64410ea474d0f11805ad1cb747e2af7abcc8b58bd3843201b562ac2c8",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "openldap-notice-0",
+        "openldap-notice-1"
+      ],
+      "recipe_assets": [
+        "native-libpq-recipe"
+      ],
+      "source_assets": [
+        "openldap-source"
+      ],
+      "status": "mapped",
+      "version": "2.6.16"
+    },
+    {
+      "id": "openssl",
+      "license": "Apache-2.0",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libcrypto-68d0580c.so.3",
+          "sha256": "d51b9316bcdaed684fc8e7f852ffa1efc18aad73ffe20d58c7b42690c58b2f82",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary.libs/libssl-aac218c3.so.3",
+          "sha256": "76db0a81056fb461eac2de9da90c3e0da5334c605b5bef4d46fcfcb7703bac92",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libcrypto-bb4c5bbd.so.3",
+          "sha256": "2696dcd31942c5ceb7fde00b713492b6ae3b355084ec03c2d3732e6999d5d4f7",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary.libs/libssl-ac6ea15e.so.3",
+          "sha256": "71c6f564892d0f75a047062721e72ac8d889db4172f8ff18c43bcb5fdb7f1413",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "openssl-notice-0"
+      ],
+      "recipe_assets": [
+        "native-libpq-recipe"
+      ],
+      "source_assets": [
+        "openssl-source"
+      ],
+      "status": "mapped",
+      "version": "3.5.10"
+    },
+    {
+      "id": "protobuf",
+      "license": "BSD-3-Clause; retain bundled upb/utf8_range file notices",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "google/_upb/_message.abi3.so",
+          "sha256": "21f73830295040d725095013f0035e4f75704db9fd3b4abffc886c7b2ed2250d",
+          "wheel": "protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "google/_upb/_message.abi3.so",
+          "sha256": "83f8f273449b81eb0192842afa3ef93e3303d9acd759cd47fdd934b2aece066c",
+          "wheel": "protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "protobuf-notice-0",
+        "protobuf-notice-1"
+      ],
+      "recipe_assets": [
+        "protobuf-build-setup.py"
+      ],
+      "source_assets": [
+        "protobuf-source"
+      ],
+      "status": "mapped",
+      "version": "7.37.0"
+    },
+    {
+      "id": "psycopg",
+      "license": "LGPL-3.0-only; incorporated GPL-3.0 terms also supplied",
+      "mapping_basis": "Approved wheel + exact tagged native build recipe; source/file notices retained.",
+      "native_files": [
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary/_psycopg.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "7ea56d2cb174aebf38846537623a0ea2f40cee873bdaa05a0b703137b1b28c61",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "amd64",
+          "member": "psycopg_binary/pq.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "d2b570d79974ce03f6ab949c4bb7d34cbe6c7a9dc29fe0964ffa69eb4b78932a",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary/_psycopg.cpython-314-aarch64-linux-gnu.so",
+          "sha256": "1cb8da479665e82b7a7ff73410dcd801801d13ab6dea9c99abc43f05898792bf",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        },
+        {
+          "architecture": "arm64",
+          "member": "psycopg_binary/pq.cpython-314-aarch64-linux-gnu.so",
+          "sha256": "5a48fa955e5d9eed0e875129cf30461ed4b81e09abbba9f3e646a607cad242c0",
+          "wheel": "psycopg_binary-3.3.10-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        }
+      ],
+      "notice_assets": [
+        "psycopg-notice-0",
+        "gpl3"
+      ],
+      "recipe_assets": [
+        "psycopg-build-pyproject.toml",
+        "psycopg-build-build-ext.py",
+        "psycopg-build-cython-backend.py",
+        "psycopg-build-wheel-before-all.sh",
+        "psycopg-build-packages-bin.yml"
+      ],
+      "source_assets": [
+        "psycopg-source"
+      ],
+      "status": "mapped",
+      "version": "3.3.10"
+    }
+  ],
+  "external_libraries": [
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "d333bf967c0aeddd2acf189144c7adbfc0ebcc75e41a65309c94a6e4d2cf67cd",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "soname": "ld-linux-x86-64.so.2",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "88070ddfe757b6cfbc03185317c49cae60028f4fca12d17a3fcc2a224ce8712b",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+      "soname": "libc.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "95d521b2c39fd0333271b6fdcdddff878ae82001a304313a837b8e728ebe3cb1",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libdl.so.2",
+      "soname": "libdl.so.2",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "a0f8308a939c2ec794ad21a5994f1ae65109834e79ba96ddb2e4415091054fe2",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libm.so.6",
+      "soname": "libm.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "b93a680da8a05b939b235c1533572e7a2f6d3d8808bf70209997edc64ea5fedc",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libpthread.so.0",
+      "soname": "libpthread.so.0",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "ac3924c6cdb26cdfff10fec2ab2748705c83931b39c7f6e638a2b31ae34d420b",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libresolv.so.2",
+      "soname": "libresolv.so.2",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-gcc-12-5139df983df1",
+      "native_sha256": "e7848e32af4932840ba775169041759a2a8dd5a008af360e5c55bce506eebcf4",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "soname": "libstdc++.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "amd64",
+      "component_id": "debian-zlib-07973829763c",
+      "native_sha256": "ace5150912a174a4db94f1f8a92e201ded2cce24b50d535ef4617cb569efbb93",
+      "runtime_image_sha256": "8113e7fe6bf6713f1db2c837e440008dee31fa8455f28f7cc9b087044436edba",
+      "runtime_path": "usr/lib/x86_64-linux-gnu/libz.so.1",
+      "soname": "libz.so.1",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "312027017287ea3fe0b8ca1dd169cd78936938e3ea59e12f65b4843bd49ec529",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "soname": "ld-linux-aarch64.so.1",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "1494cb5807f310eca95510e10c5fc6d7e16a63545e8180f270180dd0cf967633",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libc.so.6",
+      "soname": "libc.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "e5e9474a683596d59cc9e13246bc83878433e53c3befbabd73e3da9ccb5fe174",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libdl.so.2",
+      "soname": "libdl.so.2",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libm.so.6",
+      "soname": "libm.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "434dcd27f22fc8bf236c0c00541a1e503d302aa796c333729a2cd15a4cfe4814",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libpthread.so.0",
+      "soname": "libpthread.so.0",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-glibc-d28d1f15305d",
+      "native_sha256": "5f3769c75e5eca6ff14f2c7a22bcc8cfeeef31da9545434a281a5fdd1f66d6f0",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libresolv.so.2",
+      "soname": "libresolv.so.2",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-gcc-12-5139df983df1",
+      "native_sha256": "532f3a12d7b8fef6cc7a064ea106b6c4ab2365674b73e743e4a385d4ffb6c8ab",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libstdc++.so.6",
+      "soname": "libstdc++.so.6",
+      "status": "mapped"
+    },
+    {
+      "architecture": "arm64",
+      "component_id": "debian-zlib-07973829763c",
+      "native_sha256": "372789ae332c0eba267f3abf615817a038e3189957660ff29a93cf9435f63816",
+      "runtime_image_sha256": "50cd40b67cca53cd2d1a860661893145a5e44e81d3beadcddb9577f0d28e69dc",
+      "runtime_path": "usr/lib/aarch64-linux-gnu/libz.so.1",
+      "soname": "libz.so.1",
+      "status": "mapped"
+    }
+  ],
+  "other_required_rows": [
+    {
+      "evidence": "",
+      "id": "image-source-closure-both-targets",
+      "status": "pending"
+    },
+    {
+      "evidence": "",
+      "id": "independent-service-corresponding-source",
+      "status": "pending"
+    },
+    {
+      "evidence": "",
+      "id": "lgpl3-incorporated-gpl3-text",
+      "status": "pending"
+    },
+    {
+      "evidence": "",
+      "id": "source-companion-integration",
+      "status": "pending"
+    },
+    {
+      "evidence": "",
+      "id": "dynamic-replacement-checks",
+      "status": "pending"
+    }
+  ],
+  "schema": "pc_observability_sources.v1"
+}

@@ -1,0 +1,534 @@
+{
+  "closed_prd": null,
+  "content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "promotion": "current-runtime-bootstrap",
+  "provenance": {
+    "audited_paths_with_changes": [],
+    "head": "2ee3e11a6174e57f81240abddd4dc2fbd685822e",
+    "initial_model_maps": "S1-reviewed uncommitted source maps; stakeholder-authorized bootstrap exception; not accepted final native adapters or a product release",
+    "note": "Git cleanliness is provenance, not acceptance/QA evidence.",
+    "path_status": {
+      "SKILL.md": "clean",
+      "adapters/codex/models.yaml": "clean",
+      "adapters/copilot/models.yaml": "clean",
+      "adapters/opencode/models.yaml": "clean",
+      "agents/INDEX.md": "clean",
+      "agents/code-reviewer.md": "clean",
+      "agents/frontend-engineer.md": "clean",
+      "agents/overlays.md": "clean",
+      "agents/product-coach.md": "clean",
+      "agents/product-owner.md": "clean",
+      "agents/qa-engineer.md": "clean",
+      "agents/software-engineer.md": "clean",
+      "agents/tech-lead.md": "clean",
+      "agents/ux.md": "clean",
+      "core/delivery.md": "clean",
+      "core/document-model.md": "clean",
+      "core/invariants.md": "clean",
+      "core/limits.md": "clean",
+      "core/models.md": "clean",
+      "core/modes.md": "clean",
+      "core/naming.md": "clean",
+      "core/operational-artifacts.md": "clean",
+      "core/principles.md": "clean",
+      "core/schemas/agent.v1.yaml": "clean",
+      "core/schemas/handoff.v1.yaml": "clean",
+      "core/schemas/intake_packet.v1.yaml": "clean",
+      "core/schemas/progress.v1.yaml": "clean",
+      "core/schemas/project_config.v1.yaml": "clean",
+      "core/schemas/rejection_feedback.v1.yaml": "clean",
+      "core/schemas/review_memory.v1.yaml": "clean",
+      "core/schemas/scope_change.v1.yaml": "clean",
+      "core/schemas/skill.v1.yaml": "clean",
+      "core/schemas/stakeholder_brief.v1.yaml": "clean",
+      "core/schemas/story.v1.yaml": "clean",
+      "core/schemas/telemetry_event.v1.yaml": "clean",
+      "core/schemas/vote.v1.yaml": "clean",
+      "core/schemas/workflow.v1.yaml": "clean",
+      "skills/check-pid-freshness/SKILL.md": "clean",
+      "skills/clarify-and-brief/SKILL.md": "clean",
+      "skills/configure-project/SKILL.md": "clean",
+      "skills/decompose-stories/SKILL.md": "clean",
+      "skills/design-architecture/SKILL.md": "clean",
+      "skills/document-change/SKILL.md": "clean",
+      "skills/evaluate-dependency/SKILL.md": "clean",
+      "skills/implement-story/SKILL.md": "clean",
+      "skills/maintain-pid/SKILL.md": "clean",
+      "skills/normalize-input/SKILL.md": "clean",
+      "skills/record-telemetry/SKILL.md": "clean",
+      "skills/refine-prd/SKILL.md": "clean",
+      "skills/review-code/SKILL.md": "clean",
+      "skills/review-ui-ux/SKILL.md": "clean",
+      "skills/review-ui-ux/references/ui-review-playbook.md": "clean",
+      "skills/validate-functional/SKILL.md": "clean",
+      "skills/validate-technical/SKILL.md": "clean",
+      "skills/vote-readiness/SKILL.md": "clean",
+      "skills/write-prd/SKILL.md": "clean",
+      "standards/README.md": "clean",
+      "standards/api-contracts.md": "clean",
+      "standards/architecture.md": "clean",
+      "standards/code-style.md": "clean",
+      "standards/dependencies.md": "clean",
+      "standards/documentation.md": "clean",
+      "standards/error-handling.md": "clean",
+      "standards/frontend.md": "clean",
+      "standards/observability.md": "clean",
+      "standards/security.md": "clean",
+      "standards/testing.md": "clean",
+      "standards/version-control.md": "clean",
+      "tools/delivery.py": "clean",
+      "tools/pid_freshness.py": "clean",
+      "tools/project_config.py": "clean",
+      "tools/resolve_models.py": "clean",
+      "tools/standards.py": "clean",
+      "tools/telemetry.py": "clean",
+      "tools/workflow_rules.py": "clean",
+      "tools/yaml_subset.py": "clean",
+      "workflows/README.md": "clean",
+      "workflows/W0-project-kickoff.md": "clean",
+      "workflows/W1-intake-discovery.md": "clean",
+      "workflows/W2-definition-refinement.md": "clean",
+      "workflows/W3-readiness.md": "clean",
+      "workflows/W4-technical-design-planning.md": "clean",
+      "workflows/W5-implementation.md": "clean",
+      "workflows/W6-validation.md": "clean",
+      "workflows/W7-review-acceptance.md": "clean",
+      "workflows/W8-increment.md": "clean"
+    },
+    "source_location": "explicit-source-tree"
+  },
+  "resources": [
+    {
+      "path": "SKILL.md",
+      "sha256": "b804ff00752a9fbb95935c7bb3397b53807d6c962a7699ddea7e06c0799fdada",
+      "size": 2192
+    },
+    {
+      "path": "adapters/codex/models.yaml",
+      "sha256": "fb32dfd8906f0b9f17421950d986d0ee84df90473c01d95c9e2755c054479e0e",
+      "size": 1617
+    },
+    {
+      "path": "adapters/copilot/models.yaml",
+      "sha256": "bffd2ce17ab8212e712a0b531cb6e1abb22b6c8cdf48f2f116271d5a63092939",
+      "size": 2275
+    },
+    {
+      "path": "adapters/opencode/models.yaml",
+      "sha256": "f9ed9726f8c7b06b9995e1778c1df9fdcfb594429b4c26b9fa885a653f60c63a",
+      "size": 2955
+    },
+    {
+      "path": "agents/INDEX.md",
+      "sha256": "19b45eb0ac2f952c4f35740e332ce682a28e1419afaffc6d2572ce8fd8197b84",
+      "size": 4463
+    },
+    {
+      "path": "agents/code-reviewer.md",
+      "sha256": "7749e0a22e91a0728a419949be43eb6af5010d54696a122f6dff22141afde1a1",
+      "size": 5304
+    },
+    {
+      "path": "agents/frontend-engineer.md",
+      "sha256": "b3e8a90a561a99ea13c3345f2c49d79af2f5035f3c3c1970c9a2cd622231a29a",
+      "size": 4259
+    },
+    {
+      "path": "agents/overlays.md",
+      "sha256": "6672dfc8f16ee6419dede36244a935a7aad4eb8319b93952356d04cc3f619763",
+      "size": 6774
+    },
+    {
+      "path": "agents/product-coach.md",
+      "sha256": "1a1061711af98cb54cafa21cc97d3f14ff6f4d635cb1a3b0f9ebf9c5e6257902",
+      "size": 31371
+    },
+    {
+      "path": "agents/product-owner.md",
+      "sha256": "ccf8be0b8fd1029bc333d106e00c5a80de9c11a00cadac93ba4065a5aad27dbe",
+      "size": 8256
+    },
+    {
+      "path": "agents/qa-engineer.md",
+      "sha256": "4f5b134dce8056fa7272c84fc34fe1e282e47437f8163f9e236ada504508f5c3",
+      "size": 4288
+    },
+    {
+      "path": "agents/software-engineer.md",
+      "sha256": "1213770bbdf0dc4314553e571540c85fd4fa9a1e0dd154e10189253da40b97ba",
+      "size": 3762
+    },
+    {
+      "path": "agents/tech-lead.md",
+      "sha256": "bd33dac3fee8688d4fa5f32911e912d28d8ddc06aa234854b81df557a5b14cbb",
+      "size": 10422
+    },
+    {
+      "path": "agents/ux.md",
+      "sha256": "4e0cd9d9a0876335446aacec8f48ddbe7aa4c2ba562318988fb0d726713c8819",
+      "size": 3338
+    },
+    {
+      "path": "core/delivery.md",
+      "sha256": "b51572b34329d5b0c009f2fee2e5da978158e55d495831acf147aa82ba5fa119",
+      "size": 10827
+    },
+    {
+      "path": "core/document-model.md",
+      "sha256": "1a50c0c3db730448762e356f946225bbdc7faa98e30832a81a3a06a9f67ec9e9",
+      "size": 14930
+    },
+    {
+      "path": "core/invariants.md",
+      "sha256": "f2965ab207c25f58f31c24d63e3dbf2377ca98684ac504762052f140115087ae",
+      "size": 4685
+    },
+    {
+      "path": "core/limits.md",
+      "sha256": "af1082df98b614a884652d8988afb8d77454f4d305293120fd27c16cf7c48989",
+      "size": 3528
+    },
+    {
+      "path": "core/models.md",
+      "sha256": "1b71d59f1ace986d76e2c272406a59a1b0d8b2ae12db8b58897a767c5d2efb3d",
+      "size": 4004
+    },
+    {
+      "path": "core/modes.md",
+      "sha256": "6b4cb078514b8ceeafe8cf68767b0eec218ce21a57e37eb65b98e164aae3aa49",
+      "size": 9733
+    },
+    {
+      "path": "core/naming.md",
+      "sha256": "6c5425f5fb26e2f791b3ab360673f3bf0831c3ea10280cc29df888c656cf6e42",
+      "size": 3307
+    },
+    {
+      "path": "core/operational-artifacts.md",
+      "sha256": "55c2304889ef7d5fe349c7ae67aa40fdcd1fe58c1e476622903c48c97eb2dff3",
+      "size": 7835
+    },
+    {
+      "path": "core/principles.md",
+      "sha256": "cf66538ffcdfab9fd84df55c6b3a7d35a431a80b67294455167c7af9661ae0e8",
+      "size": 2486
+    },
+    {
+      "path": "core/schemas/agent.v1.yaml",
+      "sha256": "1bff50943f2e447453566c8673c3a7976e9c6dc513830336f34059b0cd8df1f9",
+      "size": 2164
+    },
+    {
+      "path": "core/schemas/handoff.v1.yaml",
+      "sha256": "d52f3d7ad1ea0fe59623a66d8bc4e7c3d01574b33831931e8232a8596a90389e",
+      "size": 4692
+    },
+    {
+      "path": "core/schemas/intake_packet.v1.yaml",
+      "sha256": "b37ca936dc3e4cf174aa61e86d63f3b757ce9f2e902e5887b5556ef9bc85c2d4",
+      "size": 4553
+    },
+    {
+      "path": "core/schemas/progress.v1.yaml",
+      "sha256": "d85547207304a818bc7523afdbbd565827556760ff0fd9083b84e6724d2fc162",
+      "size": 3411
+    },
+    {
+      "path": "core/schemas/project_config.v1.yaml",
+      "sha256": "711aebecd622308074f51d26e3d0df305fe526b39d742fff78d5ec2b130781ca",
+      "size": 3060
+    },
+    {
+      "path": "core/schemas/rejection_feedback.v1.yaml",
+      "sha256": "a1d7e07a17783db3ba23bade1b8bb644356adcbf130af49f61c689f0f56c73f7",
+      "size": 3772
+    },
+    {
+      "path": "core/schemas/review_memory.v1.yaml",
+      "sha256": "6803660530e07319c8255d1cc0169d8d1dcb9b40237963c9ae30c03ff4ec71a0",
+      "size": 1136
+    },
+    {
+      "path": "core/schemas/scope_change.v1.yaml",
+      "sha256": "b87e95f61ae372b7ea1463b55ee8d366aebb31a0f7b3a9c05b7ecac7e092e937",
+      "size": 3322
+    },
+    {
+      "path": "core/schemas/skill.v1.yaml",
+      "sha256": "c06643f85ab89f887772ea19b50805e5000a5600ff2f4742fd23691ebbee631a",
+      "size": 651
+    },
+    {
+      "path": "core/schemas/stakeholder_brief.v1.yaml",
+      "sha256": "33000903c3bc73be56eadafcb3484ba15336ad38e7f3f68713a19e3de631f23e",
+      "size": 1861
+    },
+    {
+      "path": "core/schemas/story.v1.yaml",
+      "sha256": "ac7a868789cd7bbfa0fde6cb9e7e30260c15d65b351096ed1ea0579184ad0ace",
+      "size": 5499
+    },
+    {
+      "path": "core/schemas/telemetry_event.v1.yaml",
+      "sha256": "67bc4962a5a674460fe5d4b14a74d089fc381e48330b6cf1ed9b11722aa467ff",
+      "size": 14320
+    },
+    {
+      "path": "core/schemas/vote.v1.yaml",
+      "sha256": "bd64a160f1943a00022316373a3635e978725ad402d315233edc94cb425ab440",
+      "size": 2831
+    },
+    {
+      "path": "core/schemas/workflow.v1.yaml",
+      "sha256": "867c8abc3e3981b394b7ab49bb3757f904a1251f2814b1c972a38bf9bd27d590",
+      "size": 4481
+    },
+    {
+      "path": "skills/check-pid-freshness/SKILL.md",
+      "sha256": "f0f9020b9c043a5615cd77f94eed465f020e1b676292499d3efb1ddafc0413c7",
+      "size": 4461
+    },
+    {
+      "path": "skills/clarify-and-brief/SKILL.md",
+      "sha256": "16afc207f69d9597d218de1cd151059f8d58988c4cff090f8225cf10b7852b28",
+      "size": 7158
+    },
+    {
+      "path": "skills/configure-project/SKILL.md",
+      "sha256": "ad4597623a624115b1cfa55b53cbebd692ebd88072fa00812bf961f51281f9ff",
+      "size": 7179
+    },
+    {
+      "path": "skills/decompose-stories/SKILL.md",
+      "sha256": "8401fdeeb2d633e4a1622a6652d5f18f38aab603d1e964977e83b1be64d75aef",
+      "size": 10502
+    },
+    {
+      "path": "skills/design-architecture/SKILL.md",
+      "sha256": "9b38a34529bae733df5f97a73ea00c8fd7053a5c914b1fc2e6b51ea3b6754c6c",
+      "size": 4806
+    },
+    {
+      "path": "skills/document-change/SKILL.md",
+      "sha256": "c4b0650cd78be6ed669bada1f333ccdbca24846feeafb37ad211fa6a9464ff28",
+      "size": 5447
+    },
+    {
+      "path": "skills/evaluate-dependency/SKILL.md",
+      "sha256": "dfbca7192909def61d241ce015a3871ff4db578d2b372950f089a78c2c6069ed",
+      "size": 4586
+    },
+    {
+      "path": "skills/implement-story/SKILL.md",
+      "sha256": "fc5a1aa15f3ff594460bfd9da4ab96b7acdbb90a3de623e1cd578c988cd7cc06",
+      "size": 6228
+    },
+    {
+      "path": "skills/maintain-pid/SKILL.md",
+      "sha256": "f26f1c3965c8d1fe1d5578434884e0009fae1fe78620969d347ef8182d56a766",
+      "size": 5683
+    },
+    {
+      "path": "skills/normalize-input/SKILL.md",
+      "sha256": "d16402354da41769f14b5ff31fa193874ea3296679a61a6652d69eec913915b4",
+      "size": 4678
+    },
+    {
+      "path": "skills/record-telemetry/SKILL.md",
+      "sha256": "b23b679a91103b1fdb1c0fa55873d09525e23f6591116044079b896db509961f",
+      "size": 8367
+    },
+    {
+      "path": "skills/refine-prd/SKILL.md",
+      "sha256": "c31ad5d33b300f02ff31646457659adfdae9779465dd85a08a0ed443066c04e1",
+      "size": 5720
+    },
+    {
+      "path": "skills/review-code/SKILL.md",
+      "sha256": "04838775ab51da42161a21a0291a34118c20798add75a8a3b37ac61c05760d3c",
+      "size": 6122
+    },
+    {
+      "path": "skills/review-ui-ux/SKILL.md",
+      "sha256": "c756d6d77da78c00b36470faa6b48c4e8cd1c63a9feed793ce5089cf75343e3d",
+      "size": 3775
+    },
+    {
+      "path": "skills/review-ui-ux/references/ui-review-playbook.md",
+      "sha256": "4205c6caf537b0f598567c83342d7a538f5847fa930089ebec2d99dc0470f024",
+      "size": 4109
+    },
+    {
+      "path": "skills/validate-functional/SKILL.md",
+      "sha256": "e6a680b68505aa339d496a9289cd29c2dd42a13ff19abc71bdd2e07b8d52022c",
+      "size": 3429
+    },
+    {
+      "path": "skills/validate-technical/SKILL.md",
+      "sha256": "d0dc1b8a17e54acc0784e990e11a8e713a4476f0062dbaacaca69023ff0401c3",
+      "size": 4670
+    },
+    {
+      "path": "skills/vote-readiness/SKILL.md",
+      "sha256": "14fe239d372e09dc48cecab452d47eadea45a249062f04e55a1c8dde50ea3c23",
+      "size": 3043
+    },
+    {
+      "path": "skills/write-prd/SKILL.md",
+      "sha256": "a8a475e85fefc4c7c15a208919445d6e4a5fbd115cc934970612cf7df2eecab4",
+      "size": 7021
+    },
+    {
+      "path": "standards/README.md",
+      "sha256": "533d76045967786aaadee7bb19fbe3fe422465c7728b3290eae991a78c8e9eea",
+      "size": 4876
+    },
+    {
+      "path": "standards/api-contracts.md",
+      "sha256": "80e7212d4b7febffed9c979f15e5fd12a637d3060e5b6bbb3b2295429679db13",
+      "size": 1955
+    },
+    {
+      "path": "standards/architecture.md",
+      "sha256": "c888afb51fc2e1ae05ccf4678aa4f3934d37095a12b2ab3d275dfb7e152ed159",
+      "size": 2831
+    },
+    {
+      "path": "standards/code-style.md",
+      "sha256": "5ff4fca0a3a8e5a1ee9faa33f857cca3d8b47da28b616cb977f36aad52b30e77",
+      "size": 2045
+    },
+    {
+      "path": "standards/dependencies.md",
+      "sha256": "3cee4d3ece352859038f4d61c3df8cdaac0158817f1a17d04b6a21579846fe88",
+      "size": 2045
+    },
+    {
+      "path": "standards/documentation.md",
+      "sha256": "54fb8ae533fbd0a554ffa6fa9365d10a2f955369138577cbbfa0be2996619bfa",
+      "size": 1577
+    },
+    {
+      "path": "standards/error-handling.md",
+      "sha256": "f9dd512d39862444aaa44e400af88c0097d7789cfbfe1e346c3ba1d8e1779cdd",
+      "size": 1893
+    },
+    {
+      "path": "standards/frontend.md",
+      "sha256": "c167054c7267d3b7123a9141e5180e9b4190ed81fac9ae5a0ab539f220c1563e",
+      "size": 2019
+    },
+    {
+      "path": "standards/observability.md",
+      "sha256": "773fc98504e9b745475f3e837efe03420b1b135cc5a63332941bad45dcc7ecc5",
+      "size": 1572
+    },
+    {
+      "path": "standards/security.md",
+      "sha256": "8998d77ccc2ea39513f14f58f50f77fe4e3014ed3cd24214c0288ed334e80af3",
+      "size": 2198
+    },
+    {
+      "path": "standards/testing.md",
+      "sha256": "58d9462eef892e2b9a7327aee5fc843d393d571aa012c931d79efd4a2768a521",
+      "size": 2294
+    },
+    {
+      "path": "standards/version-control.md",
+      "sha256": "3db776a242fd20dd08d9c6fe4df1a4d3a4183e7f9f2f88371c66c833b95d436d",
+      "size": 2416
+    },
+    {
+      "path": "tools/delivery.py",
+      "sha256": "ce629ef0b9ce4beb40f0eae4d756b1ac72e9bc363f3a7ef09ede0ba903a35990",
+      "size": 32277
+    },
+    {
+      "path": "tools/pid_freshness.py",
+      "sha256": "97b6f825429bf0cdf513edbfce45b442bcd4d87a92268984da826469e240c3d3",
+      "size": 13305
+    },
+    {
+      "path": "tools/project_config.py",
+      "sha256": "2583fa2821efecd2507f6e026d7b0ef60c1639f641d8c392ba5abc4c9fcd0272",
+      "size": 32557
+    },
+    {
+      "path": "tools/resolve_models.py",
+      "sha256": "e6e3947db8fb45dbd9d524ce4df1cb5218fd03050b136f54fa4eea8720e950b8",
+      "size": 9421
+    },
+    {
+      "path": "tools/standards.py",
+      "sha256": "ec1900ad95a4f82f5b414ebc932d4be48c22ae359eb5769c783d772fdc7a3bab",
+      "size": 14479
+    },
+    {
+      "path": "tools/telemetry.py",
+      "sha256": "f5f5ae9d04b8eb7f789f9e08f5a59324676e86fc1d257cc6e5e3aee6923fd80f",
+      "size": 55612
+    },
+    {
+      "path": "tools/workflow_rules.py",
+      "sha256": "f052dcd9224514c4abccbacf20df893cc29153132cea9dd07521a991782db7b1",
+      "size": 62124
+    },
+    {
+      "path": "tools/yaml_subset.py",
+      "sha256": "fbb0e78d396b766ee2421f1b7515182702bf8c9192d604ee83fe2bd11333c475",
+      "size": 9106
+    },
+    {
+      "path": "workflows/README.md",
+      "sha256": "713fcba97c1a3e6dfffe0b65d4208d8c5428ce78b5a4889f7a7a07b167d60517",
+      "size": 23145
+    },
+    {
+      "path": "workflows/W0-project-kickoff.md",
+      "sha256": "ce49b70b0b5ed34e7c60d7c2d765d47d6e5b55a14062cea7d147839a7aa3ce21",
+      "size": 9362
+    },
+    {
+      "path": "workflows/W1-intake-discovery.md",
+      "sha256": "f51009900d8e360b3cceb18b215f0837c6ee8feccca5da4cff3ab1eeaa589e77",
+      "size": 6645
+    },
+    {
+      "path": "workflows/W2-definition-refinement.md",
+      "sha256": "a22edc59fa560f026f15d3776979921826f012a160c1bff052030769fd913f73",
+      "size": 8690
+    },
+    {
+      "path": "workflows/W3-readiness.md",
+      "sha256": "d107ad78ba19e096256183d569656c81ed1ee7ff42a92444a19a1f5d25627087",
+      "size": 4896
+    },
+    {
+      "path": "workflows/W4-technical-design-planning.md",
+      "sha256": "bf799e736df20e9cc0f3649f66c2ba1091ef6f8b53ef462968b84e31d28c7ecf",
+      "size": 12445
+    },
+    {
+      "path": "workflows/W5-implementation.md",
+      "sha256": "3c8124c330f60063beca307e28d5cc868a26f44f4b891855ba6197598edc52d9",
+      "size": 15212
+    },
+    {
+      "path": "workflows/W6-validation.md",
+      "sha256": "198fac1e01eeca68646a1f5846a7f5306da0e149e0647f66321b5f7e21efdad0",
+      "size": 6871
+    },
+    {
+      "path": "workflows/W7-review-acceptance.md",
+      "sha256": "2ff8187bc19001520048c1770a72bafb4463e802b1f0dd74e5e141491492638c",
+      "size": 10825
+    },
+    {
+      "path": "workflows/W8-increment.md",
+      "sha256": "95eac51217d4e03957c9cecc2f43fc22ffe612e1fb3df3b819d11a4f292f8c89",
+      "size": 21461
+    }
+  ],
+  "schema": "local_toolset_manifest.v1",
+  "scope": "repository-local-operational-snapshot-not-official-product-release"
+}

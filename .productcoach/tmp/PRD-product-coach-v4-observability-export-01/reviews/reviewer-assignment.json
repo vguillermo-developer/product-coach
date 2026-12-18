@@ -1,0 +1,124 @@
+{
+  "record_kind": "persistent_reviewer_assignment_preparation",
+  "assignment_revision": 1,
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "runtime_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "runtime_check": {
+    "valid": true,
+    "content_id": "537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+    "method": "python3 -B .productcoach/local-toolset/manage.py check --project <project_root> --work-id PRD-product-coach-v4-observability-export-01"
+  },
+  "actor": "A8",
+  "reviewer_id": "A8-obx",
+  "context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "context_id_source": "OPENCODE_SESSION_ID",
+  "execution_mode": "subagent",
+  "required_mode": "plan",
+  "mission": "Prepare assignment and compact common review index only; retain this nonproducing context across stories and retries.",
+  "status": "review_not_started",
+  "waiting_for": "pending_S1_completion",
+  "reviewed_content_refs": [],
+  "verdict": null,
+  "required_producer_separation_available": true,
+  "review_execution_independence": "not_yet_assessed_no_review_executed",
+  "assignment_independence_note": "delivery.py reports achieved for assignment identity separation from the one known S1 code producer. This is not a completed independent review; recheck every actual producer before reviewing delivered content.",
+  "producer_context_ids": [
+    "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "ses_d7b594e27ffeYvT3BZV44V8pRB"
+  ],
+  "coordination_update": {
+    "recorded_by": "A1",
+    "reason": "Actual S2 A6 context dispatched after A4 exact S1 freeze. Initial preparation/status/review_index fields below remain dated historical preparation, not current review status.",
+    "current_review_memory_revision": 22,
+    "current_review_status": "S1 attempt6 approved; S2 producer dispatched, no S2 review requested yet",
+    "current_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+    "registration_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S2-reviewer-registration-request.json",
+    "independence": "achieved identity separation from both actual code producers; recheck delivered content and any additional producers before S2 review",
+    "preservation": "Same A8 context, five prior S1 rejections, findings and authorities preserved by atomic frozen helper update21→22; no loop or approval reset"
+  },
+  "coordination_contexts_not_code_producers": [
+    {
+      "context_id": "ses_da4531ed9ffesQXmSRjU7NBLNr",
+      "actor": "A4",
+      "scope": "Planning/coordination only as currently supplied; reevaluate if it later produces reviewed code."
+    }
+  ],
+  "future_producer_rule": "Before each review add all actual A5/A6 or other code-producing contexts to the affected durable assignment, retain earlier exclusions, and verify none equals this reviewer context. Do not invent future producer IDs or claim their separation in advance.",
+  "ownership": [
+    {
+      "family": "obx-shared",
+      "reviewer_id": "A8-obx",
+      "story_ids": ["S1", "S2", "S10"],
+      "index_assignment": "registered_with_known_S1_producer_only",
+      "status": "pending_S1_completion"
+    },
+    {
+      "family": "obx-native",
+      "reviewer_id": "A8-obx",
+      "story_ids": ["S3", "S4", "S5"],
+      "index_assignment": "future_ownership_declared_only",
+      "status": "pending_actual_producer_identities",
+      "separation": "not_assessed"
+    },
+    {
+      "family": "obx-analysis",
+      "reviewer_id": "A8-obx",
+      "story_ids": ["S6", "S7", "S8", "S9"],
+      "index_assignment": "future_ownership_declared_only",
+      "status": "pending_actual_producer_identities",
+      "separation": "not_assessed"
+    }
+  ],
+  "ownership_policy": "One persistent owner and one logical index; no additional reviewer agent. Future families enter delivery.py assign only with their actual producer identities. Any integrated review requires the named roster owner, approved story reviews and actual integrated content; none is claimed here.",
+  "review_index": {
+    "path": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/review-memory.json",
+    "revision": 1,
+    "previous_revision": 0,
+    "update_method": "Frozen tools/delivery.py update --root <project_root> --work-id PRD-product-coach-v4-observability-export-01, operation assign, expected_revision 0",
+    "recovery_method": "Frozen tools/delivery.py memory --root <project_root> --work-id PRD-product-coach-v4-observability-export-01; use --since <last_revision> and --family <affected_family> as applicable.",
+    "concurrency_policy": "Reload and reconcile stale revisions or attributed-decision conflicts; never overwrite unknown state.",
+    "findings": [],
+    "loops": [],
+    "completed_reviews": 0,
+    "rejections": 0,
+    "loop_policy": "No review loop or handoff fabricated during preparation. Once reviewing, preserve original per-story/integrated loop, finding and defect-family identities across retries, renaming or reslicing. Apply frozen core/limits.md MAX_REVIEW_CYCLES and escalate immediately on repeated_failure; continuation needs the recorded authorization reference."
+  },
+  "input_refs": {
+    "plan": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+    "plan_sha256_recorded_by_go_ahead": "ae10a33f5f5e1606f076811c743d09f886beab5f7ee5e390dde582f71fdb60b7",
+    "story": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+    "story_content_ref": "sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90",
+    "standards": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json",
+    "architecture": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/architecture.md",
+    "dependency_resolution": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-resolution-v2.md",
+    "go_ahead": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/implementation-go-ahead.json",
+    "risk_override": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/docker-isolation-risk-override.json",
+    "tl_disposition": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-override-disposition.md",
+    "po_disposition": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/docker-risk-override-product-disposition.md"
+  },
+  "input_precedence_note": "Planning artifacts retain historical pending/no-execution status. The later explicit implementation-go-ahead supplies implementation/local-test/own-scratch-Docker authority; it does not authorize this preparation to run tests or native/browser work.",
+  "constraints": {
+    "current_activity": "Assignment/index only; no code review, code production, approval, product tests, native/browser or Docker execution.",
+    "producer_work_in_progress": "Not read or polled; wait for explicit completion and concrete diff/content/evidence references.",
+    "frozen_operations_only": "Live sources are product under development, never replacement W5/W6 operating prompts; no refresh/bootstrap/pin/install changes.",
+    "s1_scope": "Code/local only when delivered. Preserve existing user PRD/standards/document changes; do not attribute them to S1 without actual story boundaries and diff evidence.",
+    "docker_override": "Extra old-engine/backend/effective-routing guard declined with explicit accepted risk; do not reimpose it. Keep configured 127.0.0.1 and original proof/auth/ownership/generation/lease controls. Effective isolation and AC-OBX-006 are not verified/PASS.",
+    "committee": "2/3, unanimity fail, QA reject, continue-search preserved; no manufactured adoption/approval.",
+    "native_provider_browser": "Actual native setup/provider-paid runs and automated browser/E2E remain unauthorized.",
+    "evidence": "Fixture success, final-store durability, native-observed capture and visual approval remain distinct; no synthetic/native equivalence.",
+    "verification_policy": "Future reviews use focused checks and plausible regressions by impact, affected consumers/integration for shared contracts, reusable content/environment-bound evidence. No automatic full global suite per reviewer/story; unknown impact goes to A4.",
+    "write_scope": "This assignment file plus durable review-memory.json and delivery.py private lock/atomic temporary replacement only."
+  },
+  "model": {
+    "requested": "github-copilot/gpt-6.1-sol#high",
+    "actual_inherited": "openai/gpt-6.1-sol",
+    "per_role_conformance": "not_verified"
+  },
+  "s1_delivery_needed": [
+    "Explicit producer completion with every actual producer context ID.",
+    "Concrete immutable/reproducible diff and base/content references distinguishing existing user changes.",
+    "Changed-file list, implementation evidence and focused test result references with relevant content/environment identity.",
+    "For retries: change_rationale, prior feedback references and original loop key; reuse this same reviewer context."
+  ]
+}

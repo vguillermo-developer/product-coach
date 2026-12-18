@@ -1,0 +1,137 @@
+{
+  "story_id": "S4",
+  "prd_ref": "PRD-product-coach-v4-observability-export-01",
+  "planning_version": 2,
+  "description": "Capturar Codex con issuer MCP stdio comprobable, hooks de modelo y correlación sin stdout/transcripts.",
+  "product_value": "Un paso PC Codex registra metadata y uso nativo con su thread/request/attempt real o su límite explícito, manteniendo trust y late attribution.",
+  "owner_role": "A5",
+  "slice_kind": "vertical",
+  "acceptance_owner": "A2",
+  "included_behavior": [
+    "PO VC-P1/P2 + N-P1, D2 emisor local stdio single tool/protocolo2025-06-18",
+    "Registro/epoch/receipt committed, PostToolUse síncrono y siguiente PreModelRequest snapshot; positivos root/spawn/hosted evidenciado",
+    "nullable usage, intentonas/kind/duración y degradación explícita de fuentes sin evidencia"
+  ],
+  "excluded_behavior": [
+    "No SDK, Bash/Code Mode parser, shell stdout o transcript como binding",
+    "No session→thread default, remote-ledger lookup o incorporación de aggregates mixed"
+  ],
+  "technical_contracts": [
+    "C1,C2,C3,C7,C8; resolución 4 completa, source target rust-v0.175.0; PostToolUse no thread_id y host params._meta IDs distintos de arguments",
+    "CallToolResult content=[] y structuredContent receipt JSON completo único; locality/registration proof no inferido de remote flag false; next request+attempt immutable",
+    "MCP JSON-RPC perfil fijo stdlib64KiB/depth16/result4KiB/receipt2KiB, stdout solo protocolo; sin drain idle"
+  ],
+  "implementation_steps": [
+    "Implementar sender stdlib y native descriptor/setup consent con generic S2 API.",
+    "Conectar receipt/issuer/epoch/ack síncrono a ledger S1 y hooks de modelo; seleccionar campos seguros al recibir stdin.",
+    "Cubrir handshake/notifications/EOF, negativos, root/spawn/hosted y run Codex autorizado propio."
+  ],
+  "escalate_when": [
+    "La versión instalada no conserva host IDs/full result o se propone SDK/protocolo general nuevo.",
+    "Se necesita interpretar shell/raw output o resolver issuer por session_id/copiar recibo.",
+    "No hay native trust/provider autorizado: run pending, no bypass ni all-unavailable PASS."
+  ],
+  "requirement_refs": [
+    "OBX-001",
+    "OBX-002",
+    "OBX-004",
+    "OBX-011",
+    "OBX-012",
+    "OBX-013",
+    "OBX-019",
+    "OBX-020",
+    "OBX-021",
+    "OBX-023",
+    "OBX-024",
+    "OBX-027",
+    "OBX-028"
+  ],
+  "boundaries": [
+    "adapters/codex/observability",
+    "adapters/codex/capabilities.yaml",
+    "adapters/codex/README.md",
+    "adapters/codex/templates/agent.toml.tmpl",
+    "adapters/codex/templates/openai.yaml",
+    "tools/codex_observability_mcp.py",
+    "tests/observability/adapters/codex"
+  ],
+  "depends_on": [
+    "S1",
+    "S2"
+  ],
+  "parallel_group": "native",
+  "local_planner": "mandatory",
+  "worktree": ".productcoach/worktrees/PRD-product-coach-v4-observability-export-01/S4",
+  "branch": "pc/PRD-product-coach-v4-observability-export-01/S4",
+  "shared_resources": [
+    "scratch:S4-codex-home",
+    "registry:S4",
+    "outbox:S4"
+  ],
+  "review_family": "obx-native",
+  "standards_refs": [
+    "STD-ARC-001",
+    "STD-ARC-004",
+    "STD-API-001",
+    "STD-API-002",
+    "STD-API-003",
+    "STD-SEC-001",
+    "STD-SEC-002",
+    "STD-SEC-003",
+    "STD-SEC-004",
+    "STD-SEC-005",
+    "STD-DEP-001",
+    "STD-DEP-002",
+    "STD-DEP-004",
+    "STD-TST-001",
+    "STD-TST-002",
+    "STD-TST-003",
+    "STD-TST-004",
+    "STD-PRJ-001",
+    "STD-PRJ-002",
+    "STD-STK-001",
+    "STD-STK-003"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "S4-C1",
+      "criterion": "Issuer y snapshot Codex tienen positivos reales de contrato y rechazos seguros.",
+      "case": "D2 root R/spawn C/hosted H con local MCP aprobado/params._meta/callID y next Pre; cross-issuer replay, truncado/texto extra/duplicates/isError/remote/epoch conflict, concurrent works y bind tardío.",
+      "expected": "Solo receipt único committed+ack síncrono activa next matching thread/turn/request/attempt; same-context replay idempotente, earlier request no retrobind; ambiguo/mixed excluido o coarse evidenciado sin inventar thread/actor; ningún raw stdout/transcript persistido.",
+      "requirement_refs": [
+        "OBX-001",
+        "OBX-002",
+        "OBX-004",
+        "OBX-021",
+        "OBX-023",
+        "OBX-027"
+      ],
+      "verification": "CHK-S4-ISSUER: unittest adapters/codex con JSON-RPC source fixtures, failure order/crash receipts, marker scans y SQL consumer checks aislados; no native-observed inference."
+    },
+    {
+      "id": "S4-C2",
+      "criterion": "Usage/intentonas Codex y setup preservan semántica y trust.",
+      "case": "VC-P1: I1000/O200/T1200/cache600/reason80, reported T discrepante, failed/cancelled/null y retry; N-P1 decline/stale/unrelated; VC-P2 futura fuente autorizada.",
+      "expected": "T1200 no1880, inconsistencia retenida/flag; missing permanece unavailable sin emparejamiento inventado; retries por count_basis. Setup aprobado preserva trust/providers; soporte solo tras native Codex run versionado, pending_not_run mientras falte permiso.",
+      "requirement_refs": [
+        "OBX-011",
+        "OBX-012",
+        "OBX-013",
+        "OBX-019",
+        "OBX-020",
+        "OBX-024",
+        "OBX-027",
+        "OBX-028"
+      ],
+      "verification": "CHK-S4-MAPPING-SETUP + NATIVE-CODEX: fixtures independientes, diff/inventory, hooks reales autorizados y observaciones persistidas consultables, Q-NATIVE sin paid/trust bypass."
+    }
+  ],
+  "planning_agreement": {
+    "product_owner": "A2",
+    "tech_lead": "A4",
+    "po_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/joint-plan-po-review.json#/items/3",
+    "tl_ref": "A4-W44-CANDIDATE-1-S4",
+    "content_ref": "sha256:14004bdfeac1355d0d333d62f4e08be63f5ae3aac9b6716a907a9076ee802e67"
+  },
+  "status": "pending"
+}

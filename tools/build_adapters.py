@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import sys
 import tempfile
 from pathlib import Path
@@ -120,6 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     install.add_argument("--apply", action="store_true")
     install.add_argument("--overwrite", action="store_true", help="confirm differing files; requires --apply")
     install.add_argument("--root", type=Path, default=argparse.SUPPRESS)
+    base = sub.add_parser("observability-base", help="generate the three declared S2 base dashboards")
+    base.add_argument("--root", type=Path, default=argparse.SUPPRESS)
+    base.add_argument("--check", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     # Lazy import avoids changing the legacy roster APIs or runtime dependencies.
     if __package__:
@@ -128,6 +132,26 @@ def main(argv: list[str] | None = None) -> int:
         import adapter_build
     root = args.root.absolute()
     try:
+        if args.command == "observability-base":
+            source = root / "observability/receiver/dashboard_source.py"
+            adapter_build.safe_path(root, "observability/receiver/dashboard_source.py")
+            spec = importlib.util.spec_from_file_location("pc_dashboard_source", source)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            expected = module.dashboards()
+            for rel, raw in expected.items():
+                if rel not in {f"observability/grafana/dashboards/{name}.json"
+                               for name in ("overview", "coverage", "work-detail")}:
+                    raise ValueError("dashboard generation outside declared boundaries")
+                path = adapter_build.safe_path(root, rel)
+                if args.check:
+                    if not path.is_file() or path.read_bytes() != raw:
+                        raise ValueError(f"{rel}: generated dashboard drift")
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(raw)
+            print("OK: S2 base dashboards " + ("checked" if args.check else "generated"))
+            return 0
         if args.command == "install":
             if args.check or args.project:
                 parser.error("install does not accept --check or --project")

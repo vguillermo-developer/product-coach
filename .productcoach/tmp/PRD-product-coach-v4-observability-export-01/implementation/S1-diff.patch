@@ -1,0 +1,2864 @@
+diff --git a/SKILL.md b/SKILL.md
+index 0d62cc2..d96ce46 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -20,6 +20,25 @@ for acceptance.
+ 
+ All paths are relative to this skill's root folder.
+ 
++## Invocation metadata (non-blocking)
++- Once per actual invocation, resolve the **loaded** Product Coach root and the
++  real target project. Run `python3 -B <loaded-root>/tools/observability.py invoke
++  --project <project> --runtime-root <loaded-root> --observability-root <common-state>
++  --harness <harness>`. The installed common-state root is
++  `~/.productcoach/observability/`; tests must supply their own explicit scratch
++  root. Do not copy consumer git HEAD into runtime provenance.
++- Keep the returned invocation/project/checkout handles for descendants. They
++  reuse the invocation, not lifecycle startup per agent/event. Native registration
++  needs actual host session/dispatch evidence; cwd, timing or an agent name is
++  never sufficient. Pre-registration usage remains a capture gap.
++- Degraded/offline/permission/storage status never blocks product work. Do not
++  bypass a harness block, install Docker or change provider/trust settings.
++  Show an unacknowledged condition; `ack-warning CODE` persists only an actual
++  user acknowledgment in common state, not the fact it was displayed.
++- `status` and bounded `sync` use the same explicit roots. No host transport
++  daemon, readiness wait or measurement-only model call. Installed service
++  lifecycle/ownership must be verified before sending any observations.
++
+ ## Non-negotiable
+ - Run `skills/normalize-input` on every new stakeholder input before anything else (`core/invariants.md`).
+ - Never let another agent address the stakeholder; their questions reach you through the escalation chain.
+diff --git a/skills/record-telemetry/SKILL.md b/skills/record-telemetry/SKILL.md
+index 31d54f0..467cd7c 100644
+--- a/skills/record-telemetry/SKILL.md
++++ b/skills/record-telemetry/SKILL.md
+@@ -5,7 +5,7 @@ kind: skill
+ status: ready
+ owner_prd: PRD-product-coach-v4-observability-01
+ used_by: [A1, A2, A3, A4, A5, A6, A7, A8]
+-loads: [core/schemas/telemetry_event.v1.yaml]
++loads: [core/schemas/telemetry_event.v1.yaml, core/schemas/pc_observation.v1.yaml]
+ migrated_from:
+   - references/policies/operational-artifacts.md#telemetry
+ ---
+@@ -34,6 +34,39 @@ step end becomes `unavailable`, not zero. Existing direct/fallback paths and
+ pending event IDs remain unchanged. Helpers do not record an agent's judgement
+ on behalf of another actor, authenticate model origin or remove mandatory events.
+ 
++## Metadata-only combined recording
++- For a registered invocation, use the same existing actor-owned recording
++  action through `<loaded-root>/tools/observability.py semantic-record --project
++  <project> --runtime-root <loaded-root> --observability-root <common-state>
++  --input -`. Stdin is `{"schema":"pc_semantic_record.v1","invocation_id":
++  "<returned UUID>","event":{...existing actor-owned event...}}`, optionally
++  with a validated `pc_binding.v1` from actual native dispatch context.
++- Preserve event IDs/timestamps when carrying pending events. The combined
++  command returns one `pc_binding_receipt.v1`; `pending` is not successful
++  delivery/activation. Retry the same invocation/event after a partial write:
++  the durable intent reconciles v1 JSONL and SQLite, not a fictional cross-file
++  transaction. Native binding activation additionally needs verified host receipt
++  acknowledgment, not a model's assertion about session/thread/role.
++- This new path selects safe metadata **before its own v1 append** and before
++  outbox/network. Use opaque UUIDs for event/trace/span/context/model identities,
++  `PRD-<opaque UUID without hyphens>` for a safe work reference (or `kickoff`).
++  An explicitly named existing canonical PRD is also accepted: the helper
++  registers its stable opaque work handle without scanning, preserves the known
++  work/trace in local v1, and queues only opaque references. Use only closed
++  enums/counts. Required unsafe IDs/refs reject safely;
++  optional free-text reason/ref/custom fields are not forwarded. Keep the
++  project/work association with the producing context; do not hash content to
++  manufacture an identity. Never export an existing legacy event whole.
++- Standalone `telemetry.py record`, strict v1 `validate`, default `report`,
++  existing historical files and direct/pending fallback retain their original
++  contract. A native observer may record objective metadata with unknown actor;
++  it cannot invent semantic decisions. Unknown usage remains unavailable.
++- Sources supply stable measurement/source keys and explicit monotonic revisions;
++  replay reuses the locally persisted original record and observed time.
++  Native source/coverage/reportedness/attribution are separate, including
++  field-level reportedness for defaulted versus actually reported zero.
++  No model request is added to measure or transport telemetry.
++
+ ## Procedure
+ 1. Record each event with one short command:
+    `python3 <product-coach root>/tools/telemetry.py record --work-id <work-id> --event '<JSON>'`
+diff --git a/tools/telemetry.py b/tools/telemetry.py
+index 0c57360..fbeca32 100644
+--- a/tools/telemetry.py
++++ b/tools/telemetry.py
+@@ -253,12 +253,12 @@ class _Invalid(str):
+ 
+ 
+ @contextlib.contextmanager
+-def locked_append(path: Path):
++def locked_append(path: Path, *, nonblocking: bool = False):
+     """Open `path` for append and hold an exclusive lock until the block ends."""
+     path.parent.mkdir(parents=True, exist_ok=True)
+     with open(path, "a+b") as handle:
+         if fcntl is not None:
+-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
++            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | (fcntl.LOCK_NB if nonblocking else 0))
+             try:
+                 yield handle
+             finally:
+@@ -271,6 +271,8 @@ def locked_append(path: Path):
+                 fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                 break
+             except FileExistsError:
++                if nonblocking:
++                    raise TimeoutError("telemetry_busy") from None
+                 with contextlib.suppress(OSError):
+                     if time.time() - lock.stat().st_mtime > STALE_LOCK_S:
+                         lock.unlink()
+@@ -321,7 +323,8 @@ def with_context(payload, context: dict):
+     return merged if isinstance(payload, list) else merged[0]
+ 
+ 
+-def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, context: dict | None = None) -> dict:
++def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, context: dict | None = None,
++           nonblocking: bool = False) -> dict:
+     """Validate and append events; all-or-nothing. Returns {recorded, skipped, errors}."""
+     schema = schema or Schema()
+     if context is not None:
+@@ -354,7 +357,7 @@ def record(root: Path, work_id: str, payload, schema: Schema | None = None, *, c
+     if errors:
+         return {"work_id": work_id, "recorded": [], "skipped": [], "errors": errors}
+     path = events_path(root, work_id)
+-    with locked_append(path) as handle:
++    with locked_append(path, nonblocking=nonblocking) as handle:
+         handle.seek(0)
+         content = handle.read()
+         existing = {}
+--- /dev/null
++++ b/core/schemas/pc_observation.v1.yaml
+@@ -0,0 +1,203 @@
++# Closed metadata-only contract. Executable validation: tools/observation_contract.py.
++# This is deliberately separate from telemetry_event.v1; no legacy migration.
++schema: pc_observation.v1
++kind: data_schema
++status: ready
++owner_prd: PRD-product-coach-v4-observability-export-01
++privacy_contract: metadata-only-v1
++additional_fields: false
++input_error_codes: [input_deadline]
++required_keys: [schema, record_id, measurement_id, kind, observed_at, time_basis, invocation_id, project_identity_status, source_kind, source_version, source_instance_id, recorder_id, recorder_version, attribution_scope, privacy_contract, availability, coverage, reportedness, reason, payload]
++fields:
++  schema: {type: enum, values: [pc_observation.v1]}
++  record_id: {type: uuid}
++  measurement_id: {type: uuid}
++  kind: {type: enum, values: [semantic_projection, usage, context, lifecycle, call, correlation, capture_status]}
++  observed_at: {type: timestamp}
++  source_at: {type: timestamp}
++  time_basis: {type: enum, values: [source, observed]}
++  invocation_id: {type: uuid}
++  project_identity_status: {type: enum, values: [resolved, conflict, unresolved]}
++  project_id: {type: uuid}
++  unresolved_invocation_id: {type: uuid}
++  checkout_id: {type: uuid}
++  work_id: {type: uuid}
++  workflow_id: {type: workflow}
++  step_id: {type: step}
++  step_execution_id: {type: uuid}
++  binding_id: {type: uuid}
++  actor_id: {type: actor}
++  role_identity_contract: {type: enum, values: [v1, v2, unknown]}
++  logical_context_id: {type: uuid}
++  native_session_id: {type: uuid}
++  native_thread_id: {type: uuid}
++  native_agent_id: {type: uuid}
++  native_request_id: {type: uuid}
++  native_attempt_id: {type: uuid}
++  native_attempt_number: {type: count}
++  native_context_id: {type: uuid}
++  native_event_id: {type: uuid}
++  native_sequence: {type: count}
++  logical_trace_id: {type: uuid}
++  logical_span_id: {type: uuid}
++  trace_id: {type: trace}
++  span_id: {type: span}
++  linked_trace_id: {type: trace}
++  linked_span_id: {type: span}
++  source_kind: {type: enum, values: [semantic, native, imported, helper]}
++  source_version: {type: version}
++  source_instance_id: {type: uuid}
++  recorder_id: {type: enum, values: [pc-helper, opencode-observer, codex-hooks, copilot-extension, pc-import]}
++  recorder_version: {type: version}
++  attribution_scope: {type: enum, values: [step, work, session, invocation, unattributed, excluded]}
++  privacy_contract: {type: enum, values: [metadata-only-v1]}
++  availability: {type: enum, values: [native, estimated, unavailable, semantic]}
++  coverage: {type: enum, values: [complete_for_observed_scope, partial, unknown]}
++  reportedness: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown]}
++  reason: {type: reason}
++  source_revision: {type: count}
++  supersedes_record_id: {type: uuid}
++  model_id: {type: uuid}
++  provider_id: {type: uuid}
++  model_profile: {type: enum, values: [default, balanced, fast, deep-reasoning, unknown]}
++  harness: {type: enum, values: [opencode, codex, copilot, unknown]}
++  runtime_provenance: {type: runtime}
++  payload: {type: payload}
++reasons: [none, actor_unknown, correlation_unknown, ambiguous_binding, mixed_scope, source_unavailable, source_identity_missing, source_total_mismatch, bootstrap_gap, storage_unavailable, storage_busy, project_unresolved, identity_conflict, permission_denied, service_unavailable, docker_unavailable, unsupported, declined, disabled, legacy_unknown, ordering_unknown, incomplete, unverified]
++error_codes: [internal_error, invalid_identity, invalid_timestamp, duplicate_key, payload_too_large, string_too_large, json_too_deep, invalid_number, invalid_json, invalid_enum, invalid_count, invalid_reason, unsafe_semantic, invalid_semantic_event, invalid_field, expected_object, unknown_field, missing_field, missing_role_contract, invalid_interval, receipt_too_large, invalid_project_scope, missing_source_time, semantic_actor_required, invalid_semantic_source, invalid_attribution, invalid_reportedness, semantic_conflict, invalid_semantic, unregistered_identity, count_overflow, invalid_size_input, invalid_record_count, state_revision_unsupported, storage_unavailable, storage_busy, invalid_cursor, record_conflict, source_conflict, revision_conflict, invalid_revision, ordering_unknown, invalid_budget, invalid_delivery_state, lease_expired, invalid_warning, invalid_lease, lifecycle_busy, identity_collision, invocation_unknown, binding_scope_conflict, binding_runtime_conflict, binding_conflict, issuer_unknown, issuer_conflict, receipt_conflict, binding_unknown, invalid_attempt, snapshot_conflict, binding_inactive, ambiguous_binding, scope_unregistered, dispatch_snapshot_required, runtime_unknown, identity_conflict, invalid_harness, lifecycle_contract_invalid, invalid_semantic_request, invalid_endpoint, response_invalid, ownership_unknown, server_proof_invalid, observation_scope_conflict, global_ack_unavailable, invalid_unbind]
++payloads:
++  usage:
++    required_keys: [accounting_basis, accounting_scope]
++    fields:
++      accounting_basis: {type: enum, values: [inclusive, disjoint, harness_normalized_context_adjustable, unknown]}
++      accounting_scope: {type: enum, values: [leaf, coarse, parent_reconciliation, aggregate, excluded]}
++      input: {type: nullable_count}
++      output: {type: nullable_count}
++      cache_read: {type: nullable_count}
++      cache_write: {type: nullable_count}
++      reasoning: {type: nullable_count}
++      reported_total: {type: nullable_count}
++      accounting_origin_id: {type: uuid}
++      count_basis: {type: enum, values: [request, model_step, session, native_accounting, unknown]}
++      field_reportedness: {type: usage_reportedness}
++  context:
++    required_keys: [measure, scope]
++    fields:
++      measure: {type: enum, values: [entry, request_snapshot, handoff]}
++      scope: {type: enum, values: [pc_pack_subset, full_native, transferred_envelope, unknown]}
++      bytes: {type: nullable_count}
++      codepoints: {type: nullable_count}
++      estimated_tokens: {type: nullable_count}
++      native_tokens: {type: nullable_count}
++      method: {type: enum, values: [utf8, native, char_div_4_unicode_v1, unavailable]}
++      handoff_id: {type: uuid}
++      attempt: {type: count}
++      context_epoch: {type: count}
++  lifecycle:
++    required_keys: [transition]
++    fields:
++      transition: {type: enum, values: [created, resumed, reused, recreated, forked, compacted, closed, unknown]}
++      previous_context_id: {type: uuid}
++      context_epoch: {type: count}
++      evidence_id: {type: uuid}
++  call:
++    required_keys: [call_kind, status, count_basis]
++    fields:
++      call_kind: {type: enum, values: [model, tool, compaction, auxiliary, human_wait]}
++      status: {type: enum, values: [started, completed, failed, cancelled, blocked, unknown]}
++      count_basis: {type: enum, values: [request_attempt, logical_dispatch, model_step, native_aggregate, unknown]}
++      count: {type: count}
++      attempt: {type: count}
++      duration_ns: {type: nullable_count}
++      started_at: {type: timestamp}
++      ended_at: {type: timestamp}
++      wait_coverage: {type: enum, values: [complete_for_observed_scope, partial, unknown]}
++  correlation:
++    required_keys: [relation, layer, evidence_id]
++    fields:
++      relation: {type: enum, values: [handoff, binding, parent, fork, replacement, native_link]}
++      layer: {type: enum, values: [logical, physical]}
++      evidence_id: {type: uuid}
++      source_id: {type: uuid}
++      target_id: {type: uuid}
++      binding_id: {type: uuid}
++  capture_status:
++    required_keys: [status]
++    fields:
++      status: {type: enum, values: [ready, offline, degraded, declined, denied, disabled, unsupported, legacy, unknown]}
++      backlog: {type: nullable_count}
++      scope: {type: enum, values: [global, project, invocation, unknown]}
++  semantic_projection:
++    required_keys: [event_type, event_id]
++    fields:
++      event_type: {type: semantic_event}
++      event_id: {type: uuid}
++      event: {type: semantic}
++runtime:
++  required_keys: [version, role_identity_contract]
++  fields:
++    version: {type: version}
++    source_commit: {type: commit}
++    build_id: {type: uuid}
++    role_identity_contract: {type: enum, values: [v1, v2, unknown]}
++usage_reportedness:
++  required_keys: []
++  fields:
++    input: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++    output: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++    cache_read: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++    cache_write: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++    reasoning: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++    reported_total: {type: enum, values: [reported, harness_normalized_or_defaulted, unknown, unavailable]}
++binding:
++  required_keys: [schema, binding_id, invocation_id, native_source_instance_id, native_session_id, effective_start, binding_basis, runtime_provenance]
++  fields:
++    schema: {type: enum, values: [pc_binding.v1]}
++    binding_id: {type: uuid}
++    invocation_id: {type: uuid}
++    project_id: {type: uuid}
++    unresolved_invocation_id: {type: uuid}
++    work_id: {type: uuid}
++    actor_id: {type: actor}
++    role_identity_contract: {type: enum, values: [v1, v2, unknown]}
++    workflow_id: {type: workflow}
++    step_execution_id: {type: uuid}
++    logical_context_id: {type: uuid}
++    native_source_instance_id: {type: uuid}
++    native_session_id: {type: uuid}
++    native_thread_id: {type: uuid}
++    native_agent_id: {type: uuid}
++    native_call_id: {type: uuid}
++    registration_revision: {type: uuid}
++    effective_start: {type: timestamp}
++    effective_end: {type: timestamp}
++    native_start_cursor: {type: count}
++    native_end_cursor: {type: count}
++    binding_basis: {type: enum, values: [explicit_dispatch, native_descendant, exclusive_pc_scope]}
++    runtime_provenance: {type: runtime}
++receipt:
++  required_keys: [schema, receipt_id, invocation_id, outcome, nonce]
++  fields:
++    schema: {type: enum, values: [pc_binding_receipt.v1]}
++    receipt_id: {type: uuid}
++    invocation_id: {type: uuid}
++    binding_id: {type: uuid}
++    step_execution_id: {type: uuid}
++    project_id: {type: uuid}
++    event_id: {type: uuid}
++    work_id: {type: uuid}
++    native_source_instance_id: {type: uuid}
++    native_session_id: {type: uuid}
++    native_thread_id: {type: uuid}
++    native_call_id: {type: uuid}
++    registration_revision: {type: uuid}
++    nonce: {type: uuid}
++    outcome: {type: enum, values: [committed, pending, blocked]}
++    operation: {type: enum, values: [bind, unbind, record]}
++rules:
++  - "Unknown canonical fields/types reject with safe codes, never reflected input."
++  - "UUIDs are opaque registered identities; arbitrary labels, paths and hashes are not IDs."
++  - "Semantic projections require actor. Native actor may remain unknown; recorder never supplies actor."
++  - "Resolved/conflict project has UUID; unresolved has its unique invocation scope only."
++  - "Source revisions are immutable history; projections are references, not additive measurements."
++  - "time_basis=source requires source_at. Missing usage is null/absent, not zero."
+--- /dev/null
++++ b/tools/observation_contract.py
+@@ -0,0 +1,374 @@
++#!/usr/bin/env python3
++"""Closed metadata-only contracts shared by helper and packaged receiver.
++
++No storage or native content parsing here. YAML owns field/type vocabularies.
++Public errors contain only fixed codes; never an offending key/value/exception.
++"""
++from __future__ import annotations
++
++import json
++import math
++import re
++import uuid
++from datetime import datetime, timezone
++from pathlib import Path
++
++from yaml_subset import loads
++
++SCHEMA_ROOT = Path(__file__).resolve().parents[1]
++SPEC = loads((SCHEMA_ROOT / "core/schemas/pc_observation.v1.yaml").read_text())
++MAX_BYTES = 262144
++MAX_RECORDS = 100
++MAX_DEPTH = 16
++MAX_STRING_BYTES = 8192
++MAX_COUNT = 2**63 - 1
++METRIC_LABELS = ("kind", "source_kind", "availability", "coverage", "attribution_scope")
++
++
++class ContractError(Exception):
++    """A fixed public diagnostic, deliberately without raw cause text."""
++
++    def __init__(self, code):
++        allowed = code if isinstance(code, str) and code in (
++            SPEC["error_codes"] + SPEC["input_error_codes"]) else "internal_error"
++        super().__init__(allowed)
++
++
++def canonical(value) -> str:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
++
++
++def opaque(value):
++    if not isinstance(value, str):
++        raise ContractError("invalid_identity")
++    try:
++        identity = uuid.UUID(value)
++    except (ValueError, AttributeError):
++        raise ContractError("invalid_identity") from None
++    if not identity.int or str(identity) != value:
++        raise ContractError("invalid_identity")
++    return value
++
++
++def new_id() -> str:
++    return str(uuid.uuid4())
++
++
++def timestamp(value):
++    if not isinstance(value, str) or not re.fullmatch(
++            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|\+00:00)", value):
++        raise ContractError("invalid_timestamp")
++    try:
++        nanos = _unix_nanos(value)
++    except ValueError:
++        raise ContractError("invalid_timestamp") from None
++    if not 0 <= nanos <= 2**64 - 1:
++        raise ContractError("invalid_timestamp")
++    return value
++
++
++def _unix_nanos(value):
++    date = datetime.fromisoformat(value.replace("Z", "+00:00")).replace(microsecond=0)
++    seconds = int(date.timestamp())
++    fraction = re.search(r"\.(\d+)", value)
++    return seconds * 10**9 + int((fraction[1] if fraction else "").ljust(9, "0"))
++
++
++def time_ns(value):
++    return _unix_nanos(timestamp(value))
++
++
++def now_utc() -> str:
++    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
++
++
++def _pairs(pairs):
++    result = {}
++    for key, value in pairs:
++        if key in result:
++            raise ContractError("duplicate_key")
++        result[key] = value
++    return result
++
++
++def parse_json(raw: bytes):
++    """Bound bytes, lexical nesting/string/numeric sizes before JSON construction."""
++    if not isinstance(raw, bytes) or len(raw) > MAX_BYTES:
++        raise ContractError("payload_too_large")
++    try:
++        text = raw.decode("utf-8")
++        depth, quoted, escaped, size = 0, False, False, 0
++        for char in text:
++            if quoted:
++                size += len(char.encode("utf-8"))
++                if size > MAX_STRING_BYTES:
++                    raise ContractError("string_too_large")
++                if escaped:
++                    escaped = False
++                elif char == "\\":
++                    escaped = True
++                elif char == '"':
++                    quoted = False
++            elif char == '"':
++                quoted, size = True, 0
++            elif char in "[{":
++                depth += 1
++                if depth > MAX_DEPTH:
++                    raise ContractError("json_too_deep")
++            elif char in "]}":
++                depth -= 1
++
++        def number(token):
++            if len(token) > 20:
++                raise ContractError("invalid_number")
++            value = int(token) if not any(c in token for c in ".eE") else float(token)
++            if isinstance(value, float) and not math.isfinite(value):
++                raise ContractError("invalid_number")
++            return value
++
++        def constant(_):
++            raise ContractError("invalid_number")
++
++        return json.loads(text, object_pairs_hook=_pairs, parse_int=number,
++                          parse_float=number, parse_constant=constant)
++    except (UnicodeError, ValueError, RecursionError):
++        raise ContractError("invalid_json") from None
++
++
++def _check(value, spec):
++    kind = spec["type"]
++    if kind == "enum":
++        if value not in spec["values"] or not isinstance(value, str):
++            raise ContractError("invalid_enum")
++    elif kind == "uuid":
++        opaque(value)
++    elif kind in ("count", "nullable_count"):
++        if value is None and kind == "nullable_count":
++            return
++        if type(value) is not int or not 0 <= value <= MAX_COUNT:
++            raise ContractError("invalid_count")
++    elif kind == "timestamp":
++        timestamp(value)
++    elif kind == "runtime":
++        validate_runtime(value)
++    elif kind == "usage_reportedness":
++        _object(value, SPEC["usage_reportedness"])
++    elif kind == "reason":
++        if value not in SPEC["reasons"]:
++            raise ContractError("invalid_reason")
++    elif kind == "semantic":
++        if safe_semantic(value) != value:
++            raise ContractError("unsafe_semantic")
++    elif kind == "semantic_event":
++        from telemetry import Schema
++        if not isinstance(value, str) or value not in Schema().event_types:
++            raise ContractError("invalid_semantic_event")
++    elif kind != "payload":
++        patterns = {
++            "actor": r"A[1-8]", "workflow": r"W[0-8]", "step": r"W[0-8]\.\d{1,2}",
++            "version": r"(?:unknown|[0-9]{1,6}(?:\.[0-9]{1,6}){0,3}(?:-r[0-9]{1,6})?)",
++            "commit": r"(?:[a-f0-9]{40}|[a-f0-9]{64})", "trace": r"[a-f0-9]{32}",
++            "span": r"[a-f0-9]{16}"}
++        if kind not in patterns or not isinstance(value, str) or not re.fullmatch(patterns[kind], value):
++            raise ContractError("invalid_field")
++        if kind in ("trace", "span") and int(value, 16) == 0:
++            raise ContractError("invalid_identity")
++
++
++def _object(value, spec):
++    if not isinstance(value, dict):
++        raise ContractError("expected_object")
++    if set(value) - set(spec["fields"]):
++        raise ContractError("unknown_field")
++    if set(spec["required_keys"]) - set(value):
++        raise ContractError("missing_field")
++    for key, item in value.items():
++        _check(item, spec["fields"][key])
++
++
++def validate_runtime(value):
++    _object(value, SPEC["runtime"])
++    return value
++
++
++def validate_binding(value):
++    _object(value, SPEC["binding"])
++    _project_scope(value)
++    if "actor_id" in value and "role_identity_contract" not in value:
++        raise ContractError("missing_role_contract")
++    if "effective_end" in value and time_ns(value["effective_end"]) < time_ns(value["effective_start"]):
++        raise ContractError("invalid_interval")
++    return value
++
++
++def validate_receipt(value):
++    _object(value, SPEC["receipt"])
++    if value.get("operation") == "bind" and "binding_id" not in value:
++        raise ContractError("missing_field")
++    if len(canonical(value).encode()) > 2048:
++        raise ContractError("receipt_too_large")
++    return value
++
++
++def _project_scope(value):
++    if ("project_id" in value) == ("unresolved_invocation_id" in value):
++        raise ContractError("invalid_project_scope")
++    if "unresolved_invocation_id" in value and value["unresolved_invocation_id"] != value["invocation_id"]:
++        raise ContractError("invalid_project_scope")
++
++
++def validate(value):
++    _object(value, SPEC)
++    _project_scope(value)
++    if (value["project_identity_status"] == "unresolved") != ("unresolved_invocation_id" in value):
++        raise ContractError("invalid_project_scope")
++    if value["time_basis"] == "source" and "source_at" not in value:
++        raise ContractError("missing_source_time")
++    if value["kind"] == "semantic_projection" and "actor_id" not in value:
++        raise ContractError("semantic_actor_required")
++    if value["kind"] == "semantic_projection" and (
++            value["source_kind"] not in ("semantic", "imported") or value["availability"] != "semantic"):
++        raise ContractError("invalid_semantic_source")
++    if "actor_id" in value and "role_identity_contract" not in value:
++        raise ContractError("missing_role_contract")
++    if value["attribution_scope"] == "step" and not all(
++            key in value for key in ("actor_id", "step_execution_id", "work_id")):
++        raise ContractError("invalid_attribution")
++    _object(value["payload"], SPEC["payloads"][value["kind"]])
++    if value["kind"] == "usage":
++        payload = value["payload"]
++        for field, state in payload.get("field_reportedness", {}).items():
++            if state == "unavailable" and payload.get(field) is not None:
++                raise ContractError("invalid_reportedness")
++            if state == "reported" and payload.get(field) is None:
++                raise ContractError("invalid_reportedness")
++    if value["kind"] == "semantic_projection":
++        event = value["payload"].get("event")
++        if event and (event["actor_id"] != value["actor_id"] or
++                      event["event_type"] != value["payload"]["event_type"] or
++                      event["event_id"] != value["payload"]["event_id"]):
++            raise ContractError("semantic_conflict")
++    # Canonical serialization is also the equality basis. No raw fields are hashed.
++    canonical(value)
++    return value
++
++
++def safe_semantic(event, *, registered_work_id=None):
++    """Select legacy metadata BEFORE the combined recorder writes either store.
++
++    Required unsafe identifiers must be explicitly replaced with registered UUIDs
++    by the caller. Standalone telemetry.record keeps its original permissive v1.
++    Free text refs/reasons are optional and dropped, never hashed or exported.
++    """
++    from telemetry import Schema
++    if not isinstance(event, dict):
++        raise ContractError("invalid_semantic")
++    if registered_work_id is not None and (
++            not isinstance(registered_work_id, str) or
++            not re.fullmatch(r"PRD-[A-Za-z0-9][A-Za-z0-9._-]{0,159}", registered_work_id)):
++        raise ContractError("unregistered_identity")
++    schema = Schema()
++    event_type = event.get("event_type")
++    if not isinstance(event_type, str) or event_type not in schema.event_types:
++        raise ContractError("invalid_semantic_event")
++    selected = {}
++    required = set(schema.required_for(event_type))
++    for key, value in event.items():
++        spec = schema.spec(event_type, key)
++        if spec is None:
++            continue  # selection, not serialization of an arbitrary metadata bag
++        if key in ("schema", "event_type") and not isinstance(value, str):
++            raise ContractError("invalid_semantic")
++        if key in ("reason", "evidence_ref", "ref", "action", "tool"):
++            if key not in required:
++                continue
++            opaque(value)
++        elif spec["type"] == "string" and key not in ("schema", "event_type"):
++            if not isinstance(value, str):
++                raise ContractError("invalid_semantic")
++            if key == "ts":
++                timestamp(value)
++            elif key in ("workflow_id", "step_id", "detected_in_step", "origin_step",
++                         "from_step", "to_step", "suspected_origin_step"):
++                _check(value, {"type": "workflow" if key == "workflow_id" else "step"})
++            elif key in ("work_id", "origin_work_id", "corrects"):
++                if value != "kickoff" and value != registered_work_id and \
++                        not re.fullmatch(r"PRD-[a-f0-9]{32}", value or ""):
++                    raise ContractError("unregistered_identity")
++            elif key == "harness":
++                _check(value, {"type": "enum", "values": ["opencode", "codex", "copilot", "unknown"]})
++            elif key in ("model_profile", "model_tier"):
++                _check(value, {"type": "enum", "values": [
++                    "default", "balanced", "fast", "deep-reasoning", "high", "medium", "low", "unknown"]})
++            elif key == "estimation_method":
++                _check(value, {"type": "enum", "values": ["char_div_4", "char_div_4_unicode_v1"]})
++            elif key != "trace_id" or value != registered_work_id:
++                opaque(value)
++        elif spec["type"] == "list":
++            if not isinstance(value, list) or len(value) > 100:
++                raise ContractError("invalid_identity")
++            for item in value:
++                opaque(item)
++        elif spec["type"] == "integer":
++            _check(value, {"type": "count"})
++        selected[key] = value
++    # Avoid legacy validator reflection of payloads at the new privacy boundary.
++    if schema.validate_event(selected, selected.get("work_id")):
++        raise ContractError("invalid_semantic")
++    return selected
++
++
++def usage_totals(payload):
++    basis = payload["accounting_basis"]
++    if basis == "inclusive":
++        incoming, outgoing = payload.get("input"), payload.get("output")
++    elif basis in ("disjoint", "harness_normalized_context_adjustable"):
++        inputs = [payload.get(k) for k in ("input", "cache_read", "cache_write")]
++        outputs = [payload.get(k) for k in ("output", "reasoning")]
++        incoming = sum(inputs) if all(x is not None for x in inputs) else None
++        outgoing = sum(outputs) if all(x is not None for x in outputs) else None
++    else:
++        incoming = outgoing = None
++    total = incoming + outgoing if incoming is not None and outgoing is not None else None
++    if any(n is not None and n > MAX_COUNT for n in (incoming, outgoing, total)):
++        raise ContractError("count_overflow")
++    return {"input": incoming, "output": outgoing, "total": total}
++
++
++def measure_size(text, *, scope="pc_pack_subset"):
++    """Transient input only. Output is size metadata, never a content fingerprint."""
++    if not isinstance(text, str) or scope not in ("pc_pack_subset", "full_native", "transferred_envelope"):
++        raise ContractError("invalid_size_input")
++    return {"bytes": len(text.encode("utf-8")), "codepoints": len(text),
++            "estimated_tokens": (len(text) + 3) // 4,
++            "method": "char_div_4_unicode_v1", "scope": scope}
++
++
++def metric_labels(observation):
++    validate(observation)
++    return {key: observation[key] for key in METRIC_LABELS}
++
++
++def _nanos(value):
++    return str(time_ns(value))
++
++
++def otlp_logs(records):
++    """Fixed PC logs profile, not a general OTLP implementation."""
++    if not 1 <= len(records) <= MAX_RECORDS:
++        raise ContractError("invalid_record_count")
++    logs = []
++    for value in records:
++        validate(value)
++        log = {"timeUnixNano": _nanos(value.get("source_at", value["observed_at"])),
++               "observedTimeUnixNano": _nanos(value["observed_at"]),
++               "body": {"stringValue": canonical(value)}}
++        if "trace_id" in value:
++            log["traceId"] = value["trace_id"]
++        if "span_id" in value:
++            log["spanId"] = value["span_id"]
++        logs.append(log)
++    return {"resourceLogs": [{"resource": {"attributes": [
++        {"key": "service.name", "value": {"stringValue": "product-coach"}}]},
++        "scopeLogs": [{"scope": {"name": "productcoach.observability", "version": "1"},
++                       "logRecords": logs}]}]}
+--- /dev/null
++++ b/tools/observation_state.py
+@@ -0,0 +1,587 @@
++#!/usr/bin/env python3
++"""Transactional local receipts/outbox and private identity coordination (stdlib).
++
++SQLite FULL commits precede delivery. No background drain, TTL or source scan.
++Paths/continuity aliases stay in this private registry, never observation bodies.
++"""
++from __future__ import annotations
++
++import contextlib
++import json
++import os
++import random
++import re
++import sqlite3
++import time
++from pathlib import Path
++
++from observation_contract import (
++    ContractError, canonical, new_id, opaque, validate, validate_binding, validate_receipt,
++)
++
++QUEUE_STATES = ("pending", "in_flight", "acked", "retry_due", "blocked", "uncertain_partial")
++WARNING_CODES = ("service_unavailable", "docker_unavailable", "storage_unavailable",
++                 "storage_busy", "permission_denied", "ownership_unknown", "identity_conflict")
++WARNING_CONTRACT = "pc-warning.v1"
++
++
++class State:
++    def __init__(self, path: Path, *, clock=time.time, jitter=None):
++        self.path = Path(path)
++        self.clock = clock
++        self.jitter = jitter or (lambda: random.uniform(0.8, 1.2))
++        try:
++            self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
++            self.db = sqlite3.connect(self.path, timeout=0.1, isolation_level=None)
++            os.chmod(self.path, 0o600)
++            self.db.row_factory = sqlite3.Row
++            self.db.execute("PRAGMA synchronous=FULL")
++            self.db.execute("PRAGMA busy_timeout=100")
++            version = self.db.execute("PRAGMA user_version").fetchone()[0]
++            if version not in (0, 1):
++                raise ContractError("state_revision_unsupported")
++            self.db.executescript("""
++                CREATE TABLE IF NOT EXISTS observations (
++                    namespace TEXT NOT NULL, record_id TEXT NOT NULL, measurement_id TEXT NOT NULL,
++                    revision INTEGER, body TEXT NOT NULL, compare_body TEXT NOT NULL,
++                    source_key TEXT, state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
++                    due REAL NOT NULL DEFAULT 0, lease_id TEXT, lease_until REAL,
++                    cursor_source TEXT, cursor_seq INTEGER, ack_at REAL, reason TEXT,
++                    PRIMARY KEY(namespace,record_id),
++                    UNIQUE(namespace,source_key,revision));
++                CREATE TABLE IF NOT EXISTS warnings (
++                    contract TEXT NOT NULL, code TEXT NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0,
++                    observed_at REAL NOT NULL, PRIMARY KEY(contract,code));
++                CREATE TABLE IF NOT EXISTS cursors (source TEXT PRIMARY KEY, sequence INTEGER NOT NULL);
++                CREATE TABLE IF NOT EXISTS leases (name TEXT PRIMARY KEY, owner TEXT, expires REAL);
++                CREATE TABLE IF NOT EXISTS projects (
++                    project_id TEXT PRIMARY KEY, anchor TEXT UNIQUE,
++                    device INTEGER, inode INTEGER, status TEXT NOT NULL);
++                CREATE TABLE IF NOT EXISTS checkouts (
++                    anchor TEXT PRIMARY KEY, checkout_id TEXT NOT NULL);
++                CREATE TABLE IF NOT EXISTS mappings (
++                    namespace TEXT NOT NULL, kind TEXT NOT NULL, logical_id TEXT NOT NULL,
++                    mapped_id TEXT NOT NULL, PRIMARY KEY(namespace,kind,logical_id),
++                    UNIQUE(kind,mapped_id));
++                CREATE TABLE IF NOT EXISTS invocations (
++                    id TEXT PRIMARY KEY, body TEXT NOT NULL, project_anchor TEXT NOT NULL);
++                CREATE TABLE IF NOT EXISTS bindings (
++                    id TEXT PRIMARY KEY, body TEXT NOT NULL, receipt TEXT NOT NULL,
++                    ended_at TEXT, acknowledged INTEGER NOT NULL DEFAULT 0);
++                CREATE TABLE IF NOT EXISTS snapshots (
++                    source TEXT NOT NULL, request_id TEXT NOT NULL, attempt INTEGER NOT NULL,
++                    body TEXT NOT NULL, PRIMARY KEY(source,request_id,attempt));
++                CREATE TABLE IF NOT EXISTS semantics (
++                    namespace TEXT NOT NULL, event_id TEXT NOT NULL, body TEXT NOT NULL,
++                    receipt TEXT NOT NULL, complete INTEGER NOT NULL DEFAULT 0,
++                    PRIMARY KEY(namespace,event_id));
++                PRAGMA user_version=1;
++            """)
++        except (OSError, sqlite3.Error):
++            if hasattr(self, "db"):
++                self.db.close()
++            raise ContractError("storage_unavailable") from None
++
++    def close(self):
++        self.db.close()
++
++    @contextlib.contextmanager
++    def transaction(self):
++        try:
++            self.db.execute("BEGIN IMMEDIATE")
++            yield
++            self.db.execute("COMMIT")
++        except sqlite3.Error as exc:
++            if self.db.in_transaction:
++                self.db.execute("ROLLBACK")
++            code = "storage_busy" if "locked" in str(exc) else "storage_unavailable"
++            raise ContractError(code) from None
++        except Exception:
++            if self.db.in_transaction:
++                self.db.execute("ROLLBACK")
++            raise
++
++    @staticmethod
++    def namespace(value):
++        return value.get("project_id") or value["unresolved_invocation_id"]
++
++    @classmethod
++    def dedup_namespace(cls, value):
++        project = cls.namespace(value)
++        if value["kind"] == "semantic_projection":
++            return project + "/semantic/" + value.get("work_id", "kickoff")
++        return project + "/" + value["source_instance_id"]
++
++    def enqueue(self, value, *, source_key=None, cursor=None):
++        """Return persisted original receipt on replay, BEFORE generating new facts."""
++        validate(value)
++        namespace = self.dedup_namespace(value)
++        if source_key is not None:
++            opaque(source_key)
++        if cursor:
++            if not isinstance(cursor, dict) or set(cursor) != {"source_id", "sequence"}:
++                raise ContractError("invalid_cursor")
++            opaque(cursor["source_id"])
++            if cursor["source_id"] != value["source_instance_id"]:
++                raise ContractError("invalid_cursor")
++            if type(cursor["sequence"]) is not int or not 0 <= cursor["sequence"] < 2**63:
++                raise ContractError("invalid_cursor")
++        body = canonical(value)
++        comparison = canonical({k: v for k, v in value.items() if k not in ("observed_at", "record_id")})
++        revision = value.get("source_revision")
++        with self.transaction():
++            old = self.db.execute(
++                "SELECT * FROM observations WHERE namespace=? AND record_id=?", (namespace, value["record_id"])
++            ).fetchone()
++            if old:
++                if old["body"] != body:
++                    raise ContractError("record_conflict")
++                return json.loads(old["body"])
++            if source_key:
++                revisions = self.db.execute("""SELECT revision FROM observations
++                    WHERE namespace=? AND source_key=?""", (namespace, source_key)).fetchall()
++                if revisions and (revision is None or any(row["revision"] is None for row in revisions)) and \
++                        any(row["revision"] != revision for row in revisions):
++                    raise ContractError("source_conflict")
++                old = self.db.execute(
++                    "SELECT * FROM observations WHERE namespace=? AND source_key=? AND revision IS ?",
++                    (namespace, source_key, revision)).fetchone()
++                if old:
++                    if old["compare_body"] != comparison:
++                        raise ContractError("source_conflict")
++                    return json.loads(old["body"])
++            existing = self.db.execute(
++                "SELECT * FROM observations WHERE namespace=? AND measurement_id=? AND revision IS ?",
++                (namespace, value["measurement_id"], revision)).fetchone()
++            if existing and existing["compare_body"] != comparison:
++                raise ContractError("revision_conflict")
++            if existing:
++                return json.loads(existing["body"])
++            supersedes = value.get("supersedes_record_id")
++            if supersedes:
++                old = self.db.execute(
++                    "SELECT * FROM observations WHERE namespace=? AND record_id=?", (namespace, supersedes)
++                ).fetchone()
++                if not old or old["measurement_id"] != value["measurement_id"] or revision is None or \
++                        old["revision"] is None or revision <= old["revision"]:
++                    raise ContractError("invalid_revision")
++            self.db.execute("""
++                INSERT INTO observations(namespace,record_id,measurement_id,revision,body,compare_body,
++                    source_key,state,cursor_source,cursor_seq) VALUES(?,?,?,?,?,?,?,?,?,?)
++            """, (namespace, value["record_id"], value["measurement_id"], revision, body, comparison,
++                  source_key, "pending", cursor.get("source_id") if cursor else None,
++                  cursor.get("sequence") if cursor else None))
++        return value
++
++    def current_measurement(self, value):
++        rows = self.db.execute(
++            "SELECT body,revision FROM observations WHERE namespace=? AND measurement_id=?",
++            (self.dedup_namespace(value), value["measurement_id"])).fetchall()
++        if not rows:
++            return None
++        if len(rows) > 1 and any(row["revision"] is None for row in rows):
++            raise ContractError("ordering_unknown")
++        return json.loads(max(rows, key=lambda row: row["revision"] or 0)["body"])
++
++    def claim(self, *, limit=100, lease_seconds=2.0):
++        if not 1 <= limit <= 100 or not 0 < lease_seconds <= 30:
++            raise ContractError("invalid_budget")
++        now, lease = self.clock(), new_id()
++        with self.transaction():
++            self.db.execute("""UPDATE observations SET state='retry_due',due=?,lease_id=NULL,lease_until=NULL
++                WHERE state='in_flight' AND lease_until<=?""", (now, now))
++            rows = self.db.execute("""SELECT rowid,body FROM observations
++                WHERE state IN ('pending','retry_due') AND due<=? ORDER BY rowid LIMIT ?""",
++                                   (now, limit)).fetchall()
++            self.db.executemany("""UPDATE observations SET state='in_flight',lease_id=?,lease_until=?
++                WHERE rowid=?""", [(lease, now + lease_seconds, row["rowid"]) for row in rows])
++        return {"lease_id": lease, "records": [json.loads(row["body"]) for row in rows]}
++
++    def release_tail(self, lease_id, keep):
++        """Return unsent batch tail unchanged; oversize singleton is handled by finish."""
++        with self.transaction():
++            rows = self.db.execute(
++                "SELECT rowid FROM observations WHERE lease_id=? ORDER BY rowid", (lease_id,)).fetchall()
++            self.db.executemany(
++                "UPDATE observations SET state='pending',lease_id=NULL,lease_until=NULL WHERE rowid=?",
++                [(row["rowid"],) for row in rows[keep:]])
++
++    def finish(self, lease_id, state, *, reason="none", retry_after=0):
++        opaque(lease_id)
++        if state not in ("acked", "retry_due", "blocked", "uncertain_partial"):
++            raise ContractError("invalid_delivery_state")
++        if reason not in ("none", "transport_unavailable", "contract_invalid", "ownership_unknown",
++                          "record_conflict", "payload_too_large", "partial_success", "permission_denied"):
++            raise ContractError("invalid_reason")
++        now = self.clock()
++        with self.transaction():
++            rows = self.db.execute(
++                "SELECT * FROM observations WHERE lease_id=? AND state='in_flight'", (lease_id,)).fetchall()
++            if not rows or any(row["lease_until"] <= now for row in rows):
++                raise ContractError("lease_expired")
++            for row in rows:
++                attempts = row["attempts"] + 1
++                delay = max(min(300, (2 ** min(attempts - 1, 9)) * self.jitter()), retry_after)
++                self.db.execute("""UPDATE observations SET state=?,attempts=?,due=?,lease_id=NULL,
++                    lease_until=NULL,reason=?,ack_at=? WHERE namespace=? AND record_id=?""",
++                                (state, attempts, now + delay, reason, now if state == "acked" else None,
++                                 row["namespace"], row["record_id"]))
++            # Advance a source watermark only through acknowledged queued records.
++            if state == "acked":
++                sources = {row["cursor_source"] for row in rows if row["cursor_source"]}
++                for source in sources:
++                    pending = self.db.execute("""SELECT MIN(cursor_seq) FROM observations
++                        WHERE cursor_source=? AND state!='acked'""", (source,)).fetchone()[0]
++                    maximum = self.db.execute("""SELECT MAX(cursor_seq) FROM observations
++                        WHERE cursor_source=? AND state='acked' AND (? IS NULL OR cursor_seq<?)""",
++                                              (source, pending, pending)).fetchone()[0]
++                    if maximum is not None:
++                        self.db.execute("""INSERT INTO cursors VALUES(?,?) ON CONFLICT(source)
++                            DO UPDATE SET sequence=MAX(sequence,excluded.sequence)""", (source, maximum))
++
++    def cursors(self):
++        return {row["source"]: row["sequence"] for row in self.db.execute("SELECT * FROM cursors")}
++
++    def record_state(self, record_id):
++        opaque(record_id)
++        row = self.db.execute("SELECT state FROM observations WHERE record_id=?", (record_id,)).fetchone()
++        return row["state"] if row else None
++
++    def status(self):
++        counts = {state: 0 for state in QUEUE_STATES}
++        counts.update({row["state"]: row["n"] for row in self.db.execute(
++            "SELECT state,COUNT(*) AS n FROM observations GROUP BY state")})
++        return {"schema": "pc_observation_status.v1", "as_of": self.clock(), "scope": "local_ledger",
++                "observations": sum(counts.values()), "queue": counts,
++                "backlog": sum(n for state, n in counts.items() if state != "acked"),
++                "pending_semantics": self.db.execute(
++                    "SELECT COUNT(*) FROM semantics WHERE complete=0").fetchone()[0],
++                "warnings": [dict(row) for row in self.db.execute(
++                    "SELECT code,acknowledged,observed_at FROM warnings ORDER BY code")],
++                "storage_bytes": self.path.stat().st_size}
++
++    def warn(self, code):
++        if code not in WARNING_CODES:
++            raise ContractError("invalid_warning")
++        with self.transaction():
++            self.db.execute("""INSERT INTO warnings(contract,code,observed_at) VALUES(?,?,?)
++                ON CONFLICT(contract,code) DO UPDATE SET observed_at=excluded.observed_at""",
++                            (WARNING_CONTRACT, code, self.clock()))
++            row = self.db.execute("SELECT acknowledged FROM warnings WHERE contract=? AND code=?",
++                                  (WARNING_CONTRACT, code)).fetchone()
++        return {"code": code, "notify": not bool(row[0]), "as_of": self.clock()}
++
++    def ack_warning(self, code):
++        if code not in WARNING_CODES:
++            raise ContractError("invalid_warning")
++        with self.transaction():
++            self.db.execute("""INSERT INTO warnings VALUES(?,?,1,?)
++                ON CONFLICT(contract,code) DO UPDATE SET acknowledged=1,observed_at=excluded.observed_at""",
++                            (WARNING_CONTRACT, code, self.clock()))
++
++    def acquire_lease(self, name, *, seconds=2.0):
++        if name not in ("lifecycle", "startup") or not 0 < seconds <= 30:
++            raise ContractError("invalid_lease")
++        owner, now = new_id(), self.clock()
++        with self.transaction():
++            row = self.db.execute("SELECT * FROM leases WHERE name=?", (name,)).fetchone()
++            if row and row["expires"] > now:
++                raise ContractError("lifecycle_busy")
++            self.db.execute("INSERT OR REPLACE INTO leases VALUES(?,?,?)", (name, owner, now + seconds))
++        return owner
++
++    def release_lease(self, name, owner):
++        opaque(owner)
++        if name not in ("lifecycle", "startup"):
++            raise ContractError("invalid_lease")
++        with self.transaction():
++            self.db.execute("DELETE FROM leases WHERE name=? AND owner=?", (name, owner))
++
++    @contextlib.contextmanager
++    def lease(self, name, *, seconds=2.0):
++        owner, now = self.acquire_lease(name, seconds=seconds), self.clock()
++        try:
++            yield owner
++            if self.clock() >= now + seconds:
++                raise ContractError("lease_expired")
++        finally:
++            self.release_lease(name, owner)
++
++    def map_otlp(self, namespace, logical_trace, logical_span):
++        opaque(namespace)
++        opaque(logical_trace)
++        opaque(logical_span)
++        result = {}
++        with self.transaction():
++            for kind, logical, width in (("trace", logical_trace, 32), ("span", logical_span, 16)):
++                row = self.db.execute("""SELECT mapped_id FROM mappings
++                    WHERE namespace=? AND kind=? AND logical_id=?""", (namespace, kind, logical)).fetchone()
++                if row:
++                    mapped = row[0]
++                else:
++                    for _ in range(5):
++                        mapped = new_id().replace("-", "")[:width]
++                        if not self.db.execute("SELECT 1 FROM mappings WHERE kind=? AND mapped_id=?",
++                                               (kind, mapped)).fetchone():
++                            break
++                    else:
++                        raise ContractError("identity_collision")
++                    self.db.execute("INSERT INTO mappings VALUES(?,?,?,?)", (namespace, kind, logical, mapped))
++                result[kind + "_id"] = mapped
++        return result
++
++    def register_native_id(self, source_instance_id, kind, native_id):
++        """Private native-ID alias → opaque UUID; never a content fingerprint.
++
++        Accept only documented UUID/hex and host-generated prefixed ID shapes.
++        This is not a way to register arbitrary labels/text/paths/account names.
++        Unknown custom shapes need an explicit producer-owned opaque receipt.
++        """
++        opaque(source_instance_id)
++        if kind not in ("session", "thread", "agent", "request", "attempt", "context", "event", "call"):
++            raise ContractError("invalid_identity")
++        if not isinstance(native_id, str) or not re.fullmatch(
++                r"(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|"
++                r"(?:ses|session|thread|agent|req|request|attempt|ctx|context|evt|event|call|msg)_[A-Za-z0-9]{8,64})",
++                native_id):
++            raise ContractError("invalid_identity")
++        mapped_kind = "native_" + kind
++        with self.transaction():
++            row = self.db.execute("""SELECT mapped_id FROM mappings
++                WHERE namespace=? AND kind=? AND logical_id=?""",
++                                  (source_instance_id, mapped_kind, native_id)).fetchone()
++            if row:
++                return row[0]
++            identity = new_id()
++            self.db.execute("INSERT INTO mappings VALUES(?,?,?,?)",
++                            (source_instance_id, mapped_kind, native_id, identity))
++        return identity
++
++    def register_work(self, project_namespace, work_id, project_root):
++        """Resolve only an explicitly named canonical PRD, never scan directories."""
++        import uuid
++        opaque(project_namespace)
++        if not isinstance(work_id, str):
++            raise ContractError("unregistered_identity")
++        if re.fullmatch(r"PRD-[a-f0-9]{32}", work_id):
++            return opaque(str(uuid.UUID(work_id[4:])))
++        if not re.fullmatch(r"PRD-[A-Za-z0-9][A-Za-z0-9._-]{0,159}", work_id) or not (
++                Path(project_root) / "docs/product/v4/PRDs" / (work_id + ".md")).is_file():
++            raise ContractError("unregistered_identity")
++        with self.transaction():
++            row = self.db.execute("""SELECT mapped_id FROM mappings
++                WHERE namespace=? AND kind='work' AND logical_id=?""", (project_namespace, work_id)).fetchone()
++            if row:
++                return row[0]
++            identity = new_id()
++            self.db.execute("INSERT INTO mappings VALUES(?,?,?,?)", (project_namespace, "work", work_id, identity))
++        return identity
++
++    def save_invocation(self, value, *, project_root):
++        with self.transaction():
++            self.db.execute("INSERT INTO invocations VALUES(?,?,?)",
++                            (value["invocation_id"], canonical(value), str(Path(project_root).resolve())))
++
++    def invocation_project(self, identity):
++        opaque(identity)
++        row = self.db.execute("SELECT project_anchor FROM invocations WHERE id=?", (identity,)).fetchone()
++        if row is None:
++            raise ContractError("invocation_unknown")
++        return Path(row[0])
++
++    def invocation(self, identity):
++        opaque(identity)
++        row = self.db.execute("SELECT body FROM invocations WHERE id=?", (identity,)).fetchone()
++        if not row:
++            raise ContractError("invocation_unknown")
++        return json.loads(row[0])
++
++    def bind(self, value, *, event_id=None):
++        validate_binding(value)
++        if event_id is not None:
++            opaque(event_id)
++        invocation = self.invocation(value["invocation_id"])
++        if self.namespace(value) != self.namespace(invocation):
++            raise ContractError("binding_scope_conflict")
++        if value["runtime_provenance"] != invocation["runtime_provenance"]:
++            raise ContractError("binding_runtime_conflict")
++        body = canonical(value)
++        with self.transaction():
++            row = self.db.execute("SELECT * FROM bindings WHERE id=?", (value["binding_id"],)).fetchone()
++            if row:
++                if row["body"] != body:
++                    raise ContractError("binding_conflict")
++                receipt = json.loads(row["receipt"])
++                if event_id is not None and receipt.get("event_id") != event_id:
++                    raise ContractError("binding_conflict")
++                return receipt
++            receipt = {"schema": "pc_binding_receipt.v1", "receipt_id": new_id(), "nonce": new_id(),
++                       "invocation_id": value["invocation_id"], "binding_id": value["binding_id"],
++                       "outcome": "committed", "operation": "bind"}
++            if event_id is not None:
++                receipt["event_id"] = event_id
++            for key in ("project_id", "work_id", "step_execution_id", "native_source_instance_id", "native_session_id",
++                        "native_thread_id", "native_call_id", "registration_revision"):
++                if key in value:
++                    receipt[key] = value[key]
++            validate_receipt(receipt)
++            self.db.execute("INSERT INTO bindings(id,body,receipt,ended_at) VALUES(?,?,?,?)",
++                            (value["binding_id"], body, canonical(receipt), value.get("effective_end")))
++        return receipt
++
++    def acknowledge_binding(self, receipt, issuer):
++        """Native adapter passes verified host issuer tuple, never model arguments.
++
++        This ledger check is necessary, not sufficient, for native trust/locality.
++        S4 must establish the approved local channel before calling this method.
++        """
++        validate_receipt(receipt)
++        if receipt.get("operation") != "bind" or "binding_id" not in receipt:
++            raise ContractError("receipt_conflict")
++        keys = ("native_source_instance_id", "native_session_id", "native_thread_id",
++                "native_call_id", "registration_revision")
++        if not isinstance(issuer, dict) or set(issuer) != set(keys):
++            raise ContractError("issuer_unknown")
++        for key in keys:
++            opaque(issuer[key])
++            if receipt.get(key) != issuer[key]:
++                raise ContractError("issuer_conflict")
++        with self.transaction():
++            row = self.db.execute("SELECT * FROM bindings WHERE id=?", (receipt["binding_id"],)).fetchone()
++            if not row or row["receipt"] != canonical(receipt) or row["ended_at"]:
++                raise ContractError("receipt_conflict")
++            self.db.execute("UPDATE bindings SET acknowledged=1 WHERE id=?", (receipt["binding_id"],))
++        return receipt
++
++    def unbind(self, binding_id, effective_end):
++        from observation_contract import timestamp, time_ns
++        opaque(binding_id)
++        timestamp(effective_end)
++        with self.transaction():
++            row = self.db.execute("SELECT * FROM bindings WHERE id=?", (binding_id,)).fetchone()
++            if not row:
++                raise ContractError("binding_unknown")
++            value = json.loads(row["body"])
++            if time_ns(effective_end) < time_ns(value["effective_start"]) or \
++                    (row["ended_at"] and time_ns(row["ended_at"]) != time_ns(effective_end)):
++                raise ContractError("binding_conflict")
++            self.db.execute("UPDATE bindings SET ended_at=? WHERE id=?", (effective_end, binding_id))
++
++    def snapshot(self, binding_id, request_id, attempt, *, require_ack=False,
++                 dispatched_at=None, native_cursor=None):
++        """Immutable dispatch snapshot. Ended scopes cannot create NEW snapshots."""
++        from observation_contract import time_ns
++        opaque(binding_id)
++        opaque(request_id)
++        if type(attempt) is not int or attempt < 1:
++            raise ContractError("invalid_attempt")
++        if dispatched_at is not None:
++            time_ns(dispatched_at)
++        if native_cursor is not None and (type(native_cursor) is not int or not 0 <= native_cursor < 2**63):
++            raise ContractError("invalid_cursor")
++        with self.transaction():
++            row = self.db.execute("SELECT * FROM bindings WHERE id=?", (binding_id,)).fetchone()
++            if not row:
++                raise ContractError("binding_unknown")
++            value = json.loads(row["body"])
++            source = value["native_source_instance_id"]
++            old = self.db.execute(
++                "SELECT body FROM snapshots WHERE source=? AND request_id=? AND attempt=?",
++                (source, request_id, attempt)).fetchone()
++            if old:
++                old_value = json.loads(old[0])
++                if old_value["binding_id"] != binding_id:
++                    raise ContractError("snapshot_conflict")
++                if (dispatched_at is not None and old_value.get("dispatched_at") != dispatched_at) or \
++                        (native_cursor is not None and old_value.get("native_cursor") != native_cursor):
++                    raise ContractError("snapshot_conflict")
++                return old_value
++            if row["ended_at"] or (require_ack and not row["acknowledged"]):
++                raise ContractError("binding_inactive")
++            if dispatched_at is not None and time_ns(dispatched_at) < time_ns(value["effective_start"]):
++                raise ContractError("binding_inactive")
++            if any(key in value for key in ("native_start_cursor", "native_end_cursor")) and native_cursor is None:
++                raise ContractError("dispatch_snapshot_required")
++            if native_cursor is not None and (
++                    native_cursor < value.get("native_start_cursor", 0) or
++                    native_cursor > value.get("native_end_cursor", 2**63 - 1)):
++                raise ContractError("binding_inactive")
++            candidates = self.db.execute("SELECT body FROM bindings WHERE ended_at IS NULL").fetchall()
++            for candidate in candidates:
++                other = json.loads(candidate[0])
++                same_native = all(other.get(k) == value.get(k) for k in (
++                    "native_source_instance_id", "native_session_id", "native_thread_id"))
++                if same_native and other["binding_id"] != binding_id:
++                    raise ContractError("ambiguous_binding")
++            snapshot = {**value, "native_request_id": request_id, "attempt": attempt}
++            if dispatched_at is not None:
++                snapshot["dispatched_at"] = dispatched_at
++            if native_cursor is not None:
++                snapshot["native_cursor"] = native_cursor
++            self.db.execute("INSERT INTO snapshots VALUES(?,?,?,?)",
++                            (source, request_id, attempt, canonical(snapshot)))
++        return snapshot
++
++    def observation_scope(self, value):
++        """Check registered native scope; precise attribution needs dispatch snapshot."""
++        from observation_contract import time_ns
++        binding_id = value.get("binding_id")
++        if binding_id is None:
++            raise ContractError("scope_unregistered")
++        row = self.db.execute("SELECT * FROM bindings WHERE id=?", (binding_id,)).fetchone()
++        if not row:
++            raise ContractError("scope_unregistered")
++        binding = json.loads(row["body"])
++        if binding["invocation_id"] != value["invocation_id"] or \
++                binding["native_source_instance_id"] != value["source_instance_id"] or \
++                self.namespace(binding) != self.namespace(value):
++            raise ContractError("binding_scope_conflict")
++        for key in ("native_session_id", "native_thread_id", "native_agent_id"):
++            if binding.get(key) != value.get(key):
++                raise ContractError("binding_scope_conflict")
++        snapshot = None
++        if "native_request_id" in value and "native_attempt_number" in value:
++            stored = self.db.execute(
++                "SELECT body FROM snapshots WHERE source=? AND request_id=? AND attempt=?",
++                (value["source_instance_id"], value["native_request_id"], value["native_attempt_number"])
++            ).fetchone()
++            snapshot = json.loads(stored[0]) if stored else None
++            if snapshot and snapshot["binding_id"] != binding_id:
++                raise ContractError("snapshot_conflict")
++        if not snapshot and row["ended_at"]:
++            raise ContractError("binding_inactive")
++        if snapshot is None and "source_at" in value and \
++                time_ns(value["source_at"]) < time_ns(binding["effective_start"]):
++            raise ContractError("binding_inactive")
++        if value["attribution_scope"] == "step" or "actor_id" in value:
++            if snapshot is None:
++                raise ContractError("dispatch_snapshot_required")
++            for key in ("actor_id", "role_identity_contract", "step_execution_id", "workflow_id", "work_id"):
++                if key in value and value[key] != snapshot.get(key):
++                    raise ContractError("snapshot_conflict")
++        elif value["attribution_scope"] == "work" and value.get("work_id") != binding.get("work_id"):
++            raise ContractError("binding_scope_conflict")
++        evidence = snapshot or binding
++        for key in ("work_id", "workflow_id", "step_execution_id", "logical_context_id", "runtime_provenance"):
++            if key in value and value[key] != evidence.get(key):
++                raise ContractError("binding_scope_conflict")
++        if snapshot is None and "work_id" in value:
++            for candidate in self.db.execute("SELECT body FROM bindings WHERE ended_at IS NULL"):
++                other = json.loads(candidate[0])
++                if all(other.get(key) == binding.get(key) for key in (
++                        "native_source_instance_id", "native_session_id", "native_thread_id")) and \
++                        other.get("work_id") != binding.get("work_id"):
++                    raise ContractError("ambiguous_binding")
++        return snapshot or binding
++
++
++def open_state(observability_root: Path, project_root: Path):
++    """Explicit roots only. Never resolves HOME or silently reports durable capture."""
++    for path, scope in ((Path(observability_root) / "state.sqlite3", "global"),
++                        (Path(project_root) / ".productcoach/observability/outbox.sqlite3", "project_fallback")):
++        try:
++            return State(path), scope
++        except ContractError as exc:
++            if str(exc) != "storage_unavailable":
++                raise
++    raise ContractError("storage_unavailable")
+--- /dev/null
++++ b/tools/observability.py
+@@ -0,0 +1,641 @@
++#!/usr/bin/env python3
++"""Metadata-only PC invocation/semantic recorder and bounded offline outbox client.
++
++All commands require explicit project/runtime/observability roots. S1 does not
++install/start Docker: S2 supplies the owned lifecycle implementation. No ambient
++HOME, proxy, provider settings, transcript scan, background drain or raw logging.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import hmac
++import http.client
++import json
++import os
++import re
++import secrets
++import selectors
++import socket
++import sqlite3
++import subprocess
++import sys
++import time
++import threading
++import uuid
++from email.utils import parsedate_to_datetime
++from pathlib import Path
++from urllib.parse import urlsplit
++
++from observation_contract import (
++    ContractError, MAX_BYTES, MAX_RECORDS, canonical, new_id, now_utc, opaque,
++    otlp_logs, parse_json, safe_semantic, timestamp, validate, validate_binding,
++    validate_receipt, validate_runtime,
++)
++from observation_state import State, open_state
++
++HELPER_VERSION = "1"
++RETRYABLE = (408, 429, 502, 503, 504)
++
++
++def read_input(*, budget_seconds=0.25):
++    """Bound a caller-owned stdin pipe without waiting indefinitely for EOF."""
++    deadline, data = time.monotonic() + budget_seconds, bytearray()
++    fd = sys.stdin.buffer.fileno()
++    with selectors.SelectSelector() as selector:
++        selector.register(fd, selectors.EVENT_READ)
++        while len(data) <= MAX_BYTES:
++            remaining = deadline - time.monotonic()
++            if remaining <= 0 or not selector.select(remaining):
++                raise ContractError("input_deadline")
++            chunk = os.read(fd, min(8192, MAX_BYTES + 1 - len(data)))
++            if not chunk:
++                return parse_json(bytes(data))
++            data.extend(chunk)
++    raise ContractError("payload_too_large")
++
++
++def _read_json(path, *, max_bytes=MAX_BYTES):
++    with Path(path).open("rb") as handle:
++        raw = handle.read(max_bytes + 1)
++    if len(raw) > max_bytes:
++        raise ContractError("payload_too_large")
++    return parse_json(raw)
++
++
++def runtime_provenance(runtime_root: Path):
++    """Resolve the actually loaded root, never the consuming project's git HEAD."""
++    root = Path(runtime_root).resolve()
++    if not (root / "SKILL.md").is_file():
++        raise ContractError("runtime_unknown")
++    manifest = root / "runtime-provenance.json"
++    if manifest.is_file():
++        value = _read_json(manifest, max_bytes=4096)
++        if not isinstance(value, dict) or value.pop("schema", None) != "pc_runtime.v1":
++            raise ContractError("runtime_unknown")
++        return validate_runtime(value)
++    value = {"version": "unknown", "role_identity_contract": "unknown"}
++    # Do not let git walk into a consumer parent for an installed loose copy.
++    if (root / ".git").exists():
++        try:
++            result = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel", "HEAD"],
++                                    capture_output=True, timeout=0.25, check=False)
++            lines = result.stdout.decode("ascii").splitlines()
++            if result.returncode == 0 and len(lines) == 2 and Path(lines[0]).resolve() == root and \
++                    re.fullmatch(r"[a-f0-9]{40,64}", lines[1]):
++                value["source_commit"] = lines[1]
++        except (OSError, UnicodeError, subprocess.TimeoutExpired):
++            # Unknown provenance is explicit, never filled with consumer metadata.
++            value = {"version": "unknown", "role_identity_contract": "unknown"}
++    return validate_runtime(value)
++
++
++def _git_anchor(project):
++    try:
++        result = subprocess.run(["git", "-C", str(project), "rev-parse", "--path-format=absolute",
++                                 "--show-toplevel", "--git-common-dir"],
++                                capture_output=True, timeout=0.25, check=False)
++        if result.returncode == 0 and len(result.stdout) <= 8192:
++            lines = os.fsdecode(result.stdout).splitlines()
++            if len(lines) == 2 and Path(lines[0]).resolve() == project:
++                return Path(lines[1]).resolve()
++    except (OSError, subprocess.TimeoutExpired):
++        # A non-git project still has a durable marker/inode continuity path.
++        return project
++    return project
++
++
++def _absent(path):
++    if path is None:
++        return False  # retired/unknown location is not proven absent continuity
++    try:
++        Path(path).stat()
++        return False
++    except FileNotFoundError:
++        return True
++    except OSError:
++        return False  # inaccessible old location is not evidence of a move
++
++
++def _identity(project, state, *, explicit_id=None):
++    project = Path(project).resolve(strict=True)
++    anchor = _git_anchor(project)
++    stat = anchor.stat()
++    marker = project / ".productcoach/project-identity.json"
++    marker_id = None
++    if explicit_id is not None:
++        opaque(explicit_id)
++    status = "resolved"
++    with state.transaction():
++        if marker.is_file():
++            value = _read_json(marker, max_bytes=4096)
++            if not isinstance(value, dict) or set(value) != {"schema", "project_id"} or \
++                    value["schema"] != "pc_project_identity.v1":
++                raise ContractError("identity_conflict")
++            marker_id = opaque(value["project_id"])
++        desired = explicit_id or marker_id
++        by_anchor = state.db.execute("SELECT * FROM projects WHERE anchor=?", (str(anchor),)).fetchone()
++        by_inode = state.db.execute("SELECT * FROM projects WHERE device=? AND inode=?",
++                                   (stat.st_dev, stat.st_ino)).fetchone()
++        by_id = state.db.execute("SELECT * FROM projects WHERE project_id=?", (desired,)).fetchone() \
++            if desired else None
++        if by_anchor and (
++                (by_anchor["device"], by_anchor["inode"]) != (stat.st_dev, stat.st_ino) or
++                (desired and desired != by_anchor["project_id"] and by_anchor["status"] != "conflict")):
++            # A reused path/conflicting explicit marker is not project continuity.
++            # Retain the old identity, retiring only its no-longer-proven alias.
++            state.db.execute("UPDATE projects SET anchor=NULL WHERE project_id=?",
++                             (by_anchor["project_id"],))
++            identity, status = new_id(), "conflict"
++            state.db.execute("INSERT INTO projects VALUES(?,?,?,?,?)",
++                             (identity, str(anchor), stat.st_dev, stat.st_ino, status))
++            by_anchor = state.db.execute("SELECT * FROM projects WHERE project_id=?", (identity,)).fetchone()
++        if by_anchor:
++            identity, status = by_anchor["project_id"], by_anchor["status"]
++            if explicit_id and explicit_id != identity:
++                status = "conflict"
++        elif by_inode and _absent(by_inode["anchor"]):
++            identity = by_inode["project_id"]
++            if explicit_id and explicit_id != identity:
++                status = "conflict"
++            state.db.execute("UPDATE projects SET anchor=? WHERE project_id=?", (str(anchor), identity))
++        elif by_id and _absent(by_id["anchor"]):
++            identity = desired
++            state.db.execute("UPDATE projects SET anchor=?,device=?,inode=? WHERE project_id=?",
++                             (str(anchor), stat.st_dev, stat.st_ino, identity))
++        else:
++            status = "conflict" if by_id or (explicit_id and marker_id and explicit_id != marker_id) else "resolved"
++            identity = new_id() if status == "conflict" else (desired or new_id())
++            state.db.execute("INSERT INTO projects VALUES(?,?,?,?,?)",
++                             (identity, str(anchor), stat.st_dev, stat.st_ino, status))
++        row = state.db.execute("SELECT checkout_id FROM checkouts WHERE anchor=?", (str(project),)).fetchone()
++        checkout = row[0] if row else new_id()
++        if row is None:
++            state.db.execute("INSERT INTO checkouts VALUES(?,?)", (str(project), checkout))
++        if marker_id is None and not explicit_id:
++            marker.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
++            # Exclusive create under registry transaction. Never overwrite user marker.
++            fd = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
++            with os.fdopen(fd, "w") as handle:
++                handle.write(canonical({"schema": "pc_project_identity.v1", "project_id": identity}))
++                handle.flush()
++                os.fsync(handle.fileno())
++            directory = os.open(marker.parent, os.O_RDONLY)
++            try:
++                os.fsync(directory)
++            finally:
++                os.close(directory)
++    return {"project_id": identity, "checkout_id": checkout, "project_identity_status": status}
++
++
++def invoke(project: Path, runtime_root: Path, state: State, *, harness, explicit_id=None,
++           lifecycle=None):
++    if harness not in ("opencode", "codex", "copilot", "unknown"):
++        raise ContractError("invalid_harness")
++    invocation = new_id()
++    try:
++        identity = _identity(project, state, explicit_id=explicit_id)
++    except (OSError, ContractError) as exc:
++        identity = {"project_identity_status": "unresolved", "unresolved_invocation_id": invocation}
++        identity_error = str(exc) if isinstance(exc, ContractError) else "storage_unavailable"
++    else:
++        identity_error = "identity_conflict" if identity["project_identity_status"] == "conflict" else "none"
++    result = {"schema": "pc_invocation.v1", "invocation_id": invocation, **identity,
++              "harness": harness, "runtime_provenance": runtime_provenance(runtime_root),
++              "source_instance_id": new_id(), "observed_at": now_utc(),
++              "status": "degraded", "reason": identity_error}
++    # S2 implements bounded actual health/start. A missing installed service is
++    # a truthful degraded state, not a successful no-op Docker implementation.
++    if lifecycle is None:
++        result["warning"] = state.warn("service_unavailable")
++    else:
++        try:
++            owner = state.acquire_lease("startup", seconds=10)
++        except ContractError as exc:
++            if str(exc) != "lifecycle_busy":
++                raise
++            code = "starting"
++        else:
++            # The S2 lifecycle provider returns within the health budget. A
++            # worker receives this durable owner and releases it on completion;
++            # the CAS lease survives return/crash, unlike a process-local lock.
++            code = lifecycle.check_start(timeout=0.25, startup_budget=10, lease_owner=owner)
++            if code != "starting":
++                state.release_lease("startup", owner)
++            if code not in ("ready", "starting", "service_unavailable", "docker_unavailable", "permission_denied"):
++                raise ContractError("lifecycle_contract_invalid")
++        result["status"] = "ready" if code == "ready" else "degraded"
++        if code == "starting":
++            result["reason"] = "startup_in_progress"
++        elif code != "ready":
++            result["warning"] = state.warn(code)
++    state.save_invocation(result, project_root=project)
++    return result
++
++
++def _semantic_receipt(invocation, event, *, outcome):
++    return {"schema": "pc_binding_receipt.v1", "receipt_id": new_id(), "nonce": new_id(),
++            "invocation_id": invocation["invocation_id"], "event_id": event["event_id"], "outcome": outcome,
++            "operation": "record",
++            **({"work_id": str(uuid.UUID(event["work_id"][4:]))} if event["work_id"] != "kickoff" else {}),
++            **({"project_id": invocation["project_id"]} if "project_id" in invocation else {})}
++
++
++def semantic_record(project: Path, state: State, request):
++    """Stable safe intent → fsynced v1 → outbox → completed receipt, retryable.
++
++    Not cross-file atomic. A crash leaves a durable intent; rerunning the same
++    invocation/event resumes the exact event (incl timestamp) without v1 duplicates.
++    Only the owning semantic caller supplies actor/decision. No model measurement.
++    """
++    import telemetry
++    if not isinstance(request, dict) or set(request) - {"schema", "invocation_id", "event", "binding"} or \
++            request.get("schema") != "pc_semantic_record.v1" or \
++            not {"schema", "invocation_id", "event"} <= set(request):
++        raise ContractError("invalid_semantic_request")
++    invocation = state.invocation(request["invocation_id"])
++    if Path(project).resolve() != state.invocation_project(request["invocation_id"]):
++        raise ContractError("binding_scope_conflict")
++    raw = request.get("event")
++    if not isinstance(raw, dict):
++        raise ContractError("invalid_semantic")
++    legacy_event = dict(raw)
++    raw_work = legacy_event.get("work_id")
++    registered_work = None
++    if raw_work != "kickoff":
++        work_handle = state.register_work(State.namespace(invocation), raw_work, project)
++        registered_work = raw_work
++    legacy_event.setdefault("schema", "telemetry_event.v1")
++    legacy_event.setdefault("ts", now_utc())
++    legacy_event["write_path"] = "record"
++    # Event IDs must be stable from the producer (also for pending/direct replay).
++    legacy_event = safe_semantic(legacy_event, registered_work_id=registered_work)
++    event = dict(legacy_event)
++    if raw_work != "kickoff":
++        event["work_id"] = "PRD-" + work_handle.replace("-", "")
++        if event.get("trace_id") == raw_work:
++            event["trace_id"] = work_handle
++    event = safe_semantic(event)
++    binding = request.get("binding")
++    if binding:
++        validate_binding(binding)
++        if binding.get("actor_id") != event["actor_id"] or \
++                binding["invocation_id"] != invocation["invocation_id"] or \
++                State.namespace(binding) != State.namespace(invocation):
++            raise ContractError("binding_scope_conflict")
++    body = canonical({"event": event, "legacy_event": legacy_event, "binding": binding})
++    semantic_key = State.namespace(invocation) + "/" + event["work_id"]
++    with state.transaction():
++        old = state.db.execute("SELECT * FROM semantics WHERE namespace=? AND event_id=?",
++                               (semantic_key, event["event_id"])).fetchone()
++        if old:
++            stored = json.loads(old["body"])
++            # An omitted timestamp on a repeated source event reuses original time.
++            if "ts" not in raw:
++                event["ts"] = stored["event"]["ts"]
++                legacy_event["ts"] = stored["legacy_event"]["ts"]
++                body = canonical({"event": event, "legacy_event": legacy_event, "binding": binding})
++            if old["body"] != body:
++                raise ContractError("semantic_conflict")
++            receipt = json.loads(old["receipt"])
++            if old["complete"]:
++                return receipt
++        else:
++            receipt = _semantic_receipt(invocation, event, outcome="pending")
++            state.db.execute("INSERT INTO semantics VALUES(?,?,?,?,0)",
++                             (semantic_key, event["event_id"], body, canonical(receipt)))
++    # An interrupted intent belongs to its original invocation even if a later
++    # recorder/session carries it. Never relabel it with the current exporter.
++    invocation = state.invocation(receipt["invocation_id"])
++    try:
++        result = telemetry.record(Path(project), legacy_event["work_id"], legacy_event, nonblocking=True)
++        if result["errors"]:
++            raise ContractError("semantic_conflict")
++        observation = {
++            "schema": "pc_observation.v1", "record_id": receipt["receipt_id"],
++            "measurement_id": event["event_id"], "kind": "semantic_projection",
++            "observed_at": event["ts"], "source_at": event["ts"], "time_basis": "source",
++            "invocation_id": invocation["invocation_id"],
++            "project_identity_status": invocation["project_identity_status"],
++            "source_kind": "semantic", "source_version": "1",
++            "source_instance_id": invocation["source_instance_id"],
++            "recorder_id": "pc-helper", "recorder_version": HELPER_VERSION,
++            "attribution_scope": "work", "privacy_contract": "metadata-only-v1",
++            "availability": "semantic", "coverage": "complete_for_observed_scope",
++            "reportedness": "reported", "reason": "none", "actor_id": event["actor_id"],
++            "role_identity_contract": invocation["runtime_provenance"]["role_identity_contract"],
++            "runtime_provenance": invocation["runtime_provenance"],
++            "workflow_id": event["workflow_id"], "step_id": event["step_id"],
++            "logical_trace_id": event["trace_id"], "logical_span_id": event["span_id"],
++            "payload": {"event_type": event["event_type"], "event_id": event["event_id"], "event": event}}
++        for key in ("project_id", "unresolved_invocation_id", "checkout_id"):
++            if key in invocation:
++                observation[key] = invocation[key]
++        if event["work_id"] != "kickoff":
++            observation["work_id"] = str(uuid.UUID(event["work_id"][4:]))
++        observation.update(state.map_otlp(State.namespace(invocation), event["trace_id"], event["span_id"]))
++        state.enqueue(observation, source_key=event["event_id"])
++        if binding:
++            bound = state.bind(binding, event_id=event["event_id"])
++            # Native activation still needs the actual adapter's acknowledgement.
++            receipt = {**bound, "event_id": event["event_id"]}
++        else:
++            receipt["outcome"] = "committed"
++        validate_receipt(receipt)
++        with state.transaction():
++            state.db.execute("UPDATE semantics SET complete=1,receipt=? WHERE namespace=? AND event_id=?",
++                             (canonical(receipt), semantic_key, event["event_id"]))
++        return receipt
++    except (OSError, TimeoutError):
++        # Safe durable intent remains pending; no raw exception or path returned.
++        return receipt
++    except ContractError as exc:
++        if str(exc) in ("storage_busy", "storage_unavailable"):
++            return receipt
++        raise
++
++
++class Transport:
++    """Fixed OTLP JSON client. Ownership provider is supplied by S2.
++
++    ownership() must be a context manager holding the lifecycle lease through
++    proof/send, yielding {generation, verify: callable}. verify() rechecks exact
++    current immutable container, generation, label/mount and loopback publication.
++    None/unknown is fail-closed BEFORE any HTTP connection, secret or observation.
++    """
++    def __init__(self, endpoint, *, instance_id, definition_id, proof_key=None, ingest_key=None,
++                 ownership=None, clock=time.monotonic):
++        if not isinstance(endpoint, str):
++            raise ContractError("invalid_endpoint")
++        try:
++            parts = urlsplit(endpoint)
++            host = parts.hostname
++        except ValueError:
++            raise ContractError("invalid_endpoint") from None
++        if parts.scheme != "http" or host != "127.0.0.1" or parts.path or \
++                parts.query or parts.fragment or parts.username or parts.password:
++            raise ContractError("invalid_endpoint")
++        try:
++            port = parts.port
++        except ValueError:
++            raise ContractError("invalid_endpoint") from None
++        if port is None or not 1 <= port <= 65535 or endpoint != f"http://127.0.0.1:{port}":
++            raise ContractError("invalid_endpoint")
++        self.port = port
++        self.instance_id, self.definition_id = opaque(instance_id), opaque(definition_id)
++        self.proof_key, self.ingest_key = proof_key, ingest_key
++        self.ownership, self.clock = ownership, clock
++
++    def _request(self, path, body, *, deadline, cap, authorization=None):
++        remaining = deadline - self.clock()
++        if remaining <= 0:
++            raise TimeoutError("transport_deadline")
++        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=min(0.25, remaining))
++        watchdog = None
++        try:
++            connection.connect()
++            remaining = deadline - self.clock()
++            if remaining <= 0:
++                raise TimeoutError("transport_deadline")
++            wire = connection.sock
++            wire.settimeout(min(1.0, remaining))
++
++            def expire():
++                # Socket inactivity timeouts alone do not bound trickle headers.
++                # One-shot close-only watchdog; never sends or drains metadata.
++                try:
++                    wire.shutdown(socket.SHUT_RDWR)
++                except OSError:
++                    return  # already closed normally; there is no remaining I/O
++
++            watchdog = threading.Timer(remaining, expire)
++            watchdog.daemon = True
++            watchdog.start()
++            headers = {"Content-Type": "application/json", "Content-Length": str(len(body))}
++            if authorization:
++                headers["Authorization"] = "Bearer " + authorization
++            connection.request("POST", path, body=body, headers=headers)
++            response = connection.getresponse()
++            # No redirects or proxies; bounded response and total monotonic deadline.
++            received = bytearray()
++            while len(received) <= cap:
++                remaining = deadline - self.clock()
++                if remaining <= 0:
++                    raise TimeoutError("transport_deadline")
++                if connection.sock:
++                    connection.sock.settimeout(min(1.0, remaining))
++                chunk = response.read1(min(4096, cap + 1 - len(received)))
++                if not chunk:
++                    break
++                received.extend(chunk)
++            if len(received) > cap or self.clock() > deadline:
++                raise ContractError("response_invalid")
++            if response.getheader("Content-Type") != "application/json" or response.getheader("Content-Encoding") \
++                    not in (None, "identity"):
++                raise ContractError("response_invalid")
++            return response.status, dict(response.getheaders()), parse_json(bytes(received))
++        finally:
++            if watchdog is not None:
++                watchdog.cancel()
++            connection.close()
++
++    def send(self, body: bytes, *, deadline):
++        if self.ownership is None or not isinstance(self.proof_key, bytes) or len(self.proof_key) != 32 or \
++                not isinstance(self.ingest_key, str) or not re.fullmatch(r"[a-f0-9]{64}", self.ingest_key):
++            raise ContractError("ownership_unknown")
++        if len(body) > MAX_BYTES:
++            raise ContractError("payload_too_large")
++        with self.ownership() as owner:
++            if not isinstance(owner, dict) or not isinstance(owner.get("generation"), str) or \
++                    not callable(owner.get("verify")) or owner["verify"]() is not True:
++                raise ContractError("ownership_unknown")
++            nonce = secrets.token_hex(32)
++            started = self.clock()
++            status, _, proof = self._request("/pc/challenge", canonical({"nonce": nonce}).encode(),
++                                              deadline=deadline, cap=1024)
++            expected_keys = {"nonce", "instance_id", "definition_id", "contract", "mac"}
++            if status != 200 or not isinstance(proof, dict) or set(proof) != expected_keys:
++                raise ContractError("server_proof_invalid")
++            context = ["pc-server-proof.v1", nonce, self.instance_id, self.definition_id, "pc-ingest.v1"]
++            mac = hmac.new(self.proof_key, canonical(context).encode(), hashlib.sha256).hexdigest()
++            if proof["nonce"] != nonce or proof["instance_id"] != self.instance_id or \
++                    proof["definition_id"] != self.definition_id or proof["contract"] != "pc-ingest.v1" or \
++                    not isinstance(proof["mac"], str) or not re.fullmatch(r"[a-f0-9]{64}", proof["mac"]) or \
++                    not hmac.compare_digest(mac, proof["mac"]) or \
++                    self.clock() - started >= 1 or owner["verify"]() is not True:
++                raise ContractError("server_proof_invalid")
++            return self._request("/v1/logs", body, deadline=deadline, cap=4096,
++                                 authorization=self.ingest_key)
++
++
++def _retry_after(headers, now):
++    raw = next((v for k, v in headers.items() if k.lower() == "retry-after"), None)
++    if not isinstance(raw, str) or len(raw) > 128:
++        return 0
++    if re.fullmatch(r"\d{1,8}", raw):
++        return int(raw)
++    try:
++        return max(0, parsedate_to_datetime(raw).timestamp() - now)
++    except (ValueError, TypeError, OverflowError):
++        return 0
++
++
++def drain(state: State, transport, *, budget_seconds=2.0, clock=time.monotonic,
++          max_bytes=MAX_BYTES):
++    """One due batch, never sleeps/polls. Explicit sync may leave a remainder."""
++    if not isinstance(budget_seconds, (float, int)) or not 0 <= budget_seconds <= 30:
++        raise ContractError("invalid_budget")
++    start = clock()
++    if budget_seconds <= 0:
++        return {"sent": 0, "backlog": state.status()["backlog"], "reason": "budget_exhausted"}
++    batch = state.claim(limit=MAX_RECORDS)
++    records, lease = batch["records"], batch["lease_id"]
++    if not records:
++        return {"sent": 0, "backlog": state.status()["backlog"], "reason": "none"}
++    while len(records) > 1 and len(canonical(otlp_logs(records)).encode()) > max_bytes:
++        records.pop()
++    state.release_tail(lease, len(records))
++    body = canonical(otlp_logs(records)).encode()
++    outcome, reason, retry_after = "blocked", "contract_invalid", 0
++    sent = 0
++    if len(body) > max_bytes:
++        reason = "payload_too_large"
++    elif clock() - start >= budget_seconds:
++        outcome, reason = "retry_due", "transport_unavailable"
++    else:
++        try:
++            if transport is None:
++                raise OSError("service_unavailable")
++            status, headers, response = transport.send(body, deadline=min(start + budget_seconds, clock() + 1))
++            sent = len(records)
++            if status == 200 and isinstance(response, dict) and "partialSuccess" in response:
++                outcome, reason = "uncertain_partial", "partial_success"
++            elif status == 200 and response == {}:
++                outcome, reason = "acked", "none"
++            elif status in RETRYABLE:
++                outcome, reason = "retry_due", "transport_unavailable"
++                retry_after = _retry_after(headers, state.clock())
++            elif status in (401, 403):
++                reason = "permission_denied"
++            elif status == 400:
++                reason = "record_conflict"
++        except PermissionError:
++            outcome, reason = "blocked", "permission_denied"
++        except (OSError, TimeoutError, http.client.HTTPException):
++            outcome, reason = "retry_due", "transport_unavailable"
++        except ContractError as exc:
++            reason = "ownership_unknown" if str(exc) in (
++                "ownership_unknown", "server_proof_invalid") else "contract_invalid"
++    state.finish(lease, outcome, reason=reason, retry_after=retry_after)
++    return {"sent": sent, "state": outcome, "reason": reason, "backlog": state.status()["backlog"]}
++
++
++def observe(state, value, *, cursor=None, source_key=None):
++    validate(value)
++    invocation = state.invocation(value["invocation_id"])
++    if State.namespace(value) != State.namespace(invocation) or \
++            value["project_identity_status"] != invocation["project_identity_status"]:
++        raise ContractError("observation_scope_conflict")
++    if value["source_kind"] == "native":
++        state.observation_scope(value)
++    return state.enqueue(value, cursor=cursor, source_key=source_key)
++
++
++class MetadataParser(argparse.ArgumentParser):
++    def error(self, message):
++        # argparse's default diagnostics reflect argv values (including paths).
++        self.exit(2, canonical({"status": "degraded", "reason": "usage_error"}) + "\n")
++
++
++def main(argv=None):
++    parser = MetadataParser(description=__doc__)
++    parser.add_argument("command", choices=["invoke", "semantic-record", "bind", "unbind", "observe",
++                                           "sync", "status", "start", "stop", "ack-warning"])
++    parser.add_argument("code", nargs="?")
++    parser.add_argument("--project", type=Path, required=True)
++    parser.add_argument("--runtime-root", type=Path, required=True)
++    parser.add_argument("--observability-root", type=Path, required=True)
++    parser.add_argument("--harness", choices=["opencode", "codex", "copilot", "unknown"], default="unknown")
++    parser.add_argument("--project-id")
++    parser.add_argument("--input", default="-")
++    parser.add_argument("--budget-seconds", type=float, default=30)
++    parser.add_argument("--source-key")
++    parser.add_argument("--cursor-source")
++    parser.add_argument("--cursor-sequence", type=int)
++    args = parser.parse_args(argv)
++    state, value = None, None
++    try:
++        if args.command in ("semantic-record", "bind", "unbind", "observe"):
++            value = read_input() if args.input == "-" else _read_json(args.input)
++        state, scope = open_state(args.observability_root, args.project)
++        if args.command == "invoke":
++            result = invoke(args.project, args.runtime_root, state, harness=args.harness,
++                            explicit_id=args.project_id)
++            result["storage_scope"] = scope
++        elif args.command == "status":
++            result = {**state.status(), "storage_scope": scope, "service": "unverified"}
++        elif args.command == "ack-warning":
++            if scope != "global":
++                raise ContractError("global_ack_unavailable")
++            state.ack_warning(args.code)
++            result = {"acknowledged": args.code}
++        elif args.command in ("start", "stop"):
++            # Intentional S2 boundary: never claim absent lifecycle code did work.
++            result = {"status": "degraded", "reason": "service_unavailable",
++                      "warning": state.warn("service_unavailable")}
++        elif args.command == "sync":
++            # S2 resolves the installed descriptor/ownership provider here. With
++            # no verified installation, retain retryable work, not invented IDs.
++            result = drain(state, None, budget_seconds=args.budget_seconds)
++        else:
++            if args.command == "semantic-record":
++                result = semantic_record(args.project, state, value)
++            elif args.command == "bind":
++                result = state.bind(value)
++            elif args.command == "unbind":
++                if not isinstance(value, dict) or set(value) != {"binding_id", "effective_end"}:
++                    raise ContractError("invalid_unbind")
++                state.unbind(value["binding_id"], value["effective_end"])
++                result = {"status": "closed"}
++            else:
++                if (args.cursor_source is None) != (args.cursor_sequence is None):
++                    raise ContractError("invalid_cursor")
++                cursor = {"source_id": args.cursor_source, "sequence": args.cursor_sequence} \
++                    if args.cursor_source is not None else None
++                result = observe(state, value, source_key=args.source_key, cursor=cursor)
++        print(canonical(result))
++        return 0
++    except (OSError, sqlite3.Error, ContractError) as exc:
++        reason = str(exc) if isinstance(exc, ContractError) else "storage_unavailable"
++        result = {"status": "degraded", "reason": reason, "pending": True}
++        if reason in ("storage_unavailable", "storage_busy") and value is not None:
++            try:
++                if args.command == "observe":
++                    result["pending_observations"] = [validate(value)]
++                elif args.command == "semantic-record" and isinstance(value, dict):
++                    event = dict(value.get("event") or {})
++                    event.setdefault("schema", "telemetry_event.v1")
++                    event.setdefault("ts", now_utc())
++                    event.setdefault("write_path", "record")
++                    work = event.get("work_id")
++                    registered = work if isinstance(work, str) and re.fullmatch(
++                        r"PRD-[A-Za-z0-9][A-Za-z0-9._-]{0,159}", work) and (
++                            args.project / "docs/product/v4/PRDs" / (work + ".md")).is_file() else None
++                    result["pending_events"] = [safe_semantic(event, registered_work_id=registered)]
++            except (ContractError, TypeError, ValueError):
++                # Invalid/unsafe input is not a permissible pending payload.
++                result["pending"] = False
++                result["reason"] = "invalid_pending_input"
++        print(canonical(result))
++        return 1
++    except Exception:
++        # Unexpected bugs are visible but never become a body/path/stack dump.
++        print(canonical({"status": "degraded", "reason": "internal_error",
++                         "operation": args.command, "pending": True}))
++        return 1
++    finally:
++        if state is not None:
++            state.close()
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/tests/observability/__init__.py
+@@ -0,0 +1 @@
++"""Metadata-only observation contract tests (not native/stack certification)."""
+--- /dev/null
++++ b/tests/observability/adapters/__init__.py
+@@ -0,0 +1 @@
++"""Harness-specific contract suites are owned by later stories."""
+--- /dev/null
++++ b/tests/observability/test_contract.py
+@@ -0,0 +1,82 @@
++"""S1-C1/C3: closed safe contract and independently authored arithmetic."""
++import copy
++import hashlib
++import json
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++import observation_contract as contract
++
++FIXTURES = Path(__file__).parent / "fixtures/shared"
++
++
++def observation(**changes):
++    value = json.loads((FIXTURES / "observation.json").read_text())
++    value.update(changes)
++    return value
++
++
++class ContractTest(unittest.TestCase):
++    def test_native_unknown_actor_and_semantic_actor_required(self):
++        self.assertEqual(contract.validate(observation()), observation())
++        value = observation(kind="semantic_projection", payload={"event_type": "step_start"})
++        with self.assertRaises(contract.ContractError):
++            contract.validate(value)
++
++    def test_privacy_all_boundaries_reject_without_reflection_or_hash(self):
++        marker = "CONTENT_MARKER_/private/prompt-secret"
++        for key in ("record_id", "model_id", "source_version", "reason", "actor_id"):
++            with self.subTest(key=key):
++                with self.assertRaises(contract.ContractError) as caught:
++                    contract.validate(observation(**{key: marker}))
++                message = str(caught.exception)
++                self.assertNotIn(marker, message)
++                self.assertNotIn(hashlib.sha256(marker.encode()).hexdigest(), message)
++        for payload in ({"prompt": marker}, {"input": True}, {"input": -1},
++                        {"input": 2**63}, {"input": float("nan")}):
++            with self.assertRaises(contract.ContractError):
++                contract.validate(observation(payload=payload))
++
++    def test_independent_accounting_and_size_oracles(self):
++        oracle = json.loads((FIXTURES / "oracles.json").read_text())
++        for basis in ("inclusive", "disjoint"):
++            case = copy.deepcopy(oracle[basis])
++            expected = case.pop("expected")
++            self.assertEqual(contract.usage_totals({"accounting_basis": basis, **case}), expected)
++        self.assertEqual(contract.usage_totals({"accounting_basis": "unknown", "input": 0}),
++                         {"input": None, "output": None, "total": None})
++        self.assertEqual(contract.measure_size(oracle["utf8"]["text"]),
++                         {"bytes": 6, "codepoints": 2, "estimated_tokens": 1,
++                          "method": "char_div_4_unicode_v1", "scope": "pc_pack_subset"})
++
++    def test_fixed_nested_otlp_profile_and_labels(self):
++        value = observation()
++        envelope = contract.otlp_logs([value])
++        record = envelope["resourceLogs"][0]["scopeLogs"][0]["logRecords"][0]
++        self.assertEqual(json.loads(record["body"]["stringValue"]), value)
++        self.assertEqual(record["timeUnixNano"], "1796990399000000000")
++        self.assertEqual(contract.metric_labels(value), {
++            "kind": "usage", "source_kind": "native", "availability": "native",
++            "coverage": "partial", "attribution_scope": "session"})
++        self.assertNotIn("project_id", contract.metric_labels(value))
++
++    def test_strict_json_duplicate_depth_nonfinite_and_safe_error(self):
++        for text in ('{"x":1,"x":2}', '{"x":NaN}', '[' * 18 + '0' + ']' * 18,
++                     '{"x":"' + 'a' * 8193 + '"}', '{"x":123456789012345678901}', '{"x":1e309}'):
++            with self.assertRaises(contract.ContractError):
++                contract.parse_json(text.encode())
++
++    def test_per_field_zero_missing_defaulted_and_mismatch_preserved(self):
++        value = observation()
++        value["payload"].update(cache_write=0, field_reportedness={
++            "input": "reported", "cache_write": "harness_normalized_or_defaulted"})
++        self.assertEqual(contract.validate(value)["payload"]["cache_write"], 0)
++        value["payload"]["reported_total"] = 1300
++        value["reason"] = "source_total_mismatch"
++        self.assertEqual(contract.validate(value)["payload"]["reported_total"], 1300)
++        value["payload"]["field_reportedness"]["input"] = "unavailable"
++        with self.assertRaises(contract.ContractError):
++            contract.validate(value)
+--- /dev/null
++++ b/tests/observability/test_state.py
+@@ -0,0 +1,303 @@
++"""S1-C1/C2: durable receipts, revisions, warnings and bounded lock semantics."""
++import json
++import sqlite3
++import tempfile
++import unittest
++import uuid
++import subprocess
++import sys
++from unittest import mock
++from pathlib import Path
++
++from tests.observability.test_contract import ROOT, observation
++from observation_contract import ContractError
++from observation_state import State, open_state
++
++SCRATCH = ROOT / ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/validation-sandbox"
++
++
++class StateCase(unittest.TestCase):
++    def setUp(self):
++        SCRATCH.mkdir(parents=True, exist_ok=True)
++        self.tmp = tempfile.TemporaryDirectory(dir=SCRATCH)
++        self.root = Path(self.tmp.name)
++        self.clock = [1000.0]
++        self.state = State(self.root / "state.sqlite3", clock=lambda: self.clock[0], jitter=lambda: 1.0)
++
++    def tearDown(self):
++        self.state.close()
++        self.tmp.cleanup()
++
++
++class StateTest(StateCase):
++    def test_reopen_stable_source_receipt_conflict_and_revision(self):
++        first = self.state.enqueue(observation(), source_key="00000000-0000-4000-8000-000000000006")
++        retry = observation(observed_at="2026-12-12T12:00:00Z",
++                            record_id=str(uuid.uuid4()))
++        replay = self.state.enqueue(retry, source_key="00000000-0000-4000-8000-000000000006")
++        self.assertEqual(first["record_id"], replay["record_id"])
++        self.state.close()
++        self.state = State(self.root / "state.sqlite3", clock=lambda: self.clock[0])
++        self.assertEqual(self.state.status()["queue"]["pending"], 1)
++        with self.assertRaises(ContractError):
++            self.state.enqueue(observation(payload={**observation()["payload"], "input": 4}),
++                               source_key="00000000-0000-4000-8000-000000000006")
++        late = observation(record_id=str(uuid.uuid4()), source_revision=2)
++        self.state.enqueue(late)
++        self.assertEqual(self.state.current_measurement(late)["record_id"], late["record_id"])
++        self.assertEqual(self.state.status()["observations"], 2)
++
++    def test_global_warning_ack_survives_recurrence(self):
++        self.assertTrue(self.state.warn("service_unavailable")["notify"])
++        self.state.ack_warning("service_unavailable")
++        self.assertFalse(self.state.warn("service_unavailable")["notify"])
++        self.state.close()
++        self.state = State(self.root / "state.sqlite3")
++        self.assertFalse(self.state.warn("service_unavailable")["notify"])
++        self.assertTrue(self.state.warn("storage_unavailable")["notify"])
++
++    def test_lease_cursor_ack_and_lock_timeout(self):
++        self.state.enqueue(observation(), cursor={"source_id": observation()["source_instance_id"],
++                                                 "sequence": 7})
++        batch = self.state.claim()
++        self.assertEqual(len(batch["records"]), 1)
++        self.assertFalse(self.state.claim()["records"])
++        self.assertEqual(self.state.cursors(), {})
++        self.clock[0] += 3
++        again = self.state.claim()
++        self.assertEqual(again["records"], batch["records"])
++        with self.assertRaises(ContractError):
++            self.state.finish(batch["lease_id"], "acked")
++        self.state.finish(again["lease_id"], "acked")
++        self.assertEqual(self.state.cursors(), {observation()["source_instance_id"]: 7})
++        other = sqlite3.connect(self.root / "state.sqlite3")
++        try:
++            other.execute("BEGIN IMMEDIATE")
++            with self.assertRaises(ContractError) as caught:
++                self.state.warn("service_unavailable")
++            self.assertEqual(str(caught.exception), "storage_busy")
++        finally:
++            other.rollback()
++            other.close()
++
++    def test_explicit_project_fallback(self):
++        blocked = self.root / "not-a-directory"
++        blocked.write_text("x")
++        state, scope = open_state(blocked / "global", self.root / "project")
++        try:
++            self.assertEqual(scope, "project_fallback")
++            self.assertEqual(state.status()["observations"], 0)
++        finally:
++            state.close()
++
++    def test_binding_snapshot_late_usage_is_not_current_actor(self):
++        from observability import invoke
++        project = self.root / "project"
++        project.mkdir()
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        binding = {
++            "schema": "pc_binding.v1", "binding_id": str(uuid.uuid4()),
++            "invocation_id": invocation["invocation_id"], "project_id": invocation["project_id"],
++            "work_id": str(uuid.uuid4()), "actor_id": "A5", "role_identity_contract": "v2",
++            "workflow_id": "W5", "step_execution_id": str(uuid.uuid4()),
++            "native_source_instance_id": str(uuid.uuid4()), "native_session_id": str(uuid.uuid4()),
++            "native_thread_id": str(uuid.uuid4()), "native_call_id": str(uuid.uuid4()),
++            "registration_revision": str(uuid.uuid4()), "native_start_cursor": 7, "native_end_cursor": 9,
++            "effective_start": "2026-12-11T12:00:00Z", "binding_basis": "explicit_dispatch",
++            "runtime_provenance": invocation["runtime_provenance"]
++        }
++        receipt = self.state.bind(binding)
++        self.assertEqual(receipt["schema"], "pc_binding_receipt.v1")
++        self.assertEqual(receipt, self.state.bind(binding))
++        request = str(uuid.uuid4())
++        with self.assertRaises(ContractError):
++            self.state.snapshot(binding["binding_id"], request, 1, require_ack=True, native_cursor=7)
++        issuer = {key: receipt[key] for key in ("native_source_instance_id", "native_session_id",
++                                              "native_thread_id", "native_call_id", "registration_revision")}
++        with self.assertRaises(ContractError):
++            self.state.acknowledge_binding(receipt, {**issuer, "native_thread_id": str(uuid.uuid4())})
++        self.assertEqual(receipt, self.state.acknowledge_binding(receipt, issuer))
++        with self.assertRaises(ContractError):
++            self.state.snapshot(binding["binding_id"], request, 1, require_ack=True, native_cursor=6)
++        snap = self.state.snapshot(binding["binding_id"], request, 1, require_ack=True, native_cursor=7,
++                                   dispatched_at="2026-12-11T12:00:01Z")
++        other = {**binding, "binding_id": str(uuid.uuid4()), "work_id": str(uuid.uuid4()), "actor_id": "A4"}
++        self.state.bind(other)
++        with self.assertRaises(ContractError):
++            self.state.snapshot(binding["binding_id"], str(uuid.uuid4()), 1, native_cursor=8)
++        self.state.unbind(other["binding_id"], "2026-12-11T12:00:02Z")
++        self.state.unbind(binding["binding_id"], "2026-12-11T12:01:00Z")
++        self.assertEqual(self.state.snapshot(binding["binding_id"], request, 1), snap)
++        self.assertEqual(snap["actor_id"], "A5")
++        with self.assertRaises(ContractError):
++            self.state.snapshot(binding["binding_id"], str(uuid.uuid4()), 1)
++
++    def semantic_request(self, invocation):
++        return {"schema": "pc_semantic_record.v1", "invocation_id": invocation["invocation_id"],
++                "event": {"schema": "telemetry_event.v1", "event_type": "step_start",
++                          "event_id": str(uuid.uuid4()), "trace_id": str(uuid.uuid4()),
++                          "span_id": str(uuid.uuid4()), "work_id": "PRD-" + uuid.uuid4().hex,
++                          "workflow_id": "W5", "step_id": "W5.1", "actor_id": "A5",
++                          "harness": "opencode", "model_profile": "default", "model_tier": "balanced",
++                          "model_requested": str(uuid.uuid4()), "model_actual": str(uuid.uuid4()),
++                          "model_source": "default", "required_mode": "agent(code)",
++                          "execution_mode": "subagent", "independence": "not_required", "iteration": 1}}
++
++    def test_combined_record_partial_failures_reconcile_and_sanitize_first(self):
++        import telemetry
++        from observability import invoke, semantic_record
++        project = self.root / "project"
++        project.mkdir()
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"].update(reason="CONTENT_MARKER", custom={"prompt": "CONTENT_MARKER"})
++        with mock.patch.object(telemetry, "record", side_effect=PermissionError("CONTENT_MARKER")):
++            receipt = semantic_record(project, self.state, request)
++        self.assertEqual(receipt["outcome"], "pending")
++        self.assertEqual(self.state.status()["pending_semantics"], 1)
++        self.assertFalse((project / ".productcoach/telemetry").exists())
++        receipt = semantic_record(project, self.state, request)
++        self.assertEqual(receipt["outcome"], "committed")
++        self.assertEqual(receipt, semantic_record(project, self.state, request))
++        next_invocation = invoke(project, ROOT, self.state, harness="opencode")
++        self.assertEqual(receipt, semantic_record(
++            project, self.state, {**request, "invocation_id": next_invocation["invocation_id"]}))
++        lines = telemetry.events_path(project, request["event"]["work_id"]).read_text().splitlines()
++        self.assertEqual(len(lines), 1)
++        self.assertNotIn("CONTENT_MARKER", lines[0])
++        self.assertNotIn("CONTENT_MARKER", str(list(self.state.db.iterdump())))
++        request["event"]["actor_id"] = "A4"
++        with self.assertRaises(ContractError):
++            semantic_record(project, self.state, request)
++
++    def test_combined_required_unsafe_identity_never_appends(self):
++        from observability import invoke, semantic_record
++        project = self.root / "project"
++        project.mkdir()
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"]["trace_id"] = "CONTENT_MARKER"
++        with self.assertRaises(ContractError):
++            semantic_record(project, self.state, request)
++        self.assertEqual(self.state.status()["observations"], 0)
++        self.assertFalse((project / ".productcoach/telemetry").exists())
++
++    def test_jsonl_parallel_complete_traces_pending_direct_replay(self):
++        import telemetry
++        project = self.root / "project"
++        project.mkdir()
++        requests = []
++        work = "PRD-" + uuid.uuid4().hex
++        for _ in range(2):
++            event = self.semantic_request({"invocation_id": str(uuid.uuid4())})["event"]
++            event.update(work_id=work, ts="2026-12-11T12:00:00Z", write_path="direct")
++            end = {**event, "event_type": "step_end", "event_id": str(uuid.uuid4()),
++                   "ts": "2026-12-11T12:01:00Z", "outcome": "completed",
++                   "token_usage_source": "unavailable"}
++            requests.append([event, end])
++        direct = telemetry.events_path(project, work)
++        direct.parent.mkdir(parents=True)
++        direct.write_text(json.dumps(requests[0][0]) + "\n")
++        processes = [subprocess.Popen([sys.executable, "-B", str(ROOT / "tools/telemetry.py"), "record",
++                                      "--root", str(project), "--work-id", work, "--event", json.dumps(events)],
++                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
++                     for events in requests]
++        for process in processes:
++            stdout, stderr = process.communicate(timeout=10)
++            self.assertEqual(process.returncode, 0, stdout + stderr)
++        self.assertEqual(len(direct.read_text().splitlines()), 4)
++        self.assertEqual(telemetry.validate(project, [work])["errors"], [])
++
++    def test_durable_queue_failure_after_v1_append_reuses_original(self):
++        from observability import invoke, semantic_record
++        project = self.root / "project"
++        project.mkdir()
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        request = self.semantic_request(invocation)
++        with mock.patch.object(self.state, "enqueue", side_effect=ContractError("storage_unavailable")):
++            receipt = semantic_record(project, self.state, request)
++        self.assertEqual(receipt["outcome"], "pending")
++        self.assertEqual(self.state.status()["observations"], 0)
++        completed = semantic_record(project, self.state, request)
++        self.assertEqual(completed["receipt_id"], receipt["receipt_id"])
++        self.assertEqual(self.state.status()["observations"], 1)
++
++    def test_cursor_does_not_skip_unacked_earlier_source(self):
++        source = observation()["source_instance_id"]
++        first = observation()
++        second = observation(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()))
++        self.state.enqueue(first, cursor={"source_id": source, "sequence": 1})
++        lease = self.state.claim(limit=1)
++        self.state.finish(lease["lease_id"], "blocked", reason="record_conflict")
++        self.state.enqueue(second, cursor={"source_id": source, "sequence": 2})
++        lease = self.state.claim()
++        self.state.finish(lease["lease_id"], "acked")
++        self.assertEqual(self.state.cursors(), {})
++
++    def test_native_scope_requires_explicit_binding_not_cwd_or_arrival_actor(self):
++        from observability import invoke, observe
++        project = self.root / "project"
++        project.mkdir()
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        value = observation(invocation_id=invocation["invocation_id"], project_id=invocation["project_id"])
++        with self.assertRaises(ContractError):
++            observe(self.state, value)
++        binding = {"schema": "pc_binding.v1", "binding_id": str(uuid.uuid4()),
++                   "invocation_id": invocation["invocation_id"], "project_id": invocation["project_id"],
++                   "native_source_instance_id": value["source_instance_id"],
++                   "native_session_id": str(uuid.uuid4()), "effective_start": "2026-12-11T11:00:00Z",
++                   "binding_basis": "exclusive_pc_scope", "runtime_provenance": invocation["runtime_provenance"]}
++        self.state.bind(binding)
++        value.update(binding_id=binding["binding_id"], native_session_id=binding["native_session_id"])
++        self.assertEqual(observe(self.state, value)["record_id"], value["record_id"])
++        wrong = {**value, "native_session_id": str(uuid.uuid4()), "record_id": str(uuid.uuid4())}
++        with self.assertRaises(ContractError):
++            observe(self.state, wrong)
++
++    def test_existing_work_registration_is_stable_and_cross_project_write_rejects(self):
++        from observability import invoke, semantic_record
++        project = self.root / "project"
++        project.mkdir()
++        work = "PRD-fixture-observability-01"
++        prds = project / "docs/product/v4/PRDs"
++        prds.mkdir(parents=True)
++        (prds / (work + ".md")).write_text("# Synthetic work document\n")
++        invocation = invoke(project, ROOT, self.state, harness="opencode")
++        request = self.semantic_request(invocation)
++        request["event"].update(work_id=work, trace_id=work)
++        receipt = semantic_record(project, self.state, request)
++        self.assertEqual(receipt["outcome"], "committed")
++        self.assertEqual(receipt, semantic_record(project, self.state, request))
++        self.assertEqual(receipt["work_id"], self.state.register_work(invocation["project_id"], work, project))
++        import telemetry
++        local_event = json.loads(telemetry.events_path(project, work).read_text().splitlines()[0])
++        self.assertEqual(local_event["work_id"], work)
++        self.assertEqual(local_event["trace_id"], work)
++        queued = self.state.db.execute("SELECT body FROM observations").fetchone()[0]
++        self.assertNotIn(work, queued)
++        other = self.root / "other"
++        other.mkdir()
++        with self.assertRaises(ContractError):
++            semantic_record(other, self.state, request)
++
++    def test_denied_both_stores_carries_selected_existing_v1_pending(self):
++        project = self.root / "project"
++        project.mkdir()
++        work = "PRD-fixture-observability-01"
++        docs = project / "docs/product/v4/PRDs"
++        docs.mkdir(parents=True)
++        (docs / (work + ".md")).write_text("# Synthetic work document\n")
++        (project / ".productcoach").write_text("deliberately block fallback directory")
++        global_root = self.root / "blocked"
++        global_root.write_text("deliberately block global directory")
++        request = self.semantic_request({"invocation_id": str(uuid.uuid4())})
++        request["event"].update(work_id=work, trace_id=work, reason="CONTENT_MARKER")
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "semantic-record",
++                   "--project", str(project), "--runtime-root", str(ROOT),
++                   "--observability-root", str(global_root / "child")]
++        result = subprocess.run(command, input=json.dumps(request), capture_output=True, text=True)
++        self.assertEqual(result.returncode, 1)
++        pending = json.loads(result.stdout)["pending_events"]
++        self.assertEqual(pending[0]["event_id"], request["event"]["event_id"])
++        self.assertEqual(pending[0]["work_id"], work)
++        self.assertNotIn("CONTENT_MARKER", result.stdout + result.stderr)
+--- /dev/null
++++ b/tests/observability/test_delivery.py
+@@ -0,0 +1,326 @@
++"""S1-C2: contract client only; HTTP success is NOT PostgreSQL evidence."""
++import json
++import contextlib
++import hashlib
++import hmac
++import http.client
++import secrets
++import sqlite3
++import threading
++import uuid
++import subprocess
++import sys
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from unittest import mock
++
++from tests.observability.test_contract import ROOT, observation
++from tests.observability.test_state import StateCase
++from observation_contract import ContractError, canonical
++from observability import drain, Transport
++from observation_state import State
++
++
++class FakeTransport:
++    def __init__(self, response=(200, {}, {}), authorized=True):
++        self.response = response
++        self.authorized = authorized
++        self.sends = []
++
++    def send(self, body, *, deadline):
++        if not self.authorized:
++            raise ContractError("ownership_unknown")
++        self.sends.append(json.loads(body))
++        if isinstance(self.response, Exception):
++            raise self.response
++        return self.response
++
++
++class DeliveryTest(StateCase):
++    def test_response_matrix_never_false_ack(self):
++        for response, expected in [
++                ((200, {}, {}), "acked"),
++                ((200, {}, {"partialSuccess": {"rejectedLogRecords": "0"}}), "uncertain_partial"),
++                ((200, {}, {"unexpected": "CONTENT_MARKER"}), "blocked"),
++                ((400, {}, {"message": "CONTENT_MARKER"}), "blocked"),
++                ((403, {}, {}), "blocked"), ((429, {"Retry-After": "30"}, {}), "retry_due"),
++                ((503, {}, {}), "retry_due")]:
++            with self.subTest(response=response):
++                value = observation(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()))
++                self.state.enqueue(value)
++                transport = FakeTransport(response)
++                drain(self.state, transport, clock=lambda: self.clock[0])
++                self.assertEqual(self.state.record_state(value["record_id"]), expected)
++                self.assertEqual(len(transport.sends), 1)
++
++    def test_lost_ack_backoff_reopen_one_batch(self):
++        self.state.enqueue(observation())
++        transport = FakeTransport(TimeoutError("CONTENT_MARKER"))
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.assertEqual(self.state.record_state(observation()["record_id"]), "retry_due")
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.assertEqual(len(transport.sends), 1)
++        self.clock[0] += 400
++        transport.response = (200, {}, {})
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.assertEqual(len(transport.sends), 2)
++        self.assertEqual(transport.sends[0], transport.sends[1])
++
++    def test_ownership_denial_and_budget_no_payload_send(self):
++        self.state.enqueue(observation())
++        transport = FakeTransport(authorized=False)
++        result = drain(self.state, transport, budget_seconds=0, clock=lambda: self.clock[0])
++        self.assertEqual(result["sent"], 0)
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.assertEqual(transport.sends, [])
++        self.assertEqual(self.state.record_state(observation()["record_id"]), "blocked")
++
++    def test_denied_transport_is_permanent_not_unchanged_automatic_retry(self):
++        self.state.enqueue(observation())
++        transport = FakeTransport(PermissionError("CONTENT_MARKER"))
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.clock[0] += 400
++        drain(self.state, transport, clock=lambda: self.clock[0])
++        self.assertEqual(len(transport.sends), 1)
++        self.assertEqual(self.state.record_state(observation()["record_id"]), "blocked")
++
++    def test_oversized_singleton_retained_no_send(self):
++        self.state.enqueue(observation())
++        transport = FakeTransport()
++        drain(self.state, transport, max_bytes=8, clock=lambda: self.clock[0])
++        self.assertEqual(self.state.record_state(observation()["record_id"]), "blocked")
++        self.assertEqual(self.state.status()["observations"], 1)
++        self.assertEqual(transport.sends, [])
++
++    def test_endpoint_policy_rejects_nonloopback_and_default_unknown_owner(self):
++        for endpoint in ("http://localhost:4318", "https://example.com", "http://127.0.0.1:4318/evil",
++                         "http://user:password@127.0.0.1:4318"):
++            with self.assertRaises(ContractError):
++                Transport(endpoint, instance_id=observation()["project_id"],
++                          definition_id=observation()["source_instance_id"])
++        transport = Transport("http://127.0.0.1:4318", instance_id=observation()["project_id"],
++                              definition_id=observation()["source_instance_id"])
++        with mock.patch("http.client.HTTPConnection") as connection:
++            with self.assertRaises(ContractError):
++                transport.send(b"{}", deadline=1)
++            connection.assert_not_called()
++
++    def test_actual_owned_contract_server_proof_then_logs_and_fake_listener_rejection(self):
++        proof_key, ingest_key = secrets.token_bytes(32), secrets.token_hex(32)
++        instance, definition = str(uuid.uuid4()), str(uuid.uuid4())
++        seen, invalid, lose_ack, stored = [], [False], [False], {}
++
++        class Handler(BaseHTTPRequestHandler):
++            def log_message(self, *_):
++                pass  # Deliberately disable base class body/header/path logging in fixture.
++
++            def do_POST(self):
++                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
++                seen.append((self.path, body, self.headers.get("Authorization")))
++                if self.path == "/pc/challenge":
++                    nonce = body["nonce"]
++                    response = {"nonce": nonce, "instance_id": instance, "definition_id": definition,
++                                "contract": "pc-ingest.v1",
++                                "mac": hmac.new(proof_key, canonical([
++                                    "pc-server-proof.v1", nonce, instance, definition, "pc-ingest.v1"
++                                ]).encode(), hashlib.sha256).hexdigest()}
++                    if invalid[0]:
++                        response["nonce"] = secrets.token_hex(32)
++                else:
++                    records = body["resourceLogs"][0]["scopeLogs"][0]["logRecords"]
++                    selected = [json.loads(record["body"]["stringValue"]) for record in records]
++                    # In-memory contract receiver ONLY, not final-store durability.
++                    for record in selected:
++                        previous = stored.get(record["record_id"])
++                        if previous is not None and previous != record:
++                            raise AssertionError("fixture record conflict")
++                    stored.update({record["record_id"]: record for record in selected})
++                    if lose_ack[0]:
++                        lose_ack[0] = False
++                        self.close_connection = True
++                        self.connection.close()
++                        return
++                    response = {}
++                encoded = canonical(response).encode()
++                self.send_response(200)
++                self.send_header("Content-Type", "application/json")
++                self.send_header("Content-Length", str(len(encoded)))
++                self.end_headers()
++                self.wfile.write(encoded)
++
++        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++        worker = threading.Thread(target=server.serve_forever)
++        worker.start()
++        checks = []
++
++        @contextlib.contextmanager
++        def ownership():
++            with self.state.lease("lifecycle"):
++                def verify():
++                    checks.append("verified")
++                    return True
++                yield {"generation": "fixture-generation", "verify": verify}
++
++        try:
++            transport = Transport(f"http://127.0.0.1:{server.server_port}", instance_id=instance,
++                                  definition_id=definition, proof_key=proof_key, ingest_key=ingest_key,
++                                  ownership=ownership)
++            self.state.enqueue(observation())
++            drain(self.state, transport)
++            self.assertEqual(self.state.record_state(observation()["record_id"]), "acked")
++            self.assertEqual([x[0] for x in seen], ["/pc/challenge", "/v1/logs"])
++            self.assertEqual(set(seen[0][1]), {"nonce"})
++            self.assertIsNone(seen[0][2])
++            self.assertEqual(seen[1][2], "Bearer " + ingest_key)
++            self.assertEqual(len(checks), 2)
++            seen.clear()
++            invalid[0] = True
++            value = observation(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()))
++            self.state.enqueue(value)
++            drain(self.state, transport)
++            self.assertEqual([x[0] for x in seen], ["/pc/challenge"])
++            self.assertEqual(self.state.record_state(value["record_id"]), "blocked")
++            invalid[0], lose_ack[0] = False, True
++            seen.clear()
++            replayed = observation(record_id=str(uuid.uuid4()), measurement_id=str(uuid.uuid4()))
++            source = replayed["source_instance_id"]
++            self.state.enqueue(replayed, cursor={"source_id": source, "sequence": 10})
++            drain(self.state, transport)
++            self.assertEqual(self.state.record_state(replayed["record_id"]), "retry_due")
++            self.assertEqual(self.state.cursors(), {})
++            self.state.close()
++            self.state = State(self.root / "state.sqlite3", clock=lambda: self.clock[0], jitter=lambda: 1.0)
++            self.clock[0] += 400
++            drain(self.state, transport)
++            self.assertEqual(self.state.record_state(replayed["record_id"]), "acked")
++            self.assertEqual(self.state.cursors(), {source: 10})
++            self.assertEqual(len(stored), 2)
++            self.assertEqual([x[0] for x in seen],
++                             ["/pc/challenge", "/v1/logs", "/pc/challenge", "/v1/logs"])
++            self.assertEqual(seen[1][1], seen[3][1])
++        finally:
++            server.shutdown()
++            worker.join(timeout=3)
++            server.server_close()
++
++    def test_both_persistence_paths_denied_returns_safe_pending_metadata(self):
++        blocked = self.root / "CONTENT_MARKER-blocked"
++        blocked.write_text("not a directory")
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "observe",
++                   "--project", str(blocked / "project"), "--runtime-root", str(ROOT),
++                   "--observability-root", str(blocked / "global")]
++        result = subprocess.run(command, input=json.dumps(observation()), capture_output=True, text=True)
++        self.assertEqual(result.returncode, 1)
++        self.assertEqual(json.loads(result.stdout)["pending_observations"], [observation()])
++        self.assertNotIn("CONTENT_MARKER", result.stdout + result.stderr)
++
++    def test_stdout_invalid_input_is_safe_and_does_not_create_queue(self):
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "observe",
++                   "--project", str(self.root / "project"), "--runtime-root", str(ROOT),
++                   "--observability-root", str(self.root / "global")]
++        result = subprocess.run(command, input='{"CONTENT_MARKER":NaN}', capture_output=True, text=True)
++        self.assertEqual(result.returncode, 1)
++        self.assertEqual(json.loads(result.stdout)["reason"], "invalid_number")
++        self.assertNotIn("CONTENT_MARKER", result.stdout + result.stderr)
++        self.assertFalse((self.root / "global").exists())
++
++    def test_incomplete_stdin_cannot_block_inline_helper(self):
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "observe",
++                   "--project", str(self.root / "project"), "--runtime-root", str(ROOT),
++                   "--observability-root", str(self.root / "global")]
++        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                   stderr=subprocess.PIPE)
++        try:
++            process.stdin.write(b'{"CONTENT_MARKER":')
++            process.stdin.flush()
++            process.wait(timeout=2)
++            stdout = process.stdout.read().decode()
++            stderr = process.stderr.read().decode()
++            self.assertEqual(process.returncode, 1)
++            self.assertEqual(json.loads(stdout)["reason"], "input_deadline")
++            self.assertNotIn("CONTENT_MARKER", stdout + stderr)
++        finally:
++            process.stdin.close()
++            process.stdout.close()
++            process.stderr.close()
++            if process.returncode is None:
++                process.kill()
++                process.wait(timeout=2)
++
++    def test_usage_error_does_not_reflect_untrusted_argv(self):
++        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/observability.py"),
++                                 "CONTENT_MARKER/private/path"], capture_output=True, text=True)
++        self.assertEqual(result.returncode, 2)
++        self.assertNotIn("CONTENT_MARKER", result.stdout + result.stderr)
++        self.assertEqual(json.loads(result.stderr)["reason"], "usage_error")
++
++    def test_total_deadline_interrupts_trickle_header_wait_before_any_secret(self):
++        closed, paths = threading.Event(), []
++
++        class Wire:
++            def settimeout(self, _):
++                return None
++
++            def shutdown(self, _):
++                closed.set()
++
++        class Connection:
++            def __init__(self, *_args, **_kwargs):
++                self.sock = Wire()
++
++            def connect(self):
++                return None
++
++            def request(self, method, path, **kwargs):
++                paths.append(path)
++                self_headers = kwargs["headers"]
++                if "Authorization" in self_headers:
++                    raise AssertionError("secret sent before proof")
++
++            def getresponse(self):
++                if not closed.wait(timeout=1):
++                    raise AssertionError("deadline did not interrupt header wait")
++                raise http.client.RemoteDisconnected()
++
++            def close(self):
++                closed.set()
++
++        @contextlib.contextmanager
++        def ownership():
++            yield {"generation": "fixture-generation", "verify": lambda: True}
++
++        transport = Transport("http://127.0.0.1:4318", instance_id=str(uuid.uuid4()),
++                              definition_id=str(uuid.uuid4()), proof_key=secrets.token_bytes(32),
++                              ingest_key=secrets.token_hex(32), ownership=ownership)
++        self.state.enqueue(observation())
++        with mock.patch("http.client.HTTPConnection", Connection):
++            drain(self.state, transport, budget_seconds=0.05)
++        self.assertEqual(paths, ["/pc/challenge"])
++        self.assertEqual(self.state.record_state(observation()["record_id"]), "retry_due")
++
++    def test_local_ack_storage_failure_keeps_cursor_and_replays_original(self):
++        source = observation()["source_instance_id"]
++        self.state.enqueue(observation(), cursor={"source_id": source, "sequence": 7})
++        first = FakeTransport()
++        original_send = first.send
++
++        def fail_local_ack(body, *, deadline):
++            response = original_send(body, deadline=deadline)
++            self.state.db.set_authorizer(lambda action, table, *_: sqlite3.SQLITE_DENY
++                                         if action == sqlite3.SQLITE_UPDATE and table == "observations"
++                                         else sqlite3.SQLITE_OK)
++            return response
++
++        first.send = fail_local_ack
++        try:
++            with self.assertRaises(ContractError) as caught:
++                drain(self.state, first, clock=lambda: self.clock[0])
++            self.assertEqual(str(caught.exception), "storage_unavailable")
++            self.assertEqual(self.state.cursors(), {})
++            self.assertEqual(self.state.record_state(observation()["record_id"]), "in_flight")
++        finally:
++            self.state.db.set_authorizer(None)
++        self.clock[0] += 3
++        second = FakeTransport()
++        drain(self.state, second, clock=lambda: self.clock[0])
++        self.assertEqual(first.sends, second.sends)
++        self.assertEqual(self.state.cursors(), {source: 7})
+--- /dev/null
++++ b/tests/observability/test_identity.py
+@@ -0,0 +1,139 @@
++"""S1-C3: real isolated git common-dir and loaded runtime provenance."""
++import json
++import shutil
++import subprocess
++import sys
++import uuid
++from unittest import mock
++
++from tests.observability.test_contract import ROOT, observation
++from tests.observability.test_state import StateCase
++from observability import invoke, runtime_provenance
++
++
++class IdentityTest(StateCase):
++    def test_homonyms_moves_live_copies_and_mapping(self):
++        first = self.root / "a/same"
++        second = self.root / "b/same"
++        first.mkdir(parents=True)
++        second.mkdir(parents=True)
++        a = invoke(first, ROOT, self.state, harness="opencode")
++        b = invoke(second, ROOT, self.state, harness="opencode")
++        self.assertNotEqual(a["project_id"], b["project_id"])
++        copied = self.root / "copy"
++        shutil.copytree(first, copied)
++        c = invoke(copied, ROOT, self.state, harness="opencode")
++        self.assertEqual(c["project_identity_status"], "conflict")
++        self.assertNotEqual(c["project_id"], a["project_id"])
++        moved = self.root / "moved"
++        first.rename(moved)
++        m = invoke(moved, ROOT, self.state, harness="opencode")
++        self.assertEqual(m["project_id"], a["project_id"])
++        self.assertNotEqual(m["invocation_id"], a["invocation_id"])
++        trace = str(uuid.uuid4())
++        x = self.state.map_otlp(a["project_id"], trace, trace)
++        self.assertEqual(x, self.state.map_otlp(a["project_id"], trace, trace))
++        self.assertNotEqual(x, self.state.map_otlp(b["project_id"], trace, trace))
++        self.assertRegex(x["trace_id"], r"^[0-9a-f]{32}$")
++        self.assertRegex(x["span_id"], r"^[0-9a-f]{16}$")
++        self.assertNotEqual(int(x["span_id"], 16), 0)
++
++    def test_git_worktrees_share_project_not_checkout(self):
++        repo, linked = self.root / "git", self.root / "linked"
++        subprocess.run(["git", "init", "-q", str(repo)], check=True)
++        subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c",
++                        "user.email=fixture@example.invalid", "commit", "--allow-empty", "-qm", "fixture"], check=True)
++        subprocess.run(["git", "-C", str(repo), "worktree", "add", "-qb", "fixture", str(linked)], check=True)
++        a = invoke(repo, ROOT, self.state, harness="opencode")
++        b = invoke(linked, ROOT, self.state, harness="opencode")
++        self.assertEqual(a["project_id"], b["project_id"])
++        self.assertNotEqual(a["checkout_id"], b["checkout_id"])
++
++    def test_loaded_manifest_not_consumer_head(self):
++        runtime = self.root / "runtime"
++        runtime.mkdir()
++        (runtime / "SKILL.md").write_text("---\nname: product-coach\n---\n")
++        manifest = {"schema": "pc_runtime.v1", "version": "4.1", "source_commit": "a" * 40,
++                    "build_id": str(uuid.uuid4()), "role_identity_contract": "v2"}
++        (runtime / "runtime-provenance.json").write_text(json.dumps(manifest))
++        self.assertEqual(runtime_provenance(runtime), {k: v for k, v in manifest.items() if k != "schema"})
++        self.assertNotIn("project_id", runtime_provenance(runtime))
++
++    def test_denied_identity_is_unique_unresolved_no_paths_in_result(self):
++        from observability import invoke
++        project = self.root / "project"
++        project.mkdir()
++        with mock.patch("observability._identity", side_effect=PermissionError("CONTENT_MARKER")):
++            a = invoke(project, ROOT, self.state, harness="opencode")
++            b = invoke(project, ROOT, self.state, harness="opencode")
++        self.assertEqual(a["project_identity_status"], "unresolved")
++        self.assertNotEqual(a["unresolved_invocation_id"], b["unresolved_invocation_id"])
++        self.assertNotIn("CONTENT_MARKER", json.dumps(a))
++        self.assertNotIn(str(project), json.dumps(a))
++
++    def test_global_ack_cross_project_sessions_and_new_condition(self):
++        first, second = self.root / "first", self.root / "second"
++        first.mkdir()
++        second.mkdir()
++        a = invoke(first, ROOT, self.state, harness="opencode")
++        self.assertTrue(a["warning"]["notify"])
++        self.state.ack_warning("service_unavailable")
++        b = invoke(second, ROOT, self.state, harness="opencode")
++        self.assertFalse(b["warning"]["notify"])
++        lifecycle = mock.Mock()
++        lifecycle.check_start.return_value = "docker_unavailable"
++        c = invoke(second, ROOT, self.state, harness="opencode", lifecycle=lifecycle)
++        self.assertTrue(c["warning"]["notify"])
++        self.assertEqual(lifecycle.check_start.call_args.kwargs["timeout"], 0.25)
++        self.assertEqual(lifecycle.check_start.call_args.kwargs["startup_budget"], 10)
++
++    def test_conflicting_explicit_id_is_provisional_and_not_merged(self):
++        project = self.root / "project"
++        project.mkdir()
++        original = invoke(project, ROOT, self.state, harness="opencode")
++        conflicting = invoke(project, ROOT, self.state, harness="opencode", explicit_id=str(uuid.uuid4()))
++        self.assertEqual(conflicting["project_identity_status"], "conflict")
++        self.assertNotEqual(original["project_id"], conflicting["project_id"])
++
++    def test_startup_cas_lease_survives_invocation_return_and_expires(self):
++        project = self.root / "project"
++        project.mkdir()
++        lifecycle = mock.Mock()
++        lifecycle.check_start.return_value = "starting"
++        a = invoke(project, ROOT, self.state, harness="opencode", lifecycle=lifecycle)
++        b = invoke(project, ROOT, self.state, harness="opencode", lifecycle=lifecycle)
++        self.assertEqual(a["reason"], "startup_in_progress")
++        self.assertEqual(b["reason"], "startup_in_progress")
++        self.assertEqual(lifecycle.check_start.call_count, 1)
++        self.clock[0] += 11
++        invoke(project, ROOT, self.state, harness="opencode", lifecycle=lifecycle)
++        self.assertEqual(lifecycle.check_start.call_count, 2)
++
++    def test_concurrent_invocations_have_one_identity_and_distinct_handles(self):
++        project = self.root / "project"
++        project.mkdir()
++        command = [sys.executable, "-B", str(ROOT / "tools/observability.py"), "invoke",
++                   "--project", str(project), "--runtime-root", str(ROOT),
++                   "--observability-root", str(self.root / "shared"), "--harness", "opencode"]
++        processes = [subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
++                     for _ in range(2)]
++        results = []
++        for process in processes:
++            stdout, stderr = process.communicate(timeout=10)
++            self.assertEqual(process.returncode, 0, stdout + stderr)
++            results.append(json.loads(stdout))
++        self.assertEqual(results[0]["project_id"], results[1]["project_id"])
++        self.assertEqual(results[0]["checkout_id"], results[1]["checkout_id"])
++        self.assertNotEqual(results[0]["invocation_id"], results[1]["invocation_id"])
++
++    def test_native_aliases_are_private_stable_and_not_arbitrary_content(self):
++        from observation_contract import ContractError
++        source = str(uuid.uuid4())
++        identity = self.state.register_native_id(source, "session", "ses_12345678ABCDEF")
++        self.assertEqual(identity, self.state.register_native_id(source, "session", "ses_12345678ABCDEF"))
++        self.assertNotEqual(identity, self.state.register_native_id(str(uuid.uuid4()), "session",
++                                                                    "ses_12345678ABCDEF"))
++        with self.assertRaises(ContractError) as caught:
++            self.state.register_native_id(source, "session", "CONTENT_MARKER/private/prompt")
++        self.assertEqual(str(caught.exception), "invalid_identity")
++        self.assertNotIn("CONTENT_MARKER", str(list(self.state.db.iterdump())))
+--- /dev/null
++++ b/tests/observability/fixtures/shared/oracles.json
+@@ -0,0 +1,8 @@
++{
++  "provenance": "Independently specified PO F/V1 and PRD arithmetic; not generated from implementation.",
++  "inclusive": {"input": 1000, "output": 200, "cache_read": 600, "reasoning": 80, "reported_total": 1200, "expected": {"input": 1000, "output": 200, "total": 1200}},
++  "disjoint": {"input": 1000, "output": 200, "cache_read": 600, "cache_write": 100, "reasoning": 80, "expected": {"input": 1700, "output": 280, "total": 1980}},
++  "utf8": {"text": "á🙂", "bytes": 6, "codepoints": 2, "estimate": 1},
++  "delivery": {"partialSuccess": "uncertain_partial", "400": "blocked", "403": "blocked", "429": "retry_due", "503": "retry_due", "200_empty": "acked", "200_unknown": "blocked"},
++  "labels": ["kind", "source_kind", "availability", "coverage", "attribution_scope"]
++}
+--- /dev/null
++++ b/tests/observability/fixtures/shared/observation.json
+@@ -0,0 +1,33 @@
++{
++  "schema": "pc_observation.v1",
++  "record_id": "00000000-0000-4000-8000-000000000001",
++  "measurement_id": "00000000-0000-4000-8000-000000000002",
++  "kind": "usage",
++  "observed_at": "2026-12-11T12:00:00Z",
++  "source_at": "2026-12-11T11:59:59Z",
++  "time_basis": "source",
++  "invocation_id": "00000000-0000-4000-8000-000000000003",
++  "project_identity_status": "resolved",
++  "project_id": "00000000-0000-4000-8000-000000000004",
++  "source_kind": "native",
++  "source_version": "0.175.0",
++  "source_instance_id": "00000000-0000-4000-8000-000000000005",
++  "recorder_id": "pc-helper",
++  "recorder_version": "1",
++  "attribution_scope": "session",
++  "privacy_contract": "metadata-only-v1",
++  "availability": "native",
++  "coverage": "partial",
++  "reportedness": "reported",
++  "reason": "actor_unknown",
++  "source_revision": 1,
++  "payload": {
++    "accounting_basis": "inclusive",
++    "accounting_scope": "leaf",
++    "input": 1000,
++    "output": 200,
++    "cache_read": 600,
++    "reasoning": 80,
++    "reported_total": 1200
++  }
++}

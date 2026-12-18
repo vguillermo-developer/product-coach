@@ -1,0 +1,93 @@
+{
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "committee": "dependency",
+  "iteration": 1,
+  "visual_slice": true,
+  "candidate_set_ref": {
+    "path": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposal.md",
+    "content_ref": "sha256:3684435a49e0b65558a793d449961f2b123f58dfdae397f86b12401e6a29a118"
+  },
+  "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-review.md",
+  "vote_schema_ref": "core/schemas/vote.v1.yaml#fields.votes.items",
+  "record_scope": "individual participant input for A4 consolidation; not a complete vote.v1 committee record",
+  "base_actor_id": "A7",
+  "overlay": "qa_security",
+  "context_id": "ses_da0f3a4afffecQMaQX9qXWUqsM",
+  "execution_mode": "subagent",
+  "independence": "not_required",
+  "producer_separation": {
+    "separate_context": true,
+    "producer_context_ids": [
+      "ses_da4531ed9ffesQXmSRjU7NBLNr",
+      "ses_da4425682ffepUHHLtAlsePIyr"
+    ],
+    "note": "W4.2 does not require formal independence. This fresh context did not produce the proposal; this is not W6 validation."
+  },
+  "vote": {
+    "voter": "A7",
+    "role": "qa_security",
+    "vote": "reject",
+    "weight": 1,
+    "checklist_result": "FAIL",
+    "rationale": "Reject only the exact original candidate set identified by content_ref, not the READY PRD or PostgreSQL topology. Official origins/stable releases and Python closure are supported; Grafana/plugin AGPLv3 and Psycopg LGPLv3 have a concrete compatible independent-process distribution/compliance path and do not by themselves require stakeholder waiver. SEC-DEP-01 must explicitly adopt the Grafana packaging profile eliminating Jaeger/CVE-2026-89048 and credentialed startup URLs/CVE-2026-111006, freeze preinstall/catalog behavior, and resolve observed Alpine libssl3/libcrypto3 3.5.9-r0 with pin 3.5.10-r0 or specific primary non-reachability evidence. SEC-DEP-02 must remove the proposed independent @opencode/plugin runtime installation: A5 D1 plain ESM default {id,setup} without npm imports is independently supported by tagged loader and safely removes that closure; alternatively justify and close an independent package. Additional input was checked in primary tagged sources without starting another iteration: SEC-TRUST-03 requires closing Codex issuer trust/join because PostToolUse has no thread_id and Bash returns a truncatable string, not a Code Mode object; SEC-HTTP-04 requires a finite Gunicorn connection/slow-client policy, not just body bounds or an assumed gthread total-request timeout. A4's consolidated v2 was not yet written at the artifact check and is not approved by this original-set vote. CVE-2026-88965 is fixed in 13.4.0 and its advisory is retrievable. Plugin cross-spawn is dev=true, not demonstrated shipped runtime; 31 sourcemap-identified JS packages and 115 tagged Go modules returned no OSV matches. Five exact receiver PyPI distributions returned no listed advisories; both cp314 Psycopg wheels had calculated hashes matching PyPI and static OpenSSL 3.5.10, without execution. Source SBOM queries produced matches, not a clean runtime scan, and are distinguished from deployed closure. Remaining privacy/loopback/auth/bounds/DB roles/mixed-source exclusion/trust-preserving setup controls are viable plans, not executed tests. No W5 test, Docker/native/browser execution, host upgrade, global install, PRD state change, committee unanimity or vote for another actor is implied. A revised documented candidate with primary-risk closure can be approved in W4 before implementation.",
+    "rejection_feedback": {
+      "failed_criteria": [
+        "skills/evaluate-dependency/SKILL.md:31-39",
+        "agents/overlays.md:qa_security.must_not_do.approve_unmitigated_dependency_risk",
+        "OBX-012",
+        "SEC-DEP-01",
+        "SEC-DEP-02",
+        "SEC-TRUST-03",
+        "SEC-HTTP-04",
+        "OBX-027"
+      ],
+      "evidence": [
+        {
+          "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-proposal.md:108-114,226-238,315-327",
+          "observation": "The proposal leaves Grafana advisory/native/package and independent OpenCode runtime closure as open W4.2 gates; it does not yet identify a closed mitigation profile or choose the supported host-module alternative."
+        },
+        {
+          "ref": "https://grafana.com/security/security-advisories/cve-2026-89048/",
+          "observation": "Official advisory says Grafana 13.2+ Jaeger plugin remains affected with no fixed plugin yet; PostgreSQL topology can eliminate the configured-Jaeger precondition, but that must be explicit in the adopted package."
+        },
+        {
+          "ref": "https://grafana.com/security/security-advisories/cve-2026-111006/",
+          "observation": "Published fixed ranges omit Grafana 13.4.0; credentials in startup preinstall URLs are exposed. A no-startup-install/no-credential-URL profile is a viable bounded mitigation."
+        },
+        {
+          "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-security-review.md#3-grafana-cves-autoactualización-y-composición-real",
+          "observation": "Read-only layer metadata in both target architectures identifies libssl3/libcrypto3 3.5.9-r0. Alpine stable metadata and upstream advisories identify 3.5.10-r0 fixes; specify a pinned derived-image delta or advisory-specific non-reachability, not a floating startup update."
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/anomalyco/opencode/v2.5.0/packages/plugin/src/runtime.ts",
+          "observation": "Host provides plugin/effect runtime modules and rejects foreign node_modules loading; seven UI peers are optional, but the normal npm dependencies remain unreviewed if an independent package install is retained. Host-provided public import is an evidenced minimal alternative."
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/anomalyco/opencode/v2.5.0/packages/core/src/plugin/module.ts",
+          "observation": "Independent check of A5 D1 confirms the loader schema accepts default id/setup and adapts it with PluginPromise.fromPromise; plain ESM with zero runtime npm imports is a supported smaller alternative, awaiting consolidation into a new exact candidate."
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/hooks/schema/generated/post-tool-use.command.input.schema.json",
+          "observation": "PostToolUse has no thread_id; agent_id is optional and target-locality can be unknown. Local ledger receipt existence does not alone authenticate a native issuer or authorize attributing a mixed session to PC."
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/openai/codex/rust-v0.175.0/codex-rs/core/src/tools/context.rs",
+          "observation": "Bash hook response is a truncated string or absent while process continues; the structured output/exit_code/session_id result is the separate Code Mode surface. The original binding contract must not conflate them."
+        },
+        {
+          "ref": "https://raw.githubusercontent.com/benoitc/gunicorn/27.0.1/docs/content/deploy.md",
+          "observation": "Tagged deployment documentation warns synchronous direct workers without buffering are vulnerable to slow-client DoS. Exact finite connection/read/concurrency policy remains to be specified, not necessarily tested, in W4."
+        }
+      ],
+      "required_change": "A4 should publish a revised exact candidate with (1) SEC-DEP-01 explicit Grafana plugin/preinstall/catalog/CVE profile plus pinned Alpine OpenSSL 3.5.10-r0 or primary advisory-specific non-reachability; (2) SEC-DEP-02 removal of the new independent OpenCode npm runtime adoption, preferably A5 D1 plain ESM default id/setup with no npm imports as supported by tagged loader, or an explicitly justified complete normal-dependency lock; (3) SEC-TRUST-03 closed Codex issuer/receipt/locality/join/ordering and negative/degradation contracts without assuming PostToolUse thread_id or a Code Mode wrapper; and (4) SEC-HTTP-04 finite Gunicorn worker/connection/read/concurrency policy handling slow clients without an implicit new dependency or invented total-request timeout. Carry the concrete AGPL/LGPL source/notices/replacement obligations and security controls from the review into packaging/stories. Obtain a fresh attributable vote on the consolidated revised content; this first-iteration rejection is preserved and does not approve unwritten v2. No executed W5 test, stakeholder license waiver, host update or product-definition change is required.",
+      "prior_attempts": [],
+      "rejection_category": "evidence_missing",
+      "detected_in_step": "W4.2",
+      "suspected_origin_step": "W4.2",
+      "self_check_result": {
+        "status": "own_step_ruled_out",
+        "notes": "Read the READY PRD, live W4.2 rules and supplied planning sources; independently queried primary registries, advisories, tagged source, SBOM, wheel and small-layer metadata. Ruled out treating optional UI peers or build/dev vulnerabilities as runtime, assuming every upstream CVE is reachable, automatic AGPL/LGPL incompatibility, and demanding executed implementation validation to close an adoption analysis. Findings concern the present proposal's remaining exact package/mitigation choices, not an earlier product-definition failure."
+      }
+    }
+  }
+}

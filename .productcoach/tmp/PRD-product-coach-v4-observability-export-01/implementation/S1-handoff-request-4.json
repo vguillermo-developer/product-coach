@@ -1,0 +1,85 @@
+{
+  "record_kind": "pending_handoff_request",
+  "status": "awaiting_same_independent_A8_attempt4_disposition",
+  "contract_ref": "core/schemas/handoff.v1.yaml",
+  "original_loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "review_memory_revision_read": 15,
+  "finding_disposition": "Producer response for F001 semantic originality only. A8-resolved F002-F005 preserved; no finding resolutions or approval written by producer.",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "productcoach_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "prior_attempts": [
+    {
+      "attempt": 1,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+    },
+    {
+      "attempt": 2,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md"
+    },
+    {
+      "attempt": 3,
+      "result": "rejected",
+      "handoff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+      "review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md"
+    }
+  ],
+  "note": "Receiver result intentionally unset. New authority is wrapper override_ref and an ordinary payload reference, never an unknown strict handoff field. Three rejected attempts, prior authority and explicit work-local closure retention are retained.",
+  "handoff_candidate": {
+    "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-4",
+    "trace_id": "PRD-product-coach-v4-observability-export-01",
+    "work_id": "PRD-product-coach-v4-observability-export-01",
+    "from_workflow": "W5",
+    "to_workflow": "W5",
+    "from_step": "W5.1",
+    "to_step": "W5.2",
+    "sender": "A5",
+    "receiver": "A8",
+    "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+    "attempt": 4,
+    "change_rationale": "New explicitly authorized targeted F001 correction after three preserved rejections: resolve exact project/work/event original or admissible absence before allocating an intent. Unknown upstream uses existing safe pending_events without minting; a private atomic reservation plus exact owner/key/body checks replaces the circular any-semantics-receipt enqueue bypass. Preserve original partial/crash retries, fresh fallback/common-only recording, canonical receipt/body restoration and real conflicts. Bounded readonly known-upstream lookup and original receipt/projection/binding reconciliation; no new public schema, dependencies, storage redesign, S2 or resolved-finding changes. Actual red-first cases and final70/70 focused evidence supplied.",
+    "payload_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-local-plan.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-red-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-diff.patch",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-telemetry.json",
+      ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+      ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md"
+    ],
+    "temporary_context_refs": [
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-technical.md",
+      ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-product.md"
+    ],
+    "cleanup_condition": "Preserve this work's tmp/exchanges/decision logs/telemetry, all historical reviews/checks/patches and source bases even after acceptance/DONE for the stakeholder analytical report, per closure-evidence-retention.json. Do not perform the normal evidence purge. This is a work-local explicit exception, not distributed behavior.",
+    "expected_outputs": [
+      "Same persistent independent A8 reviews this concrete attempt4 F001 semantic-originality delta and affected regressions, retaining three rejections and the new bounded authority in the original loop.",
+      "Only A8 supplies its receiver result and finding dispositions. F002-F005 remain resolved. Any remaining blocker follows frozen escalation; no automatic further correction is authorized.",
+      "Keep S2 pending until actual S1 approval/freeze, no QA/global/native/PG/UI claims, and retain all working evidence at closure for the requested later report."
+    ],
+    "pending_events": []
+  },
+  "override_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+  "original_rejections": 3,
+  "reset_loop": false,
+  "fix_delta_sha256": "eec814f12159809618716d98bb2cecea00fe196dacb8d6fc4e5b64f6c9a15318",
+  "prior_continuation_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+  "closure_retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json"
+}

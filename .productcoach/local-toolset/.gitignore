@@ -1,9 +1,7 @@
-# Generated, repository-local working copies and execution state, not releases.
-/snapshots/
+# Frozen snapshots, ACTIVE and pins are versioned for this work-item handoff.
+# They remain repository-local operational copies, not official releases.
 /staging/
-/pins/
 /recovery/
-/ACTIVE.json
 /.operation-lock
 /.ACTIVE-*.json
 /.pin-*.json

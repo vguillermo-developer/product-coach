@@ -1,0 +1,29 @@
+{
+  "record_kind": "S1_fix4_red_regressions",
+  "before_production_edits": true,
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "tests.observability.test_state.StateTest.test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery",
+    "tests.observability.test_state.StateTest.test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly",
+    "tests.observability.test_state.StateTest.test_f001_common_fallback_restoration_preserves_original_semantic_receipt"
+  ],
+  "started_at": "2026-12-16T09:54:26.078658+00:00",
+  "ended_at": "2026-12-16T09:54:27.663036+00:00",
+  "complete": true,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery (tests.observability.test_state.StateTest.test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery) ... FAIL\ntest_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly (tests.observability.test_state.StateTest.test_fix3_semantic_original_unknown_is_pending_before_intent_then_restores_exactly) ... ok\ntest_f001_common_fallback_restoration_preserves_original_semantic_receipt (tests.observability.test_state.StateTest.test_f001_common_fallback_restoration_preserves_original_semantic_receipt) ... ok\n\n======================================================================\nFAIL: test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery (tests.observability.test_state.StateTest.test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/observability/test_state.py\", line 78, in test_fix4_canonical_unknown_has_zero_assignments_then_exact_original_recovery\n    self.assertEqual(state.db.execute(\"SELECT COUNT(*) FROM \" + table).fetchone()[0], 0, table)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : mappings\n\n----------------------------------------------------------------------\nRan 3 tests in 1.212s\n\nFAILED (failures=1)\n",
+  "input_sha256": {
+    "tools/observation_state.py": "42e368f078647b2588289eebe6d01443f65bd38a84972bef4ea2558dbbdd822d",
+    "tools/observability.py": "5fe27c33d2a76dc42328fd9098d6a67b0ce5aada8e0789fb01ee1a98f275ec9a",
+    "tests/observability/test_state.py": "8434d7fde29dd593613cab39596e4681cddc7be397b6e6af34799cf096e5b0e5"
+  },
+  "positive_controls": [
+    "UUID-work recovery",
+    "canonical work already checkpointed"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "decision_id": "SD-OBX-S1-PHYSICAL-OWNER-CONTINUATION-20261216",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "story_id": "S1",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-16T17:13:37Z",
+  "decision": "authorized_bounded_continuation_after_escalation",
+  "source_request_ref": "conversation-20261216-S1-physical-owner-restoration",
+  "interaction_channel": "native_ui",
+  "selected_option": "Corregir y revisar",
+  "explicit": true,
+  "loop_key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+  "original_rejections": 5,
+  "review_memory_revision_at_escalation": 19,
+  "repeated_failure": true,
+  "reset_loop": false,
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "reviewer_context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+  "technical_strategy_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-technical.md",
+  "product_disposition_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-product.md",
+  "prior_review_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md",
+  "prior_authority_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-identity-admission-continuation.json",
+  "authorized": [
+    "One targeted correction restoring the existing physical-main checkpoint ownership guard in readonly semantic preflight, with transactional revalidation",
+    "Reject a valid B operation through A's private checkpoint before imports, assignments, intents, observations or JSONL writes",
+    "Retain valid B operations through B's checkpoint and the legitimate shared common ledger",
+    "Verify the directed ownership cases and affected regressions while preserving corrected canonical identity admission/recovery and resolved F002-F005",
+    "Submit the concrete correction delta to the same independent reviewer"
+  ],
+  "next_review_attempt": 6,
+  "not_authorized": [
+    "Accepting cross-project checkpoint writes as a product risk or claiming success without evidence",
+    "Resetting history, weakening guards or tests, adding dependencies, widening boundaries or granting unlimited retries",
+    "Starting S2 before actual S1 approval and interface freeze",
+    "Global/home installation, host/provider/security changes, actual native/provider paid runs, browser/E2E automation, stakeholder-branch commits or pushes"
+  ],
+  "retention_ref": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+  "on_remaining_blocker": "Preserve the same loop and apply frozen escalation/limit rules; no further automatic retry is granted."
+}

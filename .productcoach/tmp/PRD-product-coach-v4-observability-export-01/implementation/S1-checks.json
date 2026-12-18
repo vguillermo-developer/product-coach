@@ -1,0 +1,306 @@
+{
+  "record_kind": "S1_focused_developer_checks",
+  "actor": "A5",
+  "producer_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+  "project_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+  "operating_root": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/.productcoach/local-toolset/snapshots/537b743a15061dc2684df97d67a1568c7c42e7622d9e40196d4855ceaebd7909",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "checks": [
+    {
+      "check_id": "CHK-S1-FOCUSED-v1",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.observability.test_contract",
+        "tests.observability.test_state",
+        "tests.observability.test_delivery",
+        "tests.observability.test_identity"
+      ],
+      "cwd": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+      "started_at": "2026-12-11T12:46:44.461735+00:00",
+      "ended_at": "2026-12-11T12:46:48.222667+00:00",
+      "exit_code": 0,
+      "complete": true,
+      "outcome": "passed",
+      "stdout": "",
+      "stderr": ".........................................\n----------------------------------------------------------------------\nRan 41 tests in 3.422s\n\nOK\n",
+      "input_files": [
+        "core/schemas/pc_observation.v1.yaml",
+        "tools/observation_contract.py",
+        "tools/observation_state.py",
+        "tools/observability.py",
+        "tools/telemetry.py",
+        "SKILL.md",
+        "skills/record-telemetry/SKILL.md",
+        "tests/observability/__init__.py",
+        "tests/observability/adapters/__init__.py",
+        "tests/observability/test_contract.py",
+        "tests/observability/test_state.py",
+        "tests/observability/test_delivery.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/fixtures/shared/oracles.json",
+        "tests/observability/fixtures/shared/observation.json",
+        "tests/telemetry/test_telemetry.py",
+        "tools/workflow_rules.py",
+        "tools/yaml_subset.py",
+        "core/schemas/telemetry_event.v1.yaml",
+        "core/schemas/rejection_feedback.v1.yaml",
+        "core/schemas/workflow.v1.yaml",
+        "core/modes.md",
+        "core/limits.md",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-feature-01/events.jsonl",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-increment-01/events.jsonl",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-increment-02/events.jsonl"
+      ],
+      "requirements_ref": "S1 sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90; bundle sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5; definition fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "environment": {
+        "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+        "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+        "sqlite": "3.55.0",
+        "bytecode": "disabled",
+        "roots": "explicit project-owned scratch",
+        "transport": "controlled loopback HTTP contract fixture; no Docker or providers"
+      },
+      "content_ref": "sha256:21d8da5fb7d123303e86cab3923231a240c5b7385ea89b97e98272025475d608",
+      "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-FOCUSED-v1"
+    },
+    {
+      "check_id": "CHK-S1-LEGACY-v1",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.telemetry.test_telemetry"
+      ],
+      "cwd": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+      "started_at": "2026-12-11T12:45:26.021323+00:00",
+      "ended_at": "2026-12-11T12:45:29.042324+00:00",
+      "exit_code": 1,
+      "complete": true,
+      "outcome": "failed",
+      "stdout": "",
+      "stderr": "..F.....................................\n======================================================================\nFAIL: test_gitignore (tests.telemetry.test_telemetry.LayoutTest.test_gitignore)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/domn/.local/share/opencode/worktree/649932/calm-cactus/tests/telemetry/test_telemetry.py\", line 544, in test_gitignore\n    self.assertIn(\".productcoach/telemetry/\", (ROOT / \".gitignore\").read_text().splitlines())\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.productcoach/telemetry/' not found in ['.idea/', '.productcoach/', '__pycache__/']\n\n----------------------------------------------------------------------\nRan 40 tests in 2.872s\n\nFAILED (failures=1)\n",
+      "input_files": [
+        "tools/telemetry.py",
+        "tests/telemetry/test_telemetry.py",
+        "tools/workflow_rules.py",
+        "tools/yaml_subset.py",
+        "core/schemas/telemetry_event.v1.yaml",
+        "core/schemas/rejection_feedback.v1.yaml",
+        "core/schemas/workflow.v1.yaml",
+        "core/modes.md",
+        "core/limits.md",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-feature-01/events.jsonl",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-increment-01/events.jsonl",
+        "tests/telemetry/fixtures/report/.productcoach/telemetry/PRD-fx-increment-02/events.jsonl",
+        ".gitignore"
+      ],
+      "requirements_ref": "S1 sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90; bundle sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5; definition fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "environment": {
+        "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+        "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+        "sqlite": "3.55.0",
+        "bytecode": "disabled",
+        "roots": "explicit project-owned scratch",
+        "transport": "controlled loopback HTTP contract fixture; no Docker or providers"
+      },
+      "content_ref": "sha256:8037dfff496fb0939795f753ef5ecb66dc91acbde017f901931a003ae6593661",
+      "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-LEGACY-v1"
+    },
+    {
+      "check_id": "CHK-S1-LAYOUT-v1",
+      "command": [
+        "python3",
+        "-B",
+        "tools/check_layout.py"
+      ],
+      "cwd": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+      "started_at": "2026-12-11T12:45:29.043789+00:00",
+      "ended_at": "2026-12-11T12:45:29.520644+00:00",
+      "exit_code": 1,
+      "complete": true,
+      "outcome": "failed",
+      "stdout": "FAIL: 1 problem(s)\n  - .gitignore does not ignore .productcoach/telemetry/\n",
+      "stderr": "",
+      "input_files": [
+        "core/schemas/pc_observation.v1.yaml",
+        "tools/observation_contract.py",
+        "tools/observation_state.py",
+        "tools/observability.py",
+        "tools/telemetry.py",
+        "SKILL.md",
+        "skills/record-telemetry/SKILL.md",
+        "tests/observability/__init__.py",
+        "tests/observability/adapters/__init__.py",
+        "tests/observability/test_contract.py",
+        "tests/observability/test_state.py",
+        "tests/observability/test_delivery.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/fixtures/shared/oracles.json",
+        "tests/observability/fixtures/shared/observation.json",
+        "tools/check_layout.py",
+        ".gitignore"
+      ],
+      "requirements_ref": "S1 sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90; bundle sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5; definition fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "environment": {
+        "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+        "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+        "sqlite": "3.55.0",
+        "bytecode": "disabled",
+        "roots": "explicit project-owned scratch",
+        "transport": "controlled loopback HTTP contract fixture; no Docker or providers"
+      },
+      "content_ref": "sha256:0b1f58dc59ab603a382d3ec4a67388c2a9138a60f6fe7b909f910e4feef2b840",
+      "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-LAYOUT-v1"
+    },
+    {
+      "check_id": "CHK-S1-BUILD-INVENTORY-v1",
+      "command": [
+        "python3",
+        "-B",
+        "tools/build_adapters.py",
+        "--check"
+      ],
+      "cwd": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+      "started_at": "2026-12-11T12:45:29.522190+00:00",
+      "ended_at": "2026-12-11T12:45:29.635935+00:00",
+      "exit_code": 1,
+      "complete": true,
+      "outcome": "failed",
+      "stdout": "",
+      "stderr": "adapter build error: core/schemas/pc_observation.v1.yaml: undeclared canonical resource; unexpected private source preserved (not packaged)\n",
+      "input_files": [
+        "core/schemas/pc_observation.v1.yaml",
+        "tools/observation_contract.py",
+        "tools/observation_state.py",
+        "tools/observability.py",
+        "tools/telemetry.py",
+        "SKILL.md",
+        "skills/record-telemetry/SKILL.md",
+        "tests/observability/__init__.py",
+        "tests/observability/adapters/__init__.py",
+        "tests/observability/test_contract.py",
+        "tests/observability/test_state.py",
+        "tests/observability/test_delivery.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/fixtures/shared/oracles.json",
+        "tests/observability/fixtures/shared/observation.json",
+        "tools/build_adapters.py",
+        "tools/adapter_build.py"
+      ],
+      "requirements_ref": "S1 sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90; bundle sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5; definition fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "environment": {
+        "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+        "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+        "sqlite": "3.55.0",
+        "bytecode": "disabled",
+        "roots": "explicit project-owned scratch",
+        "transport": "controlled loopback HTTP contract fixture; no Docker or providers"
+      },
+      "content_ref": "sha256:4da988df1132db28871b2f4870e9382f8cad032b87674051f4ae5d1b69ccd662",
+      "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-BUILD-INVENTORY-v1"
+    },
+    {
+      "check_id": "CHK-S1-WHITESPACE-v1",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/Users/domn/.local/share/opencode/worktree/649932/calm-cactus",
+      "started_at": "2026-12-11T12:46:48.227269+00:00",
+      "ended_at": "2026-12-11T12:46:48.252544+00:00",
+      "exit_code": 0,
+      "complete": true,
+      "outcome": "passed",
+      "stdout": "",
+      "stderr": "",
+      "input_files": [
+        "core/schemas/pc_observation.v1.yaml",
+        "tools/observation_contract.py",
+        "tools/observation_state.py",
+        "tools/observability.py",
+        "tools/telemetry.py",
+        "SKILL.md",
+        "skills/record-telemetry/SKILL.md",
+        "tests/observability/__init__.py",
+        "tests/observability/adapters/__init__.py",
+        "tests/observability/test_contract.py",
+        "tests/observability/test_state.py",
+        "tests/observability/test_delivery.py",
+        "tests/observability/test_identity.py",
+        "tests/observability/fixtures/shared/oracles.json",
+        "tests/observability/fixtures/shared/observation.json"
+      ],
+      "requirements_ref": "S1 sha256:6b1afcaa9f893a266dc95ca1eefb50d68982358676c292d50e8c4853d4b27d90; bundle sha256:702ce273077c1c8f3432bc2e53d02bbe4aed82aae95bc1a433c14605b0e5aec5; definition fec7acfa443bb545ba0481f7881008dbee991c71c871784ce79b17d2cab4dc68",
+      "environment": {
+        "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+        "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+        "sqlite": "3.55.0",
+        "bytecode": "disabled",
+        "roots": "explicit project-owned scratch",
+        "transport": "controlled loopback HTTP contract fixture; no Docker or providers"
+      },
+      "content_ref": "sha256:6913de321f2406253e9ad3e5d82a8491d72ce18e6fa5d97ef0a728b7cf49d29a",
+      "evidence_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json#CHK-S1-WHITESPACE-v1"
+    }
+  ],
+  "product_files": [
+    "core/schemas/pc_observation.v1.yaml",
+    "tools/observation_contract.py",
+    "tools/observation_state.py",
+    "tools/observability.py",
+    "tools/telemetry.py",
+    "SKILL.md",
+    "skills/record-telemetry/SKILL.md",
+    "tests/observability/__init__.py",
+    "tests/observability/adapters/__init__.py",
+    "tests/observability/test_contract.py",
+    "tests/observability/test_state.py",
+    "tests/observability/test_delivery.py",
+    "tests/observability/test_identity.py",
+    "tests/observability/fixtures/shared/oracles.json",
+    "tests/observability/fixtures/shared/observation.json"
+  ],
+  "protected_user_files": [
+    {
+      "path": "docs/engineering/standards/project.md",
+      "sha256": "8389c5b02f7eed64f8e33bda8dde14fca229300637048f6b694311c05c170bac",
+      "unchanged": true
+    },
+    {
+      "path": "docs/engineering/standards/stack.md",
+      "sha256": "8c6c83c849f514d26bde7bfa88d4fc29132a635630c10150a5df0295e2a730e2",
+      "unchanged": true
+    },
+    {
+      "path": "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md",
+      "sha256": "f3df0981f37b2f68f54868236920b5a5100884ecabefe3acdf04c6ef5c5fbf21",
+      "unchanged": true
+    }
+  ],
+  "diff_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-diff.patch",
+  "diff_sha256": "26e040eb35d16f0cf53378eb5bd9f79525a6b65f31440a142eea3b70f04c54c0",
+  "limitations": [
+    "No full repository campaign claimed; selected story tests and legacy telemetry regressions only.",
+    "Legacy test_gitignore and check_layout fail the pre-existing missing literal .productcoach/telemetry/ rule: HEAD .gitignore already contains only .idea/, .productcoach/, __pycache__/. .gitignore is outside S1.",
+    "Adapter --check rejects new undeclared pc_observation schema; generated inventories/package integration belong to S2. No generated resources changed.",
+    "Owned in-memory HTTP receiver is a contract fixture, not PostgreSQL durability/native capture/visual acceptance."
+  ],
+  "criteria_map": {
+    "S1-C1": [
+      "CHK-S1-FOCUSED-v1",
+      "CHK-S1-LEGACY-v1"
+    ],
+    "S1-C2": [
+      "CHK-S1-FOCUSED-v1"
+    ],
+    "S1-C3": [
+      "CHK-S1-FOCUSED-v1"
+    ]
+  },
+  "verification_reuse_note": "Focused and whitespace evidence refreshed after the local-ack-storage-fault test was added. Unaffected legacy result retained without rerunning; known failed global diagnostics remain non-reusable failures, not passes."
+}

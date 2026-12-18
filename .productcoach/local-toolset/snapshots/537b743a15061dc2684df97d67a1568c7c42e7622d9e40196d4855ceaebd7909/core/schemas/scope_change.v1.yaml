@@ -1,0 +1,61 @@
+schema: scope_change.v1
+kind: data_schema
+status: ready
+owner_prd: PRD-product-coach-v4-story-planning-review-efficiency-01
+purpose: Recorded scope assessment and exact proposal; not a new change-document type or proof of human approval.
+required_keys: [change_id, work_id, story_id, kind, prd_state, classification, blocking, obligations_met]
+fields:
+  change_id: {type: string}
+  work_id: {type: string, pattern: '^PRD-[A-Za-z0-9][A-Za-z0-9._-]*$'}
+  story_id: {type: string, pattern: '^S[0-9]+$'}
+  kind: {type: enum, values: [standard, increment]}
+  prd_state: {type: enum, values: [DRAFT, TO REFINE, READY, QA, DONE]}
+  classification: {type: enum, values: [in_scope, replan, new_requirement]}
+  blocking: {type: boolean}
+  obligations_met: {type: boolean}
+  delta:
+    type: object
+    required_when: "classification == new_requirement"
+    required_keys: [requirement_refs, before, after, criteria, affected_stories, affected_contracts, affected_approvals]
+    fields:
+      requirement_refs: {type: list, items: string, min_items: 1}
+      before: {type: string}
+      after: {type: string}
+      criteria: {type: list, items: string, min_items: 1}
+      affected_stories: {type: list, items: string, min_items: 1}
+      affected_contracts: {type: list, items: string}
+      affected_approvals: {type: list, items: string}
+  bounded_checks:
+    type: object
+    required_keys: [same_goal, complete_impact, resolved_design, finite_solution, invariants_preserved]
+    fields:
+      same_goal: {type: boolean}
+      complete_impact: {type: boolean}
+      resolved_design: {type: boolean}
+      finite_solution: {type: boolean}
+      invariants_preserved: {type: boolean}
+  po_ref: {type: string}
+  tl_ref: {type: string}
+  stakeholder_decision: {type: enum, values: [pending, authorize, defer, reject]}
+  authorization_ref: {type: string}
+  approved_content_ref: {type: string, pattern: '^sha256:[0-9a-f]{64}$'}
+  unblocking_story_id: {type: string, pattern: '^S[0-9]+$'}
+  original_loop_key: {type: string}
+  origin_finding_id: {type: string, required_when: "stakeholder_decision == defer"}
+  scope_expansion_number: {type: integer, min: 1}
+  critical: {type: boolean}
+  defer_group: {type: string}
+  finding_type: {type: enum, values: [known_defect, technical_debt, new_requirement, improvement], required_when: "stakeholder_decision == defer"}
+  impact: {type: string, required_when: "stakeholder_decision == defer"}
+  nonblocking_reason: {type: string, required_when: "stakeholder_decision == defer"}
+  evidence_refs: {type: list, items: string, min_items: 1, required_when: "stakeholder_decision == defer"}
+  risk_override_ref: {type: string}
+rules:
+- id: SC-001
+  text: "PO/TL classification is a recorded judgement; cost, a new test and severity do not establish scope mechanically."
+- id: SC-002
+  text: "Authorization binds the exact proposal content; a new blocking requirement needs a distinct unblocking story and preserved original loop."
+- id: SC-003
+  text: "A bounded standard amendment preserves its goal, complete impact, resolved design, finite solution and invariants. W8 retains its redefinition path."
+- id: SC-004
+  text: "A deferral stores its origin, type, impact, nonblocking reason and evidence inline in the durable disposition; an orphan finding ID is not a substitute for this content."

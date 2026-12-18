@@ -1,0 +1,33 @@
+{
+  "schema": "pc_observation.v1",
+  "record_id": "00000000-0000-4000-8000-000000000001",
+  "measurement_id": "00000000-0000-4000-8000-000000000002",
+  "kind": "usage",
+  "observed_at": "2026-12-11T12:00:00Z",
+  "source_at": "2026-12-11T11:59:59Z",
+  "time_basis": "source",
+  "invocation_id": "00000000-0000-4000-8000-000000000003",
+  "project_identity_status": "resolved",
+  "project_id": "00000000-0000-4000-8000-000000000004",
+  "source_kind": "native",
+  "source_version": "0.175.0",
+  "source_instance_id": "00000000-0000-4000-8000-000000000005",
+  "recorder_id": "pc-helper",
+  "recorder_version": "1",
+  "attribution_scope": "session",
+  "privacy_contract": "metadata-only-v1",
+  "availability": "native",
+  "coverage": "partial",
+  "reportedness": "reported",
+  "reason": "actor_unknown",
+  "source_revision": 1,
+  "payload": {
+    "accounting_basis": "inclusive",
+    "accounting_scope": "leaf",
+    "input": 1000,
+    "output": 200,
+    "cache_read": 600,
+    "reasoning": 80,
+    "reported_total": 1200
+  }
+}

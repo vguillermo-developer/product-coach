@@ -1,0 +1,630 @@
+{
+  "assignments": [
+    {
+      "context_history": [],
+      "context_id": "ses_d9b00838cffeafL90q7Q2OhKP1",
+      "execution_mode": "subagent",
+      "family": "obx-shared",
+      "independence": "achieved",
+      "producer_context_ids": [
+        "ses_d7b594e27ffeYvT3BZV44V8pRB",
+        "ses_d9b010c37ffe2sGI2OQ0ihKIyN"
+      ],
+      "reviewer_id": "A8-obx"
+    }
+  ],
+  "decisions": [],
+  "deferred": [],
+  "findings": [
+    {
+      "defect_family": "combined-binding-scope",
+      "evidence_refs": [
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f002--combined-binding-scope--high",
+        "tools/observability.py:279-285,338-347",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f002--resolved--original-contradictory-workworkflow-association"
+      ],
+      "family": "obx-shared",
+      "id": "OBX-S1-F002",
+      "impact": "Combined recording commits native binding/receipt for a work/workflow conflicting with its semantic event.",
+      "obligation_refs": [
+        "S1-C1",
+        "S1-C3",
+        "C2",
+        "Q-HONEST",
+        "Q-COMPAT"
+      ],
+      "owner": "A8-obx",
+      "resolution_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f002--resolved--original-contradictory-workworkflow-association",
+      "severity": "high",
+      "status": "resolved",
+      "story_id": "S1",
+      "updated_revision": 8
+    },
+    {
+      "defect_family": "http-full-ack-framing",
+      "evidence_refs": [
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f003--http-full-ack-framing--high",
+        "tools/observability.py:418-436,511-514,529",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f003--resolved--full-http-ack-framing"
+      ],
+      "family": "obx-shared",
+      "id": "OBX-S1-F003",
+      "impact": "Truncated HTTP 200 Content-Length body is accepted as full acknowledgement and advances a source cursor.",
+      "obligation_refs": [
+        "S1-C2",
+        "C3",
+        "Q-DUR"
+      ],
+      "owner": "A8-obx",
+      "resolution_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f003--resolved--full-http-ack-framing",
+      "severity": "high",
+      "status": "resolved",
+      "story_id": "S1",
+      "updated_revision": 9
+    },
+    {
+      "defect_family": "semantic-list-types",
+      "evidence_refs": [
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f004--semantic-list-types--medium",
+        "tools/observation_contract.py:307-317",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f004--resolved--schema-owned-integer-lists"
+      ],
+      "family": "obx-shared",
+      "id": "OBX-S1-F004",
+      "impact": "Valid nonempty integer failing_operations list passes strict v1 but is rejected by safe_semantic UUID-only list handling.",
+      "obligation_refs": [
+        "S1-C1",
+        "C1",
+        "Q-COMPAT"
+      ],
+      "owner": "A8-obx",
+      "resolution_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f004--resolved--schema-owned-integer-lists",
+      "severity": "medium",
+      "status": "resolved",
+      "story_id": "S1",
+      "updated_revision": 10
+    },
+    {
+      "defect_family": "logical-physical-context-association",
+      "evidence_refs": [
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f005--new-blocking-regression--logical-physical-context-association",
+        "tools/observability.py:292-302",
+        "docs/product/v4/PRDs/PRD-product-coach-v4-observability-export-01.md:639",
+        "core/schemas/telemetry_event.v1.yaml:44",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md#other-finding-dispositions-and-gates"
+      ],
+      "family": "obx-shared",
+      "id": "OBX-S1-F005",
+      "impact": "Fix1 rejects a valid distinct logical context-pack UUID because it requires equality with the semantic executor agent_context_id, conflating separately specified identity domains.",
+      "obligation_refs": [
+        "S1-C1",
+        "S1-C3",
+        "C2",
+        "Q-HONEST",
+        "Q-COMPAT",
+        "STD-API-003",
+        "STD-ARC-005",
+        "STD-TST-001"
+      ],
+      "owner": "A8-obx",
+      "related_finding_ids": [
+        "OBX-S1-F002"
+      ],
+      "resolution_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md#other-finding-dispositions-and-gates",
+      "severity": "high",
+      "status": "resolved",
+      "story_id": "S1",
+      "updated_revision": 14
+    },
+    {
+      "defect_family": "fallback-ledger-continuity",
+      "evidence_refs": [
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f001--fallback-ledger-continuity--high",
+        "tools/observation_state.py:360-378,578-587",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f001--blocking-repeated--fallback-ledger-continuity",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md#obx-s1-f001--still-blocking-repeated-failure",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md#obx-s1-f001--still-blocking-canonical-work-recovery-conflict",
+        "tools/observability.py:269-283,307-308; tools/observation_state.py:1141-1160,296-307,781-790,1373-1388",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md#obx-s1-f001--blocking-ownership-regression-in-unified-admission",
+        "tools/observability.py:261,310-315,404; tools/observation_state.py:121-126,495-527,537-551,592-596,1532-1549,1578-1590",
+        ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md#obx-s1-f001--resolved",
+        "tools/observation_state.py:121-155,510-545"
+      ],
+      "family": "obx-shared",
+      "id": "OBX-S1-F001",
+      "impact": "Semantic replay identities diverge across common/fallback stores; pending fallback recovery is not represented after common storage returns.",
+      "obligation_refs": [
+        "S1-C1",
+        "S1-C2",
+        "S1-C3",
+        "C1",
+        "C3",
+        "Q-DUR",
+        "Q-COMPAT"
+      ],
+      "owner": "A8-obx",
+      "resolution_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md#obx-s1-f001--resolved",
+      "severity": "high",
+      "status": "resolved",
+      "story_id": "S1",
+      "updated_revision": 20
+    }
+  ],
+  "loops": [
+    {
+      "handoffs": [
+        {
+          "attempt": 1,
+          "cleanup_condition": "Temporary context accepted as usable and reviewed; retain through correction, independent review, required validation and accepted PRD closure under frozen durable-record rules. The implemented-story submission is rejected, not the usability of the temporary pack.",
+          "expected_outputs": [
+            "A5 corrects OBX-S1-F001 through OBX-S1-F004 inside S1 boundaries and supplies a concrete fix delta, change_rationale and focused regression evidence.",
+            "Resume the same persistent A8 context ses_d9b00838cffeafL90q7Q2OhKP1 and original S1/W5.2 loop; no S1 approval, S2 start or QA transition follows from accepting the context pack."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-1",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-telemetry.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/standards-effective.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "rejection_feedback": {
+            "detected_in_step": "W5.2",
+            "evidence": [
+              {
+                "observation": "Same stable semantic event across common and project fallback ledgers commits twice with the same project/measurement but different work/record IDs; v1 remains one line. Recovery selects empty common state without exposing the known fallback backlog. Code: observation_state.py:360-378,578-587; observability.py:264-306,314-337,575-589.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f001--fallback-ledger-continuity--high"
+              },
+              {
+                "observation": "A valid combined event for work A/W5 plus a binding for work B/W4 with the same invocation/project/actor/runtime returns a committed bind receipt for B, while its semantic projection is A/W5. Code: observability.py:279-285,338-347; observation_state.py:399-430.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f002--combined-binding-scope--high"
+              },
+              {
+                "observation": "Actual stdlib HTTPResponse parser receives authenticated 200 application/json declaring Content-Length 100 with only two body bytes {}; drain marks the record acked and advances source cursor to 7 despite truncated framing. Code: observability.py:418-436,511-514,529.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f003--http-full-ack-framing--high"
+              },
+              {
+                "observation": "A complete safe freshness_check with failing_operations=[1] passes the unchanged strict v1 validator with errors=[] but safe_semantic rejects invalid_identity because every list element is treated as a UUID. Code: observation_contract.py:307-317.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md#obx-s1-f004--semantic-list-types--medium"
+              }
+            ],
+            "failed_criteria": [
+              "S1-C1",
+              "S1-C2",
+              "S1-C3"
+            ],
+            "prior_attempts": [],
+            "rejection_category": "code_defect",
+            "required_change": "Resolve all four stable findings within the existing S1 obligation: F001 preserve/reconcile semantic work/receipt identity and known pending fallback recovery across storage transitions; F002 validate combined event/binding work/workflow and supplied logical identity consistently before commits; F003 require complete supported HTTP response framing before full ack, retaining retryable uncertainty and unmoved cursors on truncation; F004 validate semantic list elements by schema-owned item type while retaining safe bounded integer lists and rejecting unsafe identity values. Add focused positive/negative, reopen/replay and regression checks described in S1-review.md. Preserve metadata-only selection, strict standalone v1, finite budgets and original risk dispositions. Send boundary needs to A4, never defer a missing S1 obligation to S2. Resubmit a concrete fix delta and change_rationale to the same persistent reviewer and loop.",
+            "self_check_result": {
+              "notes": "Independent nonproducing A8 read all delivered source/test files and exact architecture/PO/story contracts, verified submitted patch against all 15 current target files including untracked ones, and reproduced each defect through actual product APIs or the actual stdlib HTTPResponse parser in owned isolated fixtures. Matching producer focused evidence is retained but does not cover these failing cases. Known baseline ignore and S2 inventory diagnostics are separate and are not grounds for this rejection. No alternate reviewer, changed review target, new native permission, Docker guard or product scope is assumed.",
+              "status": "own_step_ruled_out"
+            },
+            "suspected_origin_step": "W5.1"
+          },
+          "result": "rejected",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-checks.json"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        },
+        {
+          "attempt": 2,
+          "change_rationale": "F001 adds attached common/project checkpoints and bounded known-location recovery; F002 adds normalized logical association checks; F003 verifies complete fixed-length HTTP response framing; F004 follows schema-owned numeric versus UUID list item types. A8 reviewed the six-file fix-only delta and retained the original attempt-1 loop and evidence. Original F002-F004 are now resolved; F001 remains failing and a distinct related logical/execution-context regression F005 was introduced.",
+          "cleanup_condition": "Temporary pack accepted as usable and reviewed. Retain original and correction evidence through escalation, any explicitly authorized continuation, required validation and accepted PRD closure under frozen durable-record rules. The implemented story is rejected; acceptance of context is not code approval.",
+          "expected_outputs": [
+            "A4 receives the repeated unresolved F001 diagnosis and finite verification strategy; A1 handles the escalation/continuation decision under frozen limits. Do not dispatch another automatic fix/review or reset this loop.",
+            "Preserve resolved F002-F004, blocking F001 and new blocking F005 with the same persistent A8 context. Any authorized continuation must carry its authorization reference and a concrete bounded delta.",
+            "No S1 interface freeze, S2 start or QA transition. Baseline ignore and S2 inventory remain separately pending without waiver."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-2",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-red-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-finalization.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-telemetry.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "rejection_feedback": {
+            "detected_in_step": "W5.2",
+            "evidence": [
+              {
+                "observation": "Two-project public-API reproduction: reopen common state for B after registered A/B invocations; recover_known leaves A attached, observe B checkpoints into A (A rows=1, B rows=0). During common outage the same native measurement/source key replay in B fallback receives a different record ID and observed timestamp. Related repro: common SQLite is writable but denied project checkpoint makes open_state fail storage_unavailable. Code: observation_state.py:121-157,327-330,383-434,892-910; observability.py:199-205,566-574.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f001--blocking-repeated--fallback-ledger-continuity"
+              },
+              {
+                "observation": "A valid same-work/workflow/actor/step/runtime combined binding with a logical pack UUID distinct from the executing context UUID is rejected binding_scope_conflict. The fix equates binding.logical_context_id with event.agent_context_id, whose unchanged v1 meaning is executor context. PRD line639 explicitly separates logical pack and native context/session. Code: observability.py:292-302.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md#obx-s1-f005--new-blocking-regression--logical-physical-context-association"
+              }
+            ],
+            "failed_criteria": [
+              "S1-C1",
+              "S1-C2",
+              "S1-C3"
+            ],
+            "prior_attempts": [
+              {
+                "attempt": 1,
+                "change_rationale": "Initial S1 submission reviewed as delivered; no earlier correction.",
+                "outcome": "Rejected for OBX-S1-F001 fallback receipt/identity/recovery, F002 contradictory combined binding, F003 truncated full-ack framing and F004 numeric-list handling. Original reviews/S1-handoff.json and reviews/S1-review.md retained."
+              }
+            ],
+            "rejection_category": "code_defect",
+            "required_change": "Escalate to A4 then A1 immediately: F001 repeats after actionable attempt-1 feedback, so no automatic further retry. Diagnose and reconcile recovery-selected attachment versus the explicit project's checkpoint; prove bounded A/B/reopen-B/common-outage/native-replay retains original receipt/record/time, no cross-project checkpoint placement, and usable single-ledger storage paths. Preserve alias/intent conflicts, cursor/ack/lease/backoff and progress budgets. F005 must retain distinct logical pack, execution and native identities and validate only genuinely matching-domain facts, without weakening corrected work/workflow/actor/step/runtime checks or redesigning issuer trust. Use the bounded positive/negative strategy in S1-review-2.md. If continuation is explicitly authorized, retain the original loop, authorization reference, producer separation and resolved F002-F004 evidence; no code or scope expansion is authorized by this rejection.",
+            "self_check_result": {
+              "notes": "Same independent nonproducing reviewer/context and exact S1 content; both patches reconstructed in memory and all15 current source bytes/hashes verified, all3 check fingerprints match. Four focused independent tests pass for original F002-F004. F001 remaining failure and distinct F005 regression were reproduced through actual product APIs in explicit repository-owned scratch without native/provider/Docker/browser execution. Existing semantic schema executor-context definition and canonical logical/physical separation rule were cross-checked before reporting F005. No global failure, new requirement, unverified native source or alternate reviewer is used as grounds for rejection.",
+              "status": "own_step_ruled_out"
+            },
+            "suspected_origin_step": "W5.1"
+          },
+          "result": "rejected",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix1-checks.json"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        },
+        {
+          "attempt": 3,
+          "change_rationale": "Explicitly authorized bounded fix2 separates invocation-owned checkpoints from recovery connections, filters owned metadata/delivery state, preserves usable single-ledger paths and removes only the logical-pack/executor identity equality. Same A8 reviewed the exact attempt2-based four-file delta, current evidence and affected consumers. Native checkpoint and L/E/N cases now pass; a common-only semantic replay still creates another committed receipt/record through a newly allocated intent bypass. Original F002-F004 resolutions and both prior rejections are retained.",
+          "cleanup_condition": "Temporary pack accepted as usable and reviewed. Retain all original/correction/escalation evidence through disposition, any further explicitly authorized continuation, required validation and accepted PRD closure under frozen durable-record rules. The implemented story is rejected; usable context is not code approval.",
+          "expected_outputs": [
+            "A4/A2/A1 dispose repeated unresolved F001 using the finite common-only semantic intent/receipt diagnosis and reproduction in S1-review-3.md. The one bounded correction/review authority is consumed; do not dispatch an automatic fix4.",
+            "Preserve resolved F002-F005, sole blocker F001, same producer/reviewer context, original loop, two historical rejections and the attempt3 authorization reference.",
+            "No S1 interface freeze, S2 start, QA transition or global/native/provider/PG/UI PASS follows from this rejected submission."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-3",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-local-plan.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-red-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-telemetry.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "rejection_feedback": {
+            "detected_in_step": "W5.2",
+            "evidence": [
+              {
+                "observation": "Actual semantic APIs reproduce a committed common-only event while only the checkpoint directory is denied. Restore the previous project checkpoint, make common unavailable and replay the identical invocation/event/body/work/timestamp. Fallback returns another committed receipt: same project/work/event measurement, different record_id and receipt_id, legacy JSONL still one line. semantic_record allocates a new intent at observability.py:305-327; enqueue treats that newly allocated receipt as original proof and skips inaccessible-upstream checks at observation_state.py:462-466; observability.py:332-369 commits the replacement. Native ownership and L/E/N tests passing do not cover this semantic path.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md#obx-s1-f001--still-blocking-repeated-failure"
+              }
+            ],
+            "failed_criteria": [
+              "S1-C1",
+              "S1-C2",
+              "S1-C3"
+            ],
+            "prior_attempts": [
+              {
+                "attempt": 1,
+                "change_rationale": "Initial S1 submission reviewed as delivered.",
+                "outcome": "Rejected for F001 fallback identity/recovery, F002 combined binding scope, F003 truncated full-ack framing and F004 numeric-list handling; original reviews/S1-handoff.json and S1-review.md retained."
+              },
+              {
+                "attempt": 2,
+                "change_rationale": "Fix1 introduced attached continuity checkpoints/recovery, binding logical checks, complete HTTP framing and schema-owned lists.",
+                "outcome": "Rejected and escalated for repeated F001 wrong-project checkpoint/single-path failures and new F005 logical/executor identity conflation; F002-F004 resolved. reviews/S1-handoff-2.json and S1-review-2.md retained. Stakeholder then explicitly authorized this one bounded correction/review without resetting history."
+              }
+            ],
+            "rejection_category": "code_defect",
+            "required_change": "Escalate through A4/A2/A1 under the preserved loop; no automatic fix4. F001 remains an existing continuity obligation: distinguish an evidenced original semantic intent/receipt from a newly minted candidate, which must not certify its own historical identity. Any further explicitly authorized correction must retain usable common-only recording, but leave pending/uncertainty when the only possible original is inaccessible; reconcile to the original receipt/body when proof returns. Use the bounded common-only semantic -> previous-checkpoint restoration -> common outage -> identical event replay case in S1-review-3.md, retaining already passing pending-intent/native ownership/mixed-ack/L-E-N checks. Do not rewrite legacy history, delete evidence, waive criteria, collapse identity domains or widen scope. F005 is now resolved; original F002-F004 stay resolved.",
+            "self_check_result": {
+              "notes": "Same independent nonproducing A8 verified all15 baseline/current source hashes, reconstructed the exact four-file attempt2-based patch, and matched all3 current check fingerprints. Seven directed tests pass and independent native-owner/L-E-N reproductions confirm genuine improvements. The remaining F001 was separately reproduced through actual semantic_record/open_state APIs with allowed single-root storage and identical source event; the new intent's bypass was traced before rejecting. This case is explicitly within A4's authorized common-only/unprovable-original strategy, not an unrelated audit, new acceptance criterion, provider gap, baseline ignore failure or Docker guard. No new context/attempt was created on interruption.",
+              "status": "own_step_ruled_out"
+            },
+            "suspected_origin_step": "W5.1"
+          },
+          "result": "rejected",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix2-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-technical.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-product.md"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        },
+        {
+          "attempt": 4,
+          "change_rationale": "Explicitly authorized fix3 resolves scoped semantic original/absence before intent allocation, records private admissible reservations and removes the circular any-receipt bypass. Same independent A8 verified the exact three-file attempt3-based delta and all current fingerprints; nine directed tests and UUID-work recovery pass. A directly affected canonical-PRD-name replay still commits a rival work alias before the new guard, then fails identity_conflict on common restoration. Original F001 remains blocking; all three rejected attempts, both bounded authorities and F002-F005 resolutions are preserved.",
+          "cleanup_condition": "Temporary pack accepted as usable and reviewed; implemented story rejected. Preserve this work's tmp/exchanges/decision logs/telemetry, all historical reviews/checks/patches and source bases even after acceptance/DONE for the stakeholder analytical report, per closure-evidence-retention.json. Do not perform the normal evidence purge. This explicit work-local exception does not alter distributed behavior or frozen instructions.",
+          "expected_outputs": [
+            "A4/A2/A1 dispose remaining F001: canonical work alias allocation commits before the new guard, so uncertain replay poisons later original receipt/body recovery. Use the exact reproduction, controls and finite strategy in S1-review-4.md; no automatic attempt5 is authorized.",
+            "Retain the same producer/reviewer, family, original loop, three prior rejections, earlier authority and attempt4 semantic-replay authority. F002-F005 remain resolved; F001 is the sole blocker.",
+            "No S1 interface freeze, S2 start, QA transition, global/native/provider/PG/UI PASS or changed Docker-risk disposition follows. Preserve all working evidence at closure for the requested report."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-4",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-local-plan.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-red-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-telemetry.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "rejection_feedback": {
+            "detected_in_step": "W5.2",
+            "evidence": [
+              {
+                "observation": "Actual APIs, canonical PRD fixture and unchanged event: invoke/common+checkpoint, preserve old checkpoint before work registration, deny only observability checkpoint, commit common-only semantic event and retain R/O/W1; restore old checkpoint and make common unavailable. Replay returns storage_unavailable with zero new intents/observations/bindings, but register_work persists W2 != W1. On common restoration both reopen attempts raise identity_conflict; original receipt/body are not reconciled. JSONL remains one unchanged line and both aliases are retained. The UUID-work sequence and a canonical control pre-registering W1 before saving the checkpoint both recover exact R/O. Cause: observability.py:269-283 registers work before semantic_original at 307-308; observation_state.py:1153-1159 commits a new alias, then recovery at 781-790/shared_get:296-307 rejects it.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md#obx-s1-f001--still-blocking-canonical-work-recovery-conflict"
+              }
+            ],
+            "failed_criteria": [
+              "S1-C1",
+              "S1-C2",
+              "S1-C3"
+            ],
+            "prior_attempts": [
+              {
+                "attempt": 1,
+                "change_rationale": "Initial S1 submission reviewed as delivered.",
+                "outcome": "Rejected for F001 fallback work/receipt continuity, F002 combined binding scope, F003 truncated full-ack framing and F004 numeric-list handling. Original reviews/S1-handoff.json and S1-review.md retained."
+              },
+              {
+                "attempt": 2,
+                "change_rationale": "Fix1 introduced attached continuity checkpoints/recovery, binding logical checks, full HTTP framing and schema-owned lists.",
+                "outcome": "Rejected/escalated for repeated F001 wrong-project checkpoint/single-path failures and new F005 logical/executor identity conflation; F002-F004 resolved. Original review2/handoff2 preserved; stakeholder then authorized one bounded correction/review without resetting history."
+              },
+              {
+                "attempt": 3,
+                "change_rationale": "Authorized fix2 separated operation-owned checkpoints from recovery connections, retained usable single-ledger storage and removed the invalid logical-pack/executor equality.",
+                "outcome": "Rejected/escalated for remaining F001 common-only semantic replay creating a second committed receipt/record from a self-certifying new intent. F005 resolved and F002-F004 retained. Original review3/handoff3 and bounded-continuation authority preserved. Stakeholder then explicitly authorized this one further targeted semantic-replay correction/review through S1-semantic-replay-continuation.json."
+              }
+            ],
+            "rejection_category": "code_defect",
+            "required_change": "Escalate through A4/A2/A1 under the preserved loop; the one targeted correction/review authority is consumed, so no automatic attempt5. Any further explicitly authorized correction must establish original/admissible canonical work identity before committing a rival normalization alias while upstream proof is inaccessible. Preserve honest pending and safe source data, then reconcile the exact original work alias/receipt/body/time when proof returns. Verify the common-only canonical-PRD-name -> older checkpoint -> common outage -> identical event -> restoration sequence, checking aliases as well as intents; retain UUID-work and pre-registered-canonical controls, fresh fallback, genuine/legacy partial intents and resolved ownership/delivery/F002-F005 checks. Do not delete evidence, overwrite true conflicts, rewrite legacy history, disable allowed common-only recording or expand scope. A4 owns the technical strategy; this is the original F001 work/receipt continuity obligation, not S2 or a new finding.",
+            "self_check_result": {
+              "notes": "Same independent nonproducing A8 verified 15 exact attempt3 baseline/current source hashes, reconstructed the three-file patch, matched all3 current check fingerprints and preserved33 historical artifact hashes plus user documents. Nine independent directed tests pass. Separate actual API/CLI runs prove the UUID sequence now works but canonical-name normalization still breaks restoration; a separately run pre-registered-canonical positive control isolates the missing alias evidence. Canonical PRD registration is an existing supported S1 input and original F001 obligation, not a new criterion, scope extension, malformed fixture, provider gap, baseline ignore failure or Docker guard. No product code was changed, no full campaign repeated, and no reviewer/loop/history reset occurred.",
+              "status": "own_step_ruled_out"
+            },
+            "suspected_origin_step": "W5.1"
+          },
+          "result": "rejected",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix3-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-technical.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-3-product.md"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        },
+        {
+          "attempt": 5,
+          "change_rationale": "Explicitly authorized fix4 unifies readonly identity resolution, locked read-set revalidation and joint reservation. Same independent A8 verified the exact attempt4-based three-file patch, all current fingerprints and 11 passing directed checks; the exact canonical old-checkpoint/common-only sequence and UUID/pre-registered controls now recover W1/R/O with zero uncertain dependent writes. A directly affected F001 ownership regression remains: the new admission path omits the former physical-main checkpoint guard and accepts B's valid event through A's project checkpoint, importing/committing B facts into A. Exact attempt4 modules reject that input without writes; correct B-owner control passes. Preserve all four prior rejections/authorities and resolved F002-F005; no loop reset.",
+          "cleanup_condition": "Temporary pack accepted as usable and reviewed; implemented story rejected. Preserve all this work's tmp/exchanges/decision logs/telemetry, historical reviews/checks/patches/source bases and conflicting evidence even after acceptance/DONE for the stakeholder analytical report under closure-evidence-retention.json. No normal evidence purge or historical repair. Work-local exception only, not distributed behavior.",
+          "expected_outputs": [
+            "A4/A2/A1 dispose the directly affected F001 main-checkpoint ownership regression in S1-review-5.md. Canonical W2 admission/recovery now passes; retain that correction. No automatic attempt6 is authorized.",
+            "Preserve the same producer/reviewer/family/original loop, all four historical rejections, earlier authorities and attempt5 identity-admission authority. F002-F005 remain resolved; F001 is still the sole blocking family.",
+            "No S1 interface freeze, S2 start, QA transition or global/native/provider/PG/UI PASS follows. Preserve all working evidence after DONE for the requested report."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-5",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-local-plan.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-red-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-telemetry.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-identity-admission-continuation.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-4.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "rejection_feedback": {
+            "detected_in_step": "W5.2",
+            "evidence": [
+              {
+                "observation": "Actual APIs register A/B invocations and owner checkpoints normally. Open State(A/.productcoach/observability/outbox.sqlite3) and call semantic_record(B,state_A,valid_request_for_invocation_B). Current code returns committed and imports B's invocation, 3 mappings, 1 intent and 1 observation into A, also checkpointing B. Exact retained attempt4 state/helper modules reject binding_scope_conflict with the A ledger completely unchanged; correct B-checkpoint control commits/replays normally. Cause: observability.py removes coordinate before admission; observation_state.py:495-527 sets project_root B and attaches B without rejecting physical main A, apply/shared_write write main unconditionally, and enqueue:592-596 skips the prior selection/coordinate guard inside the new transaction.",
+                "origin_step": "W5.1",
+                "ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md#obx-s1-f001--blocking-ownership-regression-in-unified-admission"
+              }
+            ],
+            "failed_criteria": [
+              "S1-C1",
+              "S1-C2",
+              "S1-C3"
+            ],
+            "prior_attempts": [
+              {
+                "attempt": 1,
+                "change_rationale": "Initial S1 submission.",
+                "outcome": "Rejected for F001 fallback work/receipt continuity, F002 combined binding scope, F003 full-ack framing and F004 numeric-list handling; original review/handoff retained."
+              },
+              {
+                "attempt": 2,
+                "change_rationale": "Fix1 added shared checkpoints/recovery, normalized binding checks, full HTTP framing and schema-owned lists.",
+                "outcome": "Rejected/escalated for F001 wrong-project checkpoint/single-path failures and new F005 logical/executor conflation. F002-F004 resolved; original review2/handoff2 preserved and a bounded continuation was later explicitly authorized."
+              },
+              {
+                "attempt": 3,
+                "change_rationale": "Authorized fix2 separated operation ownership from recovery and removed the invalid logical-pack/executor equality.",
+                "outcome": "Rejected/escalated for F001 common-only semantic replay creating a second committed identity through a self-certifying new intent. F005 resolved, F002-F004 retained; review3/handoff3 and prior authority preserved."
+              },
+              {
+                "attempt": 4,
+                "change_rationale": "Authorized fix3 resolved semantic originality before intent allocation and added scoped admissible reservations.",
+                "outcome": "Rejected/escalated for F001 canonical-work normalization committing rival W2 before the guard, causing identity_conflict on restoration. UUID recovery passed; F002-F005 retained. Review4/handoff4 and semantic-replay authority preserved. Stakeholder then explicitly authorized this one unified identity-admission correction/review."
+              }
+            ],
+            "rejection_category": "code_defect",
+            "required_change": "Escalate through A4/A2/A1 under the preserved loop; this bounded correction/review authority is consumed, so no automatic attempt6. Any further explicitly authorized correction must preserve the existing wrong-project physical-main rejection without reintroducing mutating preflight: validate the supplied project-owned main checkpoint against the actual explicit operation owner before dependent imports/reservation. Require binding_scope_conflict and zero writes/v1 append when B is submitted through A's checkpoint; positive controls use B's checkpoint and the legitimate shared common ledger. A4 owns the technical solution, with no new architecture/dependency/scope. Preserve now-passing exact canonical W1/R/O restoration, UUID/pre-registered/fresh fallback/common-only, partials, joint rollback, read-set revalidation, concurrency, true conflicts, native/mixed delivery and F002-F005. Do not delete evidence or relabel A's project checkpoint as a generic common store.",
+            "self_check_result": {
+              "notes": "Same independent nonproducing A8 verified all15 baseline/current hashes, exact three-file patch, all3 current fingerprints,46 historical artifact hashes and protected user documents. Reused77/77 scoped producer evidence and independently ran11 directed passing tests plus exact canonical/UUID/pre-registered API/CLI recovery checks. A separate affected-owner probe demonstrates the removed guard; exact retained attempt4 modules reject with zero writes, current code commits across project-owned physical checkpoints, and correct B-owner control passes. Valid registered B invocation/project agree; wrong main checkpoint is the isolated contradiction. This is existing F001 ownership scope, not a broader audit/new requirement or F002-F005 reopening. No code edits, full campaign, replacement reviewer, fabricated approval or loop reset.",
+              "status": "own_step_ruled_out"
+            },
+            "suspected_origin_step": "W5.1"
+          },
+          "result": "rejected",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix4-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-4-technical.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-4-product.md"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        },
+        {
+          "attempt": 6,
+          "change_rationale": "Explicitly authorized fix5 restores the exact existing physical-main owner predicate as a pure check before semantic preflight and revalidates the actual connection/main/ledger identity under the existing transaction. Same independent A8 verified the exact attempt5-based two-file delta,15 baseline/current source hashes and all3 current fingerprints; reused scoped80/80 evidence. Seven independent directed tests and separate actual API reproductions confirm B through private A rejects with zero entire A/B/common DB and A/B v1 changes, while private B/shared-common replay exact originals. Corrected canonical W1/R/O recovery and F002-F005 remain intact. F001 is resolved; S1 code review approved, without resetting five prior rejections or claiming product/global/QA acceptance.",
+          "cleanup_condition": "Temporary pack accepted as usable and reviewed; S1 code-review submission accepted. Preserve all this work's tmp/exchanges/decision logs/telemetry, historical reviews/checks/patches/source bases and conflicting evidence even after acceptance/DONE under closure-evidence-retention.json for the stakeholder analytical report. No normal evidence purge or historical repair; work-local exception, not distributed behavior.",
+          "expected_outputs": [
+            "A4 may freeze the exact reviewed S1 CLI/schema/receipt, namespaced OTLP and fixture contracts using the plan, original contract map and correction supplements, then prepare the planned S2 handoff. A8 has approved S1 code review only; this handoff does not itself perform the freeze or start S2.",
+            "Retain the same reviewer/producer/family/original loop, all five rejected attempts and all continuation authorities. F001 is resolved by actual independent evidence; F002-F005 remain resolved. Preserve all working evidence at closure.",
+            "Keep baseline ignore/layout and S2 inventory/global integration obligations pending without waiver. No integrated review, QA transition, PRD/product acceptance, PG durability, native-observed support, UI or global PASS is implied."
+          ],
+          "from_step": "W5.1",
+          "from_workflow": "W5",
+          "handoff_id": "ho-PRD-product-coach-v4-observability-export-01-S1-A5-A8-6",
+          "payload_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/S1.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-local-plan.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-red-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-diff.patch",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-telemetry.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json",
+            ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/closure-evidence-retention.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-2.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-2.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-3.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-3.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-4.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-4.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-handoff-5.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-5.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/reviews/S1-review-6.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-contract-map.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/stories/execution-plan.json"
+          ],
+          "pending_events": [],
+          "receiver": "A8",
+          "result": "accepted",
+          "sender": "A5",
+          "sender_context_id": "ses_d9b010c37ffe2sGI2OQ0ihKIyN",
+          "temporary_context_refs": [
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-completion.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-checks.json",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-fix5-contract-delta.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-technical.md",
+            ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/implementation/S1-escalation-5-product.md"
+          ],
+          "to_step": "W5.2",
+          "to_workflow": "W5",
+          "trace_id": "PRD-product-coach-v4-observability-export-01",
+          "work_id": "PRD-product-coach-v4-observability-export-01"
+        }
+      ],
+      "key": "PRD-product-coach-v4-observability-export-01/S1/W5.2",
+      "limit_name": "MAX_REVIEW_CYCLES",
+      "overrides": {
+        "3": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-bounded-continuation.json",
+        "4": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-semantic-replay-continuation.json",
+        "5": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-identity-admission-continuation.json",
+        "6": ".productcoach/decision-logs/PRD-product-coach-v4-observability-export-01/S1-physical-owner-continuation.json"
+      }
+    }
+  ],
+  "revision": 22,
+  "work_id": "PRD-product-coach-v4-observability-export-01"
+}

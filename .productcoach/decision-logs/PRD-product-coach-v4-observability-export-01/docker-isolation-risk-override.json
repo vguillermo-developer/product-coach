@@ -1,0 +1,45 @@
+{
+  "decision_id": "SD-OBX-DOCKER-ISOLATION-RISK-20261210",
+  "work_id": "PRD-product-coach-v4-observability-export-01",
+  "recorded_by": "A1",
+  "recorded_at": "2026-12-10T14:07:19Z",
+  "decision": "user-risk-override",
+  "source_request_ref": "conversation-20261210-docker-isolation-question",
+  "interaction_channel": "native_ui",
+  "selected_option": "Aceptar el riesgo",
+  "explicit": true,
+  "scope": {
+    "candidate_set_sha256": "19fec3094423e5ca7e8c2fa9a6713de51d749c02fca071676657215fe5b65266",
+    "resolution_sha256": "c0f9e60ac4b6c438b0b38b983228bf94f0670fb611dfb66d565aaf702ab22e16",
+    "architecture_sha256": "89ce46de507285454b5b26f9588dfabd5d6a61d86682dea7dca1c404608ed740",
+    "accepted_risk": "Continue planning against the existing Docker environment without the additional safe-engine/backend and effective-routing fail-closed guard requested by QA. Older Docker engines or incompatible routing may expose localhost-published services to network peers.",
+    "affected_finding": "SEC-HTTP-04: Docker local-isolation/publication compatibility",
+    "affected_requirements": ["OBX-006", "AC-OBX-006", "OBX-012"],
+    "duration": "This work item's proposed existing-Docker compatibility profile only; not a blanket override for future releases or findings",
+    "consequence": "Configured loopback publication is not proof of effective host network isolation. Preserve the QA reject and report unverified/accepted-risk isolation honestly."
+  },
+  "preserved_controls": [
+    "Bind all published service ports to 127.0.0.1; do not intentionally enable remote access",
+    "Keep endpoint authentication, genuine ownership/generation checks and no fake or unknown listener fallback",
+    "Keep metadata-only privacy, durable local fallback, bounded delivery and no automatic history purge",
+    "Keep the exact reviewed dependency pins, Grafana mitigations and legal/source obligations",
+    "Keep all required future review, native capture, Docker stack and visual validation evidence distinct from this risk decision"
+  ],
+  "not_authorized": [
+    "Host installation, update, reconfiguration, daemon/firewall/context changes or permission bypass",
+    "Global installation or deployment of this working copy",
+    "Provider, credential, trust or unrelated configuration changes",
+    "Automatic browser/E2E or native paid runs",
+    "Commits or pushes",
+    "Claiming unanimous dependency adoption, QA approval, verified network isolation or passing affected acceptance criteria",
+    "Implementation before W4.6 plan presentation and explicit go-ahead"
+  ],
+  "committee_result": {
+    "record_ref": ".productcoach/tmp/PRD-product-coach-v4-observability-export-01/planning/dependency-committee-vote-v2.json",
+    "weighted_result": "2/3",
+    "unanimity_result": "fail",
+    "qa_vote": "reject",
+    "votes_unchanged": true
+  },
+  "next_action": "A2 and A4 delimit the documentary and gate treatment of the explicit override before continuing joint planning; do not silently alter criteria, manufacture unanimity or implement."
+}
